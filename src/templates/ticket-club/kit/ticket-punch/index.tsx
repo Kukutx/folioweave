@@ -222,6 +222,9 @@ function TicketPunchView(props: TicketPunchProps) {
     const ro = new ResizeObserver(measure);
     ro.observe(R);
     const gNow = () => size.k;
+    // viewport px per design unit: the root as it is shown, with any transform of an ancestor (a page scaled to
+    // fit); every conversion between client rectangles and design units uses it
+    const view = () => R.getBoundingClientRect().width / CARD_W || gNow();
     const centre = () => { const k = gNow(); return { CX: CARD_W / 2, CY: (size.h / k) * CY_FRAC }; };
     // a punched-out disc: a small element of its own (the ticket's: a little canvas with its bit of the face,
     // copied from the face itself, so nothing is decoded while punching), moved only by transforms; ticket
@@ -335,7 +338,7 @@ function TicketPunchView(props: TicketPunchProps) {
     };
     const register = (p: V | null) => {
       if (S.tReg >= 0 || S.phase !== "invite") return;
-      const k = gNow();
+      const k = view();
       const b = E.reg.getBoundingClientRect(), rr = R.getBoundingClientRect();
       const q = p ?? { x: (b.left + b.width / 2 - rr.left) / k, y: (b.top + b.height / 2 - rr.top) / k };
       S.tReg = S.t;
@@ -367,7 +370,7 @@ function TicketPunchView(props: TicketPunchProps) {
       }
     };
     // the returned card in design px (relative to its top left) and the root, for card holes
-    const cardFrame = () => ({ k: gNow(), cr: CARD.getBoundingClientRect(), rr: R.getBoundingClientRect() });
+    const cardFrame = () => ({ k: view(), cr: CARD.getBoundingClientRect(), rr: R.getBoundingClientRect() });
     const onCard = (x: number, y: number) => {
       const { k, cr } = cardFrame();
       return x > CARD_HOLE_R && y > 16 + CARD_HOLE_R && x < cr.width / k - CARD_HOLE_R && y < cr.height / k - 17 - CARD_HOLE_R;
