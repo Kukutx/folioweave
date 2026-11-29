@@ -224,6 +224,33 @@
   color: #9a9a9f;
 }
 
+/* the keyboard's way to punch the returned card: out of sight until it has keyboard focus */
+.punchCard {
+  position: absolute;
+  left: 50%;
+  top: calc(4px + 26 * var(--u));
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.punchCard:focus-visible {
+  width: auto;
+  height: auto;
+  padding: 0.35em 1em;
+  border-radius: 999px;
+  background: #1c1c1e;
+  color: #fff;
+  font: inherit;
+  font-size: max(13px, calc(17 * var(--u)));
+  clip-path: none;
+  outline: 3px solid var(--accent, #c99a2e);
+  outline-offset: 3px;
+}
 /* golden ticket */
 .yes {
   --u: calc(100cqw / 856);

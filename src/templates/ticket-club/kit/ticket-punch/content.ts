@@ -19,6 +19,7 @@ export const ticketPunchContent = {
   email: "adrian@example.com",
   register: "Register",
   going: "You’re going ✓",
+  punchCard: "Punch a hole in the invitation",
   foot: "Seats are limited to those who can hear the bell.",
   // the golden ticket
   image: "/templates/ticket-club/punch/scene.webp", // the engraved scene in the ticket's oval (content image), 604 × 256 design px

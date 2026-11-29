@@ -5,7 +5,7 @@
 // falls in, tilting toward the punch and bobbing; the first press on the ticket punches GOING hole by
 // hole (the punch prints it by itself), every further press punches a new hole, and "Done" appears.
 // Done brings the invitation back as "You’re going ✓" (which starts over); now presses on the card
-// punch paper holes in it. Every hole is real (the card / ticket is cut), every disc falls.
+// punch paper holes in it (from the keyboard: the "punch the card" button, shown on focus). Every hole is real (the card / ticket is cut), every disc falls.
 // Interface, the ticket (gold foil, engraved frame, plaques and lettering), holes, discs and punch are
 // code; only the engraved scene in the ticket's oval is a picture (prop `image`).
 // Timing and motion were fitted to the recording (seconds).
@@ -118,7 +118,13 @@ const onTicket = (x: number, y: number) =>
   x > HOLE_R && y > HOLE_R && x < TW - HOLE_R && y < TH - HOLE_R &&
   Math.hypot(x + NOTCH_O, y - TH / 2) > NOTCH_R + HOLE_R && Math.hypot(x - TW - NOTCH_O, y - TH / 2) > NOTCH_R + HOLE_R;
 
+// A new picture starts the flow over: the controller (in the effect) and the React state that mirrors it are
+// one instance, so they are remounted together rather than reset apart.
 export function TicketPunch(props: TicketPunchProps) {
+  return <TicketPunchView key={props.image ?? ticketPunchContent.image} {...props} />;
+}
+
+function TicketPunchView(props: TicketPunchProps) {
   const c = { ...ticketPunchContent, ...props };
   const { className, style } = props;
   const root = useRef<HTMLDivElement>(null);
@@ -135,7 +141,7 @@ export function TicketPunch(props: TicketPunchProps) {
   const [cardHoles, setCardHoles] = useState<V[]>([]);
   const [regHole, setRegHole] = useState<V | null>(null);
   const api = useRef<{
-    register: (p: V | null) => void; done: () => void; reset: () => void; key: () => void;
+    register: (p: V | null) => void; done: () => void; reset: () => void; key: () => void; punchCard: () => void;
     down: (p: V, target: HTMLElement, touch: boolean) => void;
   } | null>(null);
 
@@ -161,7 +167,7 @@ export function TicketPunch(props: TicketPunchProps) {
     const S = {
       phase: "invite" as Phase, t: 0, ptr: null as V | null, down: false, lag: null as V | null, blag: null as V | null,
       tReg: -1, tDone: -1, tGoing: -1, going: 0, fly: { x: 0, y: 0 }, squeeze: -1e9, holes: [] as V[], dirty: true,
-      discs: [] as Disc[], h: homography(0, 0, RZ0, 0, 428, 423), seed: 1,
+      discs: [] as Disc[], h: homography(0, 0, RZ0, 0, 428, 423), seed: 1, cardHoles: [] as V[],
     };
     // the ticket face, rendered once (scene + lettering) at 2 px per unit; holes are cut from a copy
     // px per design unit: enough for the ticket's size on this screen (at most 2)
@@ -186,7 +192,7 @@ export function TicketPunch(props: TicketPunchProps) {
     // the scene is decoded off the main thread before it is drawn into the face
     img.src = c.image;
     img.decode().then(() => { if (alive) void compose(img); }, () => { if (alive) void compose(img.complete && img.naturalWidth ? img : null); });
-    const setP = (p: Phase) => { S.phase = p; setPhase(p); onPhaseRef.current?.(p); };
+    const setP = (p: Phase, notify = true) => { S.phase = p; setPhase(p); if (notify) onPhaseRef.current?.(p); };
 
     // root px ↔ design px; sizes are read when they change, never inside the frame loop
     const size = { k: 1, w: 1, h: 1 };
@@ -339,7 +345,7 @@ export function TicketPunch(props: TicketPunchProps) {
     const done = () => { S.tDone = S.t; setP("going"); };
     const reset = () => {
       S.discs.forEach((d) => d.el.remove());
-      Object.assign(S, { tReg: -1, tDone: -1, tGoing: -1, going: 0, holes: [], dirty: true, discs: [] });
+      Object.assign(S, { tReg: -1, tDone: -1, tGoing: -1, going: 0, holes: [], dirty: true, discs: [], cardHoles: [] });
       setCardHoles([]);
       setRegHole(null);
       setP("invite");
@@ -354,14 +360,38 @@ export function TicketPunch(props: TicketPunchProps) {
         if (S.tGoing < 0) startGoing(p);
         else if (S.going >= W.length && !S.holes.some((h) => Math.hypot(h.x - tx, h.y - ty) < HOLE_R * 1.5)) punch(tx, ty, ++S.seed + 100);
       } else if (S.phase === "going" && !target.closest("button")) {
-        const k = gNow();
-        const cr = CARD.getBoundingClientRect(), rr = R.getBoundingClientRect();
-        const x = (p.x * k + rr.left - cr.left) / k, y = (p.y * k + rr.top - cr.top) / k;
-        const cw = cr.width / k, chh = cr.height / k;
-        if (x > CARD_HOLE_R && y > 16 + CARD_HOLE_R && x < cw - CARD_HOLE_R && y < chh - 17 - CARD_HOLE_R) {
-          setCardHoles((hs) => [...hs, { x, y }]);
-          drop(p.x, p.y, "white", ++S.seed + 300);
-        }
+        const { k, cr, rr } = cardFrame();
+        punchCardAt((p.x * k + rr.left - cr.left) / k, (p.y * k + rr.top - cr.top) / k);
+      }
+    };
+    // the returned card in design px (relative to its top left) and the root, for card holes
+    const cardFrame = () => ({ k: gNow(), cr: CARD.getBoundingClientRect(), rr: R.getBoundingClientRect() });
+    const onCard = (x: number, y: number) => {
+      const { k, cr } = cardFrame();
+      return x > CARD_HOLE_R && y > 16 + CARD_HOLE_R && x < cr.width / k - CARD_HOLE_R && y < cr.height / k - 17 - CARD_HOLE_R;
+    };
+    // a hole in the card at (x, y) card px, its disc falling from the same spot
+    const punchCardAt = (x: number, y: number) => {
+      if (!onCard(x, y)) return false;
+      const { k, cr, rr } = cardFrame();
+      S.cardHoles.push({ x, y });
+      setCardHoles([...S.cardHoles]);
+      drop((x * k + cr.left - rr.left) / k, (y * k + cr.top - rr.top) / k, "white", ++S.seed + 300);
+      S.squeeze = S.t;
+      return true;
+    };
+    // the keyboard's press on the card: a free spot on the paper, clear of its buttons and earlier holes
+    const punchCard = () => {
+      if (S.phase !== "going") return;
+      const { k, cr } = cardFrame();
+      const buttons = [...CARD.querySelectorAll("button")].map((b) => b.getBoundingClientRect()).filter((b) => b.width > 1);
+      const r = rng(++S.seed * 31);
+      for (let n = 0; n < 200; n++) {
+        const x = r() * (cr.width / k), y = r() * (cr.height / k);
+        const cx = cr.left + x * k, cy = cr.top + y * k, m = CARD_HOLE_R * k;
+        if (buttons.some((b) => cx > b.left - m && cx < b.right + m && cy > b.top - m && cy < b.bottom + m)) continue;
+        if (S.cardHoles.some((h) => Math.hypot(h.x - x, h.y - y) < CARD_HOLE_R * 2.2)) continue;
+        if (punchCardAt(x, y)) return;
       }
     };
     const key = () => {
@@ -372,7 +402,7 @@ export function TicketPunch(props: TicketPunchProps) {
       if (q) { punch(q.x, q.y, ++S.seed + 100); S.squeeze = S.t; }
     };
     const wrap = <A extends unknown[]>(f: (...a: A) => void) => (...a: A) => { f(...a); kick(); };
-    api.current = { register: wrap(register), done: wrap(done), reset: wrap(reset), key: wrap(key), down: wrap(down) };
+    api.current = { register: wrap(register), done: wrap(done), reset: wrap(reset), key: wrap(key), down: wrap(down), punchCard: wrap(punchCard) };
 
     const toDesign = (e: PointerEvent): V => {
       const r = R.getBoundingClientRect(), k = r.width / CARD_W;
@@ -452,7 +482,7 @@ export function TicketPunch(props: TicketPunchProps) {
       // the golden ticket
       const since = S.tReg >= 0 ? t - S.tReg - (reduced ? 0 : DROP_DELAY) : -1;
       if ((S.phase === "invite" || S.phase === "ticket") && since >= 0) {
-        if (S.phase === "invite") setP("ticket");
+        if (S.phase === "invite") setP("ticket", false); // (announced by register())
         const u = reduced ? 1 : clamp01(since / DROP_T);
         const ty = reduced ? 0 : -DROP_D * (1 - easeOutCubic(u)) + BOB.a * Math.sin((2 * Math.PI * (since + BOB.t0)) / BOB.T + BOB.ph);
         const rx = reduced ? 0 : -KX * (S.lag.y - (CY + PDY));
@@ -609,6 +639,10 @@ export function TicketPunch(props: TicketPunchProps) {
             )}
           </section>
           <p className={s.foot}>{c.foot}</p>
+          {phase === "going" && (
+            // the keyboard's way to punch the returned card (a pointer presses the paper itself); shown on focus
+            <button type="button" className={s.punchCard} onClick={() => api.current?.punchCard()}>{c.punchCard}</button>
+          )}
         </div>
       </article>
       <div data-tp="back" className={s.discs} aria-hidden />
