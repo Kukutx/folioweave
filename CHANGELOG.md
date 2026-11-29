@@ -6,7 +6,7 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## Unreleased
+## 1.4.0 — 2026-11-29
 
 - Stack, Pond and Ticket Club are the author's templates again, exactly as
   they were in 1.2.0. The 1.3.0 rebuilds replaced them with designs nobody
@@ -22,6 +22,12 @@ same notes as a GitHub release.
   the personal section (`song`) and the author's signature written stroke by
   stroke above the closing note (`signature`).
 - Pond's navigation links are 24px-high targets for a finger without moving.
+- Ticket Club's hole punch: the returned invitation can be punched from the
+  keyboard too (a "Punch a hole in the invitation" button that shows when it
+  has focus); `onPhase("ticket")` is called once per registration, not twice;
+  and a new `image` starts the punch over as a whole instead of leaving the
+  "You're going" button on a fresh invitation.
+- Cloudflare: `@opennextjs/cloudflare` 1.20.18 and the matching `wrangler`.
 
 ## 1.3.2 — 2026-11-20
 
