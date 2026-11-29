@@ -192,7 +192,13 @@ export function buildStack(context: TemplateContext, posts: readonly BlogPostSum
   const bio: BioSegment[] = context.introduction.summary.map((part) =>
     "text" in part
       ? { text: part.text }
-      : { brand: { name: part.brand.name, icon: part.brand.icon, ...projectLink(part.brand.project) } },
+      : {
+          brand: {
+            name: part.brand.name,
+            icon: part.brand.icon,
+            ...(part.brand.href ? { href: part.brand.href, preview: null } : projectLink(part.brand.project)),
+          },
+        },
   );
 
   // experience, newest first as in the original
