@@ -121,7 +121,9 @@ const onTicket = (x: number, y: number) =>
 // A new picture starts the flow over: the controller (in the effect) and the React state that mirrors it are
 // one instance, so they are remounted together rather than reset apart.
 export function TicketPunch(props: TicketPunchProps) {
-  return <TicketPunchView key={props.image ?? ticketPunchContent.image} {...props} />;
+  // (an explicit `image={undefined}` is the default picture too, so the key and the picture always agree)
+  const image = props.image ?? ticketPunchContent.image;
+  return <TicketPunchView {...props} image={image} key={image} />;
 }
 
 function TicketPunchView(props: TicketPunchProps) {
