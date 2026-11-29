@@ -116,6 +116,10 @@ export const mediaManifest: Record<string, { width: number; height: number }> = 
     "width": 675,
     "height": 900
   },
+  "/portfolio/profile/proxima-lab.png": {
+    "width": 128,
+    "height": 128
+  },
   "/portfolio/profile/social-preview.jpg": {
     "width": 1200,
     "height": 630

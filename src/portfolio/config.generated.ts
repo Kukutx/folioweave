@@ -110,7 +110,14 @@ const portfolio = {
     ],
     "roleLine": [
       {
-        "text": "Full-Stack Software Developer"
+        "text": "Full-Stack Software Developer at "
+      },
+      {
+        "brand": {
+          "name": "Proxima Lab",
+          "icon": "/portfolio/profile/proxima-lab.png",
+          "href": "https://www.linkedin.com/company/proxima-lab/"
+        }
       }
     ],
     "summary": [
