@@ -238,17 +238,20 @@ async function runHomeCore() {
       return { cursor: "You", nativeCursor: "none" };
     });
 
-    // A brand with a project is a link that brings that Work card into view.
-    const linkedBrands = [
+    // A brand with a project is a link that brings that Work card into view; a brand
+    // with href is a link to a page outside the site, opened in a new tab.
+    const heroBrands = [
       ...(portfolio.hero.roleLine ?? []),
       ...(portfolio.hero.summary ?? []),
-    ].filter(
+    ];
+    const externalBrands = heroBrands.filter((segment) => segment.brand?.href);
+    const linkedBrands = heroBrands.filter(
       (segment) =>
         segment.brand?.project &&
         enabledProjects.some((project) => project.id === segment.brand.project),
     );
     await test("hero brands scroll to their project", async () => {
-      const links = page.locator("a.hero-brand-inline");
+      const links = page.locator('a.hero-brand-inline[href^="#"]');
       assert(
         (await links.count()) === linkedBrands.length,
         `expected ${linkedBrands.length} linked brands, found ${await links.count()}`,
@@ -272,6 +275,21 @@ async function runHomeCore() {
       });
       await page.waitForTimeout(500);
       return { linked: linkedBrands.length, project: anchor };
+    });
+
+    await test("hero brands with href open their page in a new tab", async () => {
+      const links = page.locator('a.hero-brand-inline:not([href^="#"])');
+      assert(
+        (await links.count()) === externalBrands.length,
+        `expected ${externalBrands.length} external brands, found ${await links.count()}`,
+      );
+      for (const [index, segment] of externalBrands.entries()) {
+        const link = links.nth(index);
+        assert((await link.getAttribute("href")) === segment.brand.href, `${segment.brand.name} links elsewhere`);
+        assert((await link.getAttribute("target")) === "_blank", `${segment.brand.name} does not open a new tab`);
+        assert(/\bnoopener\b/.test((await link.getAttribute("rel")) ?? ""), `${segment.brand.name} lacks rel=noopener`);
+      }
+      return { external: externalBrands.length };
     });
 
     await test("hero greeting cycles", async () => {

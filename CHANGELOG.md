@@ -6,6 +6,12 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## 1.4.1 — 2026-11-29
+
+- QA: the hero brand check counts only the brands that link to a Work project,
+  and a new check confirms that each brand with `href` links to its page in a
+  new tab. A profile with an `href` brand failed `qa:functionality` before.
+
 ## 1.4.0 — 2026-11-29
 
 - Stack, Pond and Ticket Club are the author's templates again, exactly as
