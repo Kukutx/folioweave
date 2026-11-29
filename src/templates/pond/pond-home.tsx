@@ -17,7 +17,7 @@ const FISH = 10;
 function Linked({ part }: { part: Part }) {
   if (typeof part === "string") return <>{part}</>;
   return part.href ? (
-    <a className={s.link} href={part.href}>
+    <a className={s.link} href={part.href} {...(/^https?:/.test(part.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
       {part.text}
     </a>
   ) : (

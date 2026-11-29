@@ -27,6 +27,9 @@ same notes as a GitHub release.
   has focus); `onPhase("ticket")` is called once per registration, not twice;
   and a new `image` starts the punch over as a whole instead of leaving the
   "You're going" button on a fresh invitation.
+- A hero brand can link outside the site: `href` (an `https://` address,
+  such as an employer's page) opens it in a new tab, in Classic, Pond and
+  Stack. A brand takes `project` or `href`, not both.
 - Cloudflare: `@opennextjs/cloudflare` 1.20.18 and the matching `wrangler`.
 
 ## 1.3.2 — 2026-11-20
