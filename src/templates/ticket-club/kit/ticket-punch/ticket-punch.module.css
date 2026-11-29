@@ -31,9 +31,11 @@
 }
 .slip {
   position: relative;
-  padding: calc(16px + 69 * var(--u)) max(20px, calc(85 * var(--u))) calc(17px + 59 * var(--u));
+  padding: calc(16px + 69 * var(--u)) max(20px, calc(85 * var(--u)))
+    calc(17px + 59 * var(--u));
   color: #1c1c1e;
-  background: linear-gradient(#fff, #fff) 0 16px / 100% calc(100% - 33px) no-repeat;
+  background: linear-gradient(#fff, #fff) 0 16px / 100% calc(100% - 33px)
+    no-repeat;
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.04));
 }
 /* the zig-zag edges, under the slip's content */
@@ -333,6 +335,6 @@
   display: block;
   max-width: none;
   overflow: visible;
-  will-change: transform, opacity; /* painted once (shadow included): moving or swapping the punch never repaints it */
+  will-change:
+    transform, opacity; /* painted once (shadow included): moving or swapping the punch never repaints it */
 }
-
