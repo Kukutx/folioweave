@@ -6,6 +6,14 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## 1.5.0 — 2026-11-30
+
+- Deploy from GitHub Actions: `.github/workflows/deploy.yml` publishes
+  `personal` to Cloudflare or Firebase once CI has passed on it, or by hand.
+  A repository turns it on with the `DEPLOY_PROVIDER` variable and the
+  host's token as a secret; without them it does nothing
+  ([docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+
 ## 1.4.1 — 2026-11-29
 
 - QA: the hero brand check counts only the brands that link to a Work card.
