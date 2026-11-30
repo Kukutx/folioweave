@@ -90,6 +90,24 @@ the demo podcasts): hosts that run the app serve it, and the static export
 leaves it out. Every other handler and metadata route (manifest, robots,
 sitemap) is marked `force-static`, which `qa/deploy.test.mjs` checks.
 
+### Deploying from GitHub Actions
+
+Vercel builds from Git by itself. For Cloudflare or Firebase,
+`.github/workflows/deploy.yml` publishes `personal` after CI has passed on
+the push a merge made to it, so only a validated revision goes live; Windows
+users get the Linux build the Cloudflare adapter needs. It also runs by hand
+(Actions → Deploy → Run workflow, on `personal`). Turn it on in the
+repository's settings, under Secrets and variables → Actions:
+
+- Variable `DEPLOY_PROVIDER`: `cloudflare` or `firebase`, one of the hosts
+  under `deployment.providers`.
+- Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the account in
+  `accountId`, made from the "Edit Cloudflare Workers" template. Or, for
+  Firebase, `FIREBASE_TOKEN` from `firebase login:ci`.
+
+Without the variable the workflow does nothing, so forks and clones never try
+to publish. Secrets stay encrypted in a public repository too.
+
 ### Moved addresses
 
 When a site replaces an older one, `deployment.redirects` keeps the old links
