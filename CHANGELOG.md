@@ -6,6 +6,17 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## 1.5.1 — 2026-11-30
+
+- QA: a screenshot region is saved once two captures 250 ms apart match
+  (at most 4 s), instead of after a fixed wait. Card reveals still fade in
+  under reduced motion and the navigation's springs follow the scroll, so a
+  slow runner could photograph either mid-way and fail the pixel budget.
+- QA: each runtime-budget visit has a 3-minute watchdog. A page that stops
+  producing frames is closed and measured again once, with a warning; a
+  second hang fails and names the step, instead of holding the job until
+  its 25-minute limit.
+
 ## 1.5.0 — 2026-11-30
 
 - Deploy from GitHub Actions: `.github/workflows/deploy.yml` publishes
