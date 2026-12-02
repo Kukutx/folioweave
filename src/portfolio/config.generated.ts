@@ -317,12 +317,12 @@ const portfolio = {
       "badge": {
         "text": "Open source · MIT",
         "tone": "blue",
-        "href": "https://github.com/Kukutx/TradePilot212"
+        "href": "https://github.com/Kukutx/Viper/tree/main/tradepilot212"
       },
       "actions": [
         {
           "label": "View on GitHub",
-          "href": "https://github.com/Kukutx/TradePilot212",
+          "href": "https://github.com/Kukutx/Viper/tree/main/tradepilot212",
           "icon": "arrow"
         }
       ]
@@ -351,12 +351,12 @@ const portfolio = {
       "badge": {
         "text": "Open source · MIT",
         "tone": "blue",
-        "href": "https://github.com/Kukutx/DevMate"
+        "href": "https://github.com/Kukutx/Viper/tree/main/devmate"
       },
       "actions": [
         {
           "label": "View on GitHub",
-          "href": "https://github.com/Kukutx/DevMate",
+          "href": "https://github.com/Kukutx/Viper/tree/main/devmate",
           "icon": "arrow"
         }
       ]
