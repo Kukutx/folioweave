@@ -6,6 +6,14 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## 1.5.2 — 2026-12-07
+
+- Dependencies: glob 14, `@opennextjs/cloudflare` 1.20.19, wrangler 4.169.1,
+  lenis 1.3.29, sharp 0.35.6, `@types/node` 24.19.4 and `@types/react` 19.3.3,
+  with the lockfile refreshed. No change to the site.
+- Contributor docs: three agent rules that repeated other places are dropped
+  from `AGENTS.md` and the portfolio-content skill.
+
 ## 1.5.1 — 2026-11-30
 
 - QA: a screenshot region is saved once two captures 250 ms apart match
