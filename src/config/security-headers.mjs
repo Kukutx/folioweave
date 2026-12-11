@@ -40,13 +40,56 @@ export function isHttpsUrl(value) {
   }
 }
 
+/** Two years, the usual lifetime of a Strict-Transport-Security rule. */
+const HSTS_MAX_AGE = 63072000;
+/** The shortest rule the browsers' preload list accepts (https://hstspreload.org). */
+const HSTS_PRELOAD_MIN_AGE = 31536000;
+
 /**
- * @param {{ development?: boolean, network?: Record<string, string[]> }} options
+ * The profile's `deployment.hsts` with its defaults filled in: this host only,
+ * for two years. Subdomains and the preload list bind every subdomain of the
+ * domain to HTTPS and take months to undo, so each site opts in itself.
+ * @param {{ maxAge?: number, includeSubDomains?: boolean, preload?: boolean }} [settings]
+ * @returns {{ maxAge: number, includeSubDomains: boolean, preload: boolean }}
+ */
+export function hstsPolicy(settings = {}) {
+  const {
+    maxAge = HSTS_MAX_AGE,
+    includeSubDomains = false,
+    preload = false,
+  } = settings;
+  if (!Number.isInteger(maxAge) || maxAge < 0)
+    throw new Error(
+      `deployment.hsts.maxAge must be whole seconds, not ${JSON.stringify(maxAge)}`,
+    );
+  if (preload === true && (includeSubDomains !== true || maxAge < HSTS_PRELOAD_MIN_AGE))
+    throw new Error(
+      `deployment.hsts.preload needs includeSubDomains and a maxAge of at least ${HSTS_PRELOAD_MIN_AGE} (https://hstspreload.org)`,
+    );
+  return {
+    maxAge,
+    includeSubDomains: includeSubDomains === true,
+    preload: preload === true,
+  };
+}
+
+/**
+ * @param {{
+ *   development?: boolean,
+ *   network?: Record<string, string[]>,
+ *   hsts?: { maxAge?: number, includeSubDomains?: boolean, preload?: boolean },
+ * }} options
  *   `network` holds the extra sources plugins declare per CSP directive
- *   (src/site/security.generated.json).
+ *   (src/site/security.generated.json); `hsts` is the profile's
+ *   `deployment.hsts` (src/site/headers.generated.json).
  * @returns {{ key: string, value: string }[]}
  */
-export function securityHeaders({ development = false, network = {} } = {}) {
+export function securityHeaders({
+  development = false,
+  network = {},
+  hsts = {},
+} = {}) {
+  const transport = hstsPolicy(hsts);
   for (const [name, sources] of Object.entries(network))
     for (const source of sources)
       if (!isHttpsOrigin(source))
@@ -95,7 +138,11 @@ export function securityHeaders({ development = false, network = {} } = {}) {
     },
     {
       key: "Strict-Transport-Security",
-      value: "max-age=63072000; includeSubDomains; preload",
+      value: [
+        `max-age=${transport.maxAge}`,
+        ...(transport.includeSubDomains ? ["includeSubDomains"] : []),
+        ...(transport.preload ? ["preload"] : []),
+      ].join("; "),
     },
   ];
 }

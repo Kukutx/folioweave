@@ -1,3 +1,4 @@
+// extension-imports: keep (the old import paths are the codemod's test input).
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";

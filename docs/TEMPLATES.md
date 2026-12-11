@@ -13,6 +13,12 @@ plugin settings are independent.
 | `pond`          | personal | One screen over an ASCII koi pond with a light/dark switch        | `src/templates/pond/`                       |
 | `ticket-club`   | personal | Links hung as tickets on a line, with a sealed letter             | `src/templates/ticket-club/`                |
 | `bottega`       | store    | A small shop: locations, hours, products, prices and one-tap chat | `src/templates/bottega/`                    |
+| `tavola`        | store    | A restaurant or café: the menu with allergens, open now, hours    | `src/templates/tavola/`                     |
+| `atelier`       | store    | Work by appointment: services, team, finished work and booking    | `src/templates/atelier/`                    |
+
+Stack has light, dark and automatic appearances (its `appearance` option). Pond
+follows the visitor's system theme and offers a switch. The other templates
+keep one fixed palette.
 
 `npm run folio -- templates` lists the same catalog from the manifests.
 

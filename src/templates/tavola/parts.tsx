@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { fullAddress, hoursText, mapsUrl, weekOf } from "@/lib/places";
 import { allergenName, ALLERGENS, tagName, type TavolaCopy } from "./copy";
@@ -220,7 +221,12 @@ export function Price({
   if (!prices.length) return null;
   return (
     <span className={styles.price}>
-      {prices.join(" · ")}
+      {prices.map((text, index) => (
+        <Fragment key={index}>
+          {index > 0 && " · "}
+          <span className={styles.priceSize}>{text}</span>
+        </Fragment>
+      ))}
       {dish.priceNote && (
         <span className={styles.priceNote}> {dish.priceNote}</span>
       )}

@@ -28,6 +28,8 @@ export default function Edition({ context }: { context: TemplateContext }) {
   const L = clubLabels(context);
   return (
     <main id="main" className={`${s.page} ${mono.className} ${paperFonts}`}>
+      {/* the page's name (also its title); the letter repeats it in hand once the envelope is open */}
+      <h1 className={s.srOnly}>{L.letterTitle}</h1>
       <Backdrop />
       <EditionView
         header={<PageHead brandTop={L.brandTop} brandBottom={L.brandBottom} edition={L.edition} editionHref="/" open closeLabel={L.close} home />}

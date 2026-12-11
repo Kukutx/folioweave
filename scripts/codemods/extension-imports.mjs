@@ -9,7 +9,8 @@
 // to src/extension/, so every reference to them is rewritten. Templates and
 // plugins also take their contract types from @/extension instead of
 // @/core/contracts, which they may no longer import. Running it again changes
-// nothing.
+// nothing. A file that must keep the old paths (this codemod's test) says
+// "extension-imports: keep" and is left as it is.
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
@@ -53,6 +54,7 @@ export function moveExtensionImports(root, { dryRun = false } = {}) {
     const absolute = path.join(root, file);
     if (!fs.existsSync(absolute)) continue;
     const source = fs.readFileSync(absolute, "utf8");
+    if (source.includes("extension-imports: keep")) continue;
     const next = rewrite(source, file);
     if (next === source) continue;
     if (!dryRun) fs.writeFileSync(absolute, next);

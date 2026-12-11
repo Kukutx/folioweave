@@ -83,6 +83,13 @@ function extensionNetwork() {
   );
 }
 
+/** The profile's Strict-Transport-Security settings (content:build). */
+function siteHsts() {
+  return JSON.parse(
+    fs.readFileSync(path.join(root, "src/site/headers.generated.json"), "utf8"),
+  ).hsts;
+}
+
 /** Workers serve static assets (public files and Next's build output) without
  * running the Worker, so next.config's headers never reach them; the assets
  * folder's `_headers` file gives them the same security headers as pages.
@@ -90,11 +97,14 @@ function extensionNetwork() {
  * output is content-hashed, so it is cached for good, as Vercel and Firebase
  * do. The weather is answered by the Worker, so the policy needs no extra
  * source for it. */
-export function cloudflareAssetHeaders(network = extensionNetwork()) {
+export function cloudflareAssetHeaders({
+  network = extensionNetwork(),
+  hsts = siteHsts(),
+} = {}) {
   const block = (pattern, headers) =>
     `${pattern}\n${headers.map(({ key, value }) => `  ${key}: ${value}\n`).join("")}`;
   return [
-    block("/*", securityHeaders({ network })),
+    block("/*", securityHeaders({ network, hsts })),
     block("/_next/static/*", [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
     ]),
@@ -136,7 +146,7 @@ export function staticNetwork(network, { weather = false } = {}) {
 export function firebaseConfig(
   site,
   redirects = [],
-  { weather = false, network = extensionNetwork() } = {},
+  { weather = false, network = extensionNetwork(), hsts = siteHsts() } = {},
 ) {
   return {
     hosting: {
@@ -151,7 +161,10 @@ export function firebaseConfig(
       headers: [
         {
           source: "**",
-          headers: securityHeaders({ network: staticNetwork(network, { weather }) }),
+          headers: securityHeaders({
+            network: staticNetwork(network, { weather }),
+            hsts,
+          }),
         },
         {
           source: "/_next/static/**",

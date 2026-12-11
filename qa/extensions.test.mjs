@@ -392,6 +392,18 @@ test("a template may add a 404 view and pages; the core 404 stands in otherwise"
     outputsOf(shop, "template-pages.generated.tsx"),
     /import Page0, \{ describe as describe0 \} from "@\/templates\/shop\/catalog";/,
   );
+  // The sitemap lists the pages from data alone: loading a page module there
+  // runs its top-level code (fonts, styles) outside a page render.
+  const configuration = outputsOf(shop, "template.generated.ts");
+  assert.match(
+    configuration,
+    /templatePageLinks[^=]*= \[\{"id":"catalog","href":"\/products"\}\];/,
+  );
+  assert.doesNotMatch(configuration, /^import (?!'server-only')/m);
+  assert.doesNotMatch(
+    await fs.readFile(path.join(root, "src/app/sitemap.ts"), "utf8"),
+    /template-pages\.generated/,
+  );
   // An author renames the page through the option the manifest names.
   const renamed = resolveExtensions(
     {

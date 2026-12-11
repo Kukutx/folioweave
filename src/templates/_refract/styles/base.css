@@ -149,3 +149,18 @@ html[data-template^="refract-"] {
   z-index: 0;
   background: var(--scene-background);
 }
+/* The scene writes its surface colour on every frame of the opening and of
+   each light/dark transition. Registered as not inherited, that write
+   restyles only the few elements that paint with it instead of every element
+   in the scene: the stage takes it from the scene, and the scene writes it on
+   the project copy whose backdrop uses it (reading-phases.css). An element
+   that inherits it explicitly has every descendant restyled with it, so keep
+   such links short. */
+@property --scene-background {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: #252423;
+}
+:where(.refract-site) .reference-stage {
+  --scene-background: inherit;
+}

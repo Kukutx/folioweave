@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { qaTempRoot } from "./temp-directory.mjs";
 import {
   seedProjectDefinitions,
@@ -274,6 +274,32 @@ test("dry-run cannot silently execute setup", () => {
       return true;
     },
   );
+});
+
+test("the CLI answers help, and names the id it could not find", () => {
+  const cli = (...args) =>
+    spawnSync(process.execPath, ["scripts/folio.mjs", ...args], {
+      cwd: root,
+      encoding: "utf8",
+    });
+  for (const flag of ["--help", "-h", "help"]) {
+    const help = cli(flag);
+    assert.equal(help.status, 0, flag);
+    assert.match(help.stdout, /npm run folio -- template use <id>/);
+  }
+  const typo = cli("template", "use", "pondd", "--dry-run");
+  assert.equal(typo.status, 1);
+  assert.match(typo.stderr, /Unknown template: pondd\. Did you mean pond\?/);
+  assert.match(typo.stderr, /Available: .*classic/);
+  const command = cli("templat");
+  assert.equal(command.status, 1);
+  assert.match(
+    command.stderr,
+    /Unknown command: templat\. Did you mean templates\?/,
+  );
+  const missing = cli("plugin", "enable");
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /plugin enable needs a plugin id/);
 });
 
 test("personalization never overwrites author assets and cleans failed additions", async (t) => {

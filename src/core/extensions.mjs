@@ -745,7 +745,7 @@ export function extensionOutputs(resolved) {
     },
     {
       target: "src/site/template.generated.ts",
-      contents: `// Generated configuration only; never import view implementations here.\nimport 'server-only';\nexport const templateId = ${JSON.stringify(template.id)};\nexport const templateOptions = ${JSON.stringify(options)};\nexport const templateCategory: ${TEMPLATE_CATEGORIES.map((category) => JSON.stringify(category)).join(" | ")} = ${JSON.stringify(template.category ?? "personal")};\n`,
+      contents: `// Generated configuration only; never import view implementations here.\nimport 'server-only';\nexport const templateId = ${JSON.stringify(template.id)};\nexport const templateOptions = ${JSON.stringify(options)};\nexport const templateCategory: ${TEMPLATE_CATEGORIES.map((category) => JSON.stringify(category)).join(" | ")} = ${JSON.stringify(template.category ?? "personal")};\n// The addresses of the template's own pages, for the sitemap and menus: a\n// route that lists them must not load the pages themselves.\nexport const templatePageLinks: { id: string; href: string }[] = ${JSON.stringify(templatePages(resolved).map((page) => ({ id: page.id, href: page.href })))};\n`,
     },
     ...Object.entries(points.views).map(([view, filename]) => ({
       target: viewTarget(filename),

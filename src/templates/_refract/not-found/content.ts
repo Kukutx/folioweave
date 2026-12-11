@@ -31,3 +31,16 @@ export const carrierWords = (locale: string): CarrierWords => (/^zh\b/i.test(loc
 export function deckLine(deck: number, air: number, launch: number) {
   return `deck ${deck} · air ${air} · launch ${String(launch).padStart(2, "0")}s`;
 }
+
+// readout: [deck, air, launch seconds] at frame f of the 1270-frame flight cycle (model.ts), as the recording
+// shows it
+export function readout(f: number): [number, number, number] {
+  const air = f < 13 || f >= 409 ? 1 : 0;
+  let launch: number;
+  if (f < 13) launch = 6;
+  else if (f < 313) launch = 5 - Math.floor((f - 13) / 60);
+  else if (f < 320) launch = 22;
+  else if (f < 381) launch = 21;
+  else launch = 20 - Math.floor((f - 381) / 60);
+  return [16 - air, air, launch];
+}

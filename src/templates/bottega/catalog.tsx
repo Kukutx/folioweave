@@ -51,8 +51,9 @@ export default function CatalogPage({ context }: { context: TemplateContext }) {
                       src={category.image}
                       alt=""
                       fill
-                      unoptimized
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      // One column below 40rem, then two and four to a row:
+                      // never wider than 352px from 40rem up.
+                      sizes="(max-width: 639px) calc(100vw - 3rem), 352px"
                     />
                   </div>
                 )}
