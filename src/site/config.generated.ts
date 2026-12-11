@@ -434,51 +434,51 @@ const portfolio = {
     "intro": "And hey, I love photography.",
     "images": [
       {
-        "src": "/assets/showcase/scene-01.svg",
+        "src": "/assets/showcase/scene-01.webp",
         "alt": "Example landscape 1"
       },
       {
-        "src": "/assets/showcase/scene-02.svg",
+        "src": "/assets/showcase/scene-02.webp",
         "alt": "Example landscape 2"
       },
       {
-        "src": "/assets/showcase/scene-03.svg",
+        "src": "/assets/showcase/scene-03.webp",
         "alt": "Example landscape 3"
       },
       {
-        "src": "/assets/showcase/scene-04.svg",
+        "src": "/assets/showcase/scene-04.webp",
         "alt": "Example landscape 4"
       },
       {
-        "src": "/assets/showcase/scene-05.svg",
+        "src": "/assets/showcase/scene-05.webp",
         "alt": "Example landscape 5"
       },
       {
-        "src": "/assets/showcase/scene-06.svg",
+        "src": "/assets/showcase/scene-06.webp",
         "alt": "Example landscape 6"
       },
       {
-        "src": "/assets/showcase/scene-07.svg",
+        "src": "/assets/showcase/scene-07.webp",
         "alt": "Example landscape 7"
       },
       {
-        "src": "/assets/showcase/scene-08.svg",
+        "src": "/assets/showcase/scene-08.webp",
         "alt": "Example landscape 8"
       },
       {
-        "src": "/assets/showcase/scene-09.svg",
+        "src": "/assets/showcase/scene-09.webp",
         "alt": "Example landscape 9"
       },
       {
-        "src": "/assets/showcase/scene-10.svg",
+        "src": "/assets/showcase/scene-10.webp",
         "alt": "Example landscape 10"
       },
       {
-        "src": "/assets/showcase/scene-11.svg",
+        "src": "/assets/showcase/scene-11.webp",
         "alt": "Example landscape 11"
       },
       {
-        "src": "/assets/showcase/scene-12.svg",
+        "src": "/assets/showcase/scene-12.webp",
         "alt": "Example landscape 12"
       }
     ]

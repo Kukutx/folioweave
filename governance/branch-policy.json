@@ -10,6 +10,8 @@
     "src/site/config.generated.ts",
     "src/site/redirects.generated.json",
     "src/site/media.generated.ts",
+    "src/site/languages.generated.ts",
+    "src/site/translations.generated.ts",
     "src/blog/posts.generated.ts",
     "src/blog/custom-posts.generated.ts"
   ],
@@ -18,6 +20,7 @@
     "content/blogs/",
     "content/resume/",
     "content/assets/portfolio/",
+    "content/translations/",
     "public/portfolio/",
     "qa/baselines/personal/"
   ],
@@ -25,6 +28,7 @@
     "content/blogs/_README.md",
     "content/resume/README.md",
     "content/resume/resume.example.json",
-    "content/assets/portfolio/README.md"
+    "content/assets/portfolio/README.md",
+    "content/translations/README.md"
   ]
 }

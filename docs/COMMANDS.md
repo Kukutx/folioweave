@@ -13,6 +13,8 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run folio -- template use <id>`  | Switches template. `--options file.json` sets its options; `--dry-run` only validates.                                                                               |
 | `npm run folio -- plugins`            | Lists the plugins and marks the enabled ones.                                                                                                                        |
 | `npm run folio -- plugin enable <id>` | Enables a plugin (`--options file.json`); `plugin disable <id>` turns it off.                                                                                        |
+| `npm run folio -- languages`          | Lists the site's languages with how much of each translation is missing or still worded as in the default language ([LANGUAGES.md](LANGUAGES.md)).                   |
+| `npm run folio -- language add <id>`  | Adds a draft language and writes its translation file with the current wording; `language publish <id>` publishes it once nothing is missing.                        |
 | `npm run folio -- doctor`             | Checks the selected template, plugins and published content without building. `--json` (also on `templates` and `plugins`) prints machine-readable output.           |
 | `npm run folio -- upgrade`            | Brings an older profile to the current format (renames, retired fields) after a FolioWeave update; `--dry-run` lists the steps ([UPGRADING.md](UPGRADING.md)).       |
 | `npm run folio -- site create <dir>`  | Starts a new site repository from the latest release (`--tag vX.Y.Z` for another): `main` at the tag, `personal` for the site ([SITES.md](SITES.md)).                |

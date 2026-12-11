@@ -3,7 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { DEMO_ART_DIRECTORY, demoArtFiles } from "../scripts/demo-art.mjs";
+import {
+  DEMO_ART_DIRECTORY,
+  PHOTO_TOLERANCE,
+  demoArtFiles,
+  demoPhotoSources,
+  photoDifference,
+} from "../scripts/demo-art.mjs";
 import { collectAssets } from "../src/site/content-policy.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -150,10 +156,18 @@ test("canonical demo placeholders stay minimal and isolated", () => {
 test("example artwork is exactly what its generator draws", async () => {
   const directory = path.join(root, DEMO_ART_DIRECTORY);
   const expected = demoArtFiles();
+  const photos = demoPhotoSources();
   assert.deepEqual(
     fs.readdirSync(directory).sort(),
-    Object.keys(expected).sort(),
+    [...Object.keys(expected), ...Object.keys(photos)].sort(),
   );
+  // Shapes only: no text, fonts, raster images or remote references.
+  const shapesOnly = (source, name) =>
+    assert.doesNotMatch(
+      source,
+      /<(?:text|image|foreignObject|style|script)\b|https?:\/\/(?!www\.w3\.org)/i,
+      name,
+    );
   for (const [name, contents] of Object.entries(expected)) {
     const source = fs.readFileSync(path.join(directory, name), "utf8");
     assert.equal(
@@ -161,11 +175,19 @@ test("example artwork is exactly what its generator draws", async () => {
       contents,
       `${name} is stale: run node scripts/demo-art.mjs`,
     );
-    // Shapes only: no text, fonts, raster images or remote references.
-    assert.doesNotMatch(
+    shapesOnly(source, name);
+  }
+  // A photo is compared by what it shows, not byte for byte: WebP encoding
+  // and SVG rasterization differ slightly between platforms.
+  for (const [name, source] of Object.entries(photos)) {
+    shapesOnly(source, name);
+    const difference = await photoDifference(
       source,
-      /<(?:text|image|foreignObject|style|script)\b|https?:\/\/(?!www\.w3\.org)/i,
-      name,
+      fs.readFileSync(path.join(directory, name)),
+    );
+    assert.ok(
+      difference < PHOTO_TOLERANCE,
+      `${name} no longer shows its drawing (mean difference ${difference.toFixed(1)}): run node scripts/demo-art.mjs`,
     );
   }
   const demo = JSON.parse(

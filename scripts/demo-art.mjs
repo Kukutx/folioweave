@@ -1,16 +1,22 @@
 // Generates the neutral artwork of the demo profile: phone and desktop
 // mock-ups of its example projects, the landscapes of its photography section
 // and the ridge of its interlude, drawn with shapes only (no text, fonts or
-// photographs), so the files are small, render the same everywhere and carry
-// no third-party product, brand, likeness or photograph. Run after changing the designs:
+// photographs), so they render the same everywhere and carry no third-party
+// product, brand, likeness or photograph. The mock-ups, icons and ridge are
+// published as SVG. The landscapes stand in for photographs, so they are
+// published as photographs are, as WebP: the image optimizer then resizes them
+// like an author's photos, where an SVG would bypass it. Run after changing
+// the designs:
 //
 //   node scripts/demo-art.mjs
 //
-// The output is committed under public/assets/showcase/ and listed in
-// qa/assets-manifest.json.
+// The output is committed under public/assets/showcase/, and the same run
+// records it in qa/assets-manifest.json.
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import sharp from "sharp";
 
 const root = path.resolve(import.meta.dirname, "..");
 export const DEMO_ART_DIRECTORY = "public/assets/showcase";
@@ -496,11 +502,73 @@ export function demoArtFiles() {
       files[`${key}-mobile.svg`] = mobileArt(key);
     }
   }
-  DEMO_SCENES.forEach((_, index) => {
-    files[`scene-${String(index + 1).padStart(2, "0")}.svg`] = sceneArt(index);
-  });
   files["ridge.svg"] = ridgeArt();
   return files;
+}
+
+/** The drawing behind each landscape photo, by file name. */
+export function demoPhotoSources() {
+  return Object.fromEntries(
+    DEMO_SCENES.map((_, index) => [
+      `scene-${String(index + 1).padStart(2, "0")}.webp`,
+      sceneArt(index),
+    ]),
+  );
+}
+
+export function renderPhoto(source) {
+  return sharp(Buffer.from(source)).webp({ quality: 82, effort: 6 }).toBuffer();
+}
+
+/** Largest mean difference, per channel on a 0 to 255 scale, between a
+ * landscape and its photo. Compression and the rasterizer of each platform
+ * stay well under it (about 0.6); a different drawing is far above it (about
+ * 100 between two scenes). */
+export const PHOTO_TOLERANCE = 4;
+
+/** Mean difference between a drawing and a photo, compared at a size where
+ * lossy compression and small rasterizer differences average out. */
+export async function photoDifference(source, photo) {
+  const probe = (input) =>
+    sharp(input)
+      .resize(75, 133, { fit: "fill" })
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+  const [drawn, published] = await Promise.all([
+    probe(Buffer.from(source)),
+    probe(photo),
+  ]);
+  let total = 0;
+  for (let index = 0; index < drawn.length; index++)
+    total += Math.abs(drawn[index] - published[index]);
+  return total / drawn.length;
+}
+
+/** Records every showcase file in qa/assets-manifest.json, in place of the
+ * entries it had. */
+async function recordInManifest(directory) {
+  const file = path.join(root, "qa/assets-manifest.json");
+  const manifest = JSON.parse(await fs.readFile(file, "utf8"));
+  const prefix = `${DEMO_ART_DIRECTORY.replace(/^public\//, "")}/`;
+  const entries = [];
+  for (const name of (await fs.readdir(directory)).sort()) {
+    const bytes = await fs.readFile(path.join(directory, name));
+    entries.push({
+      referencePath: prefix + name,
+      publicPath: prefix + name,
+      size: bytes.length,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+    });
+  }
+  manifest.assets = [
+    ...manifest.assets.filter((asset) => !asset.publicPath.startsWith(prefix)),
+    ...entries,
+  ].sort((a, b) =>
+    a.publicPath < b.publicPath ? -1 : a.publicPath > b.publicPath ? 1 : 0,
+  );
+  manifest.count = manifest.assets.length;
+  await fs.writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
 if (
@@ -509,7 +577,24 @@ if (
 ) {
   const directory = path.join(root, DEMO_ART_DIRECTORY);
   await fs.mkdir(directory, { recursive: true });
-  for (const [name, contents] of Object.entries(demoArtFiles()))
+  const vectors = demoArtFiles();
+  const photos = demoPhotoSources();
+  for (const name of await fs.readdir(directory))
+    if (!(name in vectors) && !(name in photos))
+      await fs.rm(path.join(directory, name));
+  for (const [name, contents] of Object.entries(vectors))
     await fs.writeFile(path.join(directory, name), contents);
-  console.log(`Demo artwork written to ${DEMO_ART_DIRECTORY}/.`);
+  for (const [name, source] of Object.entries(photos)) {
+    const target = path.join(directory, name);
+    // A photo that still shows its drawing is kept, so a run on another
+    // platform does not rewrite every file over rasterizer rounding.
+    const current = await fs.readFile(target).catch(() => null);
+    if (current && (await photoDifference(source, current)) < PHOTO_TOLERANCE)
+      continue;
+    await fs.writeFile(target, await renderPhoto(source));
+  }
+  await recordInManifest(directory);
+  console.log(
+    `Demo artwork written to ${DEMO_ART_DIRECTORY}/ and recorded in qa/assets-manifest.json.`,
+  );
 }

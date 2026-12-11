@@ -39,6 +39,7 @@ const watchedInputs = [
   },
   { relativePath: "content/blogs", recursive: true },
   { relativePath: "content/assets/portfolio", recursive: true },
+  { relativePath: "content/translations", recursive: false },
   {
     relativePath: "src/blog",
     recursive: false,
