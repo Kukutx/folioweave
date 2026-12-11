@@ -56,6 +56,13 @@ profile if publication fails. Switching retains content, asset sources and plugi
 options. Incompatible enabled plugins produce an error: disable that plugin or
 add its required slot to the destination template before switching.
 
+A store template needs its content block, such as `store` for a menu and
+opening hours, before anything can be published. When the profile does not
+have it yet, `npm run folio -- template use tavola --sample` (and the setup
+wizard, which offers it) starts from the template's `sample.json`: the sample
+fills only the blocks and template settings the profile lacks, and the owner
+replaces its text in `site.json` afterwards.
+
 ```json
 {
   "template": {

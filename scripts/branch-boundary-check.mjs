@@ -6,7 +6,7 @@ import {
   changedPathsSince,
   evaluateProfileBoundary,
   loadBranchPolicy,
-  profileOwnedFiles,
+  isProfileOwnedPath,
   sharedBaseCandidates,
 } from "./profile-boundary.mjs";
 
@@ -100,12 +100,7 @@ function relative(file) {
   return path.relative(root, file).replaceAll("\\", "/");
 }
 
-const profileOwned = profileOwnedFiles(policy);
-function isPersonalOnly(file) {
-  if (policy.sharedExceptions.includes(file)) return false;
-  if (profileOwned.includes(file)) return true;
-  return policy.personalOnlyPrefixes.some((prefix) => file.startsWith(prefix));
-}
+const isPersonalOnly = (file) => isProfileOwnedPath(policy, file);
 
 if (core) {
   const leaked = [

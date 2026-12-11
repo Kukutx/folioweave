@@ -4,9 +4,11 @@ import path from "node:path";
 import { spawnSync } from "node:child_process";
 import {
   loadCatalog,
+  missingProfileBlocks,
   resolveExtensions,
   implementationRoot,
 } from "../src/core/extensions.mjs";
+import { fillFromSample, readTemplateSample } from "./template-sample.mjs";
 import { updateProfile } from "./profile-edit.mjs";
 import { prepareContent, checkGeneratedContent } from "./content-build.mjs";
 import {
@@ -32,11 +34,13 @@ const root = implementationRoot;
 const args = process.argv.slice(2);
 const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
+const withSample = args.includes("--sample");
+const defaults = args.includes("--defaults");
 let options;
 let owner;
 let tag;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- site create <directory> [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- site upgrade [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--sample] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- site create <directory> [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- site upgrade [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- setup [--defaults]\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -53,7 +57,8 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--tag needs a release tag, such as v1.5.3");
       tag = args[++index];
-    } else if (["--json", "--dry-run"].includes(arg)) continue;
+    } else if (["--json", "--dry-run", "--sample", "--defaults"].includes(arg))
+      continue;
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
     else positional.push(arg);
   }
@@ -81,6 +86,10 @@ try {
     );
   if (owner !== undefined && !(command === "block" && action === "create"))
     throw new Error("--template is only supported for block create");
+  if (withSample && !(command === "template" && action === "use"))
+    throw new Error("--sample is only supported for template use");
+  if (defaults && command !== "setup")
+    throw new Error("--defaults is only supported for setup");
   if (tag !== undefined && command !== "site")
     throw new Error("--tag is only supported for site create and site upgrade");
   if (
@@ -103,12 +112,15 @@ try {
         ? `Already on FolioWeave ${result.tag}.`
         : dryRun
           ? `Would upgrade from ${result.from ?? "an untagged main"} to ${result.tag}.`
-          : `Upgraded main to ${result.tag} and merged it into ${result.branch}.\nNext: npm ci, npm run folio -- upgrade, npm run check, then the visual comparison (docs/SITES.md).`,
+          : `Upgraded main to ${result.tag} and merged it into ${result.branch}.${result.kept.length ? `\nKept the site's own version of ${result.kept.join(", ")}.` : ""}\nNext: npm ci, npm run folio -- upgrade, commit what it changes, npm run check, then the visual comparison (docs/SITES.md).`,
     );
   } else if (command === "setup" && !action) {
     const child = spawnSync(
       process.execPath,
-      [path.join(root, "scripts/personalize.mjs")],
+      [
+        path.join(root, "scripts/personalize.mjs"),
+        ...(defaults ? ["--defaults"] : []),
+      ],
       { cwd: root, stdio: "inherit" },
     );
     process.exitCode = child.status ?? 1;
@@ -194,15 +206,20 @@ try {
         );
     } else if (command === "upgrade" && !action) {
       const pending = pendingMigrations(profile);
-      if (!pending.length) console.log("The profile is already current.");
-      else {
-        await updateProfile(
-          root,
-          (candidate) => migrateProfile(candidate).profile,
-          {
-            dryRun,
-          },
+      // Published files are rebuilt either way: after a framework upgrade
+      // they follow the new release's content build, not the old one's.
+      await updateProfile(
+        root,
+        (candidate) => migrateProfile(candidate).profile,
+        { dryRun },
+      );
+      if (!pending.length)
+        console.log(
+          dryRun
+            ? "The profile is already current."
+            : "The profile is already current; its published files are rebuilt for this release.",
         );
+      else {
         console.log(
           `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
         );
@@ -241,8 +258,18 @@ try {
         root,
         (candidate) => {
           if (command === "template") {
-            if (!catalog.templates.some((item) => item.id === id))
-              throw new Error(`Unknown template: ${id}`);
+            const template = catalog.templates.find((item) => item.id === id);
+            if (!template) throw new Error(`Unknown template: ${id}`);
+            const sample = readTemplateSample(root, id);
+            if (withSample) {
+              if (!sample) throw new Error(`${template.name} has no sample.`);
+              candidate = fillFromSample(candidate, sample, id);
+            }
+            const missing = missingProfileBlocks(candidate, template);
+            if (missing.length && sample)
+              throw new Error(
+                `${template.name} needs ${missing.join(", ")} in site.json. Add ${missing.length > 1 ? "them" : "it"}, or start from the template's sample content: npm run folio -- template use ${id} --sample`,
+              );
             candidate.template = {
               id,
               settings: candidate.template?.settings ?? {},

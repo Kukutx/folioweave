@@ -23,6 +23,7 @@ import { fileURLToPath } from "node:url";
 import { watch as fsWatch } from "node:fs";
 import { prepareContent, publishContent } from "./content-build.mjs";
 import { isEntry } from "./entry.mjs";
+import { fillFromSample } from "./template-sample.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generated = path.join(root, ".generated");
@@ -196,16 +197,13 @@ export async function prepareSandbox({
     id: template,
     settings: config.template?.settings ?? {},
   };
-  // A fill only supplies what the profile lacks: whole top-level blocks, and
-  // this template's settings when the author has none yet.
-  for (const file of fills) {
-    const sample = await readJson(path.resolve(file));
-    for (const [key, value] of Object.entries(sample))
-      if (key !== "template" && config[key] === undefined) config[key] = value;
-    const settings = sample.template?.settings?.[template];
-    if (settings && config.template.settings[template] === undefined)
-      config.template.settings[template] = settings;
-  }
+  // A fill only supplies what the profile lacks (template-sample.mjs).
+  for (const file of fills)
+    config = fillFromSample(
+      config,
+      await readJson(path.resolve(file)),
+      template,
+    );
   // Only enabled plugins whose slots the template offers can come along.
   await fs.writeFile(
     path.join(directory, "site.json"),

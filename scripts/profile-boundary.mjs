@@ -18,6 +18,14 @@ export function profileOwnedFiles(policy) {
   return [...new Set([...policy.profileSpecificFiles, ...SELECTION_OUTPUTS])];
 }
 
+/** Whether `file` (repository-relative, forward slashes) belongs to the
+ * site's profile rather than to the shared framework. */
+export function isProfileOwnedPath(policy, file) {
+  if (policy.sharedExceptions.includes(file)) return false;
+  if (profileOwnedFiles(policy).includes(file)) return true;
+  return policy.personalOnlyPrefixes.some((prefix) => file.startsWith(prefix));
+}
+
 export function resolveBoundaryTarget(root, env = process.env) {
   if (env.BOUNDARY_TARGET) return env.BOUNDARY_TARGET;
   if (env.GITHUB_BASE_REF) return env.GITHUB_BASE_REF;

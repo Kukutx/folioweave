@@ -8,6 +8,20 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Sites: `site upgrade` keeps the site's own `site.json`, media and generated
+  files when a release changes the example profile, and finishes the merge;
+  only conflicts in framework code stop it. `folio upgrade` rebuilds the
+  generated files for the new release even when no migration is due.
+- Sites: `site create` refuses a release that predates the site commands,
+  since a site made from it could not upgrade itself.
+- Setup: choosing a store template whose content the profile does not have
+  yet offers the template's sample content instead of failing after the last
+  question; `folio template use <id> --sample` does the same. The wizard reads
+  answers piped one per line (`npm run folio -- setup < answers.txt`), and
+  `folio setup --defaults` asks nothing.
+- QA: the check for author names in shared code matches the site's names as
+  written, so a site named after a common word (a bakery called Forno) no
+  longer matches the word in a template's sample menu.
 - QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
   six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
