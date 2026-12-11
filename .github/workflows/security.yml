@@ -1,7 +1,8 @@
 name: security
 
-# Repository-wide security checks: code scanning (CodeQL), leaked secrets (gitleaks), known vulnerabilities in dependencies a PR adds (dependency review), security problems in the workflows themselves (zizmor).
+# Repository-wide security checks: leaked secrets (gitleaks), known vulnerabilities in dependencies a PR adds (dependency review), security problems in the workflows themselves (zizmor).
 # Runs again every week to catch newly published advisories and updated rules.
+# CodeQL code scanning uses the default setup in the repository settings (Settings → Code security); running it here as well would conflict with it.
 on:
   push:
     branches: [develop, main, personal]
@@ -18,30 +19,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  codeql:
-    name: CodeQL (${{ matrix.language }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      security-events: write
-    strategy:
-      fail-fast: false
-      matrix:
-        language: [javascript-typescript, actions]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          languages: ${{ matrix.language }}
-          build-mode: none
-          queries: security-extended
-      - uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
-        with:
-          category: /language:${{ matrix.language }}
-
   secrets:
     name: Secret scan (gitleaks)
     runs-on: ubuntu-latest
