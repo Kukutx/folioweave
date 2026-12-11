@@ -8,6 +8,12 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- The browser's own colour (`theme-color`) follows the colour scheme: a
+  template names the colours of the pages it paints dark with a
+  `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
+  Pond, Stack (dark and automatic appearance), Refract Dark, Tavola's night
+  palette and Atelier's ink palette no longer show a white address bar over
+  a dark page. Pond's theme switch no longer leaves a second tag behind.
 - QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
   six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
