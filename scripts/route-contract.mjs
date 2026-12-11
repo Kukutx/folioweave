@@ -100,7 +100,7 @@ export function hasPublicationGuard(source, route) {
 }
 
 /** The route group that holds every bundled example page. */
-export const DEMO_GROUP = "(demo)";
+const DEMO_GROUP = "(demo)";
 
 export async function validateRouteContract(root, routes, customPosts) {
   const app = path.join(root, "src/app");

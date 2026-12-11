@@ -60,6 +60,15 @@ export function requireImagePath(value) {
   return value;
 }
 
+/** The schemes a published link may use, in the profile and in articles alike;
+ * the schema's link patterns allow no others (a shop's `tel:` included). */
+export const SAFE_LINK_PROTOCOLS = Object.freeze([
+  "https:",
+  "http:",
+  "mailto:",
+  "tel:",
+]);
+
 export function validateContentLinks(links, publishedRoutes) {
   const routes = new Set(publishedRoutes);
   for (const href of links) {
@@ -71,7 +80,7 @@ export function validateContentLinks(links, publishedRoutes) {
         throw new Error(`Content link points to an unpublished route: ${href}`);
     } else {
       const url = new URL(href);
-      if (!["https:", "http:", "mailto:", "tel:"].includes(url.protocol))
+      if (!SAFE_LINK_PROTOCOLS.includes(url.protocol))
         throw new Error(`Unsafe content link protocol: ${url.protocol}`);
     }
   }
@@ -218,7 +227,7 @@ export function validatePublicationLinks(
           throw new Error(`Unknown section: ${value.href}`);
       } else {
         const url = new URL(value.href);
-        if (!["https:", "http:", "mailto:"].includes(url.protocol))
+        if (!SAFE_LINK_PROTOCOLS.includes(url.protocol))
           throw new Error(`Unsafe link protocol: ${url.protocol}`);
       }
     }

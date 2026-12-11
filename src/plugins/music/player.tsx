@@ -11,6 +11,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import type { PluginProps } from "@/core/contracts";
+import { prefersReducedMotion, reducedMotionQuery } from "@/lib/motion";
 import {
   registerFloatingSurface,
   claimFloatingPanel,
@@ -68,7 +69,7 @@ const emptySubscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 function subscribeMotion(listener: () => void) {
-  const query = matchMedia("(prefers-reduced-motion: reduce)");
+  const query = matchMedia(reducedMotionQuery);
   document.addEventListener("visibilitychange", listener);
   query.addEventListener("change", listener);
   return () => {
@@ -76,8 +77,7 @@ function subscribeMotion(listener: () => void) {
     query.removeEventListener("change", listener);
   };
 }
-const motionAllowed = () =>
-  !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionAllowed = () => !document.hidden && !prefersReducedMotion();
 const time = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 const css = (variables: Record<string, string | number>) =>
