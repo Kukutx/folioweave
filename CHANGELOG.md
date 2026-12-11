@@ -174,6 +174,10 @@ same notes as a GitHub release.
   suggest the closest command, template or plugin; Studio tabs follow the
   keyboard tab pattern, its status bar can be dismissed and its start-up
   errors name the problem.
+- Motion a visitor can stop (WCAG 2.2.2): Pond's navigation has a button
+  that holds the koi still, remembered on that device; Classic's project
+  carousels stop turning once someone uses their arrows or dots, and show
+  their arrows while keyboard focus is inside them.
 
 ## 1.5.3 — 2026-12-11
 
