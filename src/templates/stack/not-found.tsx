@@ -4,6 +4,7 @@ import { stackLabels } from "./data";
 import { Shell } from "./blog";
 import s from "./stack.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
   const labels = stackLabels(context);
@@ -15,7 +16,7 @@ const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
         <p className={s.text}>{labels.notFoundText}</p>
       </header>
       <p className={b.back}>
-        <Link href="/">← {labels.home}</Link>
+        <Link href={localizeHref("/", context.language)}>← {labels.home}</Link>
       </p>
     </Shell>
   );

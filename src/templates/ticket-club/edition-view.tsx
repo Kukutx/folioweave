@@ -41,7 +41,9 @@ function placeFirst(sc: HTMLElement | null | undefined, place: typeof placeStage
 }
 const placeFirstScript = `(${placeFirst.toString()})(document.currentScript&&document.currentScript.parentElement,${placeStage.toString()},${fit.toString()},${STAGE.width},${STAGE.height})`;
 
-export function EditionView({ header, envelope, letter, stack }: {
+export function EditionView({ home, header, envelope, letter, stack }: {
+  /** The line's address in the page's language, where × and Escape go. */
+  home: string;
   header: ReactNode;
   envelope: EnvelopeContent;
   letter: LetterContent;
@@ -53,10 +55,10 @@ export function EditionView({ header, envelope, letter, stack }: {
   const fitInBox = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) router.push("/"); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) router.push(home); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, home]);
 
   // (before the first paint too when the page is not loaded from server HTML)
   useLayoutEffect(() => {
@@ -80,7 +82,7 @@ export function EditionView({ header, envelope, letter, stack }: {
         <div ref={fitBox} className={s.fit} data-edition-fit="" suppressHydrationWarning>
           <div ref={fitInBox} className={s.fitIn} suppressHydrationWarning>
             <Envelope fold={FOLD} {...envelope}>
-              <LetterStack onClose={() => router.push("/")} prepare labels={stack} pages={[
+              <LetterStack onClose={() => router.push(home)} prepare labels={stack} pages={[
                 { content: <Letter {...letter} /> },
                 { content: <TicketPunch className={s.punch} />, bare: true },
               ]} />

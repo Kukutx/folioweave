@@ -8,6 +8,20 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
+
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
+
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
@@ -28,19 +42,14 @@ same notes as a GitHub release.
   `folio plugins` warn about deprecated use. The public surface is recorded in
   `qa/extension-api.json` and checked by lint (`npm run api:record` after an
   intended change). See `docs/EXTENSION-API.md`.
+- Deploy: `DEPLOY_PROVIDER=vercel` skips the GitHub deploy workflow like an
+  unset variable instead of failing it.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
   Pond, Stack (dark and automatic appearance), Refract Dark, Tavola's night
   palette and Atelier's ink palette no longer show a white address bar over
   a dark page. Pond's theme switch no longer leaves a second tag behind.
-- Stack: the contact form names each field above it instead of only to
-  screen readers; the placeholders stay as examples.
-- Ticket Club: the edition page shows its envelope at the first paint
-  instead of a blank page until the scripts load. The server HTML has the
-  envelope at rest, an inline script fits it to the window while the page
-  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
-  an SVG filter until its bitmap is ready.
 - Sites: `site upgrade` keeps the site's own `site.json`, media and generated
   files when a release changes the example profile, and finishes the merge;
   only conflicts in framework code stop it. `folio upgrade` rebuilds the
@@ -102,10 +111,45 @@ same notes as a GitHub release.
   the profile: the home page sends about 10 KB less JavaScript (gzip) and
   every other page about 4 KB less; the page itself carries the content it
   shows.
+- Refract, Stack, Pond and Ticket Club speak Italian and Chinese: their
+  navigation, section labels, buttons, screen-reader names, chat lines,
+  tickets and 404 pages come from English, Italian and Chinese dictionaries
+  picked by the page's language, as Classic's and the shop templates' do; a
+  `labels` option still replaces an entry in every language. Stack's
+  `showPhotos`, `hidePhotos` and `shotWith` may place the name or camera with
+  `{name}` or `{camera}`; Stack (`topics`, `signature`, `closeHint`) and Pond
+  (`topics`) gain labels for wording that was fixed in English. Ticket Club's
+  letter goes back to the line in the page's language on × and Escape.
+- Templates link within the page's language: the home page, navigation, the
+  template's own pages, the blog, tag pages and 404 links in Bottega, Tavola,
+  Atelier, Pond, Stack, Ticket Club and Refract go through `localizeHref`, so
+  `/it` leads to `/it/...` instead of the default language. A translated
+  profile carries the page's locale in `site.identity.locale`, so dates and
+  the wording templates pick by locale follow the page. The core 404 page has
+  English, Italian and Chinese wording.
+- Posts in every language: an additional language writes its posts in
+  `content/blogs/<locale>/`. A file named like a default-language post is its
+  translation (`hreflang`, language menu); a new name is a post in that
+  language alone. A language with posts gets its own blog, tag pages and
+  sitemap entries, and links in its posts stay in it; one without posts keeps
+  linking to the default language's; `folio languages` counts the posts each
+  language translates and lists the rest with `--json`. The shared blog
+  components (article, cards, tag pages, search, back-to-top, copy button)
+  take their wording from English, Italian and Chinese dictionaries; the
+  search no longer guesses Chinese from the locale on its own. Articles carry
+  their language in Open Graph and JSON-LD on a multilingual site, and
+  `x-default` is left out where the default language has no version.
+- Plugins speak Italian: the badge, tools menu, comments (Waline and the
+  Giscus panel, which had English only), music player and EmojiCut gain
+  Italian wording next to English and Chinese. Every plugin and template
+  dictionary picks its language by one rule (`messageLanguage` in
+  `src/i18n/format.ts`), so Traditional Chinese sites get English everywhere
+  instead of Simplified Chinese in some places, and `it_IT` reads like
+  `it-IT`.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,
-  so their addresses stay in `portfolio.json` alone.
+  so their addresses stay in `site.json` alone.
 - Business plugins, each off until a site enables it
   ([docs/PLUGINS.md](docs/PLUGINS.md#business-plugins)): `consent`, a cookie
   banner that follows the Italian Garante's rules (the X keeps only technical

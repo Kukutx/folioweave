@@ -1,6 +1,7 @@
 import type { TemplateContext } from "@/extension";
 import { mediaDimensions } from "@/site/media";
 import { refractCopy, type RefractCopy } from "./copy";
+import { localizeHref } from "@/i18n/site";
 
 /** Whether two lines say the same thing, ignoring case, punctuation and the
  * linking words between a role and a company ("at", "@", ","). */
@@ -86,7 +87,7 @@ export type RefractOptions = {
 export function createRefractData(context: TemplateContext) {
   const options = context.options as RefractOptions;
   const identity = context.site.identity;
-  const copy = refractCopy(identity.locale, options.labels);
+  const copy = refractCopy(context.language.locale, options.labels);
   const plain = (parts: TemplateContext["introduction"]["summary"]) =>
     parts
       .map((part) => ("text" in part ? part.text : part.brand.name))
@@ -185,7 +186,13 @@ export function createRefractData(context: TemplateContext) {
       ? [{ label: copy.cv, href: "#cv", icon: "CV" }]
       : []),
     ...(context.capabilities.writing
-      ? [{ label: copy.writing, href: "/blogs", icon: "News" }]
+      ? [
+          {
+            label: copy.writing,
+            href: localizeHref("/blogs", context.language),
+            icon: "News",
+          },
+        ]
       : []),
     { label: copy.contact, href: "#contact", icon: "Contact" },
   ];

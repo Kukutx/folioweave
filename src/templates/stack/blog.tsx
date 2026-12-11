@@ -10,18 +10,19 @@ import { stackLabels } from "./data";
 import * as I from "./icons";
 import s from "./stack.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 export function Shell({ context, children }: { context: TemplateContext; children: ReactNode }) {
   const labels = stackLabels(context);
   return (
     <div className={s.wrap}>
       <nav className={s.nav}>
-        <Link href="/">
+        <Link href={localizeHref("/", context.language)}>
           {context.site.identity.name}
         </Link>
         <span className={s.navLinks}>
-          <Link href="/">{labels.navHome}</Link>
-          {context.capabilities.writing && <Link href="/blogs">{labels.navThoughts}</Link>}
+          <Link href={localizeHref("/", context.language)}>{labels.navHome}</Link>
+          {context.capabilities.writing && <Link href={localizeHref("/blogs", context.language)}>{labels.navThoughts}</Link>}
         </span>
       </nav>
       <main id="main" className={b.main}>
@@ -69,15 +70,28 @@ export function PostRows({ posts, context }: { posts: readonly BlogPostSummary[]
   );
 }
 
-export function Tags({ labels, active, all }: { labels: readonly string[]; active?: string; all: string }) {
+export function Tags({
+  labels,
+  active,
+  all,
+  name,
+  language,
+}: {
+  labels: readonly string[];
+  active?: string;
+  all: string;
+  /** The navigation's accessible name. */
+  name: string;
+  language: TemplateContext["language"];
+}) {
   if (!labels.length) return null;
   return (
-    <nav className={b.tags} aria-label="Topics">
-      <Link href="/blogs" aria-current={!active ? "page" : undefined}>
+    <nav className={b.tags} aria-label={name}>
+      <Link href={localizeHref("/blogs", language)} aria-current={!active ? "page" : undefined}>
         {all}
       </Link>
       {labels.map((label) => (
-        <Link key={label} href={tagHref(label)} aria-current={active === label ? "page" : undefined}>
+        <Link key={label} href={localizeHref(tagHref(label), language)} aria-current={active === label ? "page" : undefined}>
           {label}
         </Link>
       ))}
