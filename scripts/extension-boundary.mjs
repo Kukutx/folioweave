@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import ts from "typescript";
+import { isEntry } from "./entry.mjs";
 
 /** Resolve aliases and relative imports alike; comments cannot satisfy the check. */
 export function extensionImportViolations(filename, source) {
@@ -68,7 +68,7 @@ export async function checkExtensionBoundaries(root) {
   for (const entry of entries) {
     if (
       !entry.isFile() ||
-      !/\.(?:tsx?|mjs|cjs)$/.test(entry.name) ||
+      !/\.(?:[jt]sx?|mjs|cjs)$/.test(entry.name) ||
       entry.name.includes(".generated.")
     )
       continue;
@@ -83,10 +83,7 @@ export async function checkExtensionBoundaries(root) {
   if (errors.length) throw new Error(errors.join("\n"));
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+if (isEntry(import.meta)) {
   await checkExtensionBoundaries(path.resolve(import.meta.dirname, ".."));
   console.log("Template/plugin dependency boundaries passed.");
 }

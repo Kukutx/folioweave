@@ -186,6 +186,93 @@ test("enabled comments have scoped network policy and a stable article slot", ()
   assert.doesNotMatch(code, /@\/plugins\/music/);
 });
 
+test("plugin policy sources are exact HTTPS origins on a real host name", async (t) => {
+  // The URL parser accepts `*`, `;` and quotes in host names; any of those
+  // would widen the policy or start a directive of its own.
+  assert.throws(
+    () =>
+      resolveExtensions({
+        ...demo,
+        plugins: {
+          music: {
+            enabled: true,
+            options: {
+              tracks: [
+                { id: "a", title: "A", src: "https://cdn.example.com;sandbox/a.mp3" },
+              ],
+            },
+          },
+        },
+      }),
+    /options|HTTPS/,
+  );
+  const remote = resolveExtensions({
+    ...demo,
+    plugins: {
+      music: {
+        enabled: true,
+        options: {
+          tracks: [{ id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" }],
+        },
+      },
+    },
+  });
+  assert.ok(remote.plugins.length === 1);
+  assert.deepEqual(
+    extensionSources({
+      ...demo,
+      plugins: {
+        music: {
+          enabled: true,
+          options: {
+            tracks: [{ id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" }],
+          },
+        },
+      },
+    })["media-src"],
+    ["https://cdn.example.com:8443"],
+  );
+
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "plugin-network-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  await fs.cp(
+    path.join(root, "src/templates/classic"),
+    path.join(sandbox, "src/templates/classic"),
+    { recursive: true },
+  );
+  const directory = path.join(sandbox, "src/plugins/remote");
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, "remote.tsx"), "export default 0;");
+  const declare = (network) =>
+    fs.writeFile(
+      path.join(directory, "manifest.json"),
+      JSON.stringify({
+        id: "remote",
+        name: "Remote",
+        version: "1.0.0",
+        apiVersion: 1,
+        entry: "remote.tsx",
+        slots: ["site.footer"],
+        network,
+        optionsSchema: { type: "object", additionalProperties: false },
+      }),
+    );
+  for (const source of [
+    "https://*",
+    "https://*.example.com",
+    "https://a.example.com;sandbox",
+    "https://a.example.com'",
+    "https://localhost",
+    "http://a.example.com",
+    "https://a.example.com/path",
+  ]) {
+    await declare({ "connect-src": [source] });
+    assert.throws(() => loadCatalog(sandbox), /exact HTTPS origins/, source);
+  }
+  await declare({ "connect-src": ["https://api.example.com"] });
+  assert.equal(loadCatalog(sandbox).plugins[0].id, "remote");
+});
+
 test("plugin pages are generated only for enabled plugins and menus never import page code", () => {
   const none = extensionOutputs(resolveExtensions(demo));
   const pagesOf = (outputs, name) =>
@@ -439,6 +526,63 @@ test("a plugin budget is whole gzip bytes of JS and CSS for a slot entry", async
   ]) {
     await plugin({ budget });
     assert.throws(() => loadCatalog(sandbox), /budget/, JSON.stringify(budget));
+  }
+});
+
+test("a capability is provided by one enabled plugin and every plugin learns whether it is there", async (t) => {
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "plugin-provides-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  await fs.cp(
+    path.join(root, "src/templates/classic"),
+    path.join(sandbox, "src/templates/classic"),
+    { recursive: true },
+  );
+  const write = async (id, extra) => {
+    const directory = path.join(sandbox, "src/plugins", id);
+    await fs.mkdir(directory, { recursive: true });
+    await fs.writeFile(path.join(directory, "widget.tsx"), "export default 0;");
+    await fs.writeFile(
+      path.join(directory, "manifest.json"),
+      JSON.stringify({
+        id,
+        name: id,
+        version: "1.0.0",
+        apiVersion: 1,
+        entry: "widget.tsx",
+        slots: ["site.floating"],
+        optionsSchema: { type: "object", additionalProperties: false },
+        ...extra,
+      }),
+    );
+  };
+  await write("first", { provides: ["consent"] });
+  await write("second", {});
+  const capabilities = (plugins) =>
+    extensionOutputs(
+      resolveExtensions({ ...demo, plugins }, loadCatalog(sandbox)),
+    ).find((item) => item.target.endsWith("plugin-capabilities.generated.ts"))
+      .contents;
+  assert.match(capabilities({}), /\{"consent":false\}/);
+  assert.match(
+    capabilities({ first: { enabled: true }, second: { enabled: true } }),
+    /\{"consent":true\}/,
+  );
+  assert.match(
+    capabilities({ first: { enabled: false }, second: { enabled: true } }),
+    /\{"consent":false\}/,
+  );
+  await write("second", { provides: ["consent"] });
+  assert.throws(
+    () =>
+      resolveExtensions(
+        { ...demo, plugins: { first: { enabled: true }, second: { enabled: true } } },
+        loadCatalog(sandbox),
+      ),
+    /already provided by first/,
+  );
+  for (const provides of [[], ["telepathy"], ["consent", "consent"], "consent"]) {
+    await write("second", { provides });
+    assert.throws(() => loadCatalog(sandbox), /provides/, JSON.stringify(provides));
   }
 });
 
