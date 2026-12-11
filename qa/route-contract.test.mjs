@@ -105,4 +105,16 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
     [...routes, { path: "/stray", demoOnly: false }],
     [],
   );
+  // A .server.ts page would exist only where a server runs.
+  const live = path.join(root, "src/app/live/page.server.ts");
+  await fs.mkdir(path.dirname(live), { recursive: true });
+  await fs.writeFile(live, "export default function Page() { return null; }");
+  await assert.rejects(
+    validateRouteContract(
+      root,
+      [...routes, { path: "/stray", demoOnly: false }],
+      [],
+    ),
+    /cannot be a \.server\.ts file/,
+  );
 });

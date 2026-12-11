@@ -8,6 +8,7 @@ import {
   changedFilesBetween,
   demoBranchIgnored,
   isDocumentationOnlyPath,
+  personalBranch,
   requiresFullValidation,
   vercelChanges,
   vercelIgnoreExitCode,
@@ -60,6 +61,24 @@ test("CI impact classification fails closed for runtime, author content and work
 
   assert.equal(requiresFullValidation([], "pull_request"), true);
   assert.equal(requiresFullValidation(["docs/README.md"], "push"), true);
+});
+
+test("a pull request into the personal branch is always validated in full", () => {
+  // Documentation is shared, so a documentation edit made only on personal
+  // must meet the boundary check, which the fast path skips.
+  assert.equal(personalBranch(), "personal");
+  assert.equal(
+    requiresFullValidation(["README.md"], "pull_request", {
+      intoPersonal: true,
+    }),
+    true,
+  );
+  assert.equal(
+    requiresFullValidation(["README.md"], "pull_request", {
+      intoPersonal: false,
+    }),
+    false,
+  );
 });
 
 test("demo projects build only the branches the public demos follow", () => {

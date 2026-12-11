@@ -7,6 +7,7 @@ import TemplateLayout from "@/portfolio/template-layout.generated";
 import FooterPlugins from "@/portfolio/plugins-site-footer.generated";
 import FloatingPlugins from "@/portfolio/plugins-site-floating.generated";
 import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
+import { pluginContext } from "@/core/plugin-context";
 import { templateContext } from "@/core/template-context";
 
 export const metadata = rootMetadata;
@@ -28,15 +29,10 @@ export default function RootLayout({
         <TemplateLayout
           context={templateContext}
           slots={{
-            footer: (
-              <FooterPlugins context={{ locale: siteConfig.identity.locale }} />
-            ),
+            footer: <FooterPlugins context={pluginContext()} />,
             floating: (
               <FloatingPlugins
-                context={{
-                  locale: siteConfig.identity.locale,
-                  pages: pluginPageLinks,
-                }}
+                context={pluginContext({ pages: pluginPageLinks })}
               />
             ),
           }}
