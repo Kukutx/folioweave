@@ -1,3 +1,4 @@
+import { formCopy, type FormCopy } from "@/components/plugin-ui/form-copy";
 import { siteLanguage } from "@/lib/site-language";
 import type { ContactFormOptions } from "./options.generated";
 
@@ -54,4 +55,15 @@ export function contactCopy(
   overrides: ContactFormOptions["copy"] = {},
 ): ContactCopy {
   return { ...copy[siteLanguage(locale)], ...overrides };
+}
+
+/** Everything the form says, picked on the server for the page's language:
+ * its own wording and the wording it shares with other plugins' forms. */
+export type ContactWords = { text: ContactCopy; shared: FormCopy };
+
+export function contactWords(
+  locale: string,
+  overrides: ContactFormOptions["copy"] = {},
+): ContactWords {
+  return { text: contactCopy(locale, overrides), shared: formCopy(locale) };
 }
