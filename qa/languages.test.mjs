@@ -26,7 +26,12 @@ import {
 } from "../scripts/languages.mjs";
 import { languageManifest } from "../scripts/content-build.mjs";
 import { createLanguageRouting } from "../src/i18n/routing.mjs";
-import { format, pickMessages } from "../src/i18n/format.ts";
+import {
+  format,
+  messageLanguage,
+  pickMessages,
+} from "../src/i18n/format.ts";
+import { siteLanguage } from "../src/lib/site-language.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (name) =>
@@ -456,6 +461,13 @@ test("wording: a dictionary serves its language's regions, not another script", 
   assert.equal(pickMessages(dictionaries, "pt-BR"), "pt-BR");
   assert.equal(pickMessages(dictionaries, "pt-PT"), "en");
   assert.equal(pickMessages(dictionaries, "not a tag"), "en");
+  // Underscored tags (it_IT) are read like hyphenated ones.
+  assert.equal(messageLanguage("it_IT", ["en", "it", "zh"]), "it");
+  // The plugins' copy follows the same rule.
+  assert.deepEqual(
+    ["it-IT", "zh-CN", "zh-TW", "de-DE", "bogus!"].map(siteLanguage),
+    ["it", "zh", "en", "en", "en"],
+  );
   assert.equal(format("{n} of {total}", { n: 2, total: 5 }), "2 of 5");
   assert.equal(format("{missing}", {}), "{missing}");
 });

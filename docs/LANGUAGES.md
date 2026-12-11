@@ -177,8 +177,15 @@ core's in `src/i18n/messages.ts`, a template's or component's next to it
 Simplified Chinese are written; a language without a dictionary shows
 English. A dictionary serves its language's regions in the same script:
 `zh` covers `zh-CN` and `zh-SG`, while `zh-TW` and `zh-HK` show English until
-a `zh-Hant` dictionary is added. The page picks its language's dictionary on
-the server, so the browser receives only that one.
+a `zh-Hant` dictionary is added. `messageLanguage` and `pickMessages`
+(`src/i18n/format.ts`) apply this rule; use them rather than testing a locale
+by hand. The page picks its language's dictionary on the server, so the
+browser receives only that one.
+
+Plugins (badge, tools menu, comments, music player, EmojiCut, booking,
+contact form, map, consent banner) choose their wording by the same rule from
+the page's locale, in the same three languages; an option that names a label
+still replaces it in every language.
 
 Classic, the shared blog components (article page, post cards, tag pages,
 search, heading links) and the shared media components (gallery, carousel,

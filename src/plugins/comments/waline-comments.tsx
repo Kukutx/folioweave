@@ -17,7 +17,7 @@ import {
 import type { PluginProps } from "@/core/contracts";
 import { prefersReducedMotion } from "@/lib/motion";
 import { optionDefaults, type CommentsOptions } from "./options.generated";
-import { commentCopy, type CommentCopy } from "./copy";
+import { commentCopy, commentLanguage, type CommentCopy } from "./copy";
 import { discussionLanguage } from "./language.mjs";
 import { createWalineService, CommentServiceError } from "./waline-service";
 import { returningFromLogin, useCommentSession } from "./use-comment-session";
@@ -385,7 +385,7 @@ function Discussion({
         {showTotal && (
           <span
             className={styles.total}
-            aria-label={`${list.total} ${copy.comments}`}
+            aria-label={`${list.total} ${list.total === 1 ? copy.commentOne : copy.comments}`}
           >
             {list.total}
           </span>
@@ -644,7 +644,7 @@ export default function WalineComments({
       data-provider="waline"
       data-appearance={options.appearance ?? optionDefaults.appearance}
       data-theme={options.theme ?? "preferred_color_scheme"}
-      lang={lang.startsWith("zh") ? "zh-CN" : "en"}
+      lang={{ en: "en", it: "it", zh: "zh-CN" }[commentLanguage(lang)]}
       aria-label={options.heading ?? copy.heading}
       style={
         accent
