@@ -1,4 +1,5 @@
 import { messageLanguage } from "../../i18n/format.ts";
+import { discussionLanguage } from "./language.mjs";
 
 const en = {
   heading: "Comments",
@@ -171,3 +172,23 @@ export function commentCopy(lang: string): typeof en {
   return copies[commentLanguage(lang)];
 }
 export type CommentCopy = typeof en;
+
+/** What the comments say and in which language, picked on the server so the
+ * browser receives one language's wording. */
+export type CommentWords = {
+  /** The discussion's language, which the provider receives (`zh-TW`). */
+  lang: string;
+  /** The `lang` of `copy`, for the section that shows it. */
+  copyLang: string;
+  copy: CommentCopy;
+};
+
+export function commentWords(locale: string, lang?: string): CommentWords {
+  const discussion = lang ?? discussionLanguage(locale);
+  const language = commentLanguage(discussion);
+  return {
+    lang: discussion,
+    copyLang: { en: "en", it: "it", zh: "zh-CN" }[language],
+    copy: copies[language],
+  };
+}
