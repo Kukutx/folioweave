@@ -78,6 +78,7 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
             }}
           />
         )}
+        {slots.top}
         {children}
         {bar.length > 0 && (
           <nav

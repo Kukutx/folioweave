@@ -41,6 +41,8 @@ same notes as a GitHub release.
   leave reviews and ratings out unless `reviews` is true, since Italian
   health information may not promote (L. 145/2018, art. 1 c. 525). Service
   groups in the store block may carry a `summary`.
+- Bottega shows the notice bar: its home header is sticky instead of fixed,
+  so the `site.top` slot sits above it.
 - Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
   longer name the site twice in their title, such as "Le camere · Casa
   Gelso | Casa Gelso".

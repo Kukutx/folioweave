@@ -264,9 +264,10 @@
 }
 
 /* ---- home header ---- */
+/* Sticky rather than fixed, so a notice bar in the site.top slot sits above
+   it at the top of the page instead of under it. */
 .header {
-  position: fixed;
-  inset-inline: 0;
+  position: sticky;
   top: 0;
   z-index: 50;
   border-bottom: 1px solid rgb(0 0 0 / 0.1);
@@ -415,12 +416,12 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 8rem 1.25rem 4rem;
+  padding: 3.5rem 1.25rem 4rem;
   text-align: center;
 }
 @media (min-width: 48rem) {
   .hero {
-    padding-top: 11rem;
+    padding-top: 6.5rem;
     padding-bottom: 6rem;
   }
 }
