@@ -12,7 +12,8 @@ same notes as a GitHub release.
   paint with the first frame instead of after hydration; openings animate
   movement only. Mobile Lighthouse LCP on the demo profile: Classic 9.5 s →
   about 3.5 s, Refract about 10 s → 2–3 s, Stack 20 s → 2.4 s, ticket-club
-  4.5 s → 3.5 s. Classic's reviewed baselines are unchanged pixel for pixel.
+  4.5 s → 3.5 s. Classic's reviewed baselines keep their images: only the
+  navigation's time-zone label is a darker grey, within the pixel budget.
 - Templates, weight: pictures are served at their drawn size and load when
   near (Stack 4.4 MB → 0.4 MB, Refract 1.8 MB → 0.4 MB, Bottega 0.67 MB →
   0.37 MB, Pond 1.0 MB → 0.38 MB). Refract's globe and 404 scenes, Pond's koi
