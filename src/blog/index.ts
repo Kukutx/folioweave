@@ -19,7 +19,7 @@ export function getMarkdownBlogPost(slug: string): MarkdownBlogPost | undefined 
  * generated index and the registry disagree, as in the QA profile sandbox,
  * without importing the Markdown build pipeline into every blog route.
  */
-export function getPublishedCustomBlogPosts(): CustomBlogPost[] {
+function getPublishedCustomBlogPosts(): CustomBlogPost[] {
   const routes = new Set(resolvePublishedRoutes());
   // Typed here because a profile without custom posts generates an empty list.
   const posts: CustomBlogPost[] = customBlogPosts;

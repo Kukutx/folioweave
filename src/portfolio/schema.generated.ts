@@ -262,7 +262,7 @@ export type PortfolioConfig = {
      */
     redirects?: {
       /**
-       * The old path, without a trailing slash; not the home page.
+       * The old path, without a trailing slash; not the home page. Characters that Next.js or Firebase read as patterns (( ) { } [ ] + ! * : ?) are not allowed, so every host moves the same address.
        */
       from: string;
       /**

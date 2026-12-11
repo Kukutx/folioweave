@@ -72,7 +72,7 @@ screenshots alongside assertions.
 
 ## Integrations and publication
 
-Weather and podcasts use bounded requests and the shared cache policy. Missing
+The weather integration uses bounded requests and the shared cache policy. Missing
 weather is an explicit unavailable state, not a fabricated temperature or icon.
 Keep upstream response limits and request cancellation when adding integrations.
 

@@ -380,6 +380,25 @@ test("a hero brand links to a project or to an https page, not both", () => {
   assert.equal(withBrand({ href: "https://example.com/", project: "example" }), false);
 });
 
+test("a moved address reads the same on every host", () => {
+  // Next reads ( ) { } + ! as path patterns and Firebase reads [ ] { } ! as
+  // globs, so such a `from` would move different addresses on each host.
+  const validate = createRequire(import.meta.url)("../src/portfolio/portfolio-validator.cjs");
+  const moving = (from) => {
+    const config = structuredClone(demo);
+    config.deployment = {
+      provider: "vercel",
+      providers: { vercel: {} },
+      redirects: [{ from, to: "/" }],
+    };
+    return validate(config);
+  };
+  for (const from of ["/old", "/services/sewing", "/chi-siamo", "/关于"])
+    assert.equal(moving(from), true, from);
+  for (const from of ["/old(.*)", "/a+b", "/x{1}", "/[a]", "/!x", "/a:b", "/a*"])
+    assert.equal(moving(from), false, from);
+});
+
 test("a hero brand links only to an enabled project", () => {
   // The demo contract always has an enabled project; an author's may not.
   const config = structuredClone(demo);

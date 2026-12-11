@@ -8,6 +8,29 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Links: the `tel:` links the shop schema allows pass the publication check;
+  content and publication checks share one list of safe link protocols.
+- Security headers: `form-action` allows `mailto:`, so Stack's mail form
+  works without JavaScript.
+- Copy buttons (Stack, Ticket Club, the Emojicut help) fall back to a text
+  selection when the clipboard API is unavailable, and confirm only when the
+  copy worked.
+- Redirects: a `from` path may not contain the characters Next.js or Firebase
+  read as patterns, so every host moves the same address.
+- Emojicut refuses an image too large to cut safely and says so; saved file
+  names drop control and bidi characters and Windows reserved names.
+- Deploy: the workflow accepts a Firebase service account key
+  (`FIREBASE_SERVICE_ACCOUNT`); Firebase has deprecated `FIREBASE_TOKEN`,
+  which still works.
+- Vercel: `claude/**` and `dependabot/**` branches create no deployment, so
+  automated pull requests cannot use up the Hobby plan's 100 deployments a
+  day and block a release.
+- Dependencies: `npm audit` reports no vulnerabilities (minimatch `^11.0.12`
+  and terser `^5.51.3` overrides, typescript-eslint refreshed);
+  `allowScripts` names the three packages whose install scripts npm 11 runs.
+- Code: one reduced-motion helper (`src/lib/motion.ts`) and one free-port
+  helper for QA; unused exports and CSS rules are removed; COMMANDS.md lists
+  every command people run.
 - Languages: each published language has its own addresses (`/it`, `/zh`);
   the default language keeps its own, and its prefix redirects to them. Pages
   declare their other-language versions with `hreflang` in the head and in the
