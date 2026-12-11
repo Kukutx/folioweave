@@ -654,7 +654,7 @@ export function TicketClub({ data }: { data: ClubData }) {
                       aria-label={`${d.take}: ${shortLink(links[i])}`} />
                     {/* without JavaScript the stub is a plain link */}
                     <noscript>
-                      <a className={s.noJsLink} href={links[i]} style={{ top: VP, height: TH - VP }}>{`${d.take}: ${shortLink(links[i])}`}</a>
+                      <a className={s.noJsLink} href={authored[i]} style={{ top: VP, height: TH - VP }}>{`${d.take}: ${shortLink(authored[i])}`}</a>
                     </noscript>
                     {editing && !phone && (
                       <input className={`${s.edit} ${M} ${s.w500} ${d.light ? s.editLight : ""}`} value={links[i]} aria-label={d.label}
