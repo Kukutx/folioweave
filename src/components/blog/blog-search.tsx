@@ -3,17 +3,18 @@
 import { useRef, useState, type ComponentType } from "react";
 import { Search } from "lucide-react";
 import type { BlogSearchDocument } from "@/blog/search";
+import type { BlogSearchMessages } from "./messages";
 import type { BlogSearchPanelProps } from "./blog-search-panel";
 import styles from "./blog-tools.module.css";
 
 export function BlogSearch({
   posts,
-  locale,
+  messages,
 }: {
   posts: BlogSearchDocument[];
-  locale: string;
+  /** From `blogSearchMessages(locale)`, picked on the server. */
+  messages: BlogSearchMessages;
 }) {
-  const zh = /^zh(?:-|$)/i.test(locale);
   const [Panel, setPanel] =
     useState<ComponentType<BlogSearchPanelProps> | null>(null);
   const [open, setOpen] = useState(false);
@@ -51,8 +52,8 @@ export function BlogSearch({
         type="button"
         className={styles.action}
         data-blog-search
-        aria-label={zh ? "搜索文章" : "Search posts"}
-        title={zh ? "搜索文章" : "Search posts"}
+        aria-label={messages.searchPosts}
+        title={messages.searchPosts}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-busy={loading}
@@ -60,19 +61,17 @@ export function BlogSearch({
         onClick={() => void show()}
       >
         <Search size={16} strokeWidth={2.2} aria-hidden="true" />
-        <span className={styles.label}>{zh ? "搜索" : "Search"}</span>
+        <span className={styles.label}>{messages.search}</span>
       </button>
       {failed && (
         <p role="status" className={styles.error}>
-          {zh
-            ? "搜索暂时无法加载，请再次点击搜索重试。"
-            : "Search could not load. Click Search to retry."}
+          {messages.searchFailed}
         </p>
       )}
       {open && Panel && (
         <Panel
           posts={posts}
-          locale={locale}
+          messages={messages}
           query={query}
           trigger={trigger}
           onQueryChange={setQuery}

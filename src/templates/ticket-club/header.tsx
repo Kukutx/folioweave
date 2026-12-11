@@ -20,7 +20,8 @@ export type HeadProps = {
   /** an accessible name for the × link */
   closeLabel?: string;
   /** the brand links home (on every page but the line itself) */
-  home?: boolean;
+  /** The home page's address; the brand links there when set. */
+  home?: string;
 };
 type PhoneHeadProps = HeadProps & { /** set inside PageHead's own header element */ nested?: boolean };
 
@@ -53,7 +54,7 @@ export function DeskHead(p: HeadProps) {
   return (
     <div className={s.deskOnly}>
       {p.home ? (
-        <Link href="/" className={s.homeLink} style={{ left: LOGO.x - 4, top: LOGO.y - 4, width: 140, height: LOGO.s + 8 }}>
+        <Link href={p.home} className={s.homeLink} style={{ left: LOGO.x - 4, top: LOGO.y - 4, width: 140, height: LOGO.s + 8 }}>
           <div className={s.homeIn} style={{ left: 4 - LOGO.x, top: 4 - LOGO.y }}>{brand}</div>
           <span className={s.srOnly}>{`${p.brandTop} ${p.brandBottom}`}</span>
         </Link>
@@ -74,7 +75,7 @@ export function PhoneHead({ nested, ...p }: PhoneHeadProps) {
   );
   return (
     <Tag className={`${s.phoneHead} ${mono.className}`}>
-      {p.home ? <Link href="/" className={s.brand}>{inner}</Link> : <span className={s.brand}>{inner}</span>}
+      {p.home ? <Link href={p.home} className={s.brand}>{inner}</Link> : <span className={s.brand}>{inner}</span>}
       <EditionLink p={p} cls="" />
     </Tag>
   );

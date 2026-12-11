@@ -135,6 +135,9 @@ try {
   const profile = JSON.parse(await fs.readFile(profilePath, "utf8"));
   // The fixture switches back to the profile's own template at the end.
   const ownTemplate = profile.template?.id ?? "classic";
+  // Traditional Chinese: the comments service gets its own zh-TW widget, while
+  // the interface, music player included, falls back to English because its
+  // Chinese wording is Simplified.
   profile.site.identity.locale = "zh-Hant-HK";
   profile.features.work = false;
   profile.projects = [];
@@ -445,11 +448,11 @@ try {
   await musicPlayer.screenshot({ path: runtimeShot });
   await page.setViewportSize({ width: 480, height: 240 });
   await musicPlayer
-    .getByRole("button", { name: "播放列表", exact: true })
+    .getByRole("button", { name: "Playlist", exact: true })
     .click();
   assert.ok(
     await musicPlayer
-      .getByRole("region", { name: "播放列表", exact: true })
+      .getByRole("region", { name: "Playlist", exact: true })
       .evaluate((el) => {
         const box = el.getBoundingClientRect();
         return box.top >= 0 && box.bottom <= innerHeight;
@@ -458,7 +461,7 @@ try {
   );
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 390, height: 844 });
-  await musicPlayer.getByRole("button", { name: "播放", exact: true }).click();
+  await musicPlayer.getByRole("button", { name: "Play", exact: true }).click();
   await page.waitForFunction(
     () => document.querySelector("audio")?.currentTime > 0.1,
   );
@@ -466,14 +469,16 @@ try {
     audio.dataset.instance = "persistent";
   });
   await musicPlayer
-    .getByRole("button", { name: "收起播放器", exact: true })
+    .getByRole("button", { name: "Collapse player", exact: true })
     .click();
   assert.equal(await musicPlayer.getAttribute("data-expanded"), "false");
   assert.equal(
     await page.locator("audio").evaluate((audio) => audio.paused),
     false,
   );
-  const progressControl = musicPlayer.locator('input[aria-label="播放进度"]');
+  const progressControl = musicPlayer.locator(
+    'input[aria-label="Playback progress"]',
+  );
   const hiddenProgress = await progressControl.inputValue();
   await page.waitForFunction(
     (elapsed) => document.querySelector("audio").currentTime > elapsed + 0.6,
@@ -485,18 +490,20 @@ try {
     "hidden progress stops rendering while audio continues",
   );
   await musicPlayer
-    .getByRole("button", { name: "展开播放器", exact: true })
+    .getByRole("button", { name: "Expand player", exact: true })
     .click();
   await page.waitForFunction(
     () =>
-      Number(document.querySelector('input[aria-label="播放进度"]').value) >=
+      Number(
+        document.querySelector('input[aria-label="Playback progress"]').value,
+      ) >=
       document.querySelector("audio").currentTime - 0.5,
   );
   await musicPlayer
-    .getByRole("button", { name: "播放列表", exact: true })
+    .getByRole("button", { name: "Playlist", exact: true })
     .click();
   const notesSwitch = musicPlayer.getByRole("switch", {
-    name: "彩色音符",
+    name: "Colored notes",
     exact: true,
   });
   assert.equal(await notesSwitch.isChecked(), true);
@@ -505,18 +512,18 @@ try {
   await page.keyboard.press("Escape");
   assert.equal(
     await musicPlayer
-      .getByRole("button", { name: "播放列表", exact: true })
+      .getByRole("button", { name: "Playlist", exact: true })
       .evaluate((el) => el === document.activeElement),
     true,
   );
   await musicPlayer
-    .getByRole("button", { name: "播放列表", exact: true })
+    .getByRole("button", { name: "Playlist", exact: true })
     .click();
   await musicPlayer
     .getByRole("button", { name: /Remote fixture track/ })
     .click();
   await musicPlayer.getByRole("status").waitFor();
-  await musicPlayer.getByRole("button", { name: "播放", exact: true }).click();
+  await musicPlayer.getByRole("button", { name: "Play", exact: true }).click();
   await page.waitForFunction(
     () =>
       document.querySelector("audio")?.src ===
