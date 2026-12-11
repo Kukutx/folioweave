@@ -87,7 +87,7 @@
 :where(.shell) :where(a:active, button:active) {
   transform: scale(0.98);
 }
-:where(.shell) :where(a:focus-visible, button:focus-visible) {
+:where(.shell) :where(a:focus-visible, button:focus-visible, summary:focus-visible) {
   outline: none;
   box-shadow:
     0 0 0 2px var(--bg),
@@ -844,6 +844,152 @@
     margin-top: auto;
     padding-top: 2rem;
   }
+}
+
+/* ---- reviews ---- */
+/* What customers say under the ratings on review sites, in the shop's large,
+   plain type: cards in one column, two from 48rem, three from 80rem. */
+.reviews {
+  display: grid;
+  gap: 2rem;
+}
+.reviewsHead {
+  display: grid;
+  gap: 1rem;
+}
+.ratings {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.75rem;
+  color: color-mix(in oklab, var(--fg) 80%, transparent);
+}
+.ratings strong {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+.ratings a,
+.quote figcaption a {
+  font-weight: 600;
+  color: var(--fg);
+  text-decoration-line: underline;
+  text-underline-offset: 4px;
+}
+.quotes {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1rem;
+}
+@media (min-width: 48rem) {
+  .quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 80rem) {
+  .quotes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.quote {
+  display: grid;
+  height: 100%;
+  align-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border: 1px solid rgb(0 0 0 / 0.1);
+  background-color: var(--neutral-50);
+}
+.quote blockquote {
+  font-family: var(--serif);
+  font-size: 1.375rem;
+  line-height: 1.4;
+  font-style: italic;
+}
+.quote blockquote p::before {
+  content: "“";
+}
+.quote blockquote p::after {
+  content: "”";
+}
+.quote [data-stars] {
+  font-size: 1rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+}
+.quote figcaption {
+  font-size: 1rem;
+  line-height: 1.5;
+  font-weight: 600;
+}
+.quote figcaption span {
+  font-weight: 400;
+  color: color-mix(in oklab, var(--fg) 75%, transparent);
+}
+
+/* ---- questions ---- */
+/* Each question is a full-width row at least 3.5rem tall, easy to tap. */
+.faqGrid {
+  display: grid;
+  gap: 2rem 4rem;
+}
+@media (min-width: 64rem) {
+  .faqGrid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+}
+.faqs {
+  border-top: 1px solid rgb(0 0 0 / 0.15);
+}
+.faq {
+  border-bottom: 1px solid rgb(0 0 0 / 0.15);
+}
+.faq summary {
+  position: relative;
+  display: flex;
+  min-height: 3.5rem;
+  align-items: center;
+  padding: 1rem 2.75rem 1rem 0;
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::before,
+.faq summary::after {
+  content: "";
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  width: 1rem;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.25s var(--ease);
+}
+.faq summary::after {
+  transform: rotate(90deg);
+}
+.faq[open] summary::after {
+  transform: rotate(0deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq summary::before,
+  .faq summary::after {
+    transition: none;
+  }
+}
+.faq p {
+  max-width: 42rem;
+  padding-bottom: 1.5rem;
+  font-size: 1.125rem;
+  line-height: 2rem;
+  color: color-mix(in oklab, var(--fg) 80%, transparent);
+  white-space: pre-line;
 }
 
 /* ---- contact ---- */
