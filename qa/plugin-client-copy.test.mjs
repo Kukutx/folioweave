@@ -23,7 +23,6 @@ const PENDING = new Set([
   "consent",
   "contact-form",
   "emojicut",
-  "map",
 ]);
 
 const sourceFiles = (dir) =>
