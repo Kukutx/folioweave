@@ -14,6 +14,9 @@ const contentRoutes = new Set([
   "/[page]",
 ]);
 
+/** The root segment that carries the page's language (src/i18n/server.ts). */
+export const LANGUAGE_SEGMENT = "[language]";
+
 export function pageRoute(filename) {
   const segments = filename.replaceAll("\\", "/").split("/").slice(0, -1);
   if (segments.some((part) => part.startsWith("_"))) return null;
@@ -29,7 +32,19 @@ export function pageRoute(filename) {
     throw new Error(
       `Route convention needs an explicit publication policy: ${filename}`,
     );
-  return "/" + segments.filter((part) => !/^\([^()]+\)$/.test(part)).join("/");
+  // Every page lives under the language segment, which is not part of its
+  // route: /it/brink and /brink are the same page in two languages.
+  if (segments[0] !== LANGUAGE_SEGMENT)
+    throw new Error(
+      `Pages live under src/app/${LANGUAGE_SEGMENT}/, so every language serves them: ${filename}`,
+    );
+  return (
+    "/" +
+    segments
+      .slice(1)
+      .filter((part) => !/^\([^()]+\)$/.test(part))
+      .join("/")
+  );
 }
 
 export function hasPublicationGuard(source, route) {
@@ -62,13 +77,15 @@ export function hasPublicationGuard(source, route) {
       ),
   );
   const first = page?.body?.statements[0];
+  // The guard is async (it reads the page's language), so it must be awaited.
   if (
     !first ||
     !ts.isExpressionStatement(first) ||
-    !ts.isCallExpression(first.expression)
+    !ts.isAwaitExpression(first.expression) ||
+    !ts.isCallExpression(first.expression.expression)
   )
     return false;
-  const call = first.expression;
+  const call = first.expression.expression;
   // A top-level, unconditional first statement: comments/dead code do not count.
   return (
     ts.isIdentifier(call.expression) &&
@@ -124,8 +141,8 @@ export async function validateRouteContract(root, routes, customPosts) {
     if (grouped !== item.demoOnly)
       throw new Error(
         item.demoOnly
-          ? `Example route ${item.path} must live under src/app/${DEMO_GROUP}/`
-          : `${item.path} is not an example route; move it out of src/app/${DEMO_GROUP}/`,
+          ? `Example route ${item.path} must live under src/app/${LANGUAGE_SEGMENT}/${DEMO_GROUP}/`
+          : `${item.path} is not an example route; move it out of src/app/${LANGUAGE_SEGMENT}/${DEMO_GROUP}/`,
       );
   }
   for (const [route, filename] of pages) {
@@ -133,7 +150,7 @@ export async function validateRouteContract(root, routes, customPosts) {
     if (!registered.has(route)) throw new Error(`Unclassified page: ${route}`);
     if (!hasPublicationGuard(await fs.readFile(filename, "utf8"), route))
       throw new Error(
-        `Page must begin with requirePublishedRoute(${JSON.stringify(route)}): ${filename}`,
+        `Page must begin with await requirePublishedRoute(${JSON.stringify(route)}): ${filename}`,
       );
   }
   for (const route of contentRoutes)
