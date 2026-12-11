@@ -14,6 +14,37 @@ same notes as a GitHub release.
   on missing text, unknown keys or changed settings; drafts are checked but
   not published. `npm run folio -- languages`, `language add` and
   `language publish` manage them ([docs/LANGUAGES.md](docs/LANGUAGES.md)).
+- Templates, first paint: Classic's hero, Refract's intro and Stack's text
+  paint with the first frame instead of after hydration; openings animate
+  movement only. Mobile Lighthouse LCP on the demo profile: Classic 9.5 s →
+  about 3.5 s, Refract about 10 s → 2–3 s, Stack 20 s → 2.4 s, ticket-club
+  4.5 s → 3.5 s. Classic's reviewed baselines are unchanged pixel for pixel.
+- Templates, weight: pictures are served at their drawn size and load when
+  near (Stack 4.4 MB → 0.4 MB, Refract 1.8 MB → 0.4 MB, Bottega 0.67 MB →
+  0.37 MB, Pond 1.0 MB → 0.38 MB). Refract's globe and 404 scenes, Pond's koi
+  pond and ticket-club's QR codes and paper fonts no longer load or run
+  before the first screen needs them.
+- Accessibility (WCAG 2.2 AA): contrast, 24 px targets, landmarks, headings,
+  accessible names that contain their visible words, focus rings that are
+  not clipped, keyboard and reduced-motion paths for ticket-club's envelope
+  and tickets, Bottega's menu focus handling and focusable code blocks in
+  every article. The core 404 page's text now meets 4.5:1.
+- Stack: one palette of `--st-*` tokens and an `appearance` option (`light`,
+  `dark` or `auto`, light by default) with a dark page drawn in CSS only;
+  a clearer contact form. Pond follows the system theme and colours the
+  browser.
+- ticket-club builds again: the sitemap read every template page module to
+  learn its address. Page addresses are now published as data in
+  `template.generated.ts`.
+- QA: `npm run qa:templates` builds every template with the demo profile and
+  checks its pages answer, render without JavaScript, have no sideways
+  scrolling at 360–1440 px, raise no console errors and pass axe's serious
+  and critical WCAG rules. CI runs it as the `templates` job, part of
+  `validate`.
+- CLI and Studio: `npm run folio -- --help` and per-mistake messages that
+  suggest the closest command, template or plugin; Studio tabs follow the
+  keyboard tab pattern, its status bar can be dismissed and its start-up
+  errors name the problem.
 
 ## 1.5.2 — 2026-12-07
 
