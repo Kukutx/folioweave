@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import type { TemplateContext, TemplatePageModule } from "@/core/contracts";
+import type { TemplateContext, TemplatePageModule } from "@/extension";
 import { BookingActions, Steps } from "./parts";
 import styles from "./atelier.module.css";
 import { atelierOf } from "./atelier";

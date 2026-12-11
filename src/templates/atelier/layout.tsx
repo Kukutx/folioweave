@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { PluginFont } from "@/components/system/plugin-font";
-import type { TemplateContext, TemplateModule } from "@/core/contracts";
+import type { TemplateContext, TemplateModule } from "@/extension";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
 import { mapsUrl } from "@/lib/places";

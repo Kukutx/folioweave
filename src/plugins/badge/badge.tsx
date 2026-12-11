@@ -12,7 +12,7 @@ import {
   type PointerEvent,
 } from "react";
 import { createPortal } from "react-dom";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import { badgeCopy } from "./copy";
 import { MiniFace } from "./mini-face";
 import { MiniHardware } from "./mini-hardware";

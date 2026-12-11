@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
-import type { PluginProps } from "@/core/contracts";
-import { grantConsent, useConsent } from "@/core/consent";
+import type { PluginProps } from "@/extension";
+import { grantConsent, useConsent } from "@/extension/consent";
 import { fill } from "@/lib/opening-hours/days";
 import { directionsUrls, fullAddress, hoursText } from "@/lib/places";
 import { mapCopy } from "./copy";

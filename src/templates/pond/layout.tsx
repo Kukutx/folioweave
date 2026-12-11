@@ -1,4 +1,4 @@
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { mono } from "./fonts";
 import { restoreThemeScript } from "./theme";
 import s from "./pond.module.css";

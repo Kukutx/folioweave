@@ -33,7 +33,7 @@ export async function scaffoldTemplate(root, id) {
   };
   for (const [view, filename] of Object.entries(points.views)) {
     const imports = [
-      'import type { TemplateModule } from "@/core/contracts";',
+      'import type { TemplateModule } from "@/extension";',
       ...(["Layout", "BlogIndex", "BlogTag"].includes(view)
         ? ['import Link from "next/link";']
         : []),
@@ -77,7 +77,7 @@ export async function scaffoldTemplate(root, id) {
         name: id,
         description: "A new FolioWeave template.",
         version: "1.0.0",
-        apiVersion: 1,
+        apiVersion: points.api.version,
         entries: Object.fromEntries(
           Object.entries(points.views).map(([view, filename]) => [
             view,

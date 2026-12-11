@@ -5,8 +5,75 @@ import points from "./extension-points.json" with { type: "json" };
 import { loadBlocks, requirableBlocks } from "./blocks.mjs";
 import { isHttpsOrigin, isHttpsUrl } from "../config/security-headers.mjs";
 
-export const API_VERSION = 1;
+/** The extension API a manifest's `apiVersion` names. `version` is current;
+ * manifests written for an older version down to `oldestSupported` still load,
+ * with a warning (docs/EXTENSION-API.md). */
+export const API_VERSION = points.api.version;
+export const OLDEST_API_VERSION = points.api.oldestSupported;
 export const SLOTS = Object.keys(points.slots);
+const DEPRECATION_KINDS = ["slot", "view", "manifest-field", "export"];
+
+/** Checks the deprecation register in extension-points.json: each entry names
+ * what is deprecated, the release that deprecated it, the API version that
+ * removes it and what to use instead. */
+export function validateDeprecations(api = points.api) {
+  if (
+    !Number.isInteger(api.version) ||
+    !Number.isInteger(api.oldestSupported) ||
+    api.oldestSupported < 1 ||
+    api.oldestSupported > api.version ||
+    !Array.isArray(api.deprecations)
+  )
+    throw new Error(
+      "extension-points.json: api needs whole version >= oldestSupported >= 1 and a deprecations list",
+    );
+  const seen = new Set();
+  for (const entry of api.deprecations) {
+    const key = `${entry?.kind}:${entry?.name}`;
+    if (
+      !DEPRECATION_KINDS.includes(entry?.kind) ||
+      typeof entry.name !== "string" ||
+      !entry.name ||
+      !/^\d+\.\d+\.\d+$/.test(entry.since ?? "") ||
+      !Number.isInteger(entry.removedIn) ||
+      entry.removedIn <= api.oldestSupported ||
+      typeof entry.replacement !== "string" ||
+      !entry.replacement.trim() ||
+      seen.has(key)
+    )
+      throw new Error(
+        `extension-points.json: deprecation ${key} needs kind (${DEPRECATION_KINDS.join(", ")}), name, since (x.y.z), removedIn (an API version after ${api.oldestSupported}) and replacement, once`,
+      );
+    seen.add(key);
+  }
+}
+
+const manifestWarnings = new WeakMap();
+/** What a loaded manifest still uses that the API has deprecated. */
+export function extensionWarnings(manifest) {
+  return manifestWarnings.get(manifest) ?? [];
+}
+
+/** Warnings for a manifest written for an older API version or using what
+ * the register deprecates. */
+export function deprecationWarnings(manifest, kind, api = points.api) {
+  const used = {
+    slot: manifest.slots ?? [],
+    view: kind === "templates" ? Object.keys(manifest.entries ?? {}) : [],
+    "manifest-field": Object.keys(manifest),
+  };
+  const warnings = [];
+  if (manifest.apiVersion < api.version)
+    warnings.push(
+      `${manifest.id} is written for extension API ${manifest.apiVersion}; ${api.version} is current. See docs/EXTENSION-API.md for the changes, then raise apiVersion.`,
+    );
+  for (const entry of api.deprecations)
+    if (used[entry.kind]?.includes(entry.name))
+      warnings.push(
+        `${manifest.id} uses ${entry.kind} ${entry.name}, deprecated since ${entry.since} and removed in extension API ${entry.removedIn}: ${entry.replacement}`,
+      );
+  return warnings;
+}
 /** The value at a dotted path in a profile, or undefined. */
 export function profileValue(profile, dotted) {
   return dotted
@@ -306,6 +373,7 @@ export function templatePages(resolved) {
 
 /** Catalogs contain trusted local source, never executable paths from a profile. */
 export function loadCatalog(root = implementationRoot) {
+  validateDeprecations();
   const blocks = loadBlocks(root);
   const read = (kind) => {
     const directory = path.join(root, "src", kind);
@@ -342,9 +410,16 @@ export function loadCatalog(root = implementationRoot) {
         }
         if (!idPattern.test(manifest.id) || manifest.id !== item.name)
           throw new Error(`Invalid ${kind} id in ${filename}`);
-        if (manifest.apiVersion !== API_VERSION)
+        if (
+          !Number.isInteger(manifest.apiVersion) ||
+          manifest.apiVersion > API_VERSION
+        )
           throw new Error(
-            `${manifest.id}: unsupported extension API ${manifest.apiVersion}`,
+            `${manifest.id}: written for extension API ${manifest.apiVersion}, which this FolioWeave does not have (it supports ${OLDEST_API_VERSION} to ${API_VERSION}). Upgrade FolioWeave or use an older release of ${manifest.id}.`,
+          );
+        if (manifest.apiVersion < OLDEST_API_VERSION)
+          throw new Error(
+            `${manifest.id}: extension API ${manifest.apiVersion} is no longer supported (the oldest is ${OLDEST_API_VERSION}). docs/EXTENSION-API.md lists what changed.`,
           );
         if (!/^\d+\.\d+\.\d+$/.test(manifest.version) || !manifest.name?.trim())
           throw new Error(
@@ -438,6 +513,7 @@ export function loadCatalog(root = implementationRoot) {
           manifest,
           optionsValidator(manifest.optionsSchema),
         );
+        manifestWarnings.set(manifest, deprecationWarnings(manifest, kind));
         networkFromOptions(manifest, {});
         for (const [directive, origins] of Object.entries(
           manifest.network ?? {},

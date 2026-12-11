@@ -1,4 +1,4 @@
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { fontVariables } from "./fonts";
 import s from "./stack.module.css";
 import "./shell.css";

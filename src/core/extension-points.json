@@ -1,4 +1,9 @@
 {
+  "api": {
+    "version": 1,
+    "oldestSupported": 1,
+    "deprecations": []
+  },
   "slots": {
     "site.floating": "site-floating",
     "site.footer": "site-footer",

@@ -16,7 +16,7 @@ import {
 import { formCopy } from "@/components/plugin-ui/form-copy";
 import { useFormDelivery } from "@/components/plugin-ui/use-form-delivery";
 import { useMinute } from "@/hooks/use-minute";
-import type { PluginLocation, PluginProps } from "@/core/contracts";
+import type { PluginLocation, PluginProps } from "@/extension";
 import { fill } from "@/lib/opening-hours/days";
 import { bookableDays } from "@/lib/opening-hours/schedule";
 import type { FormField } from "@/lib/forms/delivery";

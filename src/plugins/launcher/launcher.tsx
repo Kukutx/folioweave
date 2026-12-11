@@ -16,11 +16,11 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { House } from "lucide-react";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import {
   claimFloatingPanel,
   useFloatingSurface,
-} from "@/core/floating-surfaces";
+} from "@/extension/floating-surfaces";
 import { launcherCopy } from "./copy";
 import { layoutFan, type FanLayout } from "./fan";
 import { ItemIcon } from "./icons";

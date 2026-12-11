@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import {
+  extensionWarnings,
   loadCatalog,
   resolveExtensions,
   implementationRoot,
@@ -179,6 +180,8 @@ try {
         id: item.id,
         name: item.name,
         version: item.version,
+        apiVersion: item.apiVersion,
+        warnings: extensionWarnings(item),
         active:
           command === "templates"
             ? item.id === (profile.template?.id ?? "classic")
@@ -189,7 +192,7 @@ try {
       else
         entries.forEach((item) =>
           console.log(
-            `${item.active ? "*" : " "} ${item.id} (${item.version}) — ${item.description}`,
+            `${item.active ? "*" : " "} ${item.id} (${item.version}) — ${item.description}${item.warnings.map((warning) => `\n    ! ${warning}`).join("")}`,
           ),
         );
     } else if (command === "upgrade" && !action) {
@@ -218,6 +221,11 @@ try {
         plugins: resolved.plugins.map((plugin) => plugin.id),
         routes: prepared.routes.length,
         assets: Object.keys(prepared.media).length,
+        // Deprecations in the selected extensions; they still work for now.
+        warnings: [
+          resolved.template,
+          ...resolved.plugins.map((plugin) => plugin.manifest),
+        ].flatMap(extensionWarnings),
         notes: resolved.plugins.some((plugin) => plugin.id === "comments")
           ? [
               "Giscus repository access and app installation must be configured on GitHub; doctor validates local configuration only.",
@@ -227,7 +235,7 @@ try {
       console.log(
         json
           ? JSON.stringify(report, null, 2)
-          : `Configuration and publication are current. Template: ${report.template}; plugins: ${report.plugins.join(", ") || "none"}.\n${report.notes.join("\n")}`,
+          : `Configuration and publication are current. Template: ${report.template}; plugins: ${report.plugins.join(", ") || "none"}.\n${[...report.warnings.map((warning) => `Deprecated: ${warning}`), ...report.notes].join("\n")}`,
       );
     } else if (
       ((command === "template" && action === "use") ||

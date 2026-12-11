@@ -9,7 +9,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import {
   consentStarted,
   currentConsent,
@@ -18,8 +18,8 @@ import {
   startConsent,
   subscribeConsent,
   type ConsentChoices,
-} from "@/core/consent";
-import { useFloatingSurface } from "@/core/floating-surfaces";
+} from "@/extension/consent";
+import { useFloatingSurface } from "@/extension/floating-surfaces";
 import { clearActionHash, useActionHash } from "@/hooks/use-action-hash";
 import { bannerText, consentCopy } from "./copy";
 import CookieIcon from "./icon";

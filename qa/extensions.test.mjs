@@ -199,7 +199,11 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
             enabled: true,
             options: {
               tracks: [
-                { id: "a", title: "A", src: "https://cdn.example.com;sandbox/a.mp3" },
+                {
+                  id: "a",
+                  title: "A",
+                  src: "https://cdn.example.com;sandbox/a.mp3",
+                },
               ],
             },
           },
@@ -213,7 +217,9 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
       music: {
         enabled: true,
         options: {
-          tracks: [{ id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" }],
+          tracks: [
+            { id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" },
+          ],
         },
       },
     },
@@ -226,7 +232,13 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
         music: {
           enabled: true,
           options: {
-            tracks: [{ id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" }],
+            tracks: [
+              {
+                id: "a",
+                title: "A",
+                src: "https://CDN.Example.com:8443/a.mp3",
+              },
+            ],
           },
         },
       },
@@ -586,10 +598,7 @@ test("a capability is provided by one enabled plugin and every plugin learns whe
 test("audio follows the same authored and published resource boundary", async () => {
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "audio-"));
   try {
-    for (const item of [
-      "site.schema.json",
-      "src/blog/custom-posts.json",
-    ]) {
+    for (const item of ["site.schema.json", "src/blog/custom-posts.json"]) {
       await fs.mkdir(path.dirname(path.join(sandbox, item)), {
         recursive: true,
       });
@@ -696,7 +705,10 @@ test("template scaffold is discoverable, supports all page contracts and cannot 
     const manifest = JSON.parse(await fs.readFile(filename, "utf8"));
     manifest.apiVersion = 99;
     await fs.writeFile(filename, JSON.stringify(manifest));
-    assert.throws(() => loadCatalog(sandbox), /unsupported extension API/);
+    assert.throws(
+      () => loadCatalog(sandbox),
+      /written for extension API 99.*Upgrade FolioWeave/,
+    );
   } finally {
     await fs.rm(sandbox, { recursive: true, force: true });
   }

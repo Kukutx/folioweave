@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import styles from "./bottega.module.css";
 import { LocationStrip, SubpageShell } from "./parts";
 import { external, shopOf } from "./shop";

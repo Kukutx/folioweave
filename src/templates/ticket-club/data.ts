@@ -3,7 +3,7 @@
 // tickets' printed lines) comes from the `labels` option and the ticket defaults below, which are the
 // original's words.
 
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 
 export type IconName = "web" | "github" | "chat";
 
