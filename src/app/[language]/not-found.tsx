@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTemplateContext } from "@/core/template-context";
 import { coreMessages } from "@/i18n/messages";
-import NotFoundView from "@/portfolio/template-not-found.generated";
+import NotFoundView from "@/site/template-not-found.generated";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { language } = await getTemplateContext();

@@ -28,7 +28,7 @@ control a template's native navigation or Canvas lifecycle.
 
 ## One authoring and build workflow
 
-Edit `portfolio.json`, Markdown in `content/blogs/`, original files in
+Edit `site.json`, Markdown in `content/blogs/`, original files in
 `content/assets/portfolio/`, and optionally the resume source in
 `content/resume/`. URLs remain `/portfolio/...`; source filesystem paths
 are not browser URLs. `public/portfolio/` is ignored, generated output, never an
@@ -100,7 +100,7 @@ both the lock and recovery files and rejects subsequent writers.
 
 ## One route policy
 
-`src/portfolio/routes.json` registers hand-authored pages. Add a route there and
+`src/site/routes.json` registers hand-authored pages. Add a route there and
 call `await requirePublishedRoute("/your-path")` as the unconditional first
 statement of its default-exported page function. The TypeScript AST check
 validates the import, call and exact path; comments and conditional/dead calls
@@ -122,7 +122,7 @@ language. The default language's pages keep unprefixed addresses: `next.config.t
 rewrites `/x` to `/<default>/x` and redirects `/<default>/x` to `/x`, and a
 static export moves the default language's files to the root
 (`promoteDefaultLanguage` in `scripts/deploy.mjs`). `content:build` writes
-`src/portfolio/languages.generated.json`, the published languages and the
+`src/site/languages.generated.json`, the published languages and the
 addresses each additional language has; a page outside that list, such as a
 registered page in another language, is a 404, and a static export drops it
 (`removeUnpublished`). The language rules are in [LANGUAGES.md](LANGUAGES.md).

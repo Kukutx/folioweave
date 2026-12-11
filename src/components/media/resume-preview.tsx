@@ -8,7 +8,7 @@ import { siteConfig } from "@/config/site";
 import { useManagedTimeouts } from "@/hooks/use-managed-timeouts";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import styles from "./resume-preview.module.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;

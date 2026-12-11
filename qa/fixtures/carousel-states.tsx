@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { MediaCarousel } from "@/components/media/media-carousel";
-import type { PortfolioMediaAsset } from "@/portfolio/schema";
+import type { SiteMediaAsset } from "@/site/schema";
 
 export function CarouselStates({
   images,
 }: {
-  images: readonly PortfolioMediaAsset[];
+  images: readonly SiteMediaAsset[];
 }) {
   const [populated, setPopulated] = useState(true);
   return (

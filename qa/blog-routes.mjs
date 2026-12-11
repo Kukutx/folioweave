@@ -8,7 +8,7 @@ import {
   publishedCustomBlogPosts,
   publishedMarkdownBlogPosts,
 } from "../src/blog/content-core.mjs";
-import { resolvePublishedRoutes } from "../src/portfolio/publication-policy.mjs";
+import { resolvePublishedRoutes } from "../src/site/publication-policy.mjs";
 import { taxonomyRoutes } from "../src/blog/taxonomy.mjs";
 import { qaTemplate } from "./template.mjs";
 

@@ -16,7 +16,7 @@ import { securityHeaders } from "../src/config/security-headers.mjs";
 import { nextRedirects, profileRedirects } from "../src/config/redirects.mjs";
 
 const languages = JSON.parse(
-  fsSync.readFileSync(new URL("../src/portfolio/languages.generated.json", import.meta.url), "utf8"),
+  fsSync.readFileSync(new URL("../src/site/languages.generated.json", import.meta.url), "utf8"),
 );
 
 const profile = {

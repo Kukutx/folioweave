@@ -15,7 +15,13 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
-import { migrateProfile, pendingMigrations } from "../src/core/migrations.mjs";
+import { createSite, upgradeSite } from "./site-repo.mjs";
+import {
+  legacyProfileFiles,
+  migrateProfile,
+  pendingMigrations,
+  renameLegacyProfileFiles,
+} from "../src/core/migrations.mjs";
 import {
   addLanguage,
   languageStatus,
@@ -28,6 +34,7 @@ const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
 let options;
 let owner;
+let tag;
 const positional = [];
 const help = `FolioWeave: choose a template and plugins for this site.
 
@@ -43,6 +50,8 @@ const help = `FolioWeave: choose a template and plugins for this site.
   npm run folio -- language publish <locale>  Publish a finished translation (--dry-run)
   npm run folio -- doctor                     Check configuration and publication without building
   npm run folio -- upgrade                    Apply the profile's pending migrations (--dry-run)
+  npm run folio -- site create <directory>    Start a site repository from a release (--tag vX.Y.Z, --dry-run)
+  npm run folio -- site upgrade               Move this site to a newer release (--tag vX.Y.Z, --dry-run)
   npm run folio -- setup                      The guided setup (npm run personalize)
 
 --json prints templates, plugins, languages and doctor as JSON. --dry-run validates a change
@@ -99,6 +108,10 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--template needs a template id");
       owner = args[++index];
+    } else if (arg === "--tag") {
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--tag needs a release tag, such as v1.5.3");
+      tag = args[++index];
     } else if (["--json", "--dry-run"].includes(arg)) continue;
     else if (arg === "--help" || arg === "-h") positional.unshift("help");
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
@@ -122,6 +135,7 @@ try {
     language: ["add", "publish"],
     block: ["create"],
     upgrade: [],
+    site: ["create", "upgrade"],
   };
   if (command && !Object.hasOwn(known, command)) {
     const close = suggest(command, Object.keys(known));
@@ -132,13 +146,20 @@ try {
   if (command && known[command].length) {
     if (!known[command].includes(action))
       throw new Error(
-        `${command} needs one of: ${known[command].join(", ")}, as in npm run folio -- ${command} ${known[command][0]} <${command === "language" ? "locale" : "id"}>.`,
+        `${command} needs one of: ${known[command].join(", ")}, as in npm run folio -- ${command} ${known[command][0]} <${{ language: "locale", site: "directory", block: "key" }[command] ?? "id"}>.`,
       );
-    if (!id)
+    if (command === "site" && action === "upgrade") {
+      if (id)
+        throw new Error(
+          "site upgrade takes no argument; pick a release with --tag vX.Y.Z.",
+        );
+    } else if (!id)
       throw new Error(
-        command === "block"
-          ? "block create needs a block key, as in npm run folio -- block create menu. See docs/CONTENT-BLOCKS.md."
-          : `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
+        command === "site"
+          ? "site create needs a directory, as in npm run folio -- site create ../my-site."
+          : command === "block"
+            ? "block create needs a block key, as in npm run folio -- block create menu. See docs/CONTENT-BLOCKS.md."
+            : `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
       );
   } else if (command && action)
     throw new Error(
@@ -146,12 +167,13 @@ try {
     );
   const edits =
     (command === "upgrade" && !action) ||
+    (command === "site" && ["create", "upgrade"].includes(action)) ||
     (command === "template" && action === "use") ||
     (command === "plugin" && ["enable", "disable"].includes(action)) ||
     (command === "language" && ["add", "publish"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for upgrade, template use, plugin enable/disable and language add/publish",
+      "--dry-run is only supported for upgrade, site create/upgrade, template use, plugin enable/disable and language add/publish",
     );
   if (
     options &&
@@ -165,6 +187,8 @@ try {
     );
   if (owner !== undefined && !(command === "block" && action === "create"))
     throw new Error("--template is only supported for block create");
+  if (tag !== undefined && command !== "site")
+    throw new Error("--tag is only supported for site create and site upgrade");
   if (
     json &&
     !["templates", "plugins", "languages", "doctor"].includes(command)
@@ -172,8 +196,22 @@ try {
     throw new Error(
       "--json is only supported for templates, plugins, languages and doctor",
     );
-  if (!command) console.log(help);
-  else if (command === "setup" && !action) {
+  if (!command || command === "help") console.log(help);
+  else if (command === "site" && action === "create" && id) {
+    const plan = createSite(root, id, { tag, dryRun });
+    console.log(
+      `${dryRun ? "Would create" : "Created"} ${plan.directory} from FolioWeave ${plan.tag}: main at the tag, ${plan.branches[1]} for the site, upstream ${plan.upstream}.${dryRun ? "" : `\nNext: cd ${plan.directory}, npm ci, npm run folio -- setup, then add the site's own (private) origin and push main and ${plan.branches[1]}. See docs/SITES.md.`}`,
+    );
+  } else if (command === "site" && action === "upgrade" && !id) {
+    const result = upgradeSite(root, { tag, dryRun });
+    console.log(
+      result.from === result.tag
+        ? `Already on FolioWeave ${result.tag}.`
+        : dryRun
+          ? `Would upgrade from ${result.from ?? "an untagged main"} to ${result.tag}.`
+          : `Upgraded main to ${result.tag} and merged it into ${result.branch}.\nNext: npm ci, npm run folio -- upgrade, npm run check, then the visual comparison (docs/SITES.md).`,
+    );
+  } else if (command === "setup" && !action) {
     const child = spawnSync(
       process.execPath,
       [path.join(root, "scripts/personalize.mjs")],
@@ -227,9 +265,20 @@ try {
         : `${locale} is published. Rebuild before deployment.`,
     );
   } else {
+    if (command === "upgrade" && !action) {
+      const legacy = dryRun
+        ? legacyProfileFiles(root)
+        : renameLegacyProfileFiles(root);
+      for (const [from, to] of legacy)
+        console.log(`${dryRun ? "Would rename" : "Renamed"} ${from} to ${to}.`);
+      if (dryRun && legacy.length) {
+        console.log("Run without --dry-run to rename, then upgrade again.");
+        process.exit(0);
+      }
+    }
     const catalog = loadCatalog(root);
     const profile = JSON.parse(
-      await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
+      await fs.readFile(path.join(root, "site.json"), "utf8"),
     );
     if (["templates", "plugins"].includes(command) && !action) {
       const entries = catalog[command].map((item) => ({

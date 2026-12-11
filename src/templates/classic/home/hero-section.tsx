@@ -22,8 +22,8 @@ import { scrollToElement } from "@/lib/scroll";
 import { portraitImages } from "@/content/media";
 import { useMobileViewport } from "@/hooks/use-media-query";
 import { contactOf, mailto, siteConfig } from "@/config/site";
-import { mediaDimensions } from "@/portfolio/media";
-import type { PortfolioRichTextSegment } from "@/portfolio/schema";
+import { mediaDimensions } from "@/site/media";
+import type { SiteRichTextSegment } from "@/site/schema";
 
 const greetings = homeContent.greetings;
 const portraitSizes = "(max-width: 767px) 260px, 340px";
@@ -183,7 +183,7 @@ function goToProject(event: React.MouseEvent<HTMLAnchorElement>, anchor: string)
 function RichText({
   segments,
 }: {
-  segments: readonly PortfolioRichTextSegment[];
+  segments: readonly SiteRichTextSegment[];
 }) {
   return segments.map((segment, index) => {
     if ("text" in segment) return <Fragment key={index}>{segment.text}</Fragment>;

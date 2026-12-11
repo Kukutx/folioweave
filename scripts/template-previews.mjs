@@ -20,7 +20,7 @@ import { startPreview } from "./template-preview.mjs";
 
 const wanted = process.argv.slice(2);
 const demoProfile = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 const templates = loadCatalog(root).templates.filter(
   (template) => !wanted.length || wanted.includes(template.id),

@@ -4,17 +4,17 @@ import { homeContent } from "@/content/home";
 import { siteConfig } from "@/config/site";
 import type { SocialIconName } from "@/config/schema";
 import {
-  PortfolioEnvelopeIcon,
-  PortfolioInstagramIcon,
-  PortfolioLinkedInIcon,
-  PortfolioTwitterIcon,
-} from "@/components/portfolio-icons";
+  SiteEnvelopeIcon,
+  SiteInstagramIcon,
+  SiteLinkedInIcon,
+  SiteTwitterIcon,
+} from "@/components/site-icons";
 
 const iconMap = {
-  twitter: PortfolioTwitterIcon,
-  linkedin: PortfolioLinkedInIcon,
-  instagram: PortfolioInstagramIcon,
-  email: PortfolioEnvelopeIcon,
+  twitter: SiteTwitterIcon,
+  linkedin: SiteLinkedInIcon,
+  instagram: SiteInstagramIcon,
+  email: SiteEnvelopeIcon,
   github: Code2,
   website: Globe,
 } satisfies Record<

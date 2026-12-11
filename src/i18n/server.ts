@@ -1,9 +1,9 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { language as languageSegment } from "next/root-params";
-import defaultProfile from "@/portfolio/config.generated";
-import translations from "@/portfolio/translations.generated";
-import type { PortfolioConfig } from "@/portfolio/schema";
+import defaultProfile from "@/site/config.generated";
+import translations from "@/site/translations.generated";
+import type { SiteProfile } from "@/site/schema";
 import {
   isDefaultLanguage,
   languageByPath,
@@ -38,10 +38,10 @@ function localizeLinks<T>(value: T, language: SiteLanguage): T {
   return value;
 }
 
-const profiles = new Map<string, PortfolioConfig>();
+const profiles = new Map<string, SiteProfile>();
 
 /** The published profile in a language: its translation merged in, its links localized. */
-export function profileFor(language: SiteLanguage): PortfolioConfig {
+export function profileFor(language: SiteLanguage): SiteProfile {
   if (isDefaultLanguage(language)) return defaultProfile;
   let profile = profiles.get(language.locale);
   if (!profile) {

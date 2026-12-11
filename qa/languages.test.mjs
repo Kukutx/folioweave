@@ -23,8 +23,8 @@ import { prepareLanguages } from "../scripts/languages.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const read = (name) =>
   JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
-const schema = read("portfolio.schema.json");
-const demo = read("governance/demo-portfolio.json");
+const schema = read("site.schema.json");
+const demo = read("governance/demo-site.json");
 const catalog = loadCatalog(root);
 const lookup = createSchemaLookup({ schema, catalog });
 const validate = new Ajv2020({

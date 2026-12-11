@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { BlogPostSummary, MarkdownBlogPost } from "@/blog/types";
-import type { ContentBlocks, PortfolioConfig } from "@/portfolio/schema";
+import type { ContentBlocks, SiteProfile } from "@/site/schema";
 import type { SiteLanguage } from "@/i18n/site";
 import type points from "./extension-points.json";
 import type { Day } from "@/lib/opening-hours/days";
@@ -88,14 +88,14 @@ export type StoreView = ContentBlocks["store"];
 
 /** Content is independent of a template's DOM, navigation geometry and effects. */
 export type TemplateContext = {
-  site: PortfolioConfig["site"];
-  introduction: PortfolioConfig["hero"];
-  biography: PortfolioConfig["about"];
-  projects: PortfolioConfig["projects"];
+  site: SiteProfile["site"];
+  introduction: SiteProfile["hero"];
+  biography: SiteProfile["about"];
+  projects: SiteProfile["projects"];
   /** Shorthand for blocks.photography. */
   photography: ContentBlocks["photography"];
-  writing: PortfolioConfig["blog"];
-  features: PortfolioConfig["features"];
+  writing: SiteProfile["blog"];
+  features: SiteProfile["features"];
   /** Every content block: the author's value, or the block's empty value
    * when the profile has none. A template requires the blocks it cannot do
    * without in its manifest. */

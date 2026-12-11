@@ -4,7 +4,7 @@
 
 import type { TemplateContext } from "@/core/contracts";
 import type { BlogPostSummary } from "@/blog/types";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import { pic, type Pic } from "./images";
 
 /** The floating site preview: its picture and the picture's width / height. */

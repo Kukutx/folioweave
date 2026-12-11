@@ -12,13 +12,13 @@ import { ScreenRow } from "@/components/media/screen-row";
 import { workProjects } from "@/content/work";
 import { useViewReveal } from "@/hooks/use-view-reveal";
 import type {
-  PortfolioProject,
-  PortfolioProjectAction,
-  PortfolioProjectBadge,
-  PortfolioProjectImage,
-} from "@/portfolio/schema";
+  SiteProject,
+  SiteProjectAction,
+  SiteProjectBadge,
+  SiteProjectImage,
+} from "@/site/schema";
 import { sectionChildVariants, sectionRevealVariants } from "./motion-presets";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 
 // The story box settles in just after it comes into view, on Motion's
 // default transition (a quick fade, a lively spring on y), as on the original
@@ -42,7 +42,7 @@ const canHover = () =>
 
 /** Fetch a card's preview images once the pointer reaches the card, so the
  * preview opens with its image instead of an empty frame. */
-function warmPreviews(project: PortfolioProject) {
+function warmPreviews(project: SiteProject) {
   if (!canHover()) return;
   for (const src of [project.story?.image, project.badge?.previewImage]) {
     if (!src) continue;
@@ -56,7 +56,7 @@ function WorkImage({
   image,
   projectName,
 }: {
-  image: PortfolioProjectImage;
+  image: SiteProjectImage;
   projectName: string;
 }) {
   const dimensions = mediaDimensions(image.src);
@@ -113,7 +113,7 @@ function BookOpenGlyph({ size = 16 }: { size?: number }) {
 
 // Spacing between actions belongs to the `.work-actions` row, not to a link,
 // so any number of actions wraps cleanly at every width.
-function ActionLink({ action }: { action: PortfolioProjectAction }) {
+function ActionLink({ action }: { action: SiteProjectAction }) {
   const className =
     action.tone === "accent"
       ? "work-action work-action--accent"
@@ -147,7 +147,7 @@ function ActionLink({ action }: { action: PortfolioProjectAction }) {
   );
 }
 
-function BadgeContent({ badge }: { badge: PortfolioProjectBadge }) {
+function BadgeContent({ badge }: { badge: SiteProjectBadge }) {
   return (
     <>
       <Award size={12} />
@@ -161,10 +161,10 @@ function ProjectBadge({
   onPreview,
   onPreviewEnd,
 }: {
-  badge: PortfolioProjectBadge;
+  badge: SiteProjectBadge;
   onPreview: (
     event: React.MouseEvent<HTMLElement>,
-    badge: PortfolioProjectBadge,
+    badge: SiteProjectBadge,
   ) => void;
   onPreviewEnd: () => void;
 }) {
@@ -210,7 +210,7 @@ function StoryBlock({
   project,
   setPreview,
 }: {
-  project: PortfolioProject;
+  project: SiteProject;
   setPreview: React.Dispatch<React.SetStateAction<Preview | null>>;
 }) {
   const story = project.story;
@@ -354,7 +354,7 @@ function StoryBlock({
   );
 }
 
-function ProjectMedia({ project }: { project: PortfolioProject }) {
+function ProjectMedia({ project }: { project: SiteProject }) {
   if (project.media.kind === "screens") {
     return (
       <ScreenRow
@@ -376,7 +376,7 @@ const ProjectCard = memo(function ProjectCard({
   project,
   setPreview,
 }: {
-  project: PortfolioProject;
+  project: SiteProject;
   setPreview: React.Dispatch<React.SetStateAction<Preview | null>>;
 }) {
   const previewFrame = useRef<number | null>(null);
@@ -414,7 +414,7 @@ const ProjectCard = memo(function ProjectCard({
   );
   const onPreview = (
     event: React.MouseEvent<HTMLElement>,
-    badge: PortfolioProjectBadge,
+    badge: SiteProjectBadge,
   ) => {
     if (!badge.previewImage || !canHover()) return;
     const rect = event.currentTarget.getBoundingClientRect();

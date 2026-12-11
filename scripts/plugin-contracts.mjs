@@ -32,7 +32,7 @@ export async function prepareProfileSchema(root, catalog = loadCatalog(root)) {
     await fs.readFile(path.join(root, "src/core/profile.schema.json"), "utf8"),
   );
   return {
-    target: "portfolio.schema.json",
+    target: "site.schema.json",
     contents: await format(
       JSON.stringify(composeProfileSchema(core, catalog.blocks)),
       { parser: "json" },

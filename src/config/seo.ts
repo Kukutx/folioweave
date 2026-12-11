@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { siteConfig } from "./site";
-import { blogContent } from "@/portfolio";
-import { templateCategory } from "@/portfolio/template.generated";
-import type { PortfolioConfig } from "@/portfolio/schema";
+import { blogContent } from "@/site";
+import { templateCategory } from "@/site/template.generated";
+import type { SiteProfile } from "@/site/schema";
 import {
   defaultLanguage,
   isDefaultLanguage,
@@ -35,7 +35,7 @@ export function alternateLanguages(path: string) {
   ]);
 }
 
-function siteTitle(profile: PortfolioConfig, language: SiteLanguage) {
+function siteTitle(profile: SiteProfile, language: SiteLanguage) {
   const { identity, location } = profile.site;
   const roleIn = format(coreMessages(language.locale).roleIn, {
     role: identity.role,
@@ -53,7 +53,7 @@ function siteTitle(profile: PortfolioConfig, language: SiteLanguage) {
 
 /** The site-wide metadata of one language, from its translated profile. */
 export function createRootMetadata(
-  profile: PortfolioConfig,
+  profile: SiteProfile,
   language: SiteLanguage = defaultLanguage,
 ): Metadata {
   const { identity, location, assets } = profile.site;
@@ -127,7 +127,7 @@ export function createRootMetadata(
 
 /** The author as schema.org data, in the language of the page. */
 export function createPersonJsonLd(
-  profile: PortfolioConfig,
+  profile: SiteProfile,
   language: SiteLanguage = defaultLanguage,
 ) {
   const { identity, socialLinks } = profile.site;

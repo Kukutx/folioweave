@@ -9,13 +9,10 @@ import {
   type MarkdownBlogPost,
 } from "@/blog";
 import { siteConfig, siteCopyright } from "@/config/site";
-import {
-  PortfolioCalendarIcon,
-  PortfolioClockIcon,
-} from "@/components/portfolio-icons";
+import { SiteCalendarIcon, SiteClockIcon } from "@/components/site-icons";
 import { BlogTags } from "./blog-tags";
 import { CopyCodeButton } from "./copy-code-button";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import type { ReactNode } from "react";
 import "@/styles/blogs.css";
 
@@ -88,13 +85,13 @@ export function MarkdownBlogPostPage({
           <header className="blog-post-header">
             <div className="blog-post-meta">
               <span className="blog-date">
-                <PortfolioCalendarIcon size={14} />
+                <SiteCalendarIcon size={14} />
                 <time dateTime={post.date}>
                   {formatBlogDate(post.date, siteConfig.identity.locale)}
                 </time>
               </span>
               <span className="blog-read-time">
-                <PortfolioClockIcon size={14} /> {post.readingMinutes} min read
+                <SiteClockIcon size={14} /> {post.readingMinutes} min read
               </span>
             </div>
             <h1 className="blog-post-title">

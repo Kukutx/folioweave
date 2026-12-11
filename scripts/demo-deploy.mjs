@@ -10,7 +10,7 @@ import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
 
 // The public demos are built from the repository's demo profiles, never from an
 // author profile. Each is an isolated snapshot uploaded to its own Vercel
-// project, so redeploying one cannot touch portfolio.json or a personal site.
+// project, so redeploying one cannot touch site.json or a personal site.
 const root = path.resolve(import.meta.dirname, "..");
 const demos = demoProjects;
 const args = process.argv.slice(2);
@@ -78,7 +78,7 @@ async function prepareClassicSnapshot() {
       await fs.readFile(path.join(root, policy.demoProfile), "utf8"),
     );
     profile.site.origin = origin;
-    profile.$schema = "./portfolio.schema.json";
+    profile.$schema = "./site.schema.json";
     await fs.writeFile(
       path.join(directory, policy.profileConfig),
       JSON.stringify(profile, null, 2) + "\n",

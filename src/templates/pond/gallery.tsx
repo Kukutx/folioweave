@@ -1,7 +1,7 @@
 import { getImageProps } from "next/image";
 import { notFound } from "next/navigation";
 import type { TemplateContext } from "@/core/contracts";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import { photographs, pondLabels } from "./data";
 import { Shell } from "./shell";
 import s from "./pond.module.css";

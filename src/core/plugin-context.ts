@@ -1,6 +1,6 @@
 import "server-only";
-import { siteConfig } from "@/portfolio";
-import { pluginCapabilities } from "@/portfolio/plugin-capabilities.generated";
+import { siteConfig } from "@/site";
+import { pluginCapabilities } from "@/site/plugin-capabilities.generated";
 import { profileFor } from "@/i18n/server";
 import type { SiteLanguage } from "@/i18n/site";
 import type { PluginContext, PluginLocation, PluginSite } from "./contracts";

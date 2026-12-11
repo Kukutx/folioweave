@@ -216,10 +216,7 @@ async function routesOf(base, directory, skipped) {
   const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
   const demoOnly = new Set(
     JSON.parse(
-      await fs.readFile(
-        path.join(directory, "src/portfolio/routes.json"),
-        "utf8",
-      ),
+      await fs.readFile(path.join(directory, "src/site/routes.json"), "utf8"),
     )
       .filter((route) => route.demoOnly)
       .map((route) => route.path),
@@ -390,7 +387,7 @@ async function check(template, base, directory, browser) {
   const failures = findings();
   const warnings = findings();
   const profile = JSON.parse(
-    await fs.readFile(path.join(directory, "portfolio.json"), "utf8"),
+    await fs.readFile(path.join(directory, "site.json"), "utf8"),
   );
   const routes = await routesOf(base, directory, skipped);
 

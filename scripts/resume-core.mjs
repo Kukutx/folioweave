@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import Ajv2020 from "ajv/dist/2020.js";
-import { localAssetPath } from "../src/portfolio/content-policy.mjs";
+import { localAssetPath } from "../src/site/content-policy.mjs";
 
 /**
  * Browser-free half of the resume pipeline. The PDF and printer preview are

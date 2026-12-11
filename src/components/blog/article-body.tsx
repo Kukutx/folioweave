@@ -1,7 +1,7 @@
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { MarkdownBlogPost } from "@/blog/types";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import { rehypeHeadingIds } from "./heading-ids";
 
 /** An element's props without the syntax-tree `node` react-markdown adds;
