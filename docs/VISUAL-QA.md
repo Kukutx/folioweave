@@ -71,7 +71,9 @@ Run `npm run qa:visual-compare` after building. It compares against **tracked**
 baselines in `qa/baselines/<demo|personal>/<platform>/`, enforcing both a 1px
 geometry limit and a 0.2% changed-pixel limit (pixelmatch color threshold 0.15).
 Missing regions, missing baselines, damaged image hashes, and a changed browser
-version fail closed. Weather and wall-clock time are fixed; artwork is not masked.
+version fail closed. A pixel failure names each region over the limit with the
+rectangle that holds its changed pixels; a pass names the region closest to the
+limit. Weather and wall-clock time are fixed; artwork is not masked.
 The canonical screenshot CI uses Windows 2025 and Playwright's pinned Chromium;
 the Linux jobs test behavior separately. Baselines are not portable between OSes.
 
