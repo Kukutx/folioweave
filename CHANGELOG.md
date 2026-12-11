@@ -73,8 +73,11 @@ same notes as a GitHub release.
   (0.4 to 2 KB gzip less per plugin; the consent banner's preference helpers
   move to `wording.ts`). The booking form keeps loading its wording when it
   first opens. `qa/plugin-client-copy.test.mjs` bundles each plugin's first
-  paint and fails when another language's wording is inside; EmojiCut's page
-  is the one plugin still listed there.
+  paint and fails when another language's wording is inside.
+- EmojiCut's page sends the browser one language too: its wording is plain
+  data with `{placeholders}` and a `{ one, other }` plural instead of
+  functions, picked by a server entry (`page.tsx`) and filled in the browser
+  by `words.ts`. The page's JS is 5.5 KB gzip smaller (20.9 to 15.3 KB).
 - Setup: `npm run folio -- site create <dir>` installs the new site and runs
   its guided setup, then commits it on `personal` (`--defaults` answers
   everything, `--no-setup` keeps the old behaviour). The setup also asks for
@@ -85,7 +88,6 @@ same notes as a GitHub release.
 - `npm run folio -- launch [host]`: builds the site as its host serves it,
   previews that build on this computer and publishes it once confirmed
   (`--preview`, `--yes`). `npm run deploy` is unchanged.
-
 - CI: a `security` workflow runs a gitleaks secret scan, dependency review and
   a zizmor audit of the workflows on pull requests, on pushes to `develop`,
   `main` and `personal`, and weekly (CodeQL stays on the repository's default
