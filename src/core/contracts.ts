@@ -65,6 +65,8 @@ export type PluginContext = {
   article?: { id: string; title: string; href: string };
   /** Pages of enabled plugins; site-wide slots receive them for navigation. */
   pages?: PluginPageLink[];
+  /** The slot the plugin is mounted in; absent on a plugin's own page. */
+  slot?: PluginSlotName;
   /** Public site facts; present wherever the core renders plugins. */
   site?: PluginSite;
   capabilities?: PluginCapabilities;
@@ -97,6 +99,10 @@ export type TemplateContext = {
   store: StoreView;
   /** A closing quote; empty strings when the author has none. */
   closingQuote: PortfolioConfig["footerBook"];
+  /** Pages and actions of the enabled plugins, as menus list them. An action
+   * link (`kind: "action"`, `href: "#<hash>"`) opens what the plugin offers,
+   * such as a booking form, from anywhere on the site. */
+  pluginLinks: readonly PluginPageLink[];
   options: Readonly<Record<string, unknown>>;
   capabilities: { writing: boolean };
   /** The language of the page; its text above is already in that language. */
