@@ -111,7 +111,13 @@ repository's settings, under Secrets and variables → Actions:
   Firebase, `FIREBASE_TOKEN` from `firebase login:ci`.
 
 Without the variable the workflow does nothing, so forks and clones never try
-to publish. Secrets stay encrypted in a public repository too.
+to publish; a value other than `cloudflare` or `firebase` stops it with an
+error. Secrets stay encrypted in a public repository too. The job runs in the
+`production` environment, which GitHub creates on its first run: under
+Settings → Environments → production, keep the token there instead of among
+the repository's secrets and allow only the `personal` branch, so no other
+branch's workflow can read it. The deploy downloads the hosts' CLIs at a
+pinned major version (`HOST_CLIS` in `scripts/npm-command.mjs`).
 
 ### Moved addresses
 

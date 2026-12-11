@@ -19,6 +19,8 @@ import { firebaseRedirects, profileRedirects } from "../src/config/redirects.mjs
 import { isPlaceholderPath } from "../src/lib/static-params.mjs";
 import { securityHeaders } from "../src/config/security-headers.mjs";
 import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
+import { isEntry } from "./entry.mjs";
+import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROVIDERS = ["vercel", "cloudflare", "firebase"];
@@ -33,15 +35,18 @@ function fail(message) {
   process.exit(1);
 }
 
-function run(command, args, env = {}) {
-  console.log(`\n> ${[command, ...args].join(" ")}`);
-  const result = spawnSync(command, args, {
+/** Runs `npm` or `npx` without a shell (scripts/npm-command.mjs). */
+function run(tool, args, env = {}) {
+  console.log(`\n> ${[tool, ...args].join(" ")}`);
+  const [command, commandArgs] = npmCommand(tool, args);
+  const result = spawnSync(command, commandArgs, {
     cwd: root,
     stdio: "inherit",
-    shell: process.platform === "win32",
     env: { ...process.env, ...env },
   });
-  if (result.status !== 0) fail(`${command} ${args[0] ?? ""} exited with ${result.status}`);
+  if (result.error) fail(`${tool} could not start: ${result.error.message}`);
+  if (result.status !== 0)
+    fail(`${tool} ${args[0] ?? ""} exited with ${result.status ?? result.signal}`);
 }
 
 export function readDeployment(profile) {
@@ -210,6 +215,10 @@ export function removeUnpublished(out) {
 
 const steps = {
   cloudflare({ settings, origin }, apply) {
+    if (process.platform === "win32")
+      console.warn(
+        "deploy: the Cloudflare adapter does not support Windows; if the build fails, deploy from CI (docs/DEPLOYMENT.md) or WSL.",
+      );
     // At the root: Wrangler resolves the config's paths from its folder.
     const config = path.join(root, "wrangler.generated.json");
     fs.writeFileSync(config, `${JSON.stringify(wranglerConfig(settings), null, 2)}\n`);
@@ -227,8 +236,13 @@ const steps = {
       console.log("\nBuilt for Vercel. Pushes deploy through its Git integration; --apply deploys from here.");
       return;
     }
+    // The upload is built on Vercel, which sees only what is passed here.
     const project = settings.project ? ["--project", settings.project] : [];
-    run("npx", ["--yes", "vercel", "deploy", "--prod", ...project], env);
+    const buildEnv = Object.entries(env).flatMap(([key, value]) => [
+      "--build-env",
+      `${key}=${value}`,
+    ]);
+    run("npx", ["--yes", HOST_CLIS.vercel, "deploy", "--prod", ...project, ...buildEnv], env);
   },
   firebase({ settings, origin, redirects, weather }, apply) {
     // Firebase's free plan serves static files: the site is exported as such.
@@ -245,12 +259,12 @@ const steps = {
       `${JSON.stringify(firebaseConfig(site, redirects, { weather }), null, 2)}\n`,
     );
     if (apply)
-      run("npx", ["--yes", "firebase-tools", "deploy", "--only", "hosting", "--project", settings.projectId, "--config", "firebase.generated.json"], env);
+      run("npx", ["--yes", HOST_CLIS.firebase, "deploy", "--only", "hosting", "--project", settings.projectId, "--config", "firebase.generated.json"], env);
     else console.log(`\nExported for Firebase (${site}). Add --apply to publish.`);
   },
 };
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isEntry(import.meta)) {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
   const requested = args.find((arg) => !arg.startsWith("--"));

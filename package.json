@@ -86,7 +86,7 @@
     "templates:previews": "node scripts/template-previews.mjs",
     "qa:extension-browser": "node qa/extension-browser.mjs",
     "qa:music-concept": "node qa/music-player-concept.mjs",
-    "qa:music": "node --test qa/music-controller.test.mjs qa/music-options.test.mjs qa/plugin-contracts.test.mjs qa/floating-layout.test.mjs qa/floating-lifecycle.test.mjs",
+    "qa:music": "node --test qa/music-controller.test.mjs qa/music-options.test.mjs qa/plugin-contracts.test.mjs qa/floating-layout.test.mjs qa/floating-lifecycle.test.mjs qa/launcher-fan.test.mjs",
     "qa:route-loading": "node qa/route-loading.mjs",
     "plugins:generate": "node scripts/plugin-contracts.mjs --write",
     "plugins:check": "node scripts/plugin-contracts.mjs",

@@ -34,7 +34,19 @@ jobs:
           github.ref == 'refs/heads/personal'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Its secrets can live in this environment rather than the repository, and
+    # its deployment branch rule can admit `personal` only (docs/DEPLOYMENT.md).
+    environment: production
     steps:
+      # Vercel publishes `personal` through its own Git integration; without a
+      # token its CLI would wait at a sign-in prompt until the timeout.
+      - name: Require a host this workflow publishes to
+        if: vars.DEPLOY_PROVIDER != 'cloudflare' && vars.DEPLOY_PROVIDER != 'firebase'
+        env:
+          DEPLOY_PROVIDER: ${{ vars.DEPLOY_PROVIDER }}
+        run: |
+          echo "::error::DEPLOY_PROVIDER is '$DEPLOY_PROVIDER'. This workflow publishes to cloudflare or firebase; Vercel deploys from its Git integration, so unset the variable for it."
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}

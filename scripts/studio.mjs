@@ -25,6 +25,10 @@ import { startPreview } from "./template-preview.mjs";
 const token = randomBytes(24).toString("hex");
 const portArgument = process.argv.indexOf("--port");
 const port = portArgument > 0 ? Number(process.argv[portArgument + 1]) : 4100;
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error("Usage: npm run studio [-- --port <1-65535>]");
+  process.exit(2);
+}
 const assets = path.join(root, "scripts/studio");
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -38,6 +42,19 @@ const types = {
 /** One preview at a time: each is a full development server. */
 let preview = null;
 let previewError = null;
+/** Preview starts and stops run one after another, so two quick requests
+ * (two tabs) never leave a server running that nothing will stop. */
+let previewWork = Promise.resolve();
+function exclusive(task) {
+  const done = previewWork.then(task);
+  previewWork = done.catch(() => {});
+  return done;
+}
+async function stopPreview() {
+  await preview?.stop();
+  preview = null;
+  previewError = null;
+}
 
 async function readProfile() {
   return JSON.parse(
@@ -143,9 +160,7 @@ async function openPreview(id) {
   const catalog = loadCatalog(root);
   const template = catalog.templates.find((item) => item.id === id);
   if (!template) throw new Error(`Unknown template: ${id}`);
-  await preview?.stop();
-  preview = null;
-  previewError = null;
+  await stopPreview();
   // The author's content wins; the template's sample only fills what it needs.
   const fills = (await readSample(id))
     ? [path.join(root, "src/templates", id, "sample.json")]
@@ -243,9 +258,7 @@ const server = http.createServer(async (request, response) => {
       return send(response, 403, { error: "Forbidden" });
     const body = await readBody(request);
     if (url.pathname === "/api/preview/stop") {
-      await preview?.stop();
-      preview = null;
-      previewError = null;
+      await exclusive(stopPreview);
       return send(response, 200, await state());
     }
     const action = url.pathname.match(
@@ -255,7 +268,8 @@ const server = http.createServer(async (request, response) => {
     const [, kind, id, verb] = action;
     if (kind === "template" && verb === "use")
       await useTemplate(id, { withSample: body.withSample === true });
-    else if (kind === "template" && verb === "preview") await openPreview(id);
+    else if (kind === "template" && verb === "preview")
+      await exclusive(() => openPreview(id));
     else if (kind === "plugin" && (verb === "enable" || verb === "disable"))
       await setPlugin(id, verb === "enable");
     else return send(response, 404, { error: "Not found" });
@@ -265,6 +279,14 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
+server.on("error", (error) => {
+  console.error(
+    error.code === "EADDRINUSE"
+      ? `Port ${port} is in use (is Studio already running?). Choose another with npm run studio -- --port <n>.`
+      : `Studio could not start: ${error.message}`,
+  );
+  process.exit(1);
+});
 server.listen(port, "127.0.0.1", () => {
   console.log(
     `FolioWeave Studio: ${origin}\nChanges to the template or plugins take effect after restarting npm run dev.\nStop with Ctrl+C.`,
@@ -273,7 +295,7 @@ server.listen(port, "127.0.0.1", () => {
 
 const shutdown = async () => {
   server.close();
-  await preview?.stop().catch(() => {});
+  await exclusive(stopPreview).catch(() => {});
   process.exit(0);
 };
 process.on("SIGINT", shutdown);
