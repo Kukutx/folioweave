@@ -15,6 +15,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { copyText as copyToClipboard } from "@/lib/clipboard";
 import { bezier, clamp01, lerp } from "./motion";
 import {
   STAGE, TW, TH, VP, BARCODE, PIVOT, CARD_C, CARD_TXT, AGAIN_BOX,
@@ -119,31 +120,6 @@ const keyOf = (links: string[]) => {
   for (const c of links.join("\n")) h = (Math.imul(h, 31) + c.codePointAt(0)!) | 0;
   return `ticket-club:links:${(h >>> 0).toString(36)}`;
 };
-
-/** Copies text; resolves false when the browser refuses (no permission, no clipboard, insecure page). */
-async function copy(text: string) {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
-  } catch { /* refused: try the older way below */ }
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
-    const back = document.activeElement as HTMLElement | null;
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    ta.remove();
-    back?.focus?.({ preventScroll: true });
-    return ok;
-  } catch {
-    return false;
-  }
-}
 
 export function TicketClub({ data }: { data: ClubData }) {
   const C = data;
@@ -355,7 +331,7 @@ export function TicketClub({ data }: { data: ClubData }) {
           t.auto = -1;
           const take = { i, D: F, failed: false };
           st.takes.push(take);
-          void copy(copyText(linksRef.current[i])).then((ok) => { if (!ok) { take.failed = true; wake(2); } });
+          void copyToClipboard(copyText(linksRef.current[i])).then((ok) => { if (!ok) { take.failed = true; wake(2); } });
           const fm = t.sign > 0 ? -1 : 1;
           const fh = t.sign > 0 ? TW - FALL.hinge : FALL.hinge;
           t.fall = ticketM(i, poses[i].a + ar, yr).translate(fh, VP).rotate(fm * FALL.piece).translate(-fh, -VP);

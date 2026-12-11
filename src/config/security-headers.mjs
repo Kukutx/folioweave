@@ -58,7 +58,9 @@ export function securityHeaders({ development = false, network = {} } = {}) {
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
-    "form-action 'self'",
+    // mailto: lets a contact form without JavaScript hand its message to
+    // the visitor's mail app (the Stack template's form does).
+    "form-action 'self' mailto:",
     `script-src 'self' 'unsafe-inline'${development ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
