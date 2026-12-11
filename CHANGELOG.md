@@ -6,7 +6,11 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## Unreleased
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
 
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
@@ -100,7 +104,7 @@ same notes as a GitHub release.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,
-  so their addresses stay in `portfolio.json` alone.
+  so their addresses stay in `site.json` alone.
 - Business plugins, each off until a site enables it
   ([docs/PLUGINS.md](docs/PLUGINS.md#business-plugins)): `consent`, a cookie
   banner that follows the Italian Garante's rules (the X keeps only technical
