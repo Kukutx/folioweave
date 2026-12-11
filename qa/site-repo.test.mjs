@@ -4,7 +4,12 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { qaTempRoot } from "./temp-directory.mjs";
-import { createSite, releaseTags, upgradeSite } from "../scripts/site-repo.mjs";
+import {
+  createSite,
+  releaseTags,
+  setUpSite,
+  upgradeSite,
+} from "../scripts/site-repo.mjs";
 
 const git = (cwd, ...args) =>
   execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -211,4 +216,47 @@ test("a conflict in framework code stops the upgrade and names the files", (t) =
 test("site upgrade refuses a repository without an upstream", (t) => {
   const { root } = framework(t);
   assert.throws(() => upgradeSite(root), /no upstream remote/);
+});
+
+test("site create installs, runs the site's own setup and commits it on personal", (t) => {
+  t.mock.method(console, "log", () => {});
+  const { sandbox, root } = framework(t);
+  const site = path.join(sandbox, "bakery");
+  createSite(root, site);
+  git(site, "config", "user.email", "owner@example.com");
+  git(site, "config", "user.name", "Owner");
+  const calls = [];
+  const result = setUpSite(site, {
+    defaults: true,
+    run(cwd, command, args) {
+      calls.push(args.join(" "));
+      assert.equal(cwd, site);
+      // The site's setup writes its profile.
+      if (args.includes("setup")) write(site, "site.json", '{"name":"bakery"}\n');
+      return true;
+    },
+  });
+  assert.match(calls[0], /\bci\b/, "npm ci first");
+  assert.equal(calls[1], `${path.join(site, "scripts/folio.mjs")} setup --defaults`);
+  assert.deepEqual(result, { committed: true, branch: "personal" });
+  assert.equal(git(site, "log", "-1", "--format=%s", "personal"), "Set up the site");
+  assert.equal(git(site, "status", "--porcelain"), "");
+  assert.notEqual(git(site, "rev-parse", "main"), git(site, "rev-parse", "personal"));
+});
+
+test("a failed install or setup stops with the command to run again", (t) => {
+  t.mock.method(console, "log", () => {});
+  const { sandbox, root } = framework(t);
+  const site = path.join(sandbox, "salon");
+  createSite(root, site);
+  assert.throws(
+    () => setUpSite(site, { run: () => false }),
+    /npm ci failed.*npm run folio -- setup/s,
+  );
+  assert.throws(
+    () => setUpSite(site, { run: (cwd, command, args) => !args.includes("setup") }),
+    /Setup did not finish.*npm run folio -- setup/,
+  );
+  const unchanged = setUpSite(site, { run: () => true });
+  assert.equal(unchanged.committed, false, "nothing to commit");
 });
