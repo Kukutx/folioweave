@@ -19,12 +19,14 @@ import {
   translationSkeleton,
 } from "../src/i18n/translations.mjs";
 import { prepareLanguages } from "../scripts/languages.mjs";
+import { format, pickMessages } from "../src/i18n/format.ts";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (name) =>
   JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
-const schema = read("portfolio.schema.json");
-const demo = read("governance/demo-portfolio.json");
+const schema = read("site.schema.json");
+const demo = read(DEMO_PROFILE);
 const catalog = loadCatalog(root);
 const lookup = createSchemaLookup({ schema, catalog });
 const validate = new Ajv2020({
@@ -120,8 +122,8 @@ test("translations: the schemas decide which strings are wording", () => {
     "site.navigation[0].label",
     "site.location.city",
     "hero.roleLine[0].text",
-    "projects[district].description",
-    "projects[district].actions[0].label",
+    "projects[field-notes].description",
+    "projects[field-notes].actions[0].label",
     "seo.keywords[0]",
   ])
     assert.ok(addresses.has(address), `${address} should be translatable`);
@@ -133,8 +135,8 @@ test("translations: the schemas decide which strings are wording", () => {
     "site.socialLinks[0].icon",
     "site.socialLinks[0].brand",
     "site.themeColor",
-    "projects[district].id",
-    "projects[district].icon",
+    "projects[field-notes].id",
+    "projects[field-notes].icon",
     "about.timeline[0].year",
     "hero.portraits[0]",
   ])
@@ -182,7 +184,10 @@ test("translations: objects merge by key, projects by id, lists by position or w
         ],
       },
       projects: {
-        brink: { name: "Brink", description: "Un lettore di podcast." },
+        "open-atlas": {
+          name: "Open Atlas",
+          description: "Un pianificatore di viaggi.",
+        },
       },
     },
     lookup,
@@ -194,15 +199,15 @@ test("translations: objects merge by key, projects by id, lists by position or w
   assert.equal(result.profile.site.navigation[0].href, "#about");
   assert.equal(result.profile.site.navigation[1].label, "Work");
   assert.equal(
-    result.profile.projects.find((project) => project.id === "brink")
+    result.profile.projects.find((project) => project.id === "open-atlas")
       .description,
-    "Un lettore di podcast.",
+    "Un pianificatore di viaggi.",
   );
   assert.equal(
     result.profile.hero.roleLine[0].text,
     "Designer di prodotto presso ",
   );
-  assert.ok(result.unchanged.includes("projects[brink].name"));
+  assert.ok(result.unchanged.includes("projects[open-atlas].name"));
   assert.ok(result.unchanged.includes("hero.roleLine[1].brand.name"));
   assert.ok(result.missing.includes("site.navigation[1].label"));
   assert.ok(!result.missing.includes("hero.roleLine[0].text"));
@@ -260,6 +265,13 @@ test("translations: a starting file round-trips with nothing missing", () => {
   assert.equal(skeleton.features, undefined);
   assert.equal(typeof skeleton.projects, "object");
   assert.ok(!Array.isArray(skeleton.projects));
+  // Links and images are keyed by position and carry only their text;
+  // flowing text is copied whole.
+  assert.deepEqual(skeleton.site.socialLinks["0"], {
+    label: demo.site.socialLinks[0].label,
+  });
+  assert.ok(Array.isArray(skeleton.hero.summary));
+  assert.ok(Array.isArray(skeleton.seo.keywords));
   const result = applyTranslation(demo, skeleton, lookup);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.missing, []);
@@ -366,4 +378,79 @@ test("publication: missing text, stray files and taken paths fail with every pro
       ),
     /it-IT\.json: Link points to an unpublished route/,
   );
+});
+
+test("routing: links, prefixes and alternates follow the routes each language has", async () => {
+  const { createLanguageRouting } = await import("../src/i18n/routing.mjs");
+  const it = { locale: "it-IT", path: "it", label: "Italiano", dir: "ltr" };
+  const zh = { locale: "zh-CN", path: "zh", label: "中文", dir: "ltr" };
+  const routing = createLanguageRouting({
+    defaultLocale: "it-IT",
+    languages: [it, zh],
+    routes: { "zh-CN": ["/", "/prodotti"] },
+  });
+  const { localizeHref, splitPathname, languageAlternates } = routing;
+  assert.equal(localizeHref("/", zh), "/zh");
+  assert.equal(localizeHref("/#servizi", zh), "/zh#servizi");
+  assert.equal(localizeHref("/prodotti?x=1", zh), "/zh/prodotti?x=1");
+  // Pages the language does not have, files and other addresses stay as they are.
+  for (const href of [
+    "/blogs",
+    "/district",
+    "/portfolio/a.webp",
+    "/api/weather",
+    "#work",
+    "https://example.com/",
+    "//example.com",
+  ])
+    assert.equal(localizeHref(href, zh), href);
+  assert.equal(localizeHref("/prodotti", it), "/prodotti");
+  assert.deepEqual(splitPathname("/zh/prodotti"), {
+    language: zh,
+    pathname: "/prodotti",
+  });
+  assert.deepEqual(splitPathname("/zh"), { language: zh, pathname: "/" });
+  // A prerendered default page sees its own prefix; the browser does not.
+  assert.deepEqual(splitPathname("/it/prodotti"), {
+    language: it,
+    pathname: "/prodotti",
+  });
+  assert.deepEqual(splitPathname("/prodotti"), {
+    language: it,
+    pathname: "/prodotti",
+  });
+  assert.deepEqual(
+    languageAlternates("/prodotti").map((entry) => entry.href),
+    ["/prodotti", "/zh/prodotti"],
+  );
+  assert.deepEqual(
+    languageAlternates("/blogs", { fallbackToHome: true }).map((entry) => [
+      entry.href,
+      entry.exact,
+    ]),
+    [
+      ["/blogs", true],
+      ["/zh", false],
+    ],
+  );
+  assert.equal(routing.isMultilingual, true);
+});
+
+test("wording: a dictionary serves its language's regions, not another script", () => {
+  const dictionaries = { en: "en", it: "it", zh: "zh", "pt-BR": "pt-BR" };
+  assert.equal(pickMessages(dictionaries, "it-IT"), "it");
+  assert.equal(pickMessages(dictionaries, "it-CH"), "it");
+  assert.equal(pickMessages(dictionaries, "zh-CN"), "zh");
+  assert.equal(pickMessages(dictionaries, "zh-SG"), "zh");
+  assert.equal(pickMessages(dictionaries, "zh-TW"), "en");
+  assert.equal(pickMessages(dictionaries, "zh-Hant-HK"), "en");
+  assert.equal(
+    pickMessages({ ...dictionaries, "zh-Hant": "zh-Hant" }, "zh-HK"),
+    "zh-Hant",
+  );
+  assert.equal(pickMessages(dictionaries, "pt-BR"), "pt-BR");
+  assert.equal(pickMessages(dictionaries, "pt-PT"), "en");
+  assert.equal(pickMessages(dictionaries, "not a tag"), "en");
+  assert.equal(format("{n} of {total}", { n: 2, total: 5 }), "2 of 5");
+  assert.equal(format("{missing}", {}), "{missing}");
 });

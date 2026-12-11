@@ -8,7 +8,7 @@ import * as esbuild from "esbuild";
 const root = path.resolve(import.meta.dirname, "..");
 const bundled = await esbuild.build({
   absWorkingDir: root,
-  entryPoints: [path.join(root, "src/core/consent.ts")],
+  entryPoints: [path.join(root, "src/extension/consent.ts")],
   bundle: true,
   write: false,
   format: "esm",

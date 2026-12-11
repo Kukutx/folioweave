@@ -1,7 +1,7 @@
 # Languages
 
 A site has one default language and can publish more. The default language is
-`site.identity.locale` in `portfolio.json`; its pages keep their addresses
+`site.identity.locale` in `site.json`; its pages keep their addresses
 (`/`, `/blogs`, `/products`). Each additional language is listed in
 `site.languages` and gets its text from a translation file.
 
@@ -58,7 +58,7 @@ already uses: a registered page, a template page, a folder of `public/`,
 
 ## Translation files
 
-`content/translations/<locale>.json` repeats the parts of `portfolio.json`
+`content/translations/<locale>.json` repeats the parts of `site.json`
 whose wording changes. Anything it leaves out is taken from the profile, so
 links, images, switches and settings are written once and shared by every
 language.
@@ -83,7 +83,7 @@ For example, `content/translations/zh-CN.json`:
     ]
   },
   "projects": {
-    "brink": { "description": "一款播客播放器，从设计到开发都由我一人完成。" }
+    "field-notes": { "description": "一个读书笔记应用，从设计到开发都由我一人完成。" }
   }
 }
 ```
@@ -97,9 +97,11 @@ The file is matched to the profile this way:
   some fields change (`"0": { "label": "关于我" }`), or whole. Write rich
   text, keywords and greetings whole: another language often needs a
   different word order, as in the role line above, where the studio's name
-  moves to the front. If a list written whole
-  has different links or images from the profile's, the build warns, because
-  the profile's list has probably changed since.
+  moves to the front. The starting file that `language add` writes follows
+  this: flowing text whole, links and images by position with only their
+  text. If a list written whole has different links or images from the
+  profile's, the build warns, because the profile's list has probably changed
+  since.
 - **Only text changes.** Addresses, ids, colours, numbers, switches and option
   values belong to the profile. Changing one in a translation is an error.
 
@@ -110,6 +112,45 @@ fixed list of values, a format or a pattern is a setting. An extension can
 decide explicitly with `"x-translate": true` or `false` on a field of its
 `optionsSchema`.
 
+## Addresses and the language menu
+
+The default language keeps its addresses. Another language's pages live under
+its path: `/it` for the home page, `/it/products` for a template page,
+`/it/tools/music` for a plugin page. Blog posts and registered pages (the
+hand-authored routes in `src/site/routes.json`) are published in the
+default language only; a translated page that links to them leads to that
+version.
+
+- The default language's prefix redirects to the plain address: `/en/blogs`
+  goes to `/blogs`.
+- Every page lists its versions in the other languages with
+  `<link rel="alternate" hreflang>`, plus `x-default` for the default
+  language, and the sitemap lists the same alternates.
+- `<html lang>` is the page's language, and `dir="rtl"` is set for languages
+  written right to left.
+- With more than one published language, the template shows a language menu.
+  Each entry links the current page in that language, or that language's home
+  page when the page has no version there. A site with one language has no
+  menu and ships no code for it.
+- An address that matches no page shows the default language's "page not
+  found".
+
+## Interface wording
+
+The words around the author's content (buttons, menus, labels read by screen
+readers, error pages) ship with the code, one dictionary per language: the
+core's in `src/i18n/messages.ts`, a template's or component's next to it
+(Classic's in `src/templates/classic/messages.ts`). English, Italian and
+Simplified Chinese are written; a language without a dictionary shows
+English. A dictionary serves its language's regions in the same script:
+`zh` covers `zh-CN` and `zh-SG`, while `zh-TW` and `zh-HK` show English until
+a `zh-Hant` dictionary is added. The page picks its language's dictionary on
+the server, so the browser receives only that one.
+
+Classic and the shared media components (gallery, carousel, resume preview,
+camera) follow the page's language. The other templates and the blog still
+show English around translated content.
+
 ## What the build checks
 
 `npm run content:build` (and every build) merges each translation onto the
@@ -118,7 +159,7 @@ template and plugin options, links and assets. It fails when:
 
 - a file does not fit the profile (unknown key, changed setting, wrong type);
 - a published language misses text, listing each missing address, such as
-  `projects[brink].description`;
+  `projects[field-notes].description`;
 - a translation file names a language that `site.languages` does not list, or
   a listed published language has no file;
 - a language's path collides with another language or an address of the site.
