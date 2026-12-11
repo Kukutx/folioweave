@@ -8,7 +8,8 @@
     color-mix(in srgb, var(--mp-text) 14%, var(--mp-surface))
   );
   --mp-radius: var(--fw-radius, 16px);
-  padding: clamp(48px, 8vw, 96px) max(20px, env(safe-area-inset-left));
+  padding: clamp(48px, 8vw, 96px)
+    var(--fw-content-gutter, max(20px, env(safe-area-inset-left)));
   border-top: 1px solid var(--mp-border);
   background: var(--mp-surface);
   color: var(--mp-text);
@@ -20,7 +21,7 @@
   box-sizing: border-box;
 }
 .inner {
-  max-width: 1080px;
+  max-width: var(--fw-content-width, 1080px);
   margin: 0 auto;
 }
 .header {
@@ -30,7 +31,8 @@
   margin: 0;
   font-size: clamp(1.75rem, 3.6vw, 2.5rem);
   line-height: 1.1;
-  font-weight: 650;
+  font-family: var(--fw-heading-font, inherit);
+  font-weight: var(--fw-heading-weight, 650);
   letter-spacing: -0.02em;
 }
 .intro {

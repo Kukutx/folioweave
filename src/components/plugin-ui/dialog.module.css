@@ -55,7 +55,8 @@
   margin: 0;
   font-size: 1.375rem;
   line-height: 1.25;
-  font-weight: 650;
+  font-family: var(--fw-heading-font, inherit);
+  font-weight: var(--fw-heading-weight, 650);
   letter-spacing: -0.01em;
   text-wrap: balance;
 }

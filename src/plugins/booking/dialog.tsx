@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { PluginDialog } from "@/components/plugin-ui/dialog";
 import {
   ChoiceGroup,
@@ -15,6 +15,7 @@ import {
 } from "@/components/plugin-ui/form";
 import { formCopy } from "@/components/plugin-ui/form-copy";
 import { useFormDelivery } from "@/components/plugin-ui/use-form-delivery";
+import { useMinute } from "@/hooks/use-minute";
 import type { PluginLocation, PluginProps } from "@/core/contracts";
 import { fill } from "@/lib/opening-hours/days";
 import { bookableDays } from "@/lib/opening-hours/schedule";
@@ -31,14 +32,6 @@ import styles from "./booking.module.css";
 
 /** Days shown before "More days". */
 const FIRST_DAYS = 8;
-
-// The clock as a store, one snapshot a minute, so times that have passed
-// drop out while the form is open.
-const minuteNow = () => Math.floor(Date.now() / 60000);
-function subscribeMinute(update: () => void) {
-  const timer = window.setInterval(update, 30000);
-  return () => window.clearInterval(timer);
-}
 
 type Values = {
   location: string;
@@ -99,7 +92,8 @@ export default function BookingDialog({
   const [errors, setErrors] = useState<Errors>({});
   const [allDays, setAllDays] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const minute = useSyncExternalStore(subscribeMinute, minuteNow, () => 0);
+  // Times that have passed drop out while the form is open.
+  const minute = useMinute() ?? 0;
   const { state, submit, available } = useFormDelivery({
     send: settings.send,
     site,
