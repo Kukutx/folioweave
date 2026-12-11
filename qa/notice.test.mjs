@@ -136,7 +136,13 @@ test("templates with the site.top slot show the bar; others refuse it", () => {
     .filter((template) => template.slots.includes("site.top"))
     .map((template) => template.id)
     .sort();
-  assert.deepEqual(supported, ["atelier", "locanda", "scrittoio", "tavola"]);
+  assert.deepEqual(supported, [
+    "atelier",
+    "bottega",
+    "locanda",
+    "scrittoio",
+    "tavola",
+  ]);
   for (const id of supported) {
     const resolved = resolveExtensions(
       { ...demo, template: { id }, plugins },
