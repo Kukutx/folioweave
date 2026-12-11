@@ -12,6 +12,8 @@ import ts from "typescript";
 
 const root = path.resolve(import.meta.dirname, "..");
 const pluginsDir = path.join(root, "src/plugins");
+/** Wording shared by several plugins' forms and dialogs. */
+const sharedDir = path.join(root, "src/components/plugin-ui");
 
 /** Plugins whose client components still import every language. Each one
  * leaves this list when its wording moves to its server entry. */
@@ -20,6 +22,7 @@ const PENDING = new Set([
   "comments",
   "consent",
   "contact-form",
+  "emojicut",
   "map",
 ]);
 
@@ -33,8 +36,9 @@ const sourceFiles = (dir) =>
 const isClient = (file) =>
   /^\s*["']use client["']/.test(fs.readFileSync(file, "utf8"));
 
-/** Strings from the non-English entries of every `{ en: {...}, it: {...} }`
- * dictionary in a plugin, minus any that English uses too. */
+/** Strings from the non-English entries of every `{ en, it, zh }`
+ * dictionary in the files, written inline or as separate constants, minus any
+ * that English uses too. */
 function otherLanguageWording(files) {
   const english = new Set();
   const others = new Set();
@@ -48,6 +52,13 @@ function otherLanguageWording(files) {
     (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
       ? property.name.text
       : null;
+  const unwrap = (node) =>
+    node &&
+    (ts.isAsExpression(node) ||
+      ts.isSatisfiesExpression(node) ||
+      ts.isParenthesizedExpression(node))
+      ? unwrap(node.expression)
+      : node;
   for (const file of files) {
     const source = ts.createSourceFile(
       file,
@@ -55,14 +66,35 @@ function otherLanguageWording(files) {
       ts.ScriptTarget.Latest,
       true,
     );
+    const constants = new Map();
+    const remember = (node) => {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name))
+        constants.set(node.name.text, unwrap(node.initializer));
+      ts.forEachChild(node, remember);
+    };
+    remember(source);
+    const value = (property) => {
+      if (ts.isShorthandPropertyAssignment(property))
+        return constants.get(property.name.text);
+      const initializer = unwrap(property.initializer);
+      return initializer && ts.isIdentifier(initializer)
+        ? constants.get(initializer.text)
+        : initializer;
+    };
     const visit = (node) => {
       if (ts.isObjectLiteralExpression(node)) {
-        const entries = node.properties.filter(ts.isPropertyAssignment);
+        const entries = node.properties.filter(
+          (property) =>
+            ts.isPropertyAssignment(property) ||
+            ts.isShorthandPropertyAssignment(property),
+        );
         const keys = entries.map(key);
         if (keys.includes("en") && keys.some((k) => k === "it" || k === "zh"))
           for (const entry of entries) {
-            if (!ts.isObjectLiteralExpression(entry.initializer)) continue;
-            collect(entry.initializer, key(entry) === "en" ? english : others);
+            const dictionary = value(entry);
+            if (!dictionary || !ts.isObjectLiteralExpression(dictionary))
+              continue;
+            collect(dictionary, key(entry) === "en" ? english : others);
           }
       }
       ts.forEachChild(node, visit);
@@ -112,7 +144,7 @@ for (const id of plugins)
   test(`${id}: the browser receives one language's wording`, async () => {
     const files = sourceFiles(path.join(pluginsDir, id));
     const client = files.filter(isClient);
-    const wording = otherLanguageWording(files);
+    const wording = otherLanguageWording([...files, ...sourceFiles(sharedDir)]);
     if (!client.length || !wording.length) return;
     const bundle = await clientBundle(client);
     const leaked = wording.filter((text) => bundle.includes(text));
