@@ -7,7 +7,7 @@ import { BlogSearch } from "@/components/blog/blog-search";
 import { blogMessages, blogSearchMessages } from "@/components/blog/messages";
 import { blogSearchDocuments } from "@/blog/search";
 import type { BlogPostSummary } from "@/blog/types";
-import type { TemplateContext, BlogTagView as TagView } from "@/core/contracts";
+import type { TemplateContext, BlogTagView as TagView } from "@/extension";
 import { format } from "@/i18n/format";
 import { localizeHref } from "@/i18n/site";
 import "@/styles/blogs.css";

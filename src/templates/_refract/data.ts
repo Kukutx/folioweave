@@ -1,4 +1,4 @@
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { mediaDimensions } from "@/site/media";
 import { refractCopy, type RefractCopy } from "./copy";
 import { localizeHref } from "@/i18n/site";

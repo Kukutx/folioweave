@@ -1,4 +1,4 @@
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import type { StylePreset } from "../lib/scene-theme";
 import { carrierWords } from "./content";
 import { Carrier } from "./carrier";

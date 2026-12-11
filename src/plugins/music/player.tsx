@@ -11,13 +11,13 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import { prefersReducedMotion, reducedMotionQuery } from "@/lib/motion";
 import {
   registerFloatingSurface,
   claimFloatingPanel,
   refreshFloatingLayout,
-} from "@/core/floating-surfaces";
+} from "@/extension/floating-surfaces";
 import { createMusicController, type MusicController } from "./controller";
 import { bindMediaSession } from "./media-session";
 import type { MusicOptions } from "./types";

@@ -3,7 +3,7 @@
 // button text) comes from the template options, defaulting to the original's design wording in the
 // page's language (English, Italian or Chinese).
 
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import type { BlogPostSummary } from "@/blog/types";
 import { mediaDimensions } from "@/site/media";
 import { format, pickMessages } from "@/i18n/format";

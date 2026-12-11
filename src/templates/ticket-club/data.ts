@@ -3,7 +3,7 @@
 // tickets' printed lines) comes from the `labels` option and the defaults below: the original's words, in
 // the page's language (English, Italian or Chinese).
 
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { format, pickMessages } from "@/i18n/format";
 import { localizeHref } from "@/i18n/site";
 import { shortLink } from "./links";

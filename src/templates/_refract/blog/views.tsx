@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import type { BlogPostSummary } from "@/blog/types";
-import type { TemplateModule, TemplateContext } from "@/core/contracts";
+import type { TemplateModule, TemplateContext } from "@/extension";
 import { ArticleBody } from "@/components/blog/article-body";
 import { formatBlogDate } from "@/blog/format";
 import { tagHref } from "@/blog/taxonomy.mjs";

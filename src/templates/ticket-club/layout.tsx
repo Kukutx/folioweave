@@ -1,5 +1,5 @@
 import { PluginFont } from "@/components/system/plugin-font";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { cond, inter, mono } from "./fonts";
 import b from "./base.module.css";
 import "./host.css";

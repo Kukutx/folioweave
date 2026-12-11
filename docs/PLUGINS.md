@@ -161,7 +161,7 @@ real-device verification separately.
 
 ### Shared floating surfaces
 
-Only plugin-owned controls participate in `src/core/floating-surfaces.ts`.
+Only plugin-owned controls participate in `@/extension/floating-surfaces`.
 The root must declare `data-plugin`; registering a native site control is rejected.
 The Classic Home button keeps its original layout and behavior. A plugin must
 reserve its own space, using `offsetBottom` for music when required, rather than
@@ -530,27 +530,27 @@ is plain `cardColor`. `alt` is what screen readers hear. Pictures are local
 `/portfolio/` files, published like other profile images, or HTTPS URLs, whose
 origins are added to `img-src`.
 
-| Option | Values / default |
-| --- | --- |
-| `cards` | Front to back, 1–6; default one plain white card |
-| card `theme` | `light` (default) or `dark`; also the card's colour unless `cardColor` is set |
-| card `finish` | `glossy` (default), `matte`, `holographic`, `metallic` |
-| `orientation` | `portrait` (default) or `landscape` |
-| `cornerRadius` | 0–1, default 0.155 |
-| `size` | Card height as a share of the view, 0.15–0.9, default 0.4 |
-| `anchor` | `center` (default), `left`, `right`: where the strap hangs from |
-| `strapLength` | 0–1, default 1: how far down the cards hang |
-| `strapStyle` | `v` (default, two bands meeting at the sleeve) or `single` |
-| `strapSpread` | 0–1, default 0.23: how fast a V's bands part |
-| `strapColor`, `strapWidth`, `strapImage` | Default `#6d6d6d`, 0.65; a picture repeats along the strap |
-| `hardware` | `clasp` (default: sleeve, D-ring, lobster clasp through a round hole) or `ring` (clamp and ring through a slot) |
-| `metal` | `silver` (default), `gold`, `graphite`; the clasp is a darker cast of it |
-| `gravity`, `damping`, `elasticity`, `breeze` | 0–3 / 0–1, defaults 1, 0.5, 0.5, 0.5 |
-| `interactive`, `intro`, `shadow` | Default `true`; `introFrom` `left` (default) or `right` |
-| `trigger.show` | `home` (default), `all`, `none`; `#badge` links work everywhere |
-| `trigger.side`, `trigger.label`, `trigger.offsetTop` | `right` (default) or `left`; accessible name; 0–400 extra pixels of strap |
-| `backdrop` | `color` (`#dbe6f7`), `opacity` 0–1 (0.8), `blur` 0–40 px (14) |
-| `label`, `copy` | Accessible name of the open badge; `open`, `close`, `hint` replace the English or Chinese wording |
+| Option                                               | Values / default                                                                                                |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `cards`                                              | Front to back, 1–6; default one plain white card                                                                |
+| card `theme`                                         | `light` (default) or `dark`; also the card's colour unless `cardColor` is set                                   |
+| card `finish`                                        | `glossy` (default), `matte`, `holographic`, `metallic`                                                          |
+| `orientation`                                        | `portrait` (default) or `landscape`                                                                             |
+| `cornerRadius`                                       | 0–1, default 0.155                                                                                              |
+| `size`                                               | Card height as a share of the view, 0.15–0.9, default 0.4                                                       |
+| `anchor`                                             | `center` (default), `left`, `right`: where the strap hangs from                                                 |
+| `strapLength`                                        | 0–1, default 1: how far down the cards hang                                                                     |
+| `strapStyle`                                         | `v` (default, two bands meeting at the sleeve) or `single`                                                      |
+| `strapSpread`                                        | 0–1, default 0.23: how fast a V's bands part                                                                    |
+| `strapColor`, `strapWidth`, `strapImage`             | Default `#6d6d6d`, 0.65; a picture repeats along the strap                                                      |
+| `hardware`                                           | `clasp` (default: sleeve, D-ring, lobster clasp through a round hole) or `ring` (clamp and ring through a slot) |
+| `metal`                                              | `silver` (default), `gold`, `graphite`; the clasp is a darker cast of it                                        |
+| `gravity`, `damping`, `elasticity`, `breeze`         | 0–3 / 0–1, defaults 1, 0.5, 0.5, 0.5                                                                            |
+| `interactive`, `intro`, `shadow`                     | Default `true`; `introFrom` `left` (default) or `right`                                                         |
+| `trigger.show`                                       | `home` (default), `all`, `none`; `#badge` links work everywhere                                                 |
+| `trigger.side`, `trigger.label`, `trigger.offsetTop` | `right` (default) or `left`; accessible name; 0–400 extra pixels of strap                                       |
+| `backdrop`                                           | `color` (`#dbe6f7`), `opacity` 0–1 (0.8), `blur` 0–40 px (14)                                                   |
+| `label`, `copy`                                      | Accessible name of the open badge; `open`, `close`, `hint` replace the English or Chinese wording               |
 
 The small badge shows the front card's face and never covers a template's
 header or navigation. It looks at what the page shows near the top (text,
@@ -595,16 +595,16 @@ version and lasts `maxAgeDays` (180 by default, the six months after which
 the Garante allows asking again); and a small cookie button on every page
 (or any `#cookies` link) reopens the preferences.
 
-| Option       | Values / default                                                      |
-| ------------ | --------------------------------------------------------------------- |
-| `policyUrl`  | Required: a page of the site or an HTTPS address                      |
-| `categories` | `analytics`, `media`, `marketing`; default `["analytics", "media"]`   |
+| Option       | Values / default                                                        |
+| ------------ | ----------------------------------------------------------------------- |
+| `policyUrl`  | Required: a page of the site or an HTTPS address                        |
+| `categories` | `analytics`, `media`, `marketing`; default `["analytics", "media"]`     |
 | `version`    | Default `"1"`; change it when the services change to ask everyone again |
-| `maxAgeDays` | 1–395, default 180                                                    |
-| `layout`     | `card` (default, a bottom corner) or `bar` (across the bottom)        |
-| `position`   | `left` (default) or `right`                                           |
-| `reopen`     | `button` (default) or `none` (link to `#cookies` yourself)            |
-| `copy`       | Replaces any wording; `{categories}` in `text` lists the categories   |
+| `maxAgeDays` | 1–395, default 180                                                      |
+| `layout`     | `card` (default, a bottom corner) or `bar` (across the bottom)          |
+| `position`   | `left` (default) or `right`                                             |
+| `reopen`     | `button` (default) or `none` (link to `#cookies` yourself)              |
+| `copy`       | Replaces any wording; `{categories}` in `text` lists the categories     |
 
 The choice is stored in the visitor's browser (`localStorage`, key
 `fw-consent`), which is how the site keeps its proof of the choice; a
@@ -619,7 +619,11 @@ provider's documented collection endpoint, so the only network permission
 is `connect-src` to the `host` you name.
 
 ```json
-{ "provider": "plausible", "host": "https://plausible.io", "site": "example.com" }
+{
+  "provider": "plausible",
+  "host": "https://plausible.io",
+  "site": "example.com"
+}
 ```
 
 It stores nothing in the browser, drops query parameters other than
@@ -634,19 +638,19 @@ With a consent manager enabled, counting waits for the visitor to allow
 statistics (`consent: "ask"`). Set `consent: "exempt"` only for a setup you
 have confirmed needs no consent (aggregate, cookieless, not shared). Without
 a manager, counting starts at once. Any plugin or template can report an
-event with `trackEvent(name, props)` from `src/core/analytics.ts`; never
+event with `trackEvent(name, props)` from `src/extension/analytics.ts`; never
 pass what a visitor typed.
 
-| Option              | Values / default                                                    |
-| ------------------- | ------------------------------------------------------------------- |
-| `provider`          | `plausible`, `umami`, `goatcounter`, `matomo`                       |
-| `host`              | The collector's HTTPS address, cloud or self-hosted                 |
+| Option              | Values / default                                                       |
+| ------------------- | ---------------------------------------------------------------------- |
+| `provider`          | `plausible`, `umami`, `goatcounter`, `matomo`                          |
+| `host`              | The collector's HTTPS address, cloud or self-hosted                    |
 | `site`              | Plausible domain, Umami website id or Matomo site id (not GoatCounter) |
-| `consent`           | `ask` (default) or `exempt`                                         |
-| `respectDoNotTrack` | `true` by default                                                   |
-| `contactClicks`     | `true` by default                                                   |
-| `outboundLinks`     | `false` by default                                                  |
-| `exclude`           | Paths not to count, such as `/tools`                                |
+| `consent`           | `ask` (default) or `exempt`                                            |
+| `respectDoNotTrack` | `true` by default                                                      |
+| `contactClicks`     | `true` by default                                                      |
+| `outboundLinks`     | `false` by default                                                     |
+| `exclude`           | Paths not to count, such as `/tools`                                   |
 
 ### Contact form
 
@@ -665,13 +669,13 @@ section above the footer.
 
 `send` decides where messages go; `booking` uses the same block:
 
-| `via`       | What happens                                                                    |
-| ----------- | ------------------------------------------------------------------------------- |
-| `formspree` | Posts to your Formspree form `endpoint`                                         |
-| `web3forms` | Posts to `https://api.web3forms.com/submit` with your public `accessKey`        |
+| `via`       | What happens                                                                                                                       |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `formspree` | Posts to your Formspree form `endpoint`                                                                                            |
+| `web3forms` | Posts to `https://api.web3forms.com/submit` with your public `accessKey`                                                           |
 | `webhook`   | Posts JSON (`form`, `subject`, `fields`, `text`, `replyTo`, `locale`, `page`) to any HTTPS `endpoint`, such as a Cloudflare Worker |
-| `whatsapp`  | Opens WhatsApp with the message written, to the store's number or `to`          |
-| `email`     | Opens the visitor's email app with the message written, to the site's address or `to` |
+| `whatsapp`  | Opens WhatsApp with the message written, to the store's number or `to`                                                             |
+| `email`     | Opens the visitor's email app with the message written, to the site's address or `to`                                              |
 
 Only the endpoint's origin is added to `connect-src`. Bots meet a hidden
 field and a minimum time; they are shown success and nothing is sent. A
@@ -742,7 +746,12 @@ directions links, and a map from OpenStreetMap.
 ```json
 {
   "places": [
-    { "location": "centro", "latitude": 45.4642, "longitude": 9.19, "note": "Ingresso dal cortile" }
+    {
+      "location": "centro",
+      "latitude": 45.4642,
+      "longitude": 9.19,
+      "note": "Ingresso dal cortile"
+    }
   ]
 }
 ```
@@ -795,12 +804,15 @@ The bar sits in the `site.top` slot, which Tavola, Atelier and Locanda offer
 
 A plugin directory contains a `manifest.json`, a component entry and local styles.
 Use the music/comments implementations as complete examples. The manifest declares
-`id`, `name`, `description`, `version`, `apiVersion: 1`, `entry`, supported `slots`
+`id`, `name`, `description`, `version`, `apiVersion` (the extension API version
+it is written for, see [EXTENSION-API.md](EXTENSION-API.md)), `entry`, supported `slots`
 and an object `optionsSchema`, and optionally a `page` (see
 [Plugin pages](#plugin-pages)). Unknown options should be rejected. A plugin
 mounts in the first slot its manifest lists; `plugins.<id>.slot` in
 `site.json` picks another of them. A plugin's
-component accepts `PluginProps<YourOptions>` from `src/core/contracts.ts`.
+component accepts `PluginProps<YourOptions>` from `@/extension`. Plugins import
+types from `@/extension` and client services from `@/extension/<module>`, never
+from `src/core/`.
 
 All enabled configuration is public. Keep credentials in server environment
 variables and server-only integrations, never in profile options. The current
@@ -810,16 +822,16 @@ or executing remote plugin code is outside this first local-source API.
 
 ### What a plugin can read
 
-Besides its options, a plugin receives `context` (`PluginContext` in
-`src/core/contracts.ts`):
+Besides its options, a plugin receives `context` (`PluginContext` from
+`@/extension`):
 
-| Field          | What it holds                                                                                                  |
-| -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `locale`       | The page's language, such as `it-IT`                                                                           |
+| Field          | What it holds                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------- |
+| `locale`       | The page's language, such as `it-IT`                                                                            |
 | `site`         | Public site facts: name, origin, locale, time zone, contacts and the store's locations with their opening hours |
-| `capabilities` | What other enabled plugins provide, such as `consent` (see below)                                              |
-| `pages`        | In site-wide slots: the pages and actions of enabled plugins                                                   |
-| `article`      | In `article.after`: the article's permanent id, title and address                                              |
+| `capabilities` | What other enabled plugins provide, such as `consent` (see below)                                               |
+| `pages`        | In site-wide slots: the pages and actions of enabled plugins                                                    |
+| `article`      | In `article.after`: the article's permanent id, title and address                                               |
 
 `site` is built once per language from the profile by
 `src/core/plugin-context.ts`: names and hours as visitors read them come from
@@ -846,7 +858,7 @@ banner and records the visitor's choice.
 At most one enabled plugin may provide each capability, and the core tells
 every plugin whether it is there through `context.capabilities`. A plugin that
 needs consent (analytics, an embedded map or video) reads it from
-`src/core/consent.ts` only when `context.capabilities.consent` is true:
+`@/extension/consent` only when `context.capabilities.consent` is true:
 
 ```tsx
 const answer = useConsent("media", context.capabilities?.consent ?? false);

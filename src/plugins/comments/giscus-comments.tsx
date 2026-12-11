@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import styles from "./comments.module.css";
 import { discussionLanguage } from "./language.mjs";
 import { commentCopy } from "./copy";

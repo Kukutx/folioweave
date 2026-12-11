@@ -1,4 +1,4 @@
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import { noticeCopy } from "./copy";
 import { NoticeBar } from "./notice-bar";
 import { optionDefaults, type NoticeOptions } from "./options.generated";

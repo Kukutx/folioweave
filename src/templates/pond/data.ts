@@ -3,7 +3,7 @@
 // template options, defaulting to the original's own words in the page's language (English, Italian or
 // Chinese).
 
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { pickMessages } from "@/i18n/format";
 import { localizeHref } from "@/i18n/site";
 
