@@ -100,9 +100,15 @@ export function PondHome({ data }: { data: PondData }) {
     <div className={s.page} ref={pageRef}>
       <header className={s.header}>
         <Nav items={data.nav} current="home" labels={data.labels} navRef={navRef} />
-        <div className={s.stats} ref={statsRef} aria-live="polite">
-          <span>{stats.fish}</span>
-          <span className={flash ? s.flash : undefined}>{stats.food}</span>
+        {/* the counter changes with every pellet eaten: read on request, never announced */}
+        <div className={s.stats} ref={statsRef}>
+          <span aria-hidden="true">{stats.fish}</span>
+          <span aria-hidden="true" className={flash ? s.flash : undefined}>
+            {stats.food}
+          </span>
+          <span className={s.srOnly}>
+            {data.labels.stats.replace("{fish}", String(stats.fish)).replace("{food}", String(stats.food))}
+          </span>
         </div>
       </header>
 

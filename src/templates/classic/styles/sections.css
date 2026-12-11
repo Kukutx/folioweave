@@ -272,6 +272,20 @@
 .work-text-side > .award-badge-blue {
   align-self: flex-start;
 }
+/* A linked badge sits in a row of its own, centred with the column on
+   phones. CSS rather than a viewport hook, so the cards never re-render to
+   learn the width and the server already lays the row out right. */
+.work-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-start;
+}
+@media (max-width: 767px) {
+  .work-badge-row {
+    justify-content: center;
+  }
+}
 .work-text-company {
   font-size: clamp(1.2rem, 2.2vw, 1.45rem);
   font-weight: 500;

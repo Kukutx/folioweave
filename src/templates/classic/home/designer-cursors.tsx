@@ -5,6 +5,13 @@ import { useEffect, useState } from "react";
 import { useClassicContent } from "../content-provider";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
+const DESIGNER = "#00D1FF";
+const DESIGNER_INK = "#00262F";
+const VISITOR = "#D92D3C";
+// Label text on each cursor colour, at 4.5:1 or more: dark ink on the light
+// cyan, white on the red.
+const ink = (color: string) => (color === DESIGNER ? DESIGNER_INK : "#fff");
+
 function Pointer({
   x,
   y,
@@ -55,7 +62,7 @@ function Pointer({
             borderRadius: "0 4px 4px 4px",
             marginTop: 4,
             marginLeft: 4,
-            color: "#fff",
+            color: ink(color),
             fontSize: 12,
             fontWeight: 600,
             whiteSpace: "nowrap",
@@ -266,7 +273,7 @@ export function DesignerCursors() {
                 left: designer.targetRect.left,
                 width: designer.targetRect.width,
                 height: designer.targetRect.height,
-                border: "2px solid #00D1FF",
+                border: `2px solid ${DESIGNER}`,
                 backgroundColor: "rgba(0, 209, 255, 0.15)",
                 pointerEvents: "none",
               }}
@@ -276,8 +283,8 @@ export function DesignerCursors() {
                   position: "absolute",
                   top: -24,
                   left: -2,
-                  background: "#00D1FF",
-                  color: "white",
+                  background: DESIGNER,
+                  color: DESIGNER_INK,
                   fontSize: 11,
                   fontWeight: 600,
                   padding: "3px 6px",
@@ -292,7 +299,7 @@ export function DesignerCursors() {
         <Pointer
           x={designer.x}
           y={designer.y}
-          color="#00D1FF"
+          color={DESIGNER}
           name={identity.name}
           isAnimated
         />
@@ -310,7 +317,7 @@ export function DesignerCursors() {
         <Pointer
           x={user.x}
           y={user.y}
-          color="#E23744"
+          color={VISITOR}
           name={messages.cursorYou}
         />
       </div>
