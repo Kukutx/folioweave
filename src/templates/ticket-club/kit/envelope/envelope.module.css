@@ -47,10 +47,12 @@
 /* the resting pose, in the server HTML already: the stage scaled into the root and centred there, the envelope
    tilted (placeStage sets the variables; the frame loop writes the same pose inline once it runs) */
 .scene {
-  transform: translate(var(--env-ox, 0px), var(--env-oy, 0px)) scale(var(--env-k, 1)) rotate(-2.873deg);
+  transform: translate(var(--env-ox, 0px), var(--env-oy, 0px))
+    scale(var(--env-k, 1)) rotate(-2.873deg);
 }
 .hints {
-  transform: translate(var(--env-ox, 0px), var(--env-oy, 0px)) scale(var(--env-k, 1));
+  transform: translate(var(--env-ox, 0px), var(--env-oy, 0px))
+    scale(var(--env-k, 1));
 }
 /* the opening (the recorded drop-in, from the first paint): the envelope and what is in it come down and
    straighten into the resting pose about the stage's corner while they fade in; the hint follows */
