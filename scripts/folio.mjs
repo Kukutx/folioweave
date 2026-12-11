@@ -15,6 +15,11 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
+import {
+  addLanguage,
+  languageStatus,
+  publishLanguage,
+} from "./language-cli.mjs";
 
 const root = implementationRoot;
 const args = process.argv.slice(2);
@@ -23,7 +28,7 @@ const dryRun = args.includes("--dry-run");
 let options;
 let owner;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -44,10 +49,11 @@ try {
   if (positional.length > 3) throw new Error("Too many arguments");
   const edits =
     (command === "template" && action === "use") ||
-    (command === "plugin" && ["enable", "disable"].includes(action));
+    (command === "plugin" && ["enable", "disable"].includes(action)) ||
+    (command === "language" && ["add", "publish"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for template use and plugin enable/disable",
+      "--dry-run is only supported for template use, plugin enable/disable and language add/publish",
     );
   if (
     options &&
@@ -61,9 +67,12 @@ try {
     );
   if (owner !== undefined && !(command === "block" && action === "create"))
     throw new Error("--template is only supported for block create");
-  if (json && !["templates", "plugins", "doctor"].includes(command))
+  if (
+    json &&
+    !["templates", "plugins", "languages", "doctor"].includes(command)
+  )
     throw new Error(
-      "--json is only supported for templates, plugins and doctor",
+      "--json is only supported for templates, plugins, languages and doctor",
     );
   if (!command || command === "help") console.log(help);
   else if (command === "setup" && !action) {
@@ -93,6 +102,32 @@ try {
         `Created ${created}/block.json. Describe the content, then run npm run plugins:generate and npm run content:build. See docs/CONTENT-BLOCKS.md.`,
       );
     }
+  } else if (command === "languages" && !action) {
+    const status = await languageStatus(root);
+    if (json) console.log(JSON.stringify(status, null, 2));
+    else {
+      for (const message of [...status.errors, ...status.warnings])
+        console.warn(message);
+      for (const entry of status.languages)
+        console.log(
+          `${entry.default ? "*" : " "} ${entry.locale} /${entry.default ? "" : entry.path} ${entry.label}${entry.draft ? " (draft)" : ""}${entry.default ? " — default language" : ` — ${entry.total} texts, ${entry.missing.length} missing, ${entry.unchanged.length} still worded as in ${status.defaultLocale}`}`,
+        );
+    }
+    if (status.errors.length) process.exitCode = 1;
+  } else if (command === "language" && action === "add" && id) {
+    const { locale, file } = await addLanguage(root, id, { dryRun });
+    console.log(
+      dryRun
+        ? `${locale} can be added; no files changed.`
+        : `Added ${locale} as a draft. Translate ${file} (it starts with the current wording), then run npm run folio -- language publish ${locale}.`,
+    );
+  } else if (command === "language" && action === "publish" && id) {
+    const locale = await publishLanguage(root, id, { dryRun });
+    console.log(
+      dryRun
+        ? `${locale} is ready to publish; no files changed.`
+        : `${locale} is published. Rebuild before deployment.`,
+    );
   } else {
     const catalog = loadCatalog(root);
     const profile = JSON.parse(
