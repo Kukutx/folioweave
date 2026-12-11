@@ -8,6 +8,8 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
+  six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
   content and publication checks share one list of safe link protocols.
 - Security headers: `form-action` allows `mailto:`, so Stack's mail form
@@ -62,6 +64,17 @@ same notes as a GitHub release.
   that opens the booking plugin, WhatsApp or a call; the company and VAT
   details Italian sites must show; three palettes and Italian, English and
   Chinese wording.
+- Atelier, a template for businesses that work by appointment, such as hair
+  and beauty salons, barbers or therapy studios: services and prices from
+  `store.services` with a full price-list page, how an appointment goes, the
+  team (initials stand in for missing photos), finished work, client quotes
+  and questions that open to their answers (also as schema.org `FAQPage`);
+  each location as the schema.org business type the site chooses, with its
+  services; a booking button on every page that opens the booking plugin,
+  WhatsApp or a call; three palettes and Italian, English and Chinese
+  wording.
+- Booking: the notes hint suits the kind of booking; appointments no longer
+  suggest a high chair or a table outside.
 - Templates read the enabled plugins' pages and actions as
   `context.pluginLinks`. `PluginFont` sets `--fw-font` (and optionally
   `--fw-heading-font`) from a next/font family; Bottega and Ticket Club's
@@ -73,6 +86,13 @@ same notes as a GitHub release.
   beside it ([docs/ASSETS.md](docs/ASSETS.md)).
 - Content: text that starts with a slash, such as a price note `/ hg`, no
   longer stops publication as an unsafe asset path.
+- Template families: Refract's shared code moves from
+  `src/components/refract/` and `src/components/refract-blog/` into
+  `src/templates/_refract/`, next to the `refract-light` and `refract-dark`
+  templates that use it. A directory under `src/templates/` that starts with
+  `_` holds code shared by the styles of one design; only templates named
+  after it may import it, and `npm run lint` checks that boundary. Sites do
+  not change.
 - Content blocks: profile fields that only some sites need are blocks with
   their own schema and empty value, instead of part of the core schema.
   `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;

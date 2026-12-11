@@ -2,7 +2,7 @@
 
 import { useRefractData } from "../data-context";
 
-import { sceneLayout } from "@/components/refract/lib/scene-progress";
+import { sceneLayout } from "@/templates/_refract/lib/scene-progress";
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { animate, createDraggable } from "animejs";

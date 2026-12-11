@@ -3,6 +3,20 @@ import path from "node:path";
 import ts from "typescript";
 import { isEntry } from "./entry.mjs";
 
+/**
+ * A template family is a `src/templates/_<family>/` directory that holds code
+ * several styles of one design share. Only the family's own templates, named
+ * `<family>` or `<family>-<style>`, may import it, so a family cannot become a
+ * shared library for unrelated designs. A family imports neither a concrete
+ * template nor another family.
+ */
+function familyMember(own, other) {
+  if (own?.[1] !== "templates" || other[1] !== "templates") return false;
+  if (!other[2].startsWith("_") || own[2].startsWith("_")) return false;
+  const family = other[2].slice(1);
+  return own[2] === family || own[2].startsWith(`${family}-`);
+}
+
 /** Resolve aliases and relative imports alike; comments cannot satisfy the check. */
 export function extensionImportViolations(filename, source) {
   filename = filename.replaceAll("\\", "/");
@@ -28,7 +42,10 @@ export function extensionImportViolations(filename, source) {
     if (!target) return;
     const other = target.match(/^src\/(templates|plugins)\/([^/]+)(?:\/|$)/);
     if (
-      (own && other && (own[1] !== other[1] || own[2] !== other[2])) ||
+      (own &&
+        other &&
+        (own[1] !== other[1] || own[2] !== other[2]) &&
+        !familyMember(own, other)) ||
       (shared && other) ||
       (own?.[1] === "plugins" &&
         /^src\/(?:site|config|content|blog)(?:\/|$)/.test(target)) ||

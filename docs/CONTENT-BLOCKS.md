@@ -10,12 +10,12 @@ kind of site adds a block instead of editing the core schema.
 
 ## Where blocks live
 
-| Block                                     | Owner                | Used by                                |
-| ----------------------------------------- | -------------------- | -------------------------------------- |
-| `src/blocks/store/`                       | shared               | Bottega, Tavola, business plugins, SEO |
-| `src/blocks/photography/`                 | shared               | Classic, Stack, Pond                   |
-| `src/blocks/footerBook/`                  | shared               | Classic, Stack                         |
-| `src/templates/classic/blocks/interlude/` | the Classic template | Classic                                |
+| Block                                     | Owner                | Used by                                         |
+| ----------------------------------------- | -------------------- | ----------------------------------------------- |
+| `src/blocks/store/`                       | shared               | Bottega, Tavola, Atelier, business plugins, SEO |
+| `src/blocks/photography/`                 | shared               | Classic, Stack, Pond                            |
+| `src/blocks/footerBook/`                  | shared               | Classic, Stack                                  |
+| `src/templates/classic/blocks/interlude/` | the Classic template | Classic                                         |
 
 - A **shared** block lives in `src/blocks/<key>/block.json`. Any template may
   read or require it, and plugins read it from the published profile.
