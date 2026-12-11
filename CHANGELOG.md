@@ -261,6 +261,9 @@ affected.
   word; the form's wording loads with the form.
 - Plugin forms: fields side by side keep their own height when one shows a
   message.
+- Code scanning: Ticket Club's no-JavaScript ticket links use the authored
+  addresses, never a visitor's stored ones; the codemods and the extension API
+  record read a file once instead of checking for it first.
 
 ## 1.5.3 — 2026-12-11
 
