@@ -159,6 +159,14 @@ governance, workflow, unknown path, or unavailable parent commit proceeds with a
 normal build. This reduces redundant preview/production build work without
 changing which branch owns production.
 
+Branches that automation opens (`claude/**`, `dependabot/**`) create no Vercel
+deployment at all (`git.deploymentEnabled`); CI validates them. Every push
+otherwise creates a deployment in each Vercel project connected to the
+repository, an ignored build included, and the Hobby plan allows 100
+deployments a day for the whole account. Without this, a busy day of automated
+pull requests could leave a merge into `personal` unable to deploy until the
+next day. Branches people push still get previews.
+
 When the ignore policy changes, verify it with both a documentation-only commit
 and a deployable change: the former should be reported by Vercel as ignored or
 skipped, while the latter must still build normally.
