@@ -33,7 +33,7 @@ const copy = await load("src/plugins/notice/copy.ts");
 const catalog = loadCatalog(root);
 const manifest = catalog.plugins.find((item) => item.id === "notice");
 const demo = JSON.parse(
-  fs.readFileSync(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  fs.readFileSync(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 
 const holidays = {

@@ -10,7 +10,7 @@ import {
   demoPhotoSources,
   photoDifference,
 } from "../scripts/demo-art.mjs";
-import { collectAssets } from "../src/portfolio/content-policy.mjs";
+import { collectAssets } from "../src/site/content-policy.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const reusableRoots = [
@@ -125,10 +125,7 @@ test("canonical demo placeholders stay minimal and isolated", () => {
   }
 
   const demo = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "governance", "demo-portfolio.json"),
-      "utf8",
-    ),
+    fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
   );
   assert.equal(demo.site.identity.name, "Your Name");
   assert.equal(demo.site.contact.email, "hello@example.com");
@@ -194,10 +191,7 @@ test("example artwork is exactly what its generator draws", async () => {
     );
   }
   const demo = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "governance", "demo-portfolio.json"),
-      "utf8",
-    ),
+    fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
   );
   const showcase = `/${DEMO_ART_DIRECTORY.replace(/^public\//, "")}/`;
   for (const project of demo.projects)

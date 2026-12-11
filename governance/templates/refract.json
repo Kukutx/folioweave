@@ -1,5 +1,5 @@
 {
-  "$schema": "../../portfolio.schema.json",
+  "$schema": "../../site.schema.json",
   "site": {
     "identity": {
       "name": "Alex Morgan",

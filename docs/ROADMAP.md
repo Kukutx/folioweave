@@ -28,7 +28,7 @@ What is in place and working:
 | Templates  | Nine, selected through the CLI: Classic, Refract Light and Dark, Stack, Pond, Ticket Club (personal), Bottega (shop), Tavola (restaurant), Atelier (appointments)          |
 | Plugins    | Eleven: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge; for businesses cookie consent, analytics, contact form, booking, map and notice bar |
 | Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries     |
-| Content    | `portfolio.json` checked against `portfolio.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks |
+| Content    | `site.json` checked against `site.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks           |
 | Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                           |
 | Quality    | 137 unit tests, runtime and bundle budgets, visual regression, Chromium/Firefox/WebKit, sandboxed profile fixtures, branch-boundary checks                                 |
 | Deployment | Vercel, Cloudflare (OpenNext Workers) and Firebase (static export) from one `deployment` block; GitHub Actions deploy on `personal`                                        |
@@ -43,10 +43,10 @@ What is in place and working:
 2. **Adding a kind of site changes the core schema.** Template options are
    already declared by each template, but content blocks that only some
    templates use (`store` for Bottega; `photography`, `footerBook` and
-   `interlude` for Classic) sit in the core `portfolio.schema.json`. A new
+   `interlude` for Classic) sit in the core `site.schema.json`. A new
    business template, such as a restaurant menu, would have to edit it.
-3. **Names still say "portfolio".** The profile file (`portfolio.json`), the
-   schema, `src/portfolio/` and much of the documentation describe a
+3. **Names still say "portfolio".** The profile file (`site.json`), the
+   schema, `src/site/` and much of the documentation describe a
    portfolio, which no longer covers a shop or another business site.
 4. **Template code was not all inside its template** (closed). Refract's
    shared code is the `src/templates/_refract/` family, next to the two
@@ -84,11 +84,14 @@ These change the profile schema. Each change that does ships a migration that
    tagged releases, with commands to create a site and to upgrade it. The
    author's site becomes the first of these. Later, consider publishing the
    core as a package so a site holds only its content and configuration.
+   Done: `npm run folio -- site create` and `site upgrade`
+   ([SITES.md](SITES.md)); moving the author's site into its own repository
+   is the remaining step.
 2. **Content modules.** Let templates and plugins declare the content blocks
    they need, with their own schema fragments, the way they already declare
    options. The core schema keeps only what every site has: identity,
    location, links, SEO, deployment, template and plugins.
-3. **Neutral names.** Rename `portfolio.json` to a site profile and the
+3. **Neutral names.** Rename `site.json` to a site profile and the
    matching schema, folders and documentation, in the same migration.
 4. **Self-contained templates.** Move Refract into its template folder and
    replace the branded demo routes with neutral example content. Done:
@@ -108,7 +111,7 @@ These change the profile schema. Each change that does ships a migration that
 
 ### P3: let site owners edit
 
-- Done: `studio` edits `portfolio.json` one block at a time, validated and
+- Done: `studio` edits `site.json` one block at a time, validated and
   published by the same pipeline as a build.
 - Next: forms generated from the schema for the common blocks (identity,
   contacts, opening hours, products and services), image upload into

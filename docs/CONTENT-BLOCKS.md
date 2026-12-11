@@ -25,11 +25,11 @@ kind of site adds a block instead of editing the core schema.
   Move a block to `src/blocks/` once a second design needs it.
 
 The core schema is `src/core/profile.schema.json`. `npm run plugins:generate`
-composes it with every block into `portfolio.schema.json`, the file a profile's
+composes it with every block into `site.schema.json`, the file a profile's
 `"$schema"` points at for editor completion; `npm run plugins:check` (part of
 `npm run lint` and of every build) fails when that file is stale. Validation
 composes the schema from the same sources, so the checked-in file can never
-disagree with what is enforced. Do not edit `portfolio.schema.json` by hand.
+disagree with what is enforced. Do not edit `site.schema.json` by hand.
 
 ## A block file
 
@@ -95,7 +95,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
 ```
 
 `context.blocks` is typed from the composed schema after `npm run content:build`
-(`ContentBlocks` in `src/portfolio/schema.ts`). A template that cannot render
+(`ContentBlocks` in `src/site/schema.ts`). A template that cannot render
 without a block lists it in its manifest:
 
 ```json

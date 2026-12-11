@@ -8,7 +8,7 @@ import {
 } from "../scripts/profile-edit.mjs";
 
 const profile = {
-  $schema: "./portfolio.schema.json",
+  $schema: "./site.schema.json",
   site: { identity: { name: "A" } },
   hero: { summary: [] },
   template: { id: "classic" },
@@ -56,7 +56,7 @@ test("reserved, malformed and empty edits are refused", () => {
 });
 
 test("schema errors read as one line per problem", () => {
-  const raw = `Invalid portfolio: ${JSON.stringify([
+  const raw = `Invalid site profile: ${JSON.stringify([
     { instancePath: "/hero", message: "must be object", params: {} },
     {
       instancePath: "/site/identity",

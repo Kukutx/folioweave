@@ -5,7 +5,7 @@ import { templateContext } from "@/core/template-context";
 import { SiteDocument } from "@/core/site-document";
 import { coreMessages } from "@/i18n/messages";
 import { profileFor } from "@/i18n/server";
-import NotFoundView from "@/portfolio/template-not-found.generated";
+import NotFoundView from "@/site/template-not-found.generated";
 
 // An address that matches no page has no language segment: it is answered in
 // the default language, inside the same document as every page. A page that

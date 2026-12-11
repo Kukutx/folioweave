@@ -13,7 +13,7 @@ import {
   requireProfileBlocks,
   resolveExtensions,
 } from "../src/core/extensions.mjs";
-import { publishedPortfolio } from "../src/portfolio/content-policy.mjs";
+import { publishedProfile } from "../src/site/content-policy.mjs";
 import { createProjectContext } from "../scripts/project-context.mjs";
 import { prepareProfileSchema } from "../scripts/plugin-contracts.mjs";
 import { scaffoldBlock } from "../scripts/template-scaffold.mjs";
@@ -23,7 +23,7 @@ import { qaTempRoot } from "./temp-directory.mjs";
 const root = path.resolve(import.meta.dirname, "..");
 const read = async (file) =>
   JSON.parse(await fs.readFile(path.join(root, file), "utf8"));
-const demo = await read("governance/demo-portfolio.json");
+const demo = await read("governance/demo-site.json");
 const core = await read("src/core/profile.schema.json");
 
 async function sandbox(t) {
@@ -80,10 +80,10 @@ test("the core schema keeps only what every site has", () => {
   ]);
 });
 
-test("the checked-in portfolio.schema.json is the composed schema", async () => {
+test("the checked-in site.schema.json is the composed schema", async () => {
   const { contents } = await prepareProfileSchema(root);
   const current = await fs.readFile(
-    path.join(root, "portfolio.schema.json"),
+    path.join(root, "site.schema.json"),
     "utf8",
   );
   assert.equal(current.replaceAll("\r\n", "\n"), contents);
@@ -93,7 +93,7 @@ test("the checked-in portfolio.schema.json is the composed schema", async () => 
 
 test("a block's empty value fills the profile, and its feature switches it off", () => {
   const blocks = loadBlocks(root);
-  const published = publishedPortfolio({ ...demo, store: undefined });
+  const published = publishedProfile({ ...demo, store: undefined });
   for (const block of blocks)
     assert.ok(Object.hasOwn(published, block.key), block.key);
   assert.deepEqual(published.store, { locations: [] });
@@ -152,13 +152,13 @@ test("a new template brings its own block without touching the core", async (t) 
   assert.ok(validate(withMenu));
   requireProfileBlocks(withMenu, extensions.template);
   assert.deepEqual(
-    publishedPortfolio(withMenu, extensions.template.sections, catalog.blocks)
+    publishedProfile(withMenu, extensions.template.sections, catalog.blocks)
       .menu,
     withMenu.menu,
   );
   // Switching templates keeps the block; others receive the empty value.
   assert.ok(validate({ ...withMenu, template: { id: "pond" } }));
-  assert.deepEqual(publishedPortfolio(demo, undefined, catalog.blocks).menu, {
+  assert.deepEqual(publishedProfile(demo, undefined, catalog.blocks).menu, {
     sections: [],
   });
   // The block's own schema still applies, and unknown fields stay errors.

@@ -1,5 +1,5 @@
 import "server-only";
-import { resolvePublishedRoutes } from "@/portfolio/publication-policy.mjs";
+import { resolvePublishedRoutes } from "@/site/publication-policy.mjs";
 import { markdownPosts } from "./posts.generated";
 import { buildTagIndex } from "./taxonomy.mjs";
 import { customBlogPosts } from "./custom-posts.generated";

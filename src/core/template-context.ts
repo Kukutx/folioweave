@@ -1,10 +1,10 @@
 import "server-only";
 import { cache } from "react";
-import { portfolio } from "@/portfolio";
-import { CONTENT_BLOCK_KEYS } from "@/portfolio/schema.generated";
-import { templateId, templateOptions } from "@/portfolio/template.generated";
-import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
-import type { PortfolioConfig } from "@/portfolio/schema";
+import { profile } from "@/site";
+import { CONTENT_BLOCK_KEYS } from "@/site/schema.generated";
+import { templateId, templateOptions } from "@/site/template.generated";
+import { pluginPageLinks } from "@/site/plugin-page-links.generated";
+import type { SiteProfile } from "@/site/schema";
 import { currentLanguage, profileFor } from "@/i18n/server";
 import {
   defaultLanguage,
@@ -17,7 +17,7 @@ import type { TemplateContext } from "./contracts";
 import { getBlogIndexPosts } from "@/blog";
 
 function contextOf(
-  profile: PortfolioConfig,
+  profile: SiteProfile,
   language: SiteLanguage,
 ): TemplateContext {
   // Publication fills every content block, so a block is never absent here.
@@ -51,7 +51,7 @@ function contextOf(
 
 /** The default language's context, for code that renders outside a page. */
 export const templateContext: TemplateContext = contextOf(
-  portfolio,
+  profile,
   defaultLanguage,
 );
 
