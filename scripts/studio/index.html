@@ -40,17 +40,29 @@
       <section class="content" aria-labelledby="content-title">
         <h2 id="content-title" data-text="content">Content</h2>
         <p class="content-intro" data-text="contentIntro">
-          Edit one part of site.json at a time. Saving checks it with the
-          same validation as a build and publishes it; nothing is written if it
-          fails.
+          Edit one part of the site at a time: a block of site.json, the
+          template's settings, a plugin's options or a translation. Saving
+          checks it with the same validation as a build and publishes it;
+          nothing is written if it fails.
         </p>
         <div class="editor">
-          <div class="blocks" role="tablist" id="blocks" aria-label="Parts of the profile"></div>
+          <div class="side">
+            <div class="blocks" role="tablist" id="blocks" aria-label="Parts of the site"></div>
+            <form class="add-language" id="add-language">
+              <label for="new-language" data-text="addLanguage">Add a language</label>
+              <div class="add-row">
+                <input id="new-language" name="locale" placeholder="it-IT" autocomplete="off" spellcheck="false" required />
+                <button class="button secondary" type="submit" data-text="add">Add</button>
+              </div>
+            </form>
+          </div>
           <div class="editor-body" role="tabpanel" id="editor-panel">
             <label class="editor-label" for="editor" id="editor-label"></label>
+            <p class="editor-hint" id="editor-hint" hidden></p>
             <textarea id="editor" class="code" spellcheck="false" autocomplete="off" rows="18"></textarea>
             <p class="editor-error" id="editor-error" role="alert" hidden></p>
             <div class="actions">
+              <button class="button secondary" type="button" id="publish-language" data-text="publishLanguage" hidden>Publish this language</button>
               <button class="button secondary" type="button" id="discard" data-text="discard">Discard changes</button>
               <button class="button" type="button" id="save" data-text="save">Save and publish</button>
             </div>
