@@ -8,6 +8,8 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- CI: installing browsers no longer fails when `packages.microsoft.com`
+  refuses the runner; the jobs take every package from Ubuntu's archive.
 - Store block: `store.legal` (registered name, VAT number, registry details,
   CIN and CIR) and `store.rooms` are the one place for a business's
   registration details and rooms. Every store template's footer, Bottega's
