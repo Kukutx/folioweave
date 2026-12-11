@@ -25,8 +25,8 @@ What is in place and working:
 | Area       | State                                                                                                                                                                      |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                      |
-| Templates  | Seven, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites) and Bottega (small shop)                                  |
-| Plugins    | Five: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge                                                                                        |
+| Templates  | Eight, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites), Bottega (small shop) and Tavola (restaurant)             |
+| Plugins    | Ten: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge; for businesses cookie consent, analytics, contact form, booking and map                |
 | Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries     |
 | Content    | `portfolio.json` checked against `portfolio.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks |
 | Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                           |
@@ -55,10 +55,10 @@ What is in place and working:
    The branded example routes, their privacy policies and the photographs
    inherited from the original portfolio are gone; the example profile uses
    generated artwork only.
-6. **Small-business needs are thin.** Bottega is the only business template.
-   There is no contact or booking form, no cookie consent for analytics, and no
-   multilingual content: Bottega switches only its interface wording between
-   Italian and English.
+6. **Small-business needs are thin.** Bottega and Tavola are the business
+   templates; contact and booking forms, a map, analytics and cookie consent
+   are plugins. There is no multilingual content yet: templates switch only
+   their interface wording with the site's language.
 7. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
    `studio` now edits the profile block by block as validated JSON, which
    suits a developer or a careful owner, not yet a shop owner.
@@ -98,10 +98,10 @@ These change the profile schema. Each change that does ships a migration that
 
 ### P2: serve small businesses
 
-- More business templates, for example a restaurant or café with a menu and a
-  studio or service business with bookings.
-- Plugins for a contact or booking form, maps and opening hours as structured
-  data, privacy-friendly analytics with cookie consent, and reviews.
+- More business templates: Tavola (restaurant or café, December 2026) is in;
+  next, a studio or service business with appointments.
+- Plugins: contact form, booking requests, map, privacy-friendly analytics
+  and cookie consent are in (December 2026); reviews are still to do.
 - Multilingual content (Italian, English, Chinese) with localized routes and
   `hreflang`, not only interface wording.
 

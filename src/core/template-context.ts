@@ -3,11 +3,13 @@ import { cache } from "react";
 import { portfolio } from "@/portfolio";
 import { CONTENT_BLOCK_KEYS } from "@/portfolio/schema.generated";
 import { templateId, templateOptions } from "@/portfolio/template.generated";
+import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
 import type { PortfolioConfig } from "@/portfolio/schema";
 import { currentLanguage, profileFor } from "@/i18n/server";
 import {
   defaultLanguage,
   isDefaultLanguage,
+  localizeHref,
   siteLanguages,
   type SiteLanguage,
 } from "@/i18n/site";
@@ -33,6 +35,11 @@ function contextOf(
     blocks,
     store: blocks.store,
     closingQuote: blocks.footerBook,
+    // Plugin pages live under the language's address too; actions are hashes.
+    pluginLinks: pluginPageLinks.map((link) => ({
+      ...link,
+      href: localizeHref(link.href, language),
+    })),
     options: isDefaultLanguage(language)
       ? templateOptions
       : (profile.template?.settings?.[templateId] ?? templateOptions),

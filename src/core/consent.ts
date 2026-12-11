@@ -134,6 +134,11 @@ export function grantConsent(category: ConsentCategory) {
   return decideConsent({ ...record?.choices, [category]: true });
 }
 
+/** Whether a manager has started the store and read the stored choice. */
+export function consentStarted() {
+  return policy !== undefined;
+}
+
 /** The stored record, or null while undecided or without a manager. */
 export function currentConsent() {
   return record;

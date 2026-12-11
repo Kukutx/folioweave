@@ -183,6 +183,14 @@ pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
 
+`context.pluginLinks` lists the enabled plugins' pages and actions as menus
+show them. An action link (`kind: "action"`) opens what the plugin offers from
+anywhere on the site through its hash, such as `#book` for the booking form,
+`#contact-form` for the contact form and `#cookies` for the cookie settings. A
+store template can point its booking button at `#book` when that link is
+present and fall back to WhatsApp or a call otherwise, and list the actions in
+its footer (Tavola does both, naming them in the site's language).
+
 `requires` may also name the optional core field `"site.contact"`. Templates
 that show an email address list it, so a shop's profile without one is
 accepted by templates that do not need it and refused, with the reason, by
@@ -257,6 +265,26 @@ or on `:root[data-template="your-template"]`:
 --fw-radius: 16px;
 --fw-plugin-layer: 18000;
 ```
+
+A next/font family exists only as a class on the template's shell, while
+floating plugins and dialogs render outside it. Set `--fw-font` from the layout
+with `PluginFont` (`@/components/system/plugin-font`), which writes the
+generated family name to the document:
+
+```tsx
+<PluginFont
+  template="your-template"
+  family={sans.style.fontFamily}
+  heading={serif.style.fontFamily}
+/>
+```
+
+Optional tokens let plugin sections and dialogs match the template more
+closely: `--fw-heading-font` and `--fw-heading-weight` set their headings
+(default: `--fw-font` at weight 650), and `--fw-content-width` and
+`--fw-content-gutter` align sections in the footer slot, such as the map and
+the contact form, with the template's own container (default: 1080px wide with
+a 20px gutter).
 
 The optional `--fw-floating-right` token gives right-docked controls a common
 right edge. Classic publishes Home's existing inset (responsive 16–32px, 16px
