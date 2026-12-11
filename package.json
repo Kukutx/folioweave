@@ -134,8 +134,11 @@
     "wrangler": "4.171.0"
   },
   "overrides": {
+    "@node-minify/terser": {
+      "terser": "^5.51.3"
+    },
     "@typescript-eslint/typescript-estree": {
-      "minimatch": "11.0.5"
+      "minimatch": "^11.0.12"
     },
     "eslint-plugin-import": {
       "eslint": "$eslint"
@@ -147,7 +150,12 @@
       "eslint": "$eslint"
     },
     "glob": {
-      "minimatch": "11.0.5"
+      "minimatch": "^11.0.12"
     }
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "unrs-resolver": true,
+    "workerd": true
   }
 }

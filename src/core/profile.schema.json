@@ -929,8 +929,8 @@
             "properties": {
               "from": {
                 "type": "string",
-                "pattern": "^/[^/\\\\\\s?#%:*]+(?:/[^/\\\\\\s?#%:*]+)*$",
-                "description": "The old path, without a trailing slash; not the home page."
+                "pattern": "^/[^/\\\\\\s?#%:*()+{}\\[\\]!]+(?:/[^/\\\\\\s?#%:*()+{}\\[\\]!]+)*$",
+                "description": "The old path, without a trailing slash; not the home page. Characters that Next.js or Firebase read as patterns (( ) { } [ ] + ! * : ?) are not allowed, so every host moves the same address."
               },
               "to": {
                 "type": "string",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import net from "node:net";
+import { freePort } from "../scripts/free-port.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import { resolveChromePath } from "./chrome.mjs";
@@ -90,14 +90,6 @@ const run = (command, args, directory, shell = false) =>
     child.on("exit", (code) =>
       code === 0 ? resolve(output) : reject(new Error(output)),
     );
-  });
-const freePort = () =>
-  new Promise((resolve) => {
-    const socket = net.createServer();
-    socket.listen(0, "127.0.0.1", () => {
-      const port = socket.address().port;
-      socket.close(() => resolve(port));
-    });
   });
 const browser = await chromium.launch({
   executablePath: resolveChromePath(),

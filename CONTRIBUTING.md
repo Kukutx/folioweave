@@ -9,6 +9,12 @@ npm ci
 npm run dev
 ```
 
+npm runs a dependency's install script only when `allowScripts` in
+`package.json` lists the package. It lists esbuild, unrs-resolver and
+workerd, whose scripts check or install their native binaries. When `npm ci` names another package whose script
+it skipped, review the package first, then `npm install-scripts approve
+<name> --no-allow-scripts-pin`.
+
 Normal author content lives in:
 
 ```text

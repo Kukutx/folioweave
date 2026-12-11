@@ -1,6 +1,6 @@
 # Content, publication and interaction contracts
 
-FolioWeave is a single application with a shared publication core, selectable templates, local plugins and separately owned author content. Profiles without explicit extension settings select Classic with no plugins. The other built-in templates are Refract Light and Refract Dark. See [TEMPLATES.md](TEMPLATES.md), [REFRACT.md](REFRACT.md), and [PLUGINS.md](PLUGINS.md).
+FolioWeave is a single application with a shared publication core, selectable templates, local plugins and separately owned author content. Profiles without explicit extension settings select Classic with no plugins. [TEMPLATES.md](TEMPLATES.md) lists the other built-in templates, and `npm run folio -- templates` reads the same catalog from their manifests. See also [REFRACT.md](REFRACT.md) and [PLUGINS.md](PLUGINS.md).
 
 ## Template ownership
 

@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import net from "node:net";
+import { freePort } from "../scripts/free-port.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { isEntry } from "../scripts/entry.mjs";
 
@@ -130,13 +130,7 @@ export async function startCommentsPreview({ production = false } = {}) {
           code ? reject(new Error(log)) : resolve(),
         );
       });
-    const port = await new Promise((resolve) => {
-      const server = net.createServer();
-      server.listen(0, "127.0.0.1", () => {
-        const port = server.address().port;
-        server.close(() => resolve(port));
-      });
-    });
+    const port = await freePort();
     const url = `http://127.0.0.1:${port}`;
     child = spawn(
       process.execPath,

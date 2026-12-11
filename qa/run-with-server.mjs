@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
-import net from "node:net";
+import { freePort } from "../scripts/free-port.mjs";
 import path from "node:path";
 
 // Names are npm scripts; anything starting with "--" is passed on to each.
@@ -18,19 +18,6 @@ try {
 } catch {
   console.error("Missing .next production build. Run `npm run build` first.");
   process.exit(2);
-}
-
-async function freePort() {
-  return new Promise((resolve, reject) => {
-    const server = net.createServer();
-    server.unref();
-    server.on("error", reject);
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port = typeof address === "object" && address ? address.port : null;
-      server.close((error) => (error ? reject(error) : resolve(port)));
-    });
-  });
 }
 
 function runScript(script, env) {
