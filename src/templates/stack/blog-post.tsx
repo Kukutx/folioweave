@@ -1,5 +1,4 @@
 import Link from "next/link";
-import type { Components } from "react-markdown";
 import type { TemplateModule } from "@/core/contracts";
 import { ArticleBody } from "@/components/blog/article-body";
 import { tagHref } from "@/blog/taxonomy.mjs";
@@ -8,14 +7,6 @@ import { Shell, dateOf } from "./blog";
 import * as I from "./icons";
 import s from "./stack.module.css";
 import b from "./blog.module.css";
-
-// A code block that scrolls sideways is reachable from the keyboard, so it can be scrolled there too.
-const code: Pick<Components, "pre"> = {
-  pre({ node, ...props }) {
-    void node;
-    return <pre {...props} tabIndex={0} />;
-  },
-};
 
 const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) => {
   const labels = stackLabels(context);
@@ -44,7 +35,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
           )}
         </header>
         <div className={b.body}>
-          <ArticleBody post={post} components={code} />
+          <ArticleBody post={post} />
         </div>
       </article>
       <div className={b.after}>{afterArticle}</div>

@@ -4,8 +4,11 @@ import type { MarkdownBlogPost } from "@/blog/types";
 import { mediaDimensions } from "@/portfolio/media";
 import { rehypeHeadingIds } from "./heading-ids";
 
+// react-markdown hands each component its syntax-tree `node`; it is left out of
+// the props spread onto the element, where it would print as an attribute.
 const semanticComponents: Components = {
-  a({ href, children, ...props }) {
+  a({ node, href, children, ...props }) {
+    void node;
     const external = typeof href === "string" && /^https?:\/\//.test(href);
     return (
       <a
@@ -19,7 +22,8 @@ const semanticComponents: Components = {
   },
   // A GitHub task list's checkbox shows a state and does nothing, so it says
   // which state it is instead of going unnamed.
-  input({ type, checked, ...props }) {
+  input({ node, type, checked, ...props }) {
+    void node;
     if (type !== "checkbox") return <input {...props} type={type} />;
     return (
       <input
@@ -31,7 +35,14 @@ const semanticComponents: Components = {
       />
     );
   },
-  img({ src, alt, ...props }) {
+  // A code block wider than the column scrolls sideways, so the keyboard can
+  // reach it and scroll it too. A template's own `pre` replaces this one.
+  pre({ node, ...props }) {
+    void node;
+    return <pre {...props} tabIndex={0} />;
+  },
+  img({ node, src, alt, ...props }) {
+    void node;
     if (typeof src !== "string") return null;
     return (
       <img
