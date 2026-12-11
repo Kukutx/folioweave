@@ -131,7 +131,7 @@
     "pngjs": "7.0.0",
     "prettier": "3.10.2",
     "typescript": "5.9.3",
-    "wrangler": "4.171.0"
+    "wrangler": "4.171.1"
   },
   "overrides": {
     "@node-minify/terser": {
