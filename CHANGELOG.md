@@ -88,6 +88,13 @@ same notes as a GitHub release.
   beside it ([docs/ASSETS.md](docs/ASSETS.md)).
 - Content: text that starts with a slash, such as a price note `/ hg`, no
   longer stops publication as an unsafe asset path.
+- Template families: Refract's shared code moves from
+  `src/components/refract/` and `src/components/refract-blog/` into
+  `src/templates/_refract/`, next to the `refract-light` and `refract-dark`
+  templates that use it. A directory under `src/templates/` that starts with
+  `_` holds code shared by the styles of one design; only templates named
+  after it may import it, and `npm run lint` checks that boundary. Sites do
+  not change.
 
 ## 1.5.3 — 2026-12-11
 

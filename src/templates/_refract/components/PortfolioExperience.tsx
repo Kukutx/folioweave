@@ -2,7 +2,7 @@
 
 import { useRefractData } from "../data-context";
 
-import type { StylePreset } from "@/components/refract/lib/scene-theme";
+import type { StylePreset } from "@/templates/_refract/lib/scene-theme";
 import { NorthEastIcon, PlaybackIcon } from "./Icons";
 import { SiteHeader } from "./SiteHeader";
 import { HeroText } from "./HeroText";
