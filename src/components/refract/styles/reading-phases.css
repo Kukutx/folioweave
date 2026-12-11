@@ -1,5 +1,10 @@
 /* Below desktop width, preserve the centered scene and separate its reading phases. */
 @media (min-width: 1200px) {
+  /* The backdrop below is painted in the scene's surface (base.css), which
+     the scene writes on this text directly. */
+  :where(.refract-site) .feature-content .reference-text::before {
+    --scene-background: inherit;
+  }
   :where(.refract-site) .feature-content .reference-text {
     isolation: isolate;
   }

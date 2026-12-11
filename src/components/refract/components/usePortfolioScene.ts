@@ -111,6 +111,12 @@ export function usePortfolioScene(stylePreset: StylePreset) {
     const introCopy = container.querySelector<HTMLElement>(".intro-text")!;
     const introFooter = container.querySelector<HTMLElement>(".intro-footer")!;
     const header = container.querySelector<HTMLElement>(".site-header")!;
+    // The project copy's backdrop is painted in the scene's surface colour.
+    const backdrops = Array.from(
+      container.querySelectorAll<HTMLElement>(
+        ".feature-content .reference-text",
+      ),
+    );
     const mobilePanels = sections.map((section) =>
       Array.from(section.querySelectorAll<HTMLElement>("[data-mobile-panel]")),
     );
@@ -125,6 +131,7 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       documentDistance = 1;
     let previousChapter = -1,
       previousColor = "",
+      previousForeground = "",
       previousNavigation: boolean | undefined;
     const intro = { progress: 0 };
     let entrance: ReturnType<typeof animate> | undefined;
@@ -426,11 +433,17 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       if (previousColor !== color) {
         previousColor = color;
         container.style.setProperty("--scene-background", color);
-        container.style.setProperty(
-          "--scene-foreground",
-          sceneForeground(light),
-        );
-        container.dataset.tone = light > 0.5 ? "light" : "dark";
+        for (const backdrop of backdrops)
+          backdrop.style.setProperty("--scene-background", color);
+        // The text colour is inherited by the whole scene: write it only when
+        // it changes, which the opening alone never does.
+        const foreground = sceneForeground(light);
+        if (previousForeground !== foreground) {
+          previousForeground = foreground;
+          container.style.setProperty("--scene-foreground", foreground);
+        }
+        const tone = light > 0.5 ? "light" : "dark";
+        if (container.dataset.tone !== tone) container.dataset.tone = tone;
       }
       const chapterPosition = (index + local) / sections.length;
       timeline.current?.setPosition(chapterPosition);
