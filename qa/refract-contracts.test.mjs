@@ -20,7 +20,7 @@ const root = path.resolve(import.meta.dirname, "..");
 /** The real dictionary module, importable beside a transpiled consumer. */
 async function copyModule() {
   const source = await fs.readFile(
-    path.join(root, "src/components/refract/copy.ts"),
+    path.join(root, "src/templates/_refract/copy.ts"),
     "utf8",
   );
   const code = ts.transpileModule(source, {
@@ -34,7 +34,7 @@ async function copyModule() {
 
 test("Refract adapter handles empty options, disabled sections and variable project counts", async () => {
   const source = await fs.readFile(
-    path.join(root, "src/components/refract/data.ts"),
+    path.join(root, "src/templates/_refract/data.ts"),
     "utf8",
   );
   const code = ts
@@ -251,7 +251,7 @@ test("a profile may omit the blocks only Classic renders, and Classic insists on
 
 test("every mark the hero tile's option accepts is drawn, and the pane's foot follows the tile", async () => {
   const read = (file) =>
-    fs.readFile(path.join(root, "src/components/refract", file), "utf8");
+    fs.readFile(path.join(root, "src/templates/_refract", file), "utf8");
   const schema = JSON.parse(
     await fs.readFile(
       path.join(root, "src/templates/_refract/options.schema.json"),

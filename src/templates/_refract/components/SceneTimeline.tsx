@@ -7,7 +7,7 @@ import {
   type PointerEvent,
   type CSSProperties,
 } from "react";
-import { clamp } from "@/components/refract/lib/motion";
+import { clamp } from "@/templates/_refract/lib/motion";
 
 export type SceneTimelineHandle = {
   setPosition(position: number): void;

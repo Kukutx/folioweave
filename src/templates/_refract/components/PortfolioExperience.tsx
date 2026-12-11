@@ -6,7 +6,7 @@ import {
   sceneForeground,
   sceneLight,
   type StylePreset,
-} from "@/components/refract/lib/scene-theme";
+} from "@/templates/_refract/lib/scene-theme";
 import { NorthEastIcon, PlaybackIcon } from "./Icons";
 import { SiteHeader } from "./SiteHeader";
 import { HeroText } from "./HeroText";

@@ -12,7 +12,7 @@ reading another template's configuration or importing another project's app root
 
 Classic owns its editorial composition under `src/templates/classic/`. Refract
 Light and Refract Dark have separate manifest directories and share their scene,
-content adapter, and views under `src/components/refract/`. Their palette is fixed
+content adapter, and views under `src/templates/_refract/`. Their palette is fixed
 by the selected entry; it is not a stored visitor theme. Scene geometry and
 interaction fixes apply to both styles through the shared implementation.
 

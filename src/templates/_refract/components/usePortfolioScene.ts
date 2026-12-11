@@ -4,15 +4,15 @@ import { useRefractData } from "../data-context";
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { animate, createSpring } from "animejs";
-import type { EarthRenderer } from "@/components/refract/lib/earth-renderer";
-import type { ReadingBounds } from "@/components/refract/lib/scene-camera";
-import { clamp, smooth } from "@/components/refract/lib/motion";
+import type { EarthRenderer } from "@/templates/_refract/lib/earth-renderer";
+import type { ReadingBounds } from "@/templates/_refract/lib/scene-camera";
+import { clamp, smooth } from "@/templates/_refract/lib/motion";
 import {
   sceneBackground,
   sceneForeground,
   sceneLight,
   type StylePreset,
-} from "@/components/refract/lib/scene-theme";
+} from "@/templates/_refract/lib/scene-theme";
 import type { SceneTimelineHandle } from "./SceneTimeline";
 import {
   chapterRanges,
@@ -23,7 +23,7 @@ import {
   sceneLayout,
   sceneProgress,
   toolsCopyOpacity,
-} from "@/components/refract/lib/scene-progress";
+} from "@/templates/_refract/lib/scene-progress";
 
 /**
  * One controller for chapter progress, scene rendering and the introductory clock.
@@ -590,8 +590,8 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       });
     });
     Promise.all([
-      import("@/components/refract/lib/earth-runtime"),
-      import("@/components/refract/lib/land-points.json"),
+      import("@/templates/_refract/lib/earth-runtime"),
+      import("@/templates/_refract/lib/land-points.json"),
       fontReady,
     ])
       .then(async ([renderer, points]) => {
