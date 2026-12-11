@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { siteConfig } from "@/config/site";
+import { useClassicContent } from "../content-provider";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
 function Pointer({
@@ -69,6 +69,7 @@ function Pointer({
   );
 }
 export function DesignerCursors() {
+  const { identity, messages } = useClassicContent();
   type SelectionRect = {
     top: number;
     left: number;
@@ -136,12 +137,12 @@ export function DesignerCursors() {
 
     const run = () => {
       let target: HTMLElement | null = null;
-      let label = "Text";
+      let label = messages.cursorText;
       if (phase === 0) {
         target = document.querySelector<HTMLElement>(".hero-bio p");
       } else if (phase === 1) {
         target = document.querySelector<HTMLElement>(".profile-portrait-card");
-        label = "Image";
+        label = messages.cursorImage;
         if (!target) {
           setPhase(2);
           return;
@@ -223,7 +224,7 @@ export function DesignerCursors() {
       decorativeAnimations.forEach((animation) => animation.cancel());
       decorativeAnimations.clear();
     };
-  }, [phase, reducedMotion, visible]);
+  }, [phase, reducedMotion, visible, messages]);
 
   useEffect(() => {
     if (!visible || reducedMotion) return;
@@ -283,7 +284,7 @@ export function DesignerCursors() {
                   borderRadius: "2px 2px 2px 0",
                 }}
               >
-                {designer.elementLabel || "Element"}
+                {designer.elementLabel || messages.cursorElement}
               </div>
             </motion.div>
           )}
@@ -292,7 +293,7 @@ export function DesignerCursors() {
           x={designer.x}
           y={designer.y}
           color="#00D1FF"
-          name={siteConfig.identity.name}
+          name={identity.name}
           isAnimated
         />
       </div>
@@ -306,7 +307,12 @@ export function DesignerCursors() {
           zIndex: 30000,
         }}
       >
-        <Pointer x={user.x} y={user.y} color="#E23744" name="You" />
+        <Pointer
+          x={user.x}
+          y={user.y}
+          color="#E23744"
+          name={messages.cursorYou}
+        />
       </div>
     </>
   );

@@ -17,6 +17,8 @@ import {
 } from "@/hooks/use-media-query";
 import { mediaDimensions } from "@/portfolio/media";
 import type { PortfolioProjectCarouselImage } from "@/portfolio/schema";
+import { format } from "@/i18n/format";
+import type { MediaMessages } from "./messages";
 import "./media-carousel.css";
 
 const MotionImage = motion.create(Image);
@@ -37,21 +39,20 @@ function slideRatio(src: string): string | undefined {
   }
 }
 
-export function MediaCarousel({
-  images,
-}: {
+type CarouselProps = {
   images: readonly PortfolioProjectCarouselImage[];
-}) {
+  messages: Pick<MediaMessages, "previousImage" | "nextImage" | "goToSlide">;
+};
+
+export function MediaCarousel({ images, messages }: CarouselProps) {
   // Mount the observed root with its hooks. Empty-to-populated updates must not
   // leave an observer permanently attached to an absent element.
-  return images.length ? <CarouselContent images={images} /> : null;
+  return images.length ? (
+    <CarouselContent images={images} messages={messages} />
+  ) : null;
 }
 
-function CarouselContent({
-  images,
-}: {
-  images: readonly PortfolioProjectCarouselImage[];
-}) {
+function CarouselContent({ images, messages }: CarouselProps) {
   // Phones show a slide's mobile art when it has some.
   const mobile = useMobileViewport();
   const slides = images.map((slide) => ({
@@ -130,7 +131,7 @@ function CarouselContent({
           hidden={slides.length < 2}
           className="media-carousel-btn media-carousel-btn-prev"
           onClick={prev}
-          aria-label="Previous image"
+          aria-label={messages.previousImage}
         >
           <ChevronLeft size={24} />
         </button>
@@ -139,7 +140,7 @@ function CarouselContent({
           hidden={slides.length < 2}
           className="media-carousel-btn media-carousel-btn-next"
           onClick={next}
-          aria-label="Next image"
+          aria-label={messages.nextImage}
         >
           <ChevronRight size={24} />
         </button>
@@ -153,7 +154,7 @@ function CarouselContent({
                 setDirection(slideIndex > currentIndex ? 1 : -1);
                 setIndex(slideIndex);
               }}
-              aria-label={`Go to slide ${slideIndex + 1}`}
+              aria-label={format(messages.goToSlide, { n: slideIndex + 1 })}
               aria-current={slideIndex === currentIndex ? "true" : undefined}
             />
           ))}

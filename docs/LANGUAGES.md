@@ -135,6 +135,22 @@ version.
 - An address that matches no page shows the default language's "page not
   found".
 
+## Interface wording
+
+The words around the author's content (buttons, menus, labels read by screen
+readers, error pages) ship with the code, one dictionary per language: the
+core's in `src/i18n/messages.ts`, a template's or component's next to it
+(Classic's in `src/templates/classic/messages.ts`). English, Italian and
+Simplified Chinese are written; a language without a dictionary shows
+English. A dictionary serves its language's regions in the same script:
+`zh` covers `zh-CN` and `zh-SG`, while `zh-TW` and `zh-HK` show English until
+a `zh-Hant` dictionary is added. The page picks its language's dictionary on
+the server, so the browser receives only that one.
+
+Classic and the shared media components (gallery, carousel, resume preview,
+camera) follow the page's language. The other templates and the blog still
+show English around translated content.
+
 ## What the build checks
 
 `npm run content:build` (and every build) merges each translation onto the

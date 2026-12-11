@@ -43,9 +43,7 @@ export const siteCopyright = `© ${siteConfig.copyrightYear} ${siteConfig.identi
 
 export { contactOf } from "./contact";
 
-export function mailto(email: string, subject?: string) {
-  return `mailto:${email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
-}
+export { mailto } from "@/lib/mailto";
 
 export const homeContent = {
   greetings: portfolio.hero.greetings,
