@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { getImageProps } from "next/image";
 import { animate } from "animejs";
 import type { ResearchProject } from "../data";
 import type { ResearchFigureConfig } from "../data";
@@ -10,6 +11,11 @@ import {
 } from "@/components/refract/lib/scene-progress";
 import { NorthEastIcon } from "./Icons";
 import { useRefractData } from "../data-context";
+
+/** The image's width on screen (controls.css, reading-phases.css): the
+ * reading panel's width below 900px, then the figure card's two sizes. */
+const figureSizes =
+  "(max-width: 899px) calc(100vw - 56px), (max-width: 1199px) 416px, 312px";
 
 /** Reference showCard / hideCard: 120% travel, 350 / 250ms, inOut(3). */
 export function ResearchFigure({
@@ -29,6 +35,34 @@ export function ResearchFigure({
   const motion = useRef<ReturnType<typeof animate> | null>(null);
   const [readySource, setReadySource] = useState<string>();
   const animationReady = readySource === animatedSource;
+  // Every figure waits in the same fixed card, always inside the viewport,
+  // so the browser's own lazy loading would fetch them all with the page.
+  // Each starts loading when its chapter comes within a screen of view.
+  const [near, setNear] = useState(false);
+  const { props: image } = getImageProps({
+    src: source,
+    width,
+    height,
+    alt: project.imageAlt ?? project.title,
+    sizes: figureSizes,
+    loading: "lazy",
+  });
+  const animated = Boolean(
+    animatedSource && animationReady && active && playing,
+  );
+
+  useEffect(() => {
+    const chapter = figure.current?.closest("section");
+    if (near || !chapter) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setNear(true);
+      },
+      { rootMargin: "100% 0px" },
+    );
+    observer.observe(chapter);
+    return () => observer.disconnect();
+  }, [near]);
 
   useEffect(() => {
     if (!animatedSource || !active || !playing || animationReady) return;
@@ -99,16 +133,15 @@ export function ResearchFigure({
           aria-label={`${copy.viewFigure}: ${project.title}`}
         >
           <img
-            src={
-              animatedSource && animationReady && active && playing
-                ? animatedSource
-                : source
-            }
-            alt={project.imageAlt ?? project.title}
-            width={width}
-            height={height}
-            loading="lazy"
+            {...image}
+            alt={image.alt}
+            src={animated ? animatedSource : near ? image.src : undefined}
+            srcSet={animated || !near ? undefined : image.srcSet}
+            sizes={animated ? undefined : image.sizes}
           />
+          <noscript>
+            <img {...image} alt={image.alt} />
+          </noscript>
         </a>
         <figcaption>
           {caption ?? project.imageCaption ?? project.title}
