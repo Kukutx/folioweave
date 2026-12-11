@@ -14,6 +14,7 @@ Template selection, source content and plugin settings are independent.
 | `pond`          | One screen over an ASCII koi pond, with projects and gallery pages              | `src/templates/pond/`          |
 | `ticket-club`   | Links as tickets on a washing line, and a letter in an envelope                 | `src/templates/ticket-club/`   |
 | `bottega`       | A black-and-white shop: one-tap chat and call, locations, products and services | `src/templates/bottega/`       |
+| `tavola`        | A restaurant or café: the menu with allergens, open now, hours and booking      | `src/templates/tavola/`        |
 
 Stack has light, dark and automatic appearances (its `appearance` option). Pond
 follows the visitor's system theme and offers a switch. The other templates

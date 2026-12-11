@@ -103,6 +103,10 @@ same notes as a GitHub release.
   scrolling at 360–1440 px, raise no console errors and pass axe's serious
   and critical WCAG rules. CI runs it as the `templates` job, part of
   `validate`.
+- Tavola: a long price (a glass and a bottle) moves under the dish on phones
+  and breaks between sizes instead of widening the menu page; the contact
+  band's quieter text is mixed with the band and meets 4.5:1 on every
+  palette.
 - Visual comparison logs where a failing region changed (the rectangle that
   holds its changed pixels) and, when it passes, the region closest to the
   pixel budget, so a failure can be located from the CI log alone.
