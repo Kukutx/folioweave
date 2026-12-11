@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { BlogPostSummary, MarkdownBlogPost } from "@/blog/types";
 import type { PortfolioConfig } from "@/portfolio/schema";
 import type points from "./extension-points.json";
+import type { Day } from "@/lib/opening-hours/days";
 
 export type PluginSlotName = keyof typeof points.slots;
 /** A page or an action an enabled plugin contributes, as menus show it. An
@@ -16,11 +17,56 @@ export type PluginPageLink = {
   /** Rendered on the server from the plugin's icon component. */
   icon?: ReactNode;
 };
+/** A business location as plugins read it: the profile's `store.locations`
+ * entry, without presentation-only fields. */
+export type PluginLocation = {
+  id: string;
+  name: string;
+  /** The name maps know it by, when it differs. */
+  mapName?: string;
+  street?: string;
+  postalCode?: string;
+  city: string;
+  region?: string;
+  /** ISO 3166-1 alpha-2, such as IT. */
+  country?: string;
+  phone?: string;
+  primary?: boolean;
+  /** Opening hours as visitors read them. */
+  hours?: string;
+  openingHours?: { days: Day[]; opens: string; closes: string }[];
+};
+/** Public facts about the site that plugins may read instead of repeating
+ * them in their options: one source for names, contacts, places and hours. */
+export type PluginSite = {
+  name: string;
+  origin: string;
+  locale: string;
+  /** IANA time zone the opening hours are written in. */
+  timeZone: string;
+  contact: {
+    email?: string;
+    phone?: string;
+    displayPhone?: string;
+    whatsapp?: string;
+  };
+  /** Empty for a site without a store block. */
+  locations: PluginLocation[];
+};
+/** What enabled plugins provide to each other, decided at build time. */
+export type PluginCapabilities = {
+  /** A consent manager is enabled: plugins that need a visitor's consent ask
+   * it (src/core/consent.ts) rather than deciding on their own. */
+  consent: boolean;
+};
 export type PluginContext = {
   locale: string;
   article?: { id: string; title: string; href: string };
   /** Pages of enabled plugins; site-wide slots receive them for navigation. */
   pages?: PluginPageLink[];
+  /** Public site facts; present wherever the core renders plugins. */
+  site?: PluginSite;
+  capabilities?: PluginCapabilities;
 };
 export type PluginSlotProps = { name: PluginSlotName; context: PluginContext };
 export type PluginProps<Options> = { options: Options; context: PluginContext };
