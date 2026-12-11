@@ -13,7 +13,9 @@ import type { SiteLanguage } from "@/i18n/site";
 /**
  * The dictionary for a locale from a set keyed by language: the exact tag
  * (`it-CH`), then language and script (`zh-Hant`), then the language (`it`,
- * `zh` for Simplified Chinese), then `en`, which every set must have.
+ * `zh`) when it is written in the same script, then `en`, which every set
+ * must have. So `zh` serves `zh-CN`, while `zh-TW` gets English until the set
+ * has `zh-Hant`.
  */
 export function pickMessages<T>(
   dictionaries: Readonly<Record<string, T>> & { en: T },
