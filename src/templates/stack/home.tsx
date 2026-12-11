@@ -136,7 +136,9 @@ function Writing({ d }: { d: StackData }) {
         {d.writing.map((p) => (
           <li key={p.id}>
             <Link className={`${s.band} ${s.post}`} href={p.href}>
-              <span className={s.when}>{p.date}</span>
+              <time className={s.when} dateTime={p.datetime}>
+                {p.date}
+              </time>
               <span className={s.postTitle}>{p.title}</span>
               <span className={s.mins}>
                 <I.Clock />
@@ -245,8 +247,13 @@ const Home: TemplateModule["Home"] = ({ context }) => {
             <>
               <p className={s.note}>{d.ending.note}</p>
               <p className={s.quote}>
-                {`"${d.ending.quote}"`}
-                {d.ending.author && <span className={s.quoteBy}> — {d.ending.author}</span>}
+                {`“${d.ending.quote}”`}
+                {d.ending.author && (
+                  <>
+                    {" "}
+                    <span className={s.quoteBy}>— {d.ending.author}</span>
+                  </>
+                )}
               </p>
             </>
           )}

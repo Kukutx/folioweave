@@ -141,11 +141,35 @@
             "maxLength": 200,
             "default": "Copy"
           },
+          "copied": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "Copied"
+          },
           "submit": {
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
             "default": "Submit"
+          },
+          "nameLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "Name"
+          },
+          "emailLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "E-mail"
+          },
+          "messageLabel": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "Message"
           },
           "namePlaceholder": {
             "type": "string",
@@ -164,6 +188,12 @@
             "minLength": 1,
             "maxLength": 200,
             "default": "Enter your message"
+          },
+          "formOpened": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "Your mail app opens with the message, ready to send."
           },
           "endingNote": {
             "type": "string",

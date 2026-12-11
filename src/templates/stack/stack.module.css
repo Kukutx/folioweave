@@ -51,6 +51,10 @@
 .page :focus-visible {
   outline: 2px solid var(--st-focus);
   outline-offset: 2px;
+}
+/* a focused link without corners of its own gets softly rounded ones; anything with its own radius
+   (the avatar, the buttons) keeps it instead of snapping to 4 px while focused */
+:where(.page a):focus-visible {
   border-radius: 4px;
 }
 .srOnly {
@@ -73,6 +77,7 @@
 .nav {
   display: flex;
   justify-content: space-between;
+  gap: 16px;
   padding-top: 38px;
   font:
     11px/16px var(--f-mono),
@@ -82,7 +87,10 @@
 }
 .navLinks {
   display: flex;
-  gap: 11px;
+  /* longer labels (another language) wrap onto a second line instead of running off a phone */
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px 11px;
 }
 .navLinks a {
   transition: color 0.2s;
@@ -304,7 +312,7 @@
 }
 .fanInner {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 0;
   width: 580px;
   transform-origin: 0 0;
@@ -741,9 +749,15 @@
   color: var(--st-text);
   opacity: 1;
 }
+/* a field shows one ring while focused: its own, not the page's outline around it as well */
 .form input:focus,
 .form textarea:focus {
-  box-shadow: 0 0 0 1.5px var(--st-focus);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--st-focus);
+}
+/* once the visitor has left a field invalid (or tried to send), it is ringed until it is right */
+.form :user-invalid {
+  box-shadow: 0 0 0 1.5px var(--st-danger);
 }
 .form textarea {
   display: block;
@@ -1110,14 +1124,22 @@
 .hold {
   display: block;
 }
+/* a control that needs the script: hidden without it (see NoScriptHolds); a button, laid out as one */
+.scripted {
+  display: flex;
+}
 
 /* the footer name in capitals, as the original sets it */
 .foot > span:first-child {
   text-transform: uppercase;
 }
 
-/* the ending: the quote's author, in the note's grey */
+/* the ending: balanced lines; the author, in the note's grey, moves to the next line as one piece */
+.quote {
+  text-wrap: balance;
+}
 .quoteBy {
+  display: inline-block;
   color: var(--st-muted);
 }
 

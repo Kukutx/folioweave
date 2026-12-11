@@ -33,6 +33,8 @@
   /* focus rings (4.7:1 / 7.5:1 against the page) */
   --st-focus: light-dark(#0a76cc, #4aa8f7);
   --st-success: light-dark(#2a9d4b, #3fb950);
+  /* a field the visitor left invalid (4.9:1 / 6.3:1 against the field) */
+  --st-danger: light-dark(#c4321f, #ff7b6b);
   /* the shuffle stack's grey surface and frosted cards */
   --st-stack-bg: light-dark(#e4e4e4, #1d1d1d);
   --st-stack-glass: light-dark(

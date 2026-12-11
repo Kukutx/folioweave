@@ -25,8 +25,7 @@ import s from "./stack.module.css";
 export function NoScriptHolds() {
   return (
     <noscript>
-      {/* without JavaScript the signature is shown written */}
-      <style>{`.${s.hold}{display:none}.${s.sig} path{stroke-dashoffset:0}`}</style>
+      <style>{`.${s.hold},.${s.page} .${s.scripted}{display:none}.${s.sig} path{stroke-dashoffset:0}`}</style>
     </noscript>
   );
 }

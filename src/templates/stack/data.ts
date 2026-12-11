@@ -28,10 +28,15 @@ export type StackLabels = {
   shotWith: string;
   seeMore: string;
   copy: string;
+  copied: string;
   submit: string;
+  nameLabel: string;
+  emailLabel: string;
+  messageLabel: string;
   namePlaceholder: string;
   emailPlaceholder: string;
   messagePlaceholder: string;
+  formOpened: string;
   endingNote: string;
   showPhotos: string;
   hidePhotos: string;
@@ -92,10 +97,15 @@ export const DEFAULT_LABELS: StackLabels = {
   shotWith: "Shot with",
   seeMore: "See more on IG",
   copy: "Copy",
+  copied: "Copied",
   submit: "Submit",
+  nameLabel: "Name",
+  emailLabel: "E-mail",
+  messageLabel: "Message",
   namePlaceholder: "John Doe",
   emailPlaceholder: "john@doe.com",
   messagePlaceholder: "Enter your message",
+  formOpened: "Your mail app opens with the message, ready to send.",
   endingNote: "Ending on a note I try to live by",
   showPhotos: "Show photos of",
   hidePhotos: "Hide photos of",
@@ -301,6 +311,7 @@ export function buildStack(context: TemplateContext, posts: readonly BlogPostSum
   const writing = posts.map((post) => ({
     id: post.slug,
     date: dateFormat.format(new Date(`${post.date.slice(0, 10)}T00:00:00Z`)),
+    datetime: post.date.slice(0, 10),
     title: post.title,
     href: post.href,
     mins: `${post.readingMinutes} ${labels.minutes}`,
