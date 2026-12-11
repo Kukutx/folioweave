@@ -51,6 +51,15 @@ same notes as a GitHub release.
   instead of Simplified Chinese in some places, and `it_IT` reads like
   `it-IT`. Every plugin's catalog name and description has an Italian
   version.
+- Plugins send the browser one language: the music player, badge, tools
+  menu, map, consent banner, contact form, booking button and comments pick
+  their wording on the server and pass the page's language to their client
+  components, instead of shipping English, Italian and Chinese to every page
+  (0.4 to 2 KB gzip less per plugin; the consent banner's preference helpers
+  move to `wording.ts`). The booking form keeps loading its wording when it
+  first opens. `qa/plugin-client-copy.test.mjs` bundles each plugin's first
+  paint and fails when another language's wording is inside; EmojiCut's page
+  is the one plugin still listed there.
 - CI: a `security` workflow runs a gitleaks secret scan, dependency review and
   a zizmor audit of the workflows on pull requests, on pushes to `develop`,
   `main` and `personal`, and weekly (CodeQL stays on the repository's default
