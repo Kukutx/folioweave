@@ -187,10 +187,14 @@ contact form, map, consent banner) choose their wording by the same rule from
 the page's locale, in the same three languages; an option that names a label
 still replaces it in every language.
 
-Classic, the shared blog components (article page, post cards, tag pages,
-search, heading links) and the shared media components (gallery, carousel,
-resume preview, camera) follow the page's language. The other templates' own
-wording is still English around translated content.
+Every template's own wording follows the page's language: Classic
+(`messages.ts`), Refract and the shop templates Bottega, Atelier and Tavola
+(`copy.ts`), Stack, Pond and Ticket Club (`data.ts`), as do the shared blog
+components (article page, post cards, tag pages, search, heading links) and
+the shared media components (gallery, carousel, resume preview, camera). A
+template's `labels` option replaces an entry in every language; a label that
+places a name or value (Stack's `showPhotos`, `{name}`) takes it as a
+`{placeholder}` where the language puts it.
 
 ## What the build checks
 

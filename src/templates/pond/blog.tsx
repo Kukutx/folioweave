@@ -42,9 +42,10 @@ export function PostList({ posts, context }: { posts: readonly BlogPostSummary[]
 
 export function Topics({ labels, active, context }: { labels: readonly string[]; active?: string; context: TemplateContext }) {
   if (!labels.length) return null;
-  const all = pondLabels(context).allTopics;
+  const words = pondLabels(context);
+  const all = words.allTopics;
   return (
-    <nav className={b.topics} aria-label="Topics">
+    <nav className={b.topics} aria-label={words.topics}>
       {[{ label: all, href: localizeHref("/blogs", context.language), current: !active }, ...labels.map((label) => ({ label, href: localizeHref(tagHref(label), context.language), current: active === label }))].map(
         (item, i) => (
           <Fragment key={item.href}>

@@ -1,8 +1,10 @@
 // Profile → Pond. Every name, line and link the page shows comes from the profile; the wording the
 // profile has no field for (the navigation, the theme switch, the greeting's pattern) comes from the
-// template options, defaulting to the original's own words.
+// template options, defaulting to the original's own words in the page's language (English, Italian or
+// Chinese).
 
 import type { TemplateContext } from "@/core/contracts";
+import { pickMessages } from "@/i18n/format";
 import { localizeHref } from "@/i18n/site";
 
 export type PondLabels = {
@@ -18,6 +20,7 @@ export type PondLabels = {
   stats: string;
   minutes: string;
   allTopics: string;
+  topics: string;
   back: string;
   notFound: string;
 };
@@ -29,7 +32,7 @@ export type PondOptions = {
   labels?: Partial<PondLabels>;
 };
 
-export const DEFAULT_LABELS: PondLabels = {
+const en: PondLabels = {
   home: "pond",
   projects: "projects",
   gallery: "gallery",
@@ -42,8 +45,45 @@ export const DEFAULT_LABELS: PondLabels = {
   stats: "{fish} koi, {food} pellets in the water",
   minutes: "min",
   allTopics: "all",
+  topics: "Topics",
   back: "back to the pond",
   notFound: "This page wandered off.",
+};
+
+const it: PondLabels = {
+  home: "stagno",
+  projects: "progetti",
+  gallery: "galleria",
+  blog: "blog",
+  light: "chiaro",
+  dark: "scuro",
+  theme: "passa al tema {theme}",
+  greeting: "{hello}, sono {name}.",
+  pond: "Dai da mangiare alle carpe koi",
+  stats: "{fish} koi, {food} granuli di mangime nell’acqua",
+  minutes: "min",
+  allTopics: "tutti",
+  topics: "Argomenti",
+  back: "torna allo stagno",
+  notFound: "Questa pagina è andata a farsi un giro.",
+};
+
+const zh: PondLabels = {
+  home: "池塘",
+  projects: "项目",
+  gallery: "相册",
+  blog: "博客",
+  light: "浅色",
+  dark: "深色",
+  theme: "切换到{theme}主题",
+  greeting: "{hello}，我是{name}。",
+  pond: "喂锦鲤",
+  stats: "水里有 {fish} 条锦鲤、{food} 粒鱼食",
+  minutes: "分钟",
+  allTopics: "全部",
+  topics: "主题",
+  back: "回到池塘",
+  notFound: "这个页面游走了。",
 };
 
 /** A piece of an intro line: plain text, or an underlined name that links when it has an address. */
@@ -53,7 +93,10 @@ export type NavItem = { key: NavKey; label: string; href: string };
 export type SocialLink = { text: string; href: string; external: boolean };
 
 export function pondLabels(context: TemplateContext): PondLabels {
-  return { ...DEFAULT_LABELS, ...(context.options as PondOptions).labels };
+  return {
+    ...pickMessages({ en, it, zh }, context.language.locale),
+    ...(context.options as PondOptions).labels,
+  };
 }
 
 export const enabledProjects = (context: TemplateContext) =>
@@ -100,7 +143,7 @@ export function buildPond(context: TemplateContext) {
   const { identity, socialLinks } = context.site;
   const name = identity.firstName?.trim() || identity.name;
   const hello = context.introduction.greetings[0]?.trim();
-  const greeting = (hello ? labels.greeting : labels.greeting.replace(/\{hello\}[,.!]?\s*/, ""))
+  const greeting = (hello ? labels.greeting : labels.greeting.replace(/\{hello\}[,.!，。！]?\s*/, ""))
     .replace("{hello}", hello ?? "")
     .replace("{name}", name);
 

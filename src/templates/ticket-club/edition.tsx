@@ -33,6 +33,7 @@ export default function Edition({ context }: { context: TemplateContext }) {
       <h1 className={s.srOnly}>{L.letterTitle}</h1>
       <Backdrop />
       <EditionView
+        home={localizeHref("/", context.language)}
         header={<PageHead brandTop={L.brandTop} brandBottom={L.brandBottom} edition={L.edition} editionHref={localizeHref("/", context.language)} open closeLabel={L.close} home={localizeHref("/", context.language)} />}
         envelope={{
           to: L.envelopeTo, date: L.envelopeDate, hint: L.envelopeHint, opening: L.envelopeOpening, tag: L.envelopeTag,

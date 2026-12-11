@@ -74,16 +74,19 @@ export function Tags({
   labels,
   active,
   all,
+  name,
   language,
 }: {
   labels: readonly string[];
   active?: string;
   all: string;
+  /** The navigation's accessible name. */
+  name: string;
   language: TemplateContext["language"];
 }) {
   if (!labels.length) return null;
   return (
-    <nav className={b.tags} aria-label="Topics">
+    <nav className={b.tags} aria-label={name}>
       <Link href={localizeHref("/blogs", language)} aria-current={!active ? "page" : undefined}>
         {all}
       </Link>

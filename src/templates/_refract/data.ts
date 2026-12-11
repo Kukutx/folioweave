@@ -87,7 +87,7 @@ export type RefractOptions = {
 export function createRefractData(context: TemplateContext) {
   const options = context.options as RefractOptions;
   const identity = context.site.identity;
-  const copy = refractCopy(identity.locale, options.labels);
+  const copy = refractCopy(context.language.locale, options.labels);
   const plain = (parts: TemplateContext["introduction"]["summary"]) =>
     parts
       .map((part) => ("text" in part ? part.text : part.brand.name))

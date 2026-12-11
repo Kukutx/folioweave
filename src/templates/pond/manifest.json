@@ -3,6 +3,9 @@
   "name": "Pond",
   "description": "A one-screen personal page over an ASCII koi pond: a small mono navigation, a short intro and links, food to drop for the koi and a light/dark switch.",
   "translations": {
+    "it": {
+      "description": "Una pagina personale su un unico schermo sopra uno stagno di carpe koi in ASCII: un piccolo menu monospazio, una breve presentazione e i link. Si possono nutrire i pesci e passare dal tema chiaro a quello scuro."
+    },
     "zh": {
       "description": "ASCII 锦鲤池塘上的单屏个人页：小号等宽导航、简短介绍和链接，可以喂鱼，还能切换深浅色。"
     }
@@ -65,7 +68,7 @@
       "labels": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Interface wording, in the original's words by default.",
+        "description": "Interface wording. Defaults to the original's words in the page's language (English, Italian or Chinese); an entry here replaces it in every language.",
         "properties": {
           "home": {
             "type": "string",
@@ -142,6 +145,12 @@
             "minLength": 1,
             "maxLength": 40,
             "default": "all"
+          },
+          "topics": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "default": "Topics"
           },
           "back": {
             "type": "string",

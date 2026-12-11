@@ -13,7 +13,7 @@ type Style = "light" | "dark";
 
 const copyFor = (context: TemplateContext) =>
   refractCopy(
-    context.site.identity.locale,
+    context.language.locale,
     (context.options as { labels?: Partial<RefractCopy> }).labels,
   );
 

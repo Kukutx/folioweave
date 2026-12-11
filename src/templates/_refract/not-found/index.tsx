@@ -9,7 +9,7 @@ export function RefractNotFound({ context, style }: { context: TemplateContext; 
   return (
     <Carrier
       look={style}
-      words={carrierWords(context.site.identity.locale)}
+      words={carrierWords(context.language.locale)}
       home={context.site.identity.name}
       homeHref={localizeHref("/", context.language)}
     />

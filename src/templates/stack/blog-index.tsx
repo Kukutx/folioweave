@@ -16,7 +16,7 @@ const BlogIndex: TemplateModule["BlogIndex"] = ({ posts, context }) => {
         <p className={b.title}>{context.writing.heading ?? context.writing.title}</p>
         {context.writing.description && <p className={s.text}>{context.writing.description}</p>}
       </header>
-      <Tags labels={tags} all={labels.allWriting} language={context.language} />
+      <Tags labels={tags} all={labels.allWriting} name={labels.topics} language={context.language} />
       <section className={b.list}>
         <PostRows posts={posts} context={context} />
       </section>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { TemplateModule } from "@/core/contracts";
 import { getListedBlogPosts } from "@/blog";
-import { buildStack, type StackData } from "./data";
+import { buildStack, withValue, type StackData } from "./data";
 import { Chat } from "./chat";
 import { Hero } from "./hero";
 import * as I from "./icons";
@@ -185,7 +185,7 @@ function Personal({ d }: { d: StackData }) {
           <Prints photos={p.photos} />
           {(p.camera || p.more) && (
             <div className={s.photoFoot}>
-              <span>{p.camera && `${d.labels.shotWith} ${p.camera}`}</span>
+              <span>{p.camera && withValue(d.labels.shotWith, "camera", p.camera)}</span>
               {p.more && (
                 <a href={p.more.href} target="_blank" rel="noreferrer">
                   {p.more.label}
@@ -196,7 +196,7 @@ function Personal({ d }: { d: StackData }) {
           )}
         </>
       )}
-      {d.art && <Art pocketLabel={d.pocketLabel} />}
+      {d.art && <Art pocketLabel={d.pocketLabel} closeHint={d.labels.closeHint} />}
     </section>
   );
 }
@@ -223,8 +223,8 @@ const Home: TemplateModule["Home"] = ({ context }) => {
             role={d.role}
             avatar={d.avatar}
             photos={d.photos}
-            showLabel={d.labels.showPhotos}
-            hideLabel={d.labels.hidePhotos}
+            showLabel={withValue(d.labels.showPhotos, "name", d.name)}
+            hideLabel={withValue(d.labels.hidePhotos, "name", d.name)}
           />
           <Bio d={d} />
 
