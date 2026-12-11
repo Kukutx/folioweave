@@ -6,8 +6,23 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## 1.5.3 — 2026-12-11
+## 1.6.0 — 2026-12-11
 
+- Plugins can read the site's facts: `PluginContext` gains `site` (name,
+  origin, locale, time zone, contacts and the store's locations with their
+  opening hours) and `capabilities`, built in one place,
+  `src/core/plugin-context.ts`, for the layout, plugin pages and articles
+  ([docs/PLUGINS.md](docs/PLUGINS.md)).
+- Plugin capabilities: a manifest may declare `provides`, such as
+  `["consent"]`; at most one enabled plugin provides each one, and the
+  generated `plugin-capabilities.generated.ts` tells every plugin whether it
+  is there.
+- Consent store: `src/core/consent.ts` keeps the visitor's choice for
+  `analytics`, `media` and `marketing` with a policy version and an expiry;
+  plugins read it with `useConsent`.
+- Opening hours are shared: Bottega's hours and status logic moved to
+  `src/lib/opening-hours/`, with a new `schedule` module for the dates and
+  times a booking form can offer. Bottega's output is unchanged.
 - Dependencies: Next.js 16.5.0 and `eslint-config-next` 16.5.0, ESLint 10.16,
   js-yaml 4.3.3, lenis 1.3.30, `@opennextjs/cloudflare` 1.20.20, wrangler
   4.171.0, prettier 3.10.2, cross-spawn 7.1.2 and `actions/setup-node` 7.2.0.
