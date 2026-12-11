@@ -605,7 +605,7 @@ The component receives the completed options; the author's profile is not change
 
 Optional `budget` states what a slot plugin adds to every page it appears on,
 in gzip bytes: `{ "jsGzipBytes": 9000, "cssGzipBytes": 2000 }`. The page
-bundle budget (`npm run qa:bundle`, 260 KB of JS and 30 KB of CSS for the
+bundle budget (`npm run qa:bundle`, 265 KB of JS and 30 KB of CSS for the
 template and core) grows by the budget of each plugin the profile enables, and
 `qa/plugin-budget.test.mjs` bundles the plugin's entry on its own and fails
 when it outgrows its budget. Code the plugin imports dynamically (loaded on

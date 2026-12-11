@@ -66,12 +66,12 @@ What is in place and working:
 
 ### P0: keep the base healthy
 
-- Bring the open Dependabot updates through `develop`. The Next.js 16.5
-  update fails `qa:bundle` because the home page's JavaScript grows to
-  260.8 KB against a 260 KB budget: find the growth before raising the budget.
-  The `cross-spawn` update targets `main` directly and should come through
-  `develop` instead.
-- Move to a supported ESLint major: 9.x is marked unsupported on npm.
+- Done in December 2026: the queued Dependabot updates, Next.js 16.5,
+  `cross-spawn` 7.1.2 and ESLint 10. Next.js 16.5's runtime adds about
+  2.5 KB gzip to every page, so the base bundle budget moved from 260 KB to
+  265 KB; the site's own chunks did not grow.
+- Keep updates flowing through `develop` and watch the remaining headroom of
+  the bundle budget.
 
 ### P1: make one framework deliver many sites (2.0)
 
