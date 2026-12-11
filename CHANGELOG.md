@@ -188,6 +188,21 @@ same notes as a GitHub release.
 - Links in the profile and in plugin options may point to the template's and
   plugins' pages and to what an enabled plugin opens in place (`#book`,
   `#contact-form`, `#cookies`); the content build rejected them before.
+- Locanda, a template for B&Bs, guesthouses, agriturismi and small hotels:
+  the rooms with guests, beds, size, features and price, on the home page and
+  on a rooms page with a link to ask for each room; what the house offers,
+  with icons; arrival and departure times and house notes; places nearby,
+  guests' words and questions (also as schema.org `FAQPage`). Search engines
+  get the chosen lodging type with its check-in and check-out times,
+  amenities and rooms. The footer shows the VAT number and the national and
+  regional codes (CIN, CIR) Italian accommodation must display. Three
+  palettes and Italian, English and Chinese wording.
+- Booking requests for stays (`kind: "stay"`): arrival and departure days,
+  guests and, optionally, the room, with the shortest and longest stay and
+  closed nights checked before sending. Pages load only the booking button's
+  word; the form's wording loads with the form.
+- Plugin forms: fields side by side keep their own height when one shows a
+  message.
 
 ## 1.5.3 — 2026-12-11
 
