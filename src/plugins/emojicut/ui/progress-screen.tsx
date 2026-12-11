@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Copy } from "../copy";
+import { format } from "../words";
 import type { Mode, Phase } from "../state";
 import styles from "./printer.module.css";
 
@@ -11,12 +12,15 @@ function describe(copy: Copy, phase: Phase): { text: string; progress: number | 
     case "cutting":
       return {
         text:
-          phase.stage === "scan" ? copy.scanning : copy.cutting(phase.done, phase.total),
+          phase.stage === "scan" ? copy.scanning : format(copy.cutting, { done: phase.done, total: phase.total }),
         progress: phase.fraction,
       };
     case "naming":
       return {
-        text: copy.naming(Math.min(phase.done + 1, phase.total), phase.total),
+        text: format(copy.naming, {
+          done: Math.min(phase.done + 1, phase.total),
+          total: phase.total,
+        }),
         progress: phase.total ? phase.done / phase.total : null,
       };
     default:

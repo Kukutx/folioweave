@@ -848,10 +848,14 @@ page's wording with `pickMessages(dictionaries, context.locale)` from
 `@/i18n/format` and passes it to its client components as a prop, so a page
 carries one language; a `"use client"` file the page hydrates imports the
 dictionary's types only. A part that loads later on request, such as the
-booking form behind `lazy()`, may bring its own wording with it. Every
-plugin with a widget works this way, and `qa/plugin-client-copy.test.mjs`
-bundles each plugin's client components as the first paint gets them and
-fails when another language's wording is inside.
+booking form behind `lazy()`, may bring its own wording with it. Props
+cross from the server to the browser as data, so wording that needs a
+value writes a placeholder (`"Download {name}"`) that the component fills
+with `format()`, and a plural is an object of forms (`{ one, other }`).
+Every plugin with a widget or a page works this way, and
+`qa/plugin-client-copy.test.mjs` bundles each plugin's client components as
+the first paint gets them and fails when another language's wording is
+inside.
 
 ### Capabilities and consent
 
