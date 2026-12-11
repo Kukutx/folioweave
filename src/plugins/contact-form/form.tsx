@@ -11,7 +11,6 @@ import {
   TrapField,
   formStyles,
 } from "@/components/plugin-ui/form";
-import { formCopy } from "@/components/plugin-ui/form-copy";
 import { useFormDelivery } from "@/components/plugin-ui/use-form-delivery";
 import type { PluginProps } from "@/extension";
 import { fill } from "@/lib/opening-hours/days";
@@ -22,7 +21,7 @@ import {
   validPhone,
 } from "@/lib/forms/validate";
 import type { FormField } from "@/lib/forms/delivery";
-import { contactCopy } from "./copy";
+import type { ContactWords } from "./copy";
 import { optionDefaults, type ContactFormOptions } from "./options.generated";
 
 type Values = {
@@ -38,15 +37,16 @@ type Errors = Partial<Record<keyof Values | "privacy", string>>;
 export default function ContactForm({
   options,
   context,
+  words,
   onDirty,
   onDone,
 }: PluginProps<ContactFormOptions> & {
+  words: ContactWords;
   onDirty?: (dirty: boolean) => void;
   onDone?: () => void;
 }) {
   const settings = { ...optionDefaults, ...options };
-  const text = contactCopy(context.locale, settings.copy);
-  const shared = formCopy(context.locale);
+  const { text, shared } = words;
   const site = context.site;
   const locations =
     settings.askLocation && (site?.locations.length ?? 0) > 1
