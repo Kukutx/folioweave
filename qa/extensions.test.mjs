@@ -1,5 +1,6 @@
 import {
   seedProjectDefinitions,
+  seedTemplate,
   updateFixture as updateProfile,
 } from "./project-fixture.mjs";
 import assert from "node:assert/strict";
@@ -81,11 +82,7 @@ test("plugins are optional even when their source directory has been removed", a
     await fs.rm(target, { recursive: true, force: true });
   });
   await fs.mkdir(path.join(target, "src/templates"), { recursive: true });
-  await fs.cp(
-    path.join(root, "src/templates/classic"),
-    path.join(target, "src/templates/classic"),
-    { recursive: true },
-  );
+  await seedTemplate(target, "classic");
   // Classic requires shared content blocks; plugins are what this omits.
   await fs.cp(path.join(root, "src/blocks"), path.join(target, "src/blocks"), {
     recursive: true,
@@ -355,14 +352,7 @@ test("store templates require the store block; others publish an empty one", () 
 test("a plugin page must name an existing entry and a lowercase path, and paths are unique", async (t) => {
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "plugin-page-"));
   t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
-  await fs.cp(
-    path.join(root, "src/templates/classic"),
-    path.join(sandbox, "src/templates/classic"),
-    { recursive: true },
-  );
-  await fs.cp(path.join(root, "src/blocks"), path.join(sandbox, "src/blocks"), {
-    recursive: true,
-  });
+  await seedTemplate(sandbox, "classic");
   const plugin = async (id, page) => {
     const directory = path.join(sandbox, "src/plugins", id);
     await fs.mkdir(directory, { recursive: true });
@@ -413,14 +403,7 @@ test("a plugin page must name an existing entry and a lowercase path, and paths 
 test("a plugin budget is whole gzip bytes of JS and CSS for a slot entry", async (t) => {
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "plugin-budget-"));
   t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
-  await fs.cp(
-    path.join(root, "src/templates/classic"),
-    path.join(sandbox, "src/templates/classic"),
-    { recursive: true },
-  );
-  await fs.cp(path.join(root, "src/blocks"), path.join(sandbox, "src/blocks"), {
-    recursive: true,
-  });
+  await seedTemplate(sandbox, "classic");
   const directory = path.join(sandbox, "src/plugins", "widget");
   await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(path.join(directory, "widget.tsx"), "export default 0;");
@@ -449,6 +432,71 @@ test("a plugin budget is whole gzip bytes of JS and CSS for a slot entry", async
   ]) {
     await plugin({ budget });
     assert.throws(() => loadCatalog(sandbox), /budget/, JSON.stringify(budget));
+  }
+});
+
+test("a capability is provided by one enabled plugin and every plugin learns whether it is there", async (t) => {
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "plugin-provides-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  await seedTemplate(sandbox, "classic");
+  const write = async (id, extra) => {
+    const directory = path.join(sandbox, "src/plugins", id);
+    await fs.mkdir(directory, { recursive: true });
+    await fs.writeFile(path.join(directory, "widget.tsx"), "export default 0;");
+    await fs.writeFile(
+      path.join(directory, "manifest.json"),
+      JSON.stringify({
+        id,
+        name: id,
+        version: "1.0.0",
+        apiVersion: 1,
+        entry: "widget.tsx",
+        slots: ["site.floating"],
+        optionsSchema: { type: "object", additionalProperties: false },
+        ...extra,
+      }),
+    );
+  };
+  await write("first", { provides: ["consent"] });
+  await write("second", {});
+  const capabilities = (plugins) =>
+    extensionOutputs(
+      resolveExtensions({ ...demo, plugins }, loadCatalog(sandbox)),
+    ).find((item) => item.target.endsWith("plugin-capabilities.generated.ts"))
+      .contents;
+  assert.match(capabilities({}), /\{"consent":false\}/);
+  assert.match(
+    capabilities({ first: { enabled: true }, second: { enabled: true } }),
+    /\{"consent":true\}/,
+  );
+  assert.match(
+    capabilities({ first: { enabled: false }, second: { enabled: true } }),
+    /\{"consent":false\}/,
+  );
+  await write("second", { provides: ["consent"] });
+  assert.throws(
+    () =>
+      resolveExtensions(
+        {
+          ...demo,
+          plugins: { first: { enabled: true }, second: { enabled: true } },
+        },
+        loadCatalog(sandbox),
+      ),
+    /already provided by first/,
+  );
+  for (const provides of [
+    [],
+    ["telepathy"],
+    ["consent", "consent"],
+    "consent",
+  ]) {
+    await write("second", { provides });
+    assert.throws(
+      () => loadCatalog(sandbox),
+      /provides/,
+      JSON.stringify(provides),
+    );
   }
 });
 

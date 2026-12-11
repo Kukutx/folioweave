@@ -194,6 +194,26 @@ function validatePluginBudget(manifest) {
     );
 }
 
+/** Services one enabled plugin may provide to the others. Each is offered by
+ * at most one plugin, and the core tells every plugin whether it is there
+ * (PluginContext.capabilities), so a consumer never guesses from timing. */
+export const PLUGIN_CAPABILITIES = Object.freeze(["consent"]);
+
+function validatePluginProvides(manifest) {
+  const provides = manifest.provides;
+  if (provides === undefined) return;
+  if (
+    !Array.isArray(provides) ||
+    !provides.length ||
+    new Set(provides).size !== provides.length ||
+    provides.some((name) => !PLUGIN_CAPABILITIES.includes(name)) ||
+    !manifest.slots?.length
+  )
+    throw new Error(
+      `${manifest.id}: provides lists capabilities from ${PLUGIN_CAPABILITIES.join(", ")} and needs a slot to run in`,
+    );
+}
+
 /** Kinds of site a template makes, for the gallery; `personal` by default. */
 export const TEMPLATE_CATEGORIES = Object.freeze(["personal", "store"]);
 
@@ -370,6 +390,7 @@ export function loadCatalog(root = implementationRoot) {
           validatePluginPage(manifest, directory);
           validatePluginAction(manifest, directory);
           validatePluginBudget(manifest);
+          validatePluginProvides(manifest);
         } else validateTemplateExtras(manifest, directory);
         const entries =
           kind === "templates"
@@ -520,6 +541,15 @@ export function resolveExtensions(config, catalog = loadCatalog()) {
       manifest,
     });
   }
+  const providers = new Map();
+  for (const plugin of plugins)
+    for (const capability of plugin.manifest.provides ?? []) {
+      if (providers.has(capability))
+        throw new Error(
+          `${plugin.id}: ${capability} is already provided by ${providers.get(capability)}; enable only one of them`,
+        );
+      providers.set(capability, plugin.id);
+    }
   const pages = new Map();
   for (const plugin of plugins) {
     const page = plugin.manifest.page;
@@ -570,6 +600,7 @@ const slotTarget = (filename) =>
  * this list, so a new view or slot is profile-owned the moment it is declared. */
 const PAGES_TARGET = "src/portfolio/plugin-pages.generated.tsx";
 const PAGE_LINKS_TARGET = "src/portfolio/plugin-page-links.generated.tsx";
+const CAPABILITIES_TARGET = "src/portfolio/plugin-capabilities.generated.ts";
 export const SELECTION_OUTPUTS = Object.freeze([
   "src/portfolio/security.generated.json",
   "src/portfolio/template.generated.ts",
@@ -577,6 +608,7 @@ export const SELECTION_OUTPUTS = Object.freeze([
   ...Object.values(points.slots).map(slotTarget),
   PAGES_TARGET,
   PAGE_LINKS_TARGET,
+  CAPABILITIES_TARGET,
   ...Object.values(points.optionalViews).map(viewTarget),
   "src/portfolio/template-pages.generated.tsx",
 ]);
@@ -670,6 +702,10 @@ export function extensionOutputs(resolved) {
       };
     }),
     ...pageOutputs(plugins),
+    {
+      target: CAPABILITIES_TARGET,
+      contents: `// Generated: what enabled plugins provide to each other.\nimport 'server-only';\nimport type { PluginCapabilities } from '@/core/contracts';\nexport const pluginCapabilities: PluginCapabilities = ${JSON.stringify(Object.fromEntries(PLUGIN_CAPABILITIES.map((name) => [name, plugins.some((plugin) => plugin.manifest.provides?.includes(name))])))};\n`,
+    },
     ...Object.entries(points.optionalViews).map(([view, filename]) => ({
       target: viewTarget(filename),
       contents: `// Generated route entry; the core's view when the template has none.\nimport 'server-only';\nimport View from ${JSON.stringify(template.entries[view] ? entry("templates", template, template.entries[view]) : DEFAULT_VIEWS[view])};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: NonNullable<TemplateModule[${JSON.stringify(view)}]> = View;\nexport default ActiveView;\n`,
