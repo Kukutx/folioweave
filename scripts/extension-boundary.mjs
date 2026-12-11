@@ -31,7 +31,7 @@ export function extensionImportViolations(filename, source) {
       (own && other && (own[1] !== other[1] || own[2] !== other[2])) ||
       (shared && other) ||
       (own?.[1] === "plugins" &&
-        /^src\/(?:portfolio|config|content|blog)(?:\/|$)/.test(target)) ||
+        /^src\/(?:site|config|content|blog)(?:\/|$)/.test(target)) ||
       ((own || shared) && /^src\/demo(?:\/|$)/.test(target))
     ) {
       errors.push(`${filename}: forbidden dependency ${specifier} (${target})`);

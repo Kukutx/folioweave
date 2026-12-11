@@ -15,7 +15,12 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
-import { migrateProfile, pendingMigrations } from "../src/core/migrations.mjs";
+import {
+  legacyProfileFiles,
+  migrateProfile,
+  pendingMigrations,
+  renameLegacyProfileFiles,
+} from "../src/core/migrations.mjs";
 
 const root = implementationRoot;
 const args = process.argv.slice(2);
@@ -96,9 +101,20 @@ try {
       );
     }
   } else {
+    if (command === "upgrade" && !action) {
+      const legacy = dryRun
+        ? legacyProfileFiles(root)
+        : renameLegacyProfileFiles(root);
+      for (const [from, to] of legacy)
+        console.log(`${dryRun ? "Would rename" : "Renamed"} ${from} to ${to}.`);
+      if (dryRun && legacy.length) {
+        console.log("Run without --dry-run to rename, then upgrade again.");
+        process.exit(0);
+      }
+    }
     const catalog = loadCatalog(root);
     const profile = JSON.parse(
-      await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
+      await fs.readFile(path.join(root, "site.json"), "utf8"),
     );
     if (["templates", "plugins"].includes(command) && !action) {
       const entries = catalog[command].map((item) => ({

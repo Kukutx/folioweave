@@ -1,5 +1,5 @@
-import { resolvePublishedRoutes } from "../portfolio/publication-policy.mjs";
-import { requireImagePath } from "../portfolio/content-policy.mjs";
+import { resolvePublishedRoutes } from "../site/publication-policy.mjs";
+import { requireImagePath } from "../site/content-policy.mjs";
 import { assignHeadingIds } from "./taxonomy.mjs";
 import fs from "node:fs";
 import path from "node:path";

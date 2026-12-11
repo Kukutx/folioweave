@@ -15,8 +15,8 @@ import {
   useMobileViewport,
   usePrefersReducedMotion,
 } from "@/hooks/use-media-query";
-import { mediaDimensions } from "@/portfolio/media";
-import type { PortfolioProjectCarouselImage } from "@/portfolio/schema";
+import { mediaDimensions } from "@/site/media";
+import type { SiteProjectCarouselImage } from "@/site/schema";
 import "./media-carousel.css";
 
 const MotionImage = motion.create(Image);
@@ -40,7 +40,7 @@ function slideRatio(src: string): string | undefined {
 export function MediaCarousel({
   images,
 }: {
-  images: readonly PortfolioProjectCarouselImage[];
+  images: readonly SiteProjectCarouselImage[];
 }) {
   // Mount the observed root with its hooks. Empty-to-populated updates must not
   // leave an observer permanently attached to an absent element.
@@ -50,7 +50,7 @@ export function MediaCarousel({
 function CarouselContent({
   images,
 }: {
-  images: readonly PortfolioProjectCarouselImage[];
+  images: readonly SiteProjectCarouselImage[];
 }) {
   // Phones show a slide's mobile art when it has some.
   const mobile = useMobileViewport();

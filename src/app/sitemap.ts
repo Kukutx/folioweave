@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { getBlogIndexPosts, getBlogTags } from "@/blog";
 import { siteConfig } from "@/config/site";
-import { resolvePublishedRoutes } from "@/portfolio/publication-policy.mjs";
-import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
-import { templatePages } from "@/portfolio/template-pages.generated";
+import { resolvePublishedRoutes } from "@/site/publication-policy.mjs";
+import { pluginPageLinks } from "@/site/plugin-page-links.generated";
+import { templatePages } from "@/site/template-pages.generated";
 
 /** Built once from the profile, so static hosts can serve it as a file. */
 export const dynamic = "force-static";

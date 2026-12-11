@@ -41,7 +41,7 @@ export async function withResumeProject(
       path.join(project, "resume.schema.json"),
     );
     await fs.writeFile(
-      path.join(project, "portfolio.json"),
+      path.join(project, "site.json"),
       JSON.stringify(profile),
     );
     await fs.mkdir(path.join(project, path.dirname(RESUME_SOURCE)), {

@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 import { nextRedirects } from "./src/config/redirects.mjs";
 import { securityHeaders as sharedSecurityHeaders } from "./src/config/security-headers.mjs";
-import movedAddresses from "./src/portfolio/redirects.generated.json";
-import extensionNetwork from "./src/portfolio/security.generated.json";
+import movedAddresses from "./src/site/redirects.generated.json";
+import extensionNetwork from "./src/site/security.generated.json";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 

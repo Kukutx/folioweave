@@ -3,8 +3,8 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef, type CSSProperties } from "react";
 import { useMotionActivity } from "@/hooks/use-motion-activity";
-import { portfolio } from "@/portfolio";
-import { mediaDimensions } from "@/portfolio/media";
+import { profile } from "@/site";
+import { mediaDimensions } from "@/site/media";
 import { WordReveal } from "@/components/motion-text";
 import { sectionChildVariants, sectionRevealVariants } from "./motion-presets";
 import { useMobileViewport } from "@/hooks/use-media-query";
@@ -97,7 +97,7 @@ export function InterludeSection() {
             <motion.div variants={sectionChildVariants}>
               <h2 className="night-text">
                 <WordReveal color="#fff" style={{ overflow: "visible" }}>
-                  {portfolio.interlude.title}
+                  {profile.interlude.title}
                 </WordReveal>
               </h2>
             </motion.div>
@@ -105,7 +105,7 @@ export function InterludeSection() {
               className="night-desc section-supporting-copy"
               variants={sectionChildVariants}
             >
-              {portfolio.interlude.description}
+              {profile.interlude.description}
             </motion.p>
           </motion.div>
         </div>
@@ -141,11 +141,11 @@ export function InterludeSection() {
           >
             <motion.div variants={sectionChildVariants}>
               <h2 className="simple-text">
-                <WordReveal>{portfolio.interlude.returnTitle}</WordReveal>
+                <WordReveal>{profile.interlude.returnTitle}</WordReveal>
                 <br />
                 <span style={{ position: "relative", display: "inline-block" }}>
                   <WordReveal delay={0.2} className="simple-text-handwritten">
-                    {portfolio.interlude.handwrittenTitle}
+                    {profile.interlude.handwrittenTitle}
                   </WordReveal>
                   <svg
                     viewBox="0 0 300 20"
@@ -180,7 +180,7 @@ export function InterludeSection() {
               className="section-supporting-copy"
               style={{ margin: "2rem auto 0", maxWidth: 800 }}
             >
-              {portfolio.interlude.returnDescription}
+              {profile.interlude.returnDescription}
             </motion.p>
           </motion.div>
         </div>
@@ -210,9 +210,9 @@ export function InterludeSection() {
           >
             <img
               className="mountain-image"
-              src={portfolio.interlude.image}
+              src={profile.interlude.image}
               alt=""
-              {...mediaDimensions(portfolio.interlude.image)}
+              {...mediaDimensions(profile.interlude.image)}
               loading="lazy"
               decoding="async"
               fetchPriority="low"

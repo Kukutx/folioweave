@@ -36,8 +36,8 @@ function profileNames(config) {
 async function authorTerms() {
   const read = async (file) =>
     JSON.parse(await fs.readFile(path.join(root, file), "utf8"));
-  const demo = new Set(profileNames(await read("governance/demo-portfolio.json")));
-  const author = profileNames(await read("portfolio.json")).filter(
+  const demo = new Set(profileNames(await read("governance/demo-site.json")));
+  const author = profileNames(await read("site.json")).filter(
     (name) => !demo.has(name),
   );
   return [...new Set([...REFERENCE_BRANDS, ...author])];

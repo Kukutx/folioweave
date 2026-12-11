@@ -2,7 +2,7 @@
 
 ## Authoring workflow
 
-Edit `portfolio.json`, add original assets under `content/assets/portfolio/`,
+Edit `site.json`, add original assets under `content/assets/portfolio/`,
 write articles under `content/blogs/`, and optionally keep the resume source in
 `content/resume/`. Browser URLs remain `/portfolio/...`.
 
@@ -106,7 +106,7 @@ another published item references the same file.
 
 With `npm run dev` running, adding, editing or removing a Markdown file rebuilds the Blog publication automatically. Markdown creates routes, index entries, metadata and sitemap entries.
 For interactive React articles, add metadata to `src/blog/custom-posts.json`,
-register the page in `src/portfolio/routes.json` and use its route guard.
+register the page in `src/site/routes.json` and use its route guard.
 A custom post is published while its page is registered; the content build generates the runtime index of the published ones.
 
 ## Resume

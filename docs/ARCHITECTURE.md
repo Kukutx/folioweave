@@ -28,7 +28,7 @@ control a template's native navigation or Canvas lifecycle.
 
 ## One authoring and build workflow
 
-Edit `portfolio.json`, Markdown in `content/blogs/`, original files in
+Edit `site.json`, Markdown in `content/blogs/`, original files in
 `content/assets/portfolio/`, and optionally the resume source in
 `content/resume/`. URLs remain `/portfolio/...`; source filesystem paths
 are not browser URLs. `public/portfolio/` is ignored, generated output, never an
@@ -100,7 +100,7 @@ both the lock and recovery files and rejects subsequent writers.
 
 ## One route policy
 
-`src/portfolio/routes.json` registers hand-authored pages. Add a route there and
+`src/site/routes.json` registers hand-authored pages. Add a route there and
 call `requirePublishedRoute("/your-path")` as the unconditional first statement
 of its default-exported page function. The TypeScript AST check validates the
 import, call and exact path; comments and conditional/dead calls do not qualify.

@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { siteConfig } from "./site";
-import { blogContent, portfolio, portfolioSeo } from "@/portfolio";
-import { templateCategory } from "@/portfolio/template.generated";
+import { blogContent, profile, siteSeo } from "@/site";
+import { templateCategory } from "@/site/template.generated";
 
 const { identity, origin, socialLinks, assets } = siteConfig;
 
-const rootDescription = portfolioSeo.description;
-const rootKeywords = portfolioSeo.keywords;
-/** A store site speaks as its business, not as a person's portfolio. */
+const rootDescription = siteSeo.description;
+const rootKeywords = siteSeo.keywords;
+/** A store site speaks as its business, not as a person's profile. */
 const isStore = templateCategory === "store";
 const rootTitle =
-  portfolioSeo.title ??
+  siteSeo.title ??
   (isStore
-    ? `${identity.name} | ${identity.role || portfolio.store?.tagline}`
+    ? `${identity.name} | ${identity.role || profile.store?.tagline}`
     : `${identity.name} | ${identity.role} in ${identity.country}${
         identity.company ? ` | ${identity.company}` : ""
       }`);
@@ -80,8 +80,8 @@ export const personJsonLd = {
     .filter(({ href }) => href.startsWith("http://") || href.startsWith("https://"))
     .map(({ href }) => href),
   description: rootDescription,
-  knowsAbout: [...portfolioSeo.knowsAbout],
-  ...(portfolioSeo.award ? { award: portfolioSeo.award } : {}),
+  knowsAbout: [...siteSeo.knowsAbout],
+  ...(siteSeo.award ? { award: siteSeo.award } : {}),
 };
 
 type RouteMetadataInput = {

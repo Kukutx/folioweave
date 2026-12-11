@@ -43,7 +43,7 @@ export function isHttpsUrl(value) {
 /**
  * @param {{ development?: boolean, network?: Record<string, string[]> }} options
  *   `network` holds the extra sources plugins declare per CSP directive
- *   (src/portfolio/security.generated.json).
+ *   (src/site/security.generated.json).
  * @returns {{ key: string, value: string }[]}
  */
 export function securityHeaders({ development = false, network = {} } = {}) {

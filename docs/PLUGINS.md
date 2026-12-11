@@ -381,7 +381,7 @@ using that default, pin `id` to the **old slug** before renaming. Changing the i
 changes the discussion mapping. Duplicate explicit or fallback ids fail content
 validation. Template switching does not affect the mapping. Custom hand-authored
 article routes can import the default slot component from
-`@/portfolio/plugins-article-after.generated` in a Server Component and pass a
+`@/site/plugins-article-after.generated` in a Server Component and pass a
 `PluginContext` with an explicit stable article identity; the core does not guess
 identities for arbitrary demo pages.
 
@@ -409,9 +409,9 @@ lowercase and unique among enabled plugins. A plugin may have a slot, a page or
 both; a page-only plugin lists no slots and no top-level `entry`.
 
 Only enabled plugins have pages. One dynamic route, `src/app/tools/[tool]`,
-serves them all from `src/portfolio/plugin-pages.generated.tsx`; unknown paths
+serves them all from `src/site/plugin-pages.generated.tsx`; unknown paths
 are 404s, and enabled pages join the sitemap and the published route list. Menus
-read titles and icons from `src/portfolio/plugin-page-links.generated.tsx`, which
+read titles and icons from `src/site/plugin-page-links.generated.tsx`, which
 imports no page code, and site-wide slots receive the same list as
 `context.pages`. Both files follow the profile, like the slot entries.
 
@@ -575,7 +575,7 @@ Use the music/comments implementations as complete examples. The manifest declar
 and an object `optionsSchema`, and optionally a `page` (see
 [Plugin pages](#plugin-pages)). Unknown options should be rejected. A plugin
 mounts in the first slot its manifest lists; `plugins.<id>.slot` in
-`portfolio.json` picks another of them. A plugin's
+`site.json` picks another of them. A plugin's
 component accepts `PluginProps<YourOptions>` from `src/core/contracts.ts`.
 
 All enabled configuration is public. Keep credentials in server environment

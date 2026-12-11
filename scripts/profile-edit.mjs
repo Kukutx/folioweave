@@ -19,7 +19,7 @@ export async function updateProfile(
 ) {
   const update = async (lease) => {
     assertProjectLease(root, lease);
-    const filename = path.join(root, "portfolio.json");
+    const filename = path.join(root, "site.json");
     const previous = await fs.readFile(filename, "utf8");
     if (expectedSource !== undefined && previous !== expectedSource)
       throw new Error(

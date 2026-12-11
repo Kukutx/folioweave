@@ -1,4 +1,4 @@
-import Home from "@/portfolio/template-home.generated";
+import Home from "@/site/template-home.generated";
 import { templateContext } from "@/core/template-context";
 
 export default function Page() {

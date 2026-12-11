@@ -56,9 +56,7 @@ async function stopPreview() {
 }
 
 async function readProfile() {
-  return JSON.parse(
-    await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
-  );
+  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
 }
 
 async function readSample(id) {
@@ -138,7 +136,7 @@ async function useTemplate(id, { withSample }) {
     const missing = missingBlocks(template, profile);
     if (missing.length)
       throw new Error(
-        `${template.name} needs ${missing.join(", ")} in portfolio.json.`,
+        `${template.name} needs ${missing.join(", ")} in site.json.`,
       );
     return profile;
   });

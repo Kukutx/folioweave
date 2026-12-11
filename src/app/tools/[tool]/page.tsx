@@ -5,7 +5,7 @@ import { createRouteMetadata } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import { PluginBoundary } from "@/core/plugin-boundary";
 import { pluginContext } from "@/core/plugin-context";
-import { pluginPages } from "@/portfolio/plugin-pages.generated";
+import { pluginPages } from "@/site/plugin-pages.generated";
 
 // Only pages of enabled plugins exist; publication follows the plugin selection.
 export const dynamicParams = false;

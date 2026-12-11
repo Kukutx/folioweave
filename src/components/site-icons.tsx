@@ -1,4 +1,4 @@
-type PortfolioIconProps = {
+type SiteIconProps = {
   size?: number;
   className?: string;
   "aria-hidden"?: boolean;
@@ -17,11 +17,11 @@ const common = (size: number, className?: string) => ({
   className,
 });
 
-export function PortfolioCalendarIcon({
+export function SiteCalendarIcon({
   size = 14,
   className = "lucide lucide-calendar",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
@@ -32,11 +32,11 @@ export function PortfolioCalendarIcon({
   );
 }
 
-export function PortfolioClockIcon({
+export function SiteClockIcon({
   size = 14,
   className = "lucide lucide-clock",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <circle cx="12" cy="12" r="10" />
@@ -45,11 +45,11 @@ export function PortfolioClockIcon({
   );
 }
 
-export function PortfolioPaletteIcon({
+export function SitePaletteIcon({
   size = 16,
   className = "lucide lucide-palette",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <circle cx="13.5" cy="6.5" r=".5" />
@@ -61,11 +61,11 @@ export function PortfolioPaletteIcon({
   );
 }
 
-export function PortfolioCpuIcon({
+export function SiteCpuIcon({
   size = 24,
   className = "content-icon",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <rect x="4" y="4" width="16" height="16" rx="2" />
@@ -82,11 +82,11 @@ export function PortfolioCpuIcon({
   );
 }
 
-export function PortfolioZapIcon({
+export function SiteZapIcon({
   size = 24,
   className = "content-icon",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
@@ -94,11 +94,11 @@ export function PortfolioZapIcon({
   );
 }
 
-export function PortfolioSparklesIcon({
+export function SiteSparklesIcon({
   size = 24,
   className = "content-icon",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" />
@@ -110,11 +110,11 @@ export function PortfolioSparklesIcon({
   );
 }
 
-export function PortfolioLayersIcon({
+export function SiteLayersIcon({
   size = 24,
   className = "content-icon",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <polygon points="12 2 2 7 12 12 22 7 12 2" />
@@ -124,11 +124,11 @@ export function PortfolioLayersIcon({
   );
 }
 
-export function PortfolioBabyIcon({
+export function SiteBabyIcon({
   size = 16,
   className = "lucide lucide-baby",
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg {...common(size, className)} aria-hidden={ariaHidden}>
       <path d="M9 12h.01" />
@@ -139,7 +139,7 @@ export function PortfolioBabyIcon({
   );
 }
 
-function FilledPortfolioIcon({
+function FilledSiteIcon({
   size,
   viewBox,
   path,
@@ -166,12 +166,12 @@ function FilledPortfolioIcon({
   );
 }
 
-export function PortfolioTwitterIcon({
+export function SiteTwitterIcon({
   size = 19,
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
-    <FilledPortfolioIcon
+    <FilledSiteIcon
       size={size}
       viewBox="0 0 512 512"
       ariaHidden={ariaHidden}
@@ -180,12 +180,12 @@ export function PortfolioTwitterIcon({
   );
 }
 
-export function PortfolioLinkedInIcon({
+export function SiteLinkedInIcon({
   size = 19,
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
-    <FilledPortfolioIcon
+    <FilledSiteIcon
       size={size}
       viewBox="0 0 448 512"
       ariaHidden={ariaHidden}
@@ -194,12 +194,12 @@ export function PortfolioLinkedInIcon({
   );
 }
 
-export function PortfolioInstagramIcon({
+export function SiteInstagramIcon({
   size = 19,
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
-    <FilledPortfolioIcon
+    <FilledSiteIcon
       size={size}
       viewBox="0 0 448 512"
       ariaHidden={ariaHidden}
@@ -208,10 +208,10 @@ export function PortfolioInstagramIcon({
   );
 }
 
-export function PortfolioEnvelopeIcon({
+export function SiteEnvelopeIcon({
   size = 19,
   "aria-hidden": ariaHidden,
-}: PortfolioIconProps) {
+}: SiteIconProps) {
   return (
     <svg
       stroke="currentColor"

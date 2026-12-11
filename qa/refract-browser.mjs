@@ -47,7 +47,7 @@ async function reuseFixture(directory, style) {
     "Fixture cannot redirect through a symlink",
   );
   const profile = JSON.parse(
-    await fs.readFile(path.join(resolved, "portfolio.json"), "utf8"),
+    await fs.readFile(path.join(resolved, "site.json"), "utf8"),
   );
   assert.equal(
     profile.template?.id,
@@ -364,7 +364,7 @@ try {
       assert.equal(cli.find((item) => item.active)?.id, `refract-${style}`);
       assert.ok(cli.some((item) => item.id === "classic"));
       const before = await fs.readFile(
-        path.join(fixture.directory, "portfolio.json"),
+        path.join(fixture.directory, "site.json"),
         "utf8",
       );
       await run(
@@ -379,10 +379,7 @@ try {
         fixture.directory,
       );
       assert.equal(
-        await fs.readFile(
-          path.join(fixture.directory, "portfolio.json"),
-          "utf8",
-        ),
+        await fs.readFile(path.join(fixture.directory, "site.json"), "utf8"),
         before,
       );
       if (!existingFixture) {

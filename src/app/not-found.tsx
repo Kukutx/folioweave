@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { templateContext } from "@/core/template-context";
-import NotFoundView from "@/portfolio/template-not-found.generated";
+import NotFoundView from "@/site/template-not-found.generated";
 
 export const metadata: Metadata = {
   title: "Page Not Found",

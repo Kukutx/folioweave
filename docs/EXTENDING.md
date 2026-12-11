@@ -1,6 +1,6 @@
 # Extending FolioWeave
 
-Normal editing belongs in `portfolio.json`, `content/blogs/` and
+Normal editing belongs in `site.json`, `content/blogs/` and
 `content/assets/portfolio/`. See [PERSONALIZATION.md](PERSONALIZATION.md). The example profile is content only; never add a real product, brand or person to it.
 
 ## Content contracts
@@ -9,19 +9,19 @@ Content that only some sites need is a content block with its own schema
 ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)); it does not change the core. A field
 every site has belongs in the core schema, `src/core/profile.schema.json`:
 extend it, update both the personal and demo author profiles, and add a
-pipeline test. Run `npm run plugins:generate` to compose `portfolio.schema.json`
+pipeline test. Run `npm run plugins:generate` to compose `site.schema.json`
 and `npm run content:build` to generate the TypeScript contract, validator,
 sanitized configuration, published article index and media manifest.
 `content:check` rejects source errors and stale or extra outputs.
 
-Cross-field rules belong in `src/portfolio/content-policy.mjs`; filesystem and
+Cross-field rules belong in `src/site/content-policy.mjs`; filesystem and
 image checks belong in `scripts/content-build.mjs`. Do not duplicate schema
 validation in each UI component. Breaking schema changes are intentional; there
 is no legacy runtime adapter.
 
 ## Pages and sections
 
-Register hand-authored routes in `src/portfolio/routes.json`, implement their
+Register hand-authored routes in `src/site/routes.json`, implement their
 App Router page and call `requirePublishedRoute("/your-route")`. The registry
 feeds publication, internal-link validation, sitemap and QA. Markdown routes are
 derived from content automatically.

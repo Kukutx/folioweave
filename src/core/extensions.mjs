@@ -477,7 +477,7 @@ export function validateExtensionOptions(manifest, options) {
       return `  - ${where || "options"}${name ? ` "${name}"` : ""}: ${error.message}`;
     });
     throw new Error(
-      `${manifest.id} options are not valid:\n${[...new Set(problems)].join("\n")}\nSet them in portfolio.json or pass --options <file.json> to the CLI; ${manifest.id}'s manifest.json lists the accepted fields.`,
+      `${manifest.id} options are not valid:\n${[...new Set(problems)].join("\n")}\nSet them in site.json or pass --options <file.json> to the CLI; ${manifest.id}'s manifest.json lists the accepted fields.`,
     );
   }
 }
@@ -490,7 +490,7 @@ export function requireProfileBlocks(config, template) {
   );
   if (missing.length)
     throw new Error(
-      `${template.id} needs ${missing.map((block) => `"${block}"`).join(", ")} in portfolio.json. Add ${missing.length > 1 ? "those blocks" : "that block"}, or select a template that does not use ${missing.length > 1 ? "them" : "it"}.`,
+      `${template.id} needs ${missing.map((block) => `"${block}"`).join(", ")} in site.json. Add ${missing.length > 1 ? "those blocks" : "that block"}, or select a template that does not use ${missing.length > 1 ? "them" : "it"}.`,
     );
 }
 
@@ -575,25 +575,23 @@ function resolvedNetwork(resolved) {
   return network;
 }
 
-const viewTarget = (filename) =>
-  `src/portfolio/template-${filename}.generated.ts`;
-const slotTarget = (filename) =>
-  `src/portfolio/plugins-${filename}.generated.tsx`;
+const viewTarget = (filename) => `src/site/template-${filename}.generated.ts`;
+const slotTarget = (filename) => `src/site/plugins-${filename}.generated.tsx`;
 /** Every file a template or plugin selection rewrites. The branch policy reads
  * this list, so a new view or slot is profile-owned the moment it is declared. */
-const PAGES_TARGET = "src/portfolio/plugin-pages.generated.tsx";
-const PAGE_LINKS_TARGET = "src/portfolio/plugin-page-links.generated.tsx";
-const CAPABILITIES_TARGET = "src/portfolio/plugin-capabilities.generated.ts";
+const PAGES_TARGET = "src/site/plugin-pages.generated.tsx";
+const PAGE_LINKS_TARGET = "src/site/plugin-page-links.generated.tsx";
+const CAPABILITIES_TARGET = "src/site/plugin-capabilities.generated.ts";
 export const SELECTION_OUTPUTS = Object.freeze([
-  "src/portfolio/security.generated.json",
-  "src/portfolio/template.generated.ts",
+  "src/site/security.generated.json",
+  "src/site/template.generated.ts",
   ...Object.values(points.views).map(viewTarget),
   ...Object.values(points.slots).map(slotTarget),
   PAGES_TARGET,
   PAGE_LINKS_TARGET,
   CAPABILITIES_TARGET,
   ...Object.values(points.optionalViews).map(viewTarget),
-  "src/portfolio/template-pages.generated.tsx",
+  "src/site/template-pages.generated.tsx",
 ]);
 
 /** Optional views fall back to the core's own implementation. */
@@ -609,7 +607,7 @@ function templatePageOutput(resolved) {
       `@/templates/${resolved.template.id}/${page.entry.replace(/\.tsx$/, "")}`,
     );
   return {
-    target: "src/portfolio/template-pages.generated.tsx",
+    target: "src/site/template-pages.generated.tsx",
     contents: `// Generated template page entries; imports only the selected template's pages.\nimport 'server-only';\nimport type { TemplatePageEntry } from '@/core/contracts';\n${pages.map((page, i) => `import Page${i}, { describe as describe${i} } from ${importOf(page)};`).join("\n")}${pages.length ? "\n" : ""}export const templatePages: TemplatePageEntry[] = [${pages.map((page, i) => `\n  { id: ${JSON.stringify(page.id)}, path: ${JSON.stringify(page.path)}, href: ${JSON.stringify(page.href)}, Page: Page${i}, describe: describe${i} },`).join("")}${pages.length ? "\n" : ""}];\n`,
   };
 }
@@ -666,11 +664,11 @@ export function extensionOutputs(resolved) {
     `@/${kind}/${manifest.id}/${filename.replace(/\.tsx$/, "")}`;
   return [
     {
-      target: "src/portfolio/security.generated.json",
+      target: "src/site/security.generated.json",
       contents: JSON.stringify(resolvedNetwork(resolved), null, 2) + "\n",
     },
     {
-      target: "src/portfolio/template.generated.ts",
+      target: "src/site/template.generated.ts",
       contents: `// Generated configuration only; never import view implementations here.\nimport 'server-only';\nexport const templateId = ${JSON.stringify(template.id)};\nexport const templateOptions = ${JSON.stringify(options)};\nexport const templateCategory: ${TEMPLATE_CATEGORIES.map((category) => JSON.stringify(category)).join(" | ")} = ${JSON.stringify(template.category ?? "personal")};\n`,
     },
     ...Object.entries(points.views).map(([view, filename]) => ({

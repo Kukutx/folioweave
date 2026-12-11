@@ -1,23 +1,23 @@
 import "server-only";
-import { portfolio } from "@/portfolio";
-import { CONTENT_BLOCK_KEYS } from "@/portfolio/schema.generated";
-import { templateOptions } from "@/portfolio/template.generated";
+import { profile } from "@/site";
+import { CONTENT_BLOCK_KEYS } from "@/site/schema.generated";
+import { templateOptions } from "@/site/template.generated";
 import type { TemplateContext } from "./contracts";
 import { getBlogIndexPosts } from "@/blog";
 
 // Publication fills every content block, so a block is never absent here.
 const blocks = Object.fromEntries(
-  CONTENT_BLOCK_KEYS.map((key) => [key, portfolio[key]]),
+  CONTENT_BLOCK_KEYS.map((key) => [key, profile[key]]),
 ) as TemplateContext["blocks"];
 
 export const templateContext: TemplateContext = {
-  site: portfolio.site,
-  introduction: portfolio.hero,
-  biography: portfolio.about,
-  projects: portfolio.projects,
+  site: profile.site,
+  introduction: profile.hero,
+  biography: profile.about,
+  projects: profile.projects,
   photography: blocks.photography,
-  writing: portfolio.blog,
-  features: portfolio.features,
+  writing: profile.blog,
+  features: profile.features,
   blocks,
   store: blocks.store,
   closingQuote: blocks.footerBook,

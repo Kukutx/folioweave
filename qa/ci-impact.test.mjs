@@ -46,7 +46,7 @@ test("CI impact classification fails closed for runtime, author content and work
     "docs/design/music-player-concept.js",
     "docs/design/music-player-defaults.js",
     "docs/design/music-player-concept.css",
-    "portfolio.json",
+    "site.json",
     "content/blogs/post.md",
     "content/resume/resume.json",
     "content/resume/resume.example.json",

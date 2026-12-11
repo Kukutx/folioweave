@@ -17,8 +17,8 @@ import {
 } from "../src/core/extensions.mjs";
 import {
   collectAssets,
-  publishedPortfolio,
-} from "../src/portfolio/content-policy.mjs";
+  publishedProfile,
+} from "../src/site/content-policy.mjs";
 import { loadMarkdownBlogPosts } from "../src/blog/content-core.mjs";
 import { prepareContent } from "../scripts/content-build.mjs";
 import { scaffoldTemplate } from "../scripts/template-scaffold.mjs";
@@ -27,7 +27,7 @@ import { discussionLanguage } from "../src/plugins/comments/language.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 const comments = {
   enabled: true,
@@ -162,7 +162,7 @@ test("disabled plugin settings and other template settings never enter publicati
     },
     plugins: { comments: { ...comments, enabled: false } },
   };
-  const payload = publishedPortfolio(profile);
+  const payload = publishedProfile(profile);
   assert.deepEqual(payload.plugins, {});
   assert.deepEqual(payload.template.settings, { classic: {} });
   assert.deepEqual(extensionSources(profile), {});
@@ -425,11 +425,11 @@ test("a template may add a 404 view and pages; the core 404 stands in otherwise"
 });
 
 test("store templates require the store block; others publish an empty one", () => {
-  assert.deepEqual(publishedPortfolio(demo).store, { locations: [] });
+  assert.deepEqual(publishedProfile(demo).store, { locations: [] });
   const store = {
     locations: [{ id: "main", name: "Shop", city: "Milano" }],
   };
-  assert.deepEqual(publishedPortfolio({ ...demo, store }).store, store);
+  assert.deepEqual(publishedProfile({ ...demo, store }).store, store);
 });
 
 test("a plugin page must name an existing entry and a lowercase path, and paths are unique", async (t) => {
@@ -587,7 +587,7 @@ test("audio follows the same authored and published resource boundary", async ()
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "audio-"));
   try {
     for (const item of [
-      "portfolio.schema.json",
+      "site.schema.json",
       "src/blog/custom-posts.json",
     ]) {
       await fs.mkdir(path.dirname(path.join(sandbox, item)), {
@@ -617,7 +617,7 @@ test("audio follows the same authored and published resource boundary", async ()
     );
     const disabled = await prepareContent(sandbox, profile);
     assert.equal(disabled.media["/portfolio/audio/first.wav"], undefined);
-    const filename = path.join(sandbox, "portfolio.json");
+    const filename = path.join(sandbox, "site.json");
     const previous = JSON.stringify(profile, null, 4);
     await fs.writeFile(filename, previous);
     const change = (candidate) => ({
@@ -706,10 +706,10 @@ test("invalid CLI edits leave the author's exact profile bytes intact", async ()
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "profile-"));
   try {
     const previous = JSON.stringify(demo, null, 4) + "\n";
-    await fs.writeFile(path.join(sandbox, "portfolio.json"), previous);
+    await fs.writeFile(path.join(sandbox, "site.json"), previous);
     await fs.copyFile(
-      path.join(root, "portfolio.schema.json"),
-      path.join(sandbox, "portfolio.schema.json"),
+      path.join(root, "site.schema.json"),
+      path.join(sandbox, "site.schema.json"),
     );
     await seedProjectDefinitions(sandbox);
     await assert.rejects(
@@ -720,7 +720,7 @@ test("invalid CLI edits leave the author's exact profile bytes intact", async ()
       /Unknown template/,
     );
     assert.equal(
-      await fs.readFile(path.join(sandbox, "portfolio.json"), "utf8"),
+      await fs.readFile(path.join(sandbox, "site.json"), "utf8"),
       previous,
     );
   } finally {

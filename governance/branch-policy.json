@@ -4,16 +4,16 @@
     "develop"
   ],
   "personalBranch": "personal",
-  "profileConfig": "portfolio.json",
+  "profileConfig": "site.json",
   "profileSpecificFiles": [
-    "portfolio.json",
-    "src/portfolio/config.generated.ts",
-    "src/portfolio/redirects.generated.json",
-    "src/portfolio/media.generated.ts",
+    "site.json",
+    "src/site/config.generated.ts",
+    "src/site/redirects.generated.json",
+    "src/site/media.generated.ts",
     "src/blog/posts.generated.ts",
     "src/blog/custom-posts.generated.ts"
   ],
-  "demoProfile": "governance/demo-portfolio.json",
+  "demoProfile": "governance/demo-site.json",
   "personalOnlyPrefixes": [
     "content/blogs/",
     "content/resume/",

@@ -3,14 +3,10 @@
 import { useState } from "react";
 import { MediaCarousel } from "@/components/media/media-carousel";
 import { GalleryLightbox } from "@/components/media/gallery";
-import type { PortfolioMediaAsset } from "@/portfolio/schema";
+import type { SiteMediaAsset } from "@/site/schema";
 
 /** Runs inside an independent template without Classic CSS or reset styles. */
-export function SharedMediaFixture({
-  images,
-}: {
-  images: PortfolioMediaAsset[];
-}) {
+export function SharedMediaFixture({ images }: { images: SiteMediaAsset[] }) {
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState(images.length);
   const visibleImages = images.slice(0, count);

@@ -27,14 +27,14 @@ src/
 scripts/
 qa/ shared checks and demo baselines
 docs/
-portfolio.schema.json
-governance/demo-portfolio.json
+site.schema.json
+governance/demo-site.json
 ```
 
 The personal branch owns the author-specific surface:
 
 ```text
-portfolio.json
+site.json
 content/assets/portfolio/
 content/blogs/
 content/resume/
@@ -52,7 +52,7 @@ free of real products, brands and people.
 | Ownership                                  | main / develop                 | personal                  |
 | ------------------------------------------ | ------------------------------ | ------------------------- |
 | App, schema, scripts, QA, docs             | reusable implementation        | shared improvements       |
-| portfolio.json                             | governance/demo-portfolio.json | personal profile          |
+| site.json                                  | governance/demo-site.json      | personal profile          |
 | content/assets/portfolio/, content/blogs/  | shared README files only       | author media and posts    |
 | content/resume/                            | README and example source only | resume source and lock    |
 | Generated profile, media and article files | regenerated from demo          | regenerated from personal |
@@ -87,9 +87,9 @@ merge itself re-validates the deployed revision with the full suites.
 
 All content producers use `npm run content:build`. Publication re-checks the
 branch/profile boundary immediately before generated outputs are replaced, so the
-canonical Demo cannot be published over `personal` even if `portfolio.json` is
-accidentally replaced. Never copy `governance/demo-portfolio.json` over the real
-`portfolio.json`, even temporarily; use `npm run qa:profiles` or
+canonical Demo cannot be published over `personal` even if `site.json` is
+accidentally replaced. Never copy `governance/demo-site.json` over the real
+`site.json`, even temporarily; use `npm run qa:profiles` or
 `npm run qa:visual-fixtures` for alternate-profile QA. FolioWeave uses one
 top-level project directory only: do not create sibling verification, cleanup,
 artifact, or Git-worktree directories. Temporary QA state stays under ignored
@@ -173,7 +173,7 @@ inputs when resolving schema/content conflicts and regenerate outputs afterward.
 
 ## Example profile and licensing
 
-The example profile is content: `governance/demo-portfolio.json` plus artwork
+The example profile is content: `governance/demo-site.json` plus artwork
 that `scripts/demo-art.mjs` draws from shapes into `public/assets/showcase/`.
 It ships no example routes and no third-party product, brand, photograph or
 likeness; `qa/demo-boundary.test.mjs` checks the artwork against its generator

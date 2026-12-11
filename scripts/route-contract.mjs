@@ -42,7 +42,7 @@ export function hasPublicationGuard(source, route) {
   );
   const imports = file.statements.filter(ts.isImportDeclaration);
   const guardImport = imports.find(
-    (item) => item.moduleSpecifier.text === "@/portfolio/route-guard",
+    (item) => item.moduleSpecifier.text === "@/site/route-guard",
   );
   const bindings = guardImport?.importClause?.namedBindings;
   const binding =

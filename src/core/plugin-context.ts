@@ -1,9 +1,9 @@
 import "server-only";
-import { portfolio, siteConfig } from "@/portfolio";
-import { pluginCapabilities } from "@/portfolio/plugin-capabilities.generated";
+import { profile, siteConfig } from "@/site";
+import { pluginCapabilities } from "@/site/plugin-capabilities.generated";
 import type { PluginContext, PluginLocation, PluginSite } from "./contracts";
 
-const store = portfolio.store;
+const store = profile.store;
 
 /** The site facts every plugin may read, built once from the profile. The
  * store block is the one source of a business's contacts, places and hours;

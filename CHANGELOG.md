@@ -8,6 +8,14 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Neutral names: the profile is `site.json` (was `portfolio.json`), its
+  schema `site.schema.json`, the example `governance/demo-site.json`, the
+  module `src/site/` (`@/site`) with `SiteProfile` and `Site*` types and the
+  `profile` export. Published `/portfolio/` URLs and `content/assets/portfolio/`
+  keep their names. `npm run folio -- upgrade` renames an existing
+  `portfolio.json` and updates its `$schema`; `scripts/codemods/site-names.mjs`
+  does the rest for a site with its own code
+  ([docs/UPGRADING.md](docs/UPGRADING.md#site-names)).
 - Neutral example: the starter no longer ships the branded example routes
   (case studies, privacy policies, the podcast API) or the photographs and
   screenshots inherited from the original portfolio. The example profile shows

@@ -120,8 +120,8 @@ try {
     "package.json",
     "tsconfig.json",
     "next.config.ts",
-    "portfolio.json",
-    "portfolio.schema.json",
+    "site.json",
+    "site.schema.json",
     "resume.schema.json",
   ])
     await fs.cp(path.join(root, entry), path.join(sandbox, entry), {
@@ -132,7 +132,7 @@ try {
     path.join(sandbox, "node_modules"),
     process.platform === "win32" ? "junction" : "dir",
   );
-  const profilePath = path.join(sandbox, "portfolio.json");
+  const profilePath = path.join(sandbox, "site.json");
   const profile = JSON.parse(await fs.readFile(profilePath, "utf8"));
   // The fixture switches back to the profile's own template at the end.
   const ownTemplate = profile.template?.id ?? "classic";

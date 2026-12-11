@@ -1,3 +1,5 @@
+<!-- site-names: keep: this page names the files as they were before. -->
+
 # Roadmap
 
 Where FolioWeave stands, where it does not yet match its purpose, and the order
@@ -22,17 +24,17 @@ carries different kinds of site:
 
 What is in place and working:
 
-| Area       | State                                                                                                                                                                      |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                      |
-| Templates  | Seven, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites) and Bottega (small shop)                                  |
-| Plugins    | Five: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge                                                                                        |
-| Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries     |
-| Content    | `portfolio.json` checked against `portfolio.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks |
-| Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                           |
-| Quality    | 137 unit tests, runtime and bundle budgets, visual regression, Chromium/Firefox/WebKit, sandboxed profile fixtures, branch-boundary checks                                 |
-| Deployment | Vercel, Cloudflare (OpenNext Workers) and Firebase (static export) from one `deployment` block; GitHub Actions deploy on `personal`                                        |
-| Repository | `develop` → `main` (release, tagged) → `personal` (the author's production site), protected by `validate` and `visual-regression`                                          |
+| Area       | State                                                                                                                                                                  |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                  |
+| Templates  | Seven, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites) and Bottega (small shop)                              |
+| Plugins    | Five: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge                                                                                    |
+| Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries |
+| Content    | `site.json` checked against `site.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks       |
+| Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                       |
+| Quality    | 137 unit tests, runtime and bundle budgets, visual regression, Chromium/Firefox/WebKit, sandboxed profile fixtures, branch-boundary checks                             |
+| Deployment | Vercel, Cloudflare (OpenNext Workers) and Firebase (static export) from one `deployment` block; GitHub Actions deploy on `personal`                                    |
+| Repository | `develop` → `main` (release, tagged) → `personal` (the author's production site), protected by `validate` and `visual-regression`                                      |
 
 ## Gaps against the purpose
 
@@ -43,11 +45,11 @@ What is in place and working:
 2. **Adding a kind of site changes the core schema.** Template options are
    already declared by each template, but content blocks that only some
    templates use (`store` for Bottega; `photography`, `footerBook` and
-   `interlude` for Classic) sit in the core `portfolio.schema.json`. A new
+   `interlude` for Classic) sit in the core `site.schema.json`. A new
    business template, such as a restaurant menu, would have to edit it.
-3. **Names still say "portfolio".** The profile file (`portfolio.json`), the
-   schema, `src/portfolio/` and much of the documentation describe a
-   portfolio, which no longer covers a shop or another business site.
+3. **Names said "portfolio"** (closed). The profile is now `site.json`, its
+   schema `site.schema.json` and its module `src/site/`; published URLs
+   under `/portfolio/` keep their name.
 4. **Template code is not all inside its template.** Refract's implementation
    lives in `src/components/refract/` and `src/components/refract-blog/`
    instead of under `src/templates/`.
@@ -88,7 +90,10 @@ These change the profile schema. Each change that does ships a migration that
    options. The core schema keeps only what every site has: identity,
    location, links, SEO, deployment, template and plugins.
 3. **Neutral names.** Rename `portfolio.json` to a site profile and the
-   matching schema, folders and documentation, in the same migration.
+   matching schema, folders and documentation. Done: `site.json`,
+   `site.schema.json`, `src/site/` and the `SiteProfile` types;
+   `npm run folio -- upgrade` renames an existing profile and
+   `scripts/codemods/site-names.mjs` updates a site's own code.
 4. **Self-contained templates.** Move Refract into its template folder and
    replace the branded demo routes with neutral example content. Done:
    Refract is the `src/templates/_refract/` family, and the example

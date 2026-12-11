@@ -21,7 +21,7 @@ const text = zh
       failed: "没有成功：",
       confirmUse: (n) => `把网站换成 ${n}？内容和其他模板的设置都会保留。`,
       confirmSample: (n) =>
-        `${n} 需要店铺资料。先把示例资料填进你的 portfolio.json，之后再改成你自己的？`,
+        `${n} 需要店铺资料。先把示例资料填进你的 site.json，之后再改成你自己的？`,
     }
   : {
       title: "FolioWeave Studio",
@@ -46,7 +46,7 @@ const text = zh
       confirmUse: (n) =>
         `Switch the site to ${n}? Your content and other templates' settings are kept.`,
       confirmSample: (n) =>
-        `${n} needs shop details. Add the sample details to your portfolio.json now, to replace with your own later?`,
+        `${n} needs shop details. Add the sample details to your site.json now, to replace with your own later?`,
     };
 function name(block) {
   const names = zh ? { store: "店铺资料", photography: "摄影", footerBook: "页脚书摘", interlude: "插曲" } : { store: "shop details", photography: "photography", footerBook: "a footer book", interlude: "an interlude" };

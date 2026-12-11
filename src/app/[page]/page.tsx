@@ -4,7 +4,7 @@ import { exportableParams } from "@/lib/static-params.mjs";
 import { createRouteMetadata } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import { templateContext } from "@/core/template-context";
-import { templatePages } from "@/portfolio/template-pages.generated";
+import { templatePages } from "@/site/template-pages.generated";
 
 // Only the selected template's pages exist; publication follows the template.
 export const dynamicParams = false;

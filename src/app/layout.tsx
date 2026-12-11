@@ -2,11 +2,11 @@ import type { Viewport } from "next";
 import { rootMetadata, personJsonLd } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { templateCategory, templateId } from "@/portfolio/template.generated";
-import TemplateLayout from "@/portfolio/template-layout.generated";
-import FooterPlugins from "@/portfolio/plugins-site-footer.generated";
-import FloatingPlugins from "@/portfolio/plugins-site-floating.generated";
-import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
+import { templateCategory, templateId } from "@/site/template.generated";
+import TemplateLayout from "@/site/template-layout.generated";
+import FooterPlugins from "@/site/plugins-site-footer.generated";
+import FloatingPlugins from "@/site/plugins-site-floating.generated";
+import { pluginPageLinks } from "@/site/plugin-page-links.generated";
 import { pluginContext } from "@/core/plugin-context";
 import { templateContext } from "@/core/template-context";
 
