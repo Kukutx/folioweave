@@ -29,6 +29,13 @@ Known issue: a site with more than one language fails `npm run content:check`
 in this release; the fix comes in 1.5.5. Sites with one language are not
 affected.
 
+- CI: a `security` workflow runs a gitleaks secret scan, dependency review and
+  a zizmor audit of the workflows on pull requests, on pushes to `develop`,
+  `main` and `personal`, and weekly (CodeQL stays on the repository's default
+  setup); every checkout drops the token after cloning, and Dependabot waits
+  seven days after a release before proposing it. `github/` actions
+  (`codeql-action/upload-sarif`) count as GitHub-owned in the pinned-actions
+  check.
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
