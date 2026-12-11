@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { useMediaQuery } from "@/hooks/use-media-query";
+import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
 const DESIGNER = "#00D1FF";
 const DESIGNER_INK = "#00262F";
@@ -98,7 +98,7 @@ export function DesignerCursors() {
   });
   const [phase, setPhase] = useState(0);
   const [visible, setVisible] = useState(true);
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
     const positionFrame = window.requestAnimationFrame(() => {

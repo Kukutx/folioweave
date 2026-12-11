@@ -281,17 +281,10 @@
 .expBody .text {
   display: block;
 }
-.coLogo {
-  margin: 0 6px 0 7px;
-  border-radius: 5px;
-}
 
 /* stuff I do: a word lights up when its card in the fan is hovered and stays lit until another one is */
 .stuff {
   margin: -5px 0 0;
-}
-.stuffLine {
-  display: block;
 }
 .word {
   transition: color 0.3s ease-out 0.12s;

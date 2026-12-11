@@ -62,7 +62,8 @@ host's `origin` (else `site.origin`) for canonical links, the sitemap, social
 cards and JSON-LD, so every copy of the site points at itself. Credentials
 never live in the repository: each provider's CLI keeps its own sign-in
 (`wrangler login`, `vercel login`, `firebase login`), and CI passes
-`CLOUDFLARE_API_TOKEN`, `VERCEL_TOKEN` or `FIREBASE_TOKEN` instead.
+`CLOUDFLARE_API_TOKEN`, `VERCEL_TOKEN` or a Firebase service account key
+(`GOOGLE_APPLICATION_CREDENTIALS`) instead.
 
 | Host | How the site runs | Free plan notes |
 | --- | --- | --- |
@@ -108,7 +109,10 @@ repository's settings, under Secrets and variables → Actions:
   under `deployment.providers`.
 - Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the account in
   `accountId`, made from the "Edit Cloudflare Workers" template. Or, for
-  Firebase, `FIREBASE_TOKEN` from `firebase login:ci`.
+  Firebase, `FIREBASE_SERVICE_ACCOUNT`: the JSON key of a service account
+  with the Firebase Hosting Admin and API Keys Viewer roles (Google Cloud
+  console → IAM → Service accounts → Keys). A `FIREBASE_TOKEN` from `firebase login:ci` still works,
+  but Firebase has deprecated those tokens and plans to remove them.
 
 Without the variable the workflow does nothing, so forks and clones never try
 to publish; a value other than `cloudflare` or `firebase` stops it with an
@@ -154,6 +158,14 @@ the application build; any author content, runtime, configuration, dependency,
 governance, workflow, unknown path, or unavailable parent commit proceeds with a
 normal build. This reduces redundant preview/production build work without
 changing which branch owns production.
+
+Branches that automation opens (`claude/**`, `dependabot/**`) create no Vercel
+deployment at all (`git.deploymentEnabled`); CI validates them. Every push
+otherwise creates a deployment in each Vercel project connected to the
+repository, an ignored build included, and the Hobby plan allows 100
+deployments a day for the whole account. Without this, a busy day of automated
+pull requests could leave a merge into `personal` unable to deploy until the
+next day. Branches people push still get previews.
 
 When the ignore policy changes, verify it with both a documentation-only commit
 and a deployable change: the former should be reported by Vercel as ignored or

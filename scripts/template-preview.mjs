@@ -16,7 +16,7 @@
 // repository's own profile or generated files.
 import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs/promises";
-import net from "node:net";
+import { freePort } from "./free-port.mjs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -122,19 +122,6 @@ function deepMerge(base, overlay) {
   for (const [key, value] of Object.entries(overlay))
     result[key] = key in base ? deepMerge(base[key], value) : value;
   return result;
-}
-
-async function freePort(preferred) {
-  const tryPort = (port) =>
-    new Promise((resolve) => {
-      const server = net.createServer();
-      server.once("error", () => resolve(null));
-      server.listen(port, "127.0.0.1", () => {
-        const { port: chosen } = server.address();
-        server.close(() => resolve(chosen));
-      });
-    });
-  return (preferred && (await tryPort(preferred))) || tryPort(0);
 }
 
 async function readJson(file) {

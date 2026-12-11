@@ -4,15 +4,20 @@ import type { MarkdownBlogPost } from "@/blog/types";
 import { mediaDimensions } from "@/portfolio/media";
 import { rehypeHeadingIds } from "./heading-ids";
 
-// react-markdown hands each component its syntax-tree `node`; it is left out of
-// the props spread onto the element, where it would print as an attribute.
+/** An element's props without the syntax-tree `node` react-markdown adds;
+ * spread onto the DOM it would render as node="[object Object]". */
+function domProps<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
+  const rest = { ...props };
+  delete rest.node;
+  return rest;
+}
+
 const semanticComponents: Components = {
-  a({ node, href, children, ...props }) {
-    void node;
+  a({ href, children, ...props }) {
     const external = typeof href === "string" && /^https?:\/\//.test(href);
     return (
       <a
-        {...props}
+        {...domProps(props)}
         href={href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
@@ -22,12 +27,11 @@ const semanticComponents: Components = {
   },
   // A GitHub task list's checkbox shows a state and does nothing, so it says
   // which state it is instead of going unnamed.
-  input({ node, type, checked, ...props }) {
-    void node;
-    if (type !== "checkbox") return <input {...props} type={type} />;
+  input({ type, checked, ...props }) {
+    if (type !== "checkbox") return <input {...domProps(props)} type={type} />;
     return (
       <input
-        {...props}
+        {...domProps(props)}
         type="checkbox"
         checked={checked}
         disabled
@@ -37,16 +41,14 @@ const semanticComponents: Components = {
   },
   // A code block wider than the column scrolls sideways, so the keyboard can
   // reach it and scroll it too. A template's own `pre` replaces this one.
-  pre({ node, ...props }) {
-    void node;
-    return <pre {...props} tabIndex={0} />;
+  pre(props) {
+    return <pre {...domProps(props)} tabIndex={0} />;
   },
-  img({ node, src, alt, ...props }) {
-    void node;
+  img({ src, alt, ...props }) {
     if (typeof src !== "string") return null;
     return (
       <img
-        {...props}
+        {...domProps(props)}
         src={src}
         {...mediaDimensions(src)}
         alt={alt ?? ""}

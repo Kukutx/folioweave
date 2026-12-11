@@ -4,6 +4,7 @@
 // message ready to send to the same inbox), follow the links.
 
 import { useEffect, useRef, useState, type ReactElement } from "react";
+import { copyText } from "@/lib/clipboard";
 import type { Bubble, SocialIcon, StackLabels } from "./data";
 import * as I from "./icons";
 import s from "./stack.module.css";
@@ -13,22 +14,8 @@ function EmailCard({ text, email, labels }: { text: string; email: string; label
   const t = useRef(0);
   useEffect(() => () => clearTimeout(t.current), []);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch {
-      // clipboard blocked (permissions / insecure context): fall back to a selection copy
-      const ta = document.createElement("textarea");
-      ta.value = email;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand("copy");
-      } catch {}
-      ta.remove();
-    }
+    // Only a copy that worked is confirmed; the address stays selectable in the link.
+    if (!(await copyText(email))) return;
     setCopied(true);
     clearTimeout(t.current);
     t.current = window.setTimeout(() => setCopied(false), 1600);

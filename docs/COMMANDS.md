@@ -19,6 +19,9 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run content:build`               | Publishes content and regenerates the profile-derived files after a manual edit; `dev` and `build` do this themselves.                                               |
 | `npm run content:check`               | Validates content and generated output; faster than a build.                                                                                                         |
 | `npm run resume:build`                | Renders the resume PDF and preview from `content/resume/resume.json`. `-- --adopt` takes over hand-made files once; `-- --force` renders again when nothing changed. |
+| `npm run studio`                      | A local page to edit `portfolio.json` block by block, preview it in any template and switch templates and plugins.                                                   |
+| `npm run preview:template -- <id>`    | Previews a template with your profile (`--profile demo` for the sample) in a sandbox, without touching your files.                                                   |
+| `npm run deploy`                      | Builds for the host in `deployment.provider`; `-- <host>` picks another listed host and `--apply` publishes it (DEPLOYMENT.md).                                      |
 
 ## Changing shared code
 
@@ -48,7 +51,9 @@ are built from (`qa:functionality`, `qa:media`, `qa:fonts` and so on), their
 `:direct` forms, which expect a running server and are started for you by
 `qa/run-with-server.mjs`, and a few single-purpose tools: `analyze` (bundle
 report), `preview:comments` (a local comments service to try the plugin
-against) and `qa:upstream` (checks the third-party endpoints the site calls).
+against), `templates:previews` (recaptures each template's gallery picture
+from the demo profile) and `qa:upstream` (checks the third-party endpoints the
+site calls).
 
 ### What the suites need
 
