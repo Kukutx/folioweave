@@ -8,13 +8,6 @@ same notes as a GitHub release.
 
 ## Unreleased
 
-- Stack: the contact form names each field above it instead of only to
-  screen readers; the placeholders stay as examples.
-- Ticket Club: the edition page shows its envelope at the first paint
-  instead of a blank page until the scripts load. The server HTML has the
-  envelope at rest, an inline script fits it to the window while the page
-  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
-  an SVG filter until its bitmap is ready.
 - Store block: `store.legal` (registered name, VAT number, registry details,
   CIN and CIR) and `store.rooms` are the one place for a business's
   registration details and rooms. Every store template's footer, Bottega's
@@ -49,6 +42,23 @@ same notes as a GitHub release.
 - Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
   longer name the site twice in their title, such as "Le camere · Casa
   Gelso | Casa Gelso".
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
+- Setup: `npm run folio -- site create <dir>` installs the new site and runs
+  its guided setup, then commits it on `personal` (`--defaults` answers
+  everything, `--no-setup` keeps the old behaviour). The setup also asks for
+  the host and its project name or ids, which it writes to `deployment`, and
+  for other languages, which start as drafts with their translation files.
+  `npm run folio -- setup --defaults` gives a profile without a host Vercel
+  as its host.
+- `npm run folio -- launch [host]`: builds the site as its host serves it,
+  previews that build on this computer and publishes it once confirmed
+  (`--preview`, `--yes`). `npm run deploy` is unchanged.
 
 ## 1.5.4 — 2026-12-11
 

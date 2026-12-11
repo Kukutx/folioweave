@@ -34,20 +34,18 @@ To build your own design, `npm run folio -- template create <id>` scaffolds a te
 
 ## Start here
 
-Requirements: Node.js 24 and npm.
+Requirements: Node.js 24 and npm. Every site gets a repository of its own that follows FolioWeave's releases ([docs/SITES.md](docs/SITES.md)). In a checkout of FolioWeave, after `npm ci` and `git fetch --tags`:
 
 ```bash
-npm ci
-git switch -c personal
-npm run personalize
-npm run dev
+npm run folio -- site create ../my-site   # a new repository, installed and set up
+cd ../my-site
+npm run dev                               # work on it at http://localhost:3000
+npm run folio -- launch                   # preview the production build, then publish
 ```
 
-`main` and `develop` keep the canonical demo, so your own profile lives on the `personal` branch.
+The setup asks for your identity, links and location, the template (any id from `npm run folio -- templates`), the plugins, the host and any other languages. Switch template later with `npm run folio -- template use <id>`; your content and settings are kept.
 
-`npm run personalize` asks for your identity, links and location, the template (any id from `npm run folio -- templates`) and the plugins. Switch template later with `npm run folio -- template use <id>`; your content and settings are kept. Classic remains the default for profiles without a template selection.
-
-Open `http://localhost:3000`.
+To try FolioWeave in this checkout instead: `main` and `develop` keep the canonical demo, so your own profile lives on the `personal` branch (`npm ci`, `git switch -c personal`, `npm run personalize`, `npm run dev`).
 
 For the guided five-minute path, read [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
