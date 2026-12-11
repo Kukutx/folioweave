@@ -28,8 +28,6 @@ export type LocandaOptions = {
   stay?: { checkIn?: string; checkOut?: string; notes?: string[] };
   around?: { name: string; distance?: string; text?: string }[];
   gallery?: (Image & { caption?: string })[];
-  quotes?: { text: string; author: string; source?: string }[];
-  faqs?: { question: string; answer: string }[];
   labels?: Partial<LocandaCopy>;
 };
 
@@ -154,8 +152,7 @@ export function locandaOf(context: TemplateContext) {
     hasStay,
     around,
     gallery,
-    quotes: options.quotes ?? [],
-    faqs: options.faqs ?? [],
+    faqs: store.faqs ?? [],
     legal: store.legal,
     reserveHref,
     reserveRoom,

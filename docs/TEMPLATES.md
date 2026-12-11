@@ -211,6 +211,19 @@ pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
 
+The block is also the one place for what several store templates show, so
+switching template keeps it: `rooms` (Locanda, and the booking form's room
+choice), `faqs`, `reviews` (clients' words, optionally with stars, the site
+and the date), `ratings` (the overall rating on Google, Tripadvisor or
+Booking.com, copied by hand with the day it was read, `asOf`, and a link to
+the reviews) and `legal` (registered name, VAT number, registry details, and
+the CIN and CIR Italian accommodation must show). Every store template
+publishes its locations with the same schema.org data
+(`src/lib/business-data.ts`: address, hours, contacts, profiles, `legalName`,
+`vatID`) and adds its own type and facts. Ratings and reviews are not marked
+up as review data: Google shows no stars for reviews a business publishes
+about itself, and a third-party rating belongs to the site that collected it.
+
 `context.pluginLinks` lists the enabled plugins' pages and actions as menus
 show them. An action link (`kind: "action"`) opens what the plugin offers from
 anywhere on the site through its hash, such as `#book` for the booking form,

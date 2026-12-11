@@ -227,3 +227,43 @@ test("upgrading rewrites the translation files with the profile", async (t) => {
     false,
   );
 });
+
+test("questions and client quotes move into the store block, the active template's first", () => {
+  const older = structuredClone(demo);
+  older.store = { locations: [] };
+  older.template = {
+    id: "locanda",
+    settings: {
+      atelier: {
+        faqs: [{ question: "Atelier?", answer: "Sì." }],
+        quotes: [{ text: "Brava.", author: "Chiara" }],
+      },
+      locanda: {
+        palette: "clay",
+        faqs: [{ question: "Colazione?", answer: "Dalle 8." }],
+      },
+      tavola: { quotes: [{ text: "Buono.", author: "Luca" }] },
+    },
+  };
+  const { profile, applied, translations } = migrateProfile(older, undefined, {
+    "en-GB.json": JSON.stringify({
+      template: {
+        settings: {
+          locanda: { faqs: [{ question: "Breakfast?", answer: "From 8." }] },
+          atelier: { faqs: [{ question: "Atelier?", answer: "Yes." }] },
+        },
+      },
+    }),
+  });
+  assert.deepEqual(applied, ["store-faqs-and-reviews"]);
+  assert.deepEqual(profile.store.faqs, [
+    { question: "Colazione?", answer: "Dalle 8." },
+  ]);
+  // Locanda had no quotes: the first other template with some gives them.
+  assert.deepEqual(profile.store.reviews, [{ text: "Buono.", author: "Luca" }]);
+  assert.deepEqual(profile.template.settings, { locanda: { palette: "clay" } });
+  assert.deepEqual(JSON.parse(translations["en-GB.json"]), {
+    store: { faqs: [{ question: "Breakfast?", answer: "From 8." }] },
+  });
+  assert.deepEqual(migrateProfile(profile).applied, []);
+});

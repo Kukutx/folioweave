@@ -197,54 +197,6 @@
           }
         }
       },
-      "quotes": {
-        "type": "array",
-        "maxItems": 6,
-        "description": "Short words from clients. An empty list hides the section.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["text", "author"],
-          "properties": {
-            "text": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 400
-            },
-            "author": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            },
-            "source": {
-              "type": "string",
-              "maxLength": 80
-            }
-          }
-        }
-      },
-      "faqs": {
-        "type": "array",
-        "maxItems": 12,
-        "description": "Questions clients ask before booking, each opening to its answer; also given to search engines as FAQPage data.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["question", "answer"],
-          "properties": {
-            "question": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 200
-            },
-            "answer": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 1200
-            }
-          }
-        }
-      },
       "labels": {
         "type": "object",
         "description": "Interface wording. {time} and {day} in the status lines and {year} in copyright are filled in.",

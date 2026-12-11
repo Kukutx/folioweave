@@ -4,12 +4,10 @@ import { PluginFont } from "@/components/system/plugin-font";
 import { serializeJsonLd } from "@/lib/json-ld";
 import styles from "./bottega.module.css";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
-import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
-import { external, mapsUrl, shopOf } from "./shop";
+import { absoluteUrl, businessPlace } from "@/lib/business-data";
+import { external, shopOf } from "./shop";
 import "./host.css";
 
-const absolute = (origin: string, href: string) =>
-  href.startsWith("/") ? `${origin}${href}` : href;
 const https = (links: readonly { href: string }[] = []) =>
   links.map((link) => link.href).filter((href) => href.startsWith("https://"));
 
@@ -34,7 +32,9 @@ function structuredData(context: TemplateContext) {
     "@type": "Organization",
     name: site.identity.name,
     url: origin,
-    logo: absolute(origin, site.assets.icon),
+    logo: absoluteUrl(origin, site.assets.icon),
+    ...(store.legal?.name ? { legalName: store.legal.name } : {}),
+    ...(store.legal?.vat ? { vatID: store.legal.vat } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     ...(telephone || contact.email
       ? {
@@ -47,45 +47,9 @@ function structuredData(context: TemplateContext) {
           },
         }
       : {}),
-    subOrganization: store.locations.map((location) => {
-      const map = mapsUrl(location);
-      const links = https(location.links);
-      const phone = location.phone ?? telephone;
-      return {
-        "@type": "LocalBusiness",
-        name: location.name,
-        ...(location.mapName ? { alternateName: location.mapName } : {}),
-        url: origin,
-        image: absolute(origin, location.image ?? site.assets.socialPreview),
-        ...(phone ? { telephone: phone } : {}),
-        ...(map ? { hasMap: map } : {}),
-        ...(links.length ? { sameAs: links } : {}),
-        ...(location.openingHours?.length
-          ? {
-              openingHoursSpecification: location.openingHours.map((entry) => ({
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: DAYS.filter((day) => entry.days.includes(day)).map(
-                  (day) => SCHEMA_DAYS[DAYS.indexOf(day)],
-                ),
-                opens: entry.opens,
-                closes: entry.closes,
-              })),
-            }
-          : {}),
-        address: {
-          "@type": "PostalAddress",
-          ...(location.street
-            ? {
-                streetAddress: location.street,
-                ...(location.postalCode ? { postalCode: location.postalCode } : {}),
-              }
-            : {}),
-          addressLocality: location.city,
-          ...(location.region ? { addressRegion: location.region } : {}),
-          ...(location.country ? { addressCountry: location.country } : {}),
-        },
-      };
-    }),
+    subOrganization: store.locations.map((location) =>
+      businessPlace(context, location, { type: "LocalBusiness" }),
+    ),
   };
 }
 

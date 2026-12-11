@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/core/contracts";
 import { OpenNow } from "./open-now";
@@ -217,37 +218,22 @@ function Story({ tavola }: { tavola: Tavola }) {
 }
 
 function Quotes({ tavola }: { tavola: Tavola }) {
-  const quotes = tavola.options.quotes ?? [];
-  if (!quotes.length) return null;
   return (
-    <section
-      id="quotes"
-      className={styles.section}
-      aria-labelledby="quotes-title"
-    >
-      <div className={styles.container}>
-        <div className={styles.sectionHead}>
-          <h2 id="quotes-title" className={styles.eyebrow}>
-            {tavola.copy.quotesEyebrow}
-          </h2>
-        </div>
-        <ul className={styles.quotes}>
-          {quotes.map((quote) => (
-            <li key={quote.text}>
-              <figure className={styles.quote}>
-                <blockquote>
-                  <p>{quote.text}</p>
-                </blockquote>
-                <figcaption>
-                  {quote.author}
-                  {quote.source && <span> · {quote.source}</span>}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ReviewsSection
+      reviews={tavola.store.reviews}
+      ratings={tavola.store.ratings}
+      title={tavola.copy.quotesEyebrow}
+      locale={tavola.locale}
+      classes={{
+        section: styles.section,
+        container: styles.container,
+        head: styles.sectionHead,
+        title: styles.eyebrow,
+        ratings: styles.ratings,
+        list: styles.quotes,
+        item: styles.quote,
+      }}
+    />
   );
 }
 

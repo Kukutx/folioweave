@@ -36,7 +36,6 @@ export type TavolaOptions = {
   reserveHref?: string;
   heroImage?: Image;
   story?: { title: string; text: string; signature?: string; image?: Image };
-  quotes?: { text: string; author: string; source?: string }[];
   menu?: {
     title?: string;
     intro?: string;

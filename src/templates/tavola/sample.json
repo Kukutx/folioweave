@@ -64,6 +64,36 @@
         "note": "Per gruppi oltre le otto persone e per cene private chiamaci: apriamo anche la sala della cantina."
       }
     ],
+    "reviews": [
+      {
+        "text": "I pansoti con la salsa di noci valgono da soli il viaggio.",
+        "author": "Giulia R.",
+        "source": "Google",
+        "rating": 5,
+        "date": "2026-10-12"
+      },
+      {
+        "text": "Servizio attento, porzioni generose e una carta dei vini sorprendente per un posto così piccolo.",
+        "author": "Luca M.",
+        "source": "Google",
+        "rating": 5,
+        "date": "2026-09-03"
+      },
+      {
+        "text": "Una cucina onesta, che non ha bisogno di effetti speciali.",
+        "author": "Guida delle osterie",
+        "source": "Edizione locale"
+      }
+    ],
+    "ratings": [
+      {
+        "source": "Google",
+        "value": 4.7,
+        "count": 318,
+        "href": "https://example.com/recensioni",
+        "asOf": "2026-12-01"
+      }
+    ],
     "legal": {
       "name": "Osteria Vespertina S.n.c. di Rossi Anna & C.",
       "vat": "00000000000",
@@ -80,23 +110,6 @@
           "text": "Abbiamo aperto la Vespertina in un vecchio frantoio, con sei tavoli e il menu scritto a mano. Oggi i tavoli sono quindici, ma la pasta la tiriamo ancora ogni mattina e il pesce arriva dal porto prima di mezzogiorno.\n\nLa carta cambia con le stagioni e con quello che portano i produttori della valle. I vini vengono quasi tutti da cantine che conosciamo per nome.",
           "signature": "Anna e Marco"
         },
-        "quotes": [
-          {
-            "text": "I pansoti con la salsa di noci valgono da soli il viaggio.",
-            "author": "Giulia R.",
-            "source": "Ospite"
-          },
-          {
-            "text": "Servizio attento, porzioni generose e una carta dei vini sorprendente per un posto così piccolo.",
-            "author": "Luca M.",
-            "source": "Ospite"
-          },
-          {
-            "text": "Una cucina onesta, che non ha bisogno di effetti speciali.",
-            "author": "Guida delle osterie",
-            "source": "Edizione locale"
-          }
-        ],
         "menu": {
           "intro": "Cuciniamo con quello che offre la stagione: la carta cambia spesso, chiedici sempre i piatti del giorno.",
           "note": "Coperto 2,50 €. Su richiesta prepariamo piatti senza glutine: avvisaci al momento della prenotazione.",

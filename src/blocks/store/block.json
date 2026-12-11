@@ -8,7 +8,7 @@
     "type": "object",
     "additionalProperties": false,
     "required": ["locations"],
-    "description": "A shop or small business: its locations, how to reach it, what it sells, its service prices, its rooms and its registration details. Optional; store templates require it and personal templates ignore it.",
+    "description": "A shop or small business: its locations, how to reach it, what it sells, its service prices, its rooms, common questions, what clients say and its registration details. Optional; store templates require it and personal templates ignore it.",
     "properties": {
       "tagline": {
         "type": "string",
@@ -322,6 +322,42 @@
           "$ref": "#/$defs/storeRoom"
         }
       },
+      "faqs": {
+        "type": "array",
+        "description": "Questions clients ask, each with its answer. Templates that have a questions section show them and publish them as schema.org FAQPage data.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["question", "answer"],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "answer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1200
+            }
+          }
+        }
+      },
+      "reviews": {
+        "type": "array",
+        "description": "What clients say, in their words and with their permission: a quote from a review on Google or elsewhere, or a message.",
+        "items": {
+          "$ref": "#/$defs/storeReview"
+        }
+      },
+      "ratings": {
+        "type": "array",
+        "uniqueBy": "source",
+        "description": "The overall rating on review sites, such as Google, copied by hand with the day it was read. Pages show it as it was on that day, with a link to the reviews.",
+        "items": {
+          "$ref": "#/$defs/storeRating"
+        }
+      },
       "legal": {
         "type": "object",
         "additionalProperties": false,
@@ -439,6 +475,87 @@
             "$ref": "#/$defs/mediaAsset"
           },
           "description": "Pictures under public/; the first is the room's main picture."
+        }
+      }
+    },
+    "storeReview": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "author"],
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "As the client signs, such as Giulia R."
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Where it was written, such as Google."
+        },
+        "rating": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5,
+          "description": "The stars the client gave, out of five."
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+          "description": "When it was written, as YYYY-MM-DD."
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^https://[^\\s\\\\]+$",
+          "description": "The review itself, where it can be linked."
+        }
+      }
+    },
+    "storeRating": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "value", "asOf"],
+      "properties": {
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "x-translate": false,
+          "description": "The review site, such as Google, Tripadvisor or Booking.com."
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "description": "The average, such as 4.8."
+        },
+        "best": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 10,
+          "default": 5,
+          "description": "The top of the scale: 5, or 10 on sites such as Booking.com."
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many reviews the average counts."
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^https://[^\\s\\\\]+$",
+          "description": "The page with the reviews, such as the business on Google Maps."
+        },
+        "asOf": {
+          "type": "string",
+          "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+          "description": "The day the rating was read, as YYYY-MM-DD; pages say so."
         }
       }
     }

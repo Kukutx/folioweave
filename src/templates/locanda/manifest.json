@@ -240,54 +240,6 @@
           }
         }
       },
-      "quotes": {
-        "type": "array",
-        "maxItems": 6,
-        "description": "Short words from guests. An empty list hides the section.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["text", "author"],
-          "properties": {
-            "text": {
-              "type": "string",
-              "maxLength": 400,
-              "minLength": 1
-            },
-            "author": {
-              "type": "string",
-              "maxLength": 80,
-              "minLength": 1
-            },
-            "source": {
-              "type": "string",
-              "maxLength": 80
-            }
-          }
-        }
-      },
-      "faqs": {
-        "type": "array",
-        "maxItems": 12,
-        "description": "Questions guests ask before booking, each opening to its answer; also given to search engines as FAQPage data.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["question", "answer"],
-          "properties": {
-            "question": {
-              "type": "string",
-              "maxLength": 200,
-              "minLength": 1
-            },
-            "answer": {
-              "type": "string",
-              "maxLength": 1200,
-              "minLength": 1
-            }
-          }
-        }
-      },
       "labels": {
         "type": "object",
         "description": "Interface wording. {count}, {size} and {year} are filled in.",

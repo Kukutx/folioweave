@@ -151,6 +151,52 @@
         "note": "C’è un ascensore e, a cento metri, il parcheggio di piazza Mercato."
       }
     ],
+    "faqs": [
+      {
+        "question": "Devo prenotare o posso passare?",
+        "answer": "Lavoriamo solo su appuntamento, così nessuno aspetta. Se hai fretta scrivici su WhatsApp: spesso troviamo un posto in giornata."
+      },
+      {
+        "question": "Quanto dura un appuntamento per il colore?",
+        "answer": "Da un’ora e mezza a tre ore, a seconda della tecnica e della lunghezza. Te lo diciamo con precisione quando prenoti."
+      },
+      {
+        "question": "Se non posso venire, come disdico?",
+        "answer": "Avvisaci almeno 24 ore prima con un messaggio o una telefonata: libereremo l’orario per qualcun altro."
+      },
+      {
+        "question": "Usate prodotti adatti a chi ha la pelle sensibile?",
+        "answer": "Sì. Per il colore e i trattamenti viso usiamo linee senza ammoniaca e profumi. Se hai allergie, diccelo prima: facciamo un test qualche giorno prima."
+      }
+    ],
+    "reviews": [
+      {
+        "text": "Finalmente qualcuno che ascolta prima di tagliare. Il colore dura ed è proprio quello che volevo.",
+        "author": "Chiara B.",
+        "source": "Google",
+        "rating": 5,
+        "date": "2026-11-20"
+      },
+      {
+        "text": "Puntuali, gentili e precise. La pulizia del viso con Sara è il mio appuntamento fisso.",
+        "author": "Federica L.",
+        "source": "Cliente"
+      },
+      {
+        "text": "Acconciatura perfetta dalla prova al giorno del matrimonio, anche con la pioggia.",
+        "author": "Giulia e Paolo",
+        "source": "Sposi"
+      }
+    ],
+    "ratings": [
+      {
+        "source": "Google",
+        "value": 4.9,
+        "count": 87,
+        "href": "https://example.com/recensioni",
+        "asOf": "2026-12-01"
+      }
+    ],
     "legal": {
       "name": "Studio Ortensia di Elena Fabbri",
       "vat": "00000000000",
@@ -196,41 +242,6 @@
             "name": "Sara Conti",
             "role": "Estetista",
             "bio": "Trattamenti viso, mani e ciglia nella cabina al piano."
-          }
-        ],
-        "quotes": [
-          {
-            "text": "Finalmente qualcuno che ascolta prima di tagliare. Il colore dura ed è proprio quello che volevo.",
-            "author": "Chiara B.",
-            "source": "Cliente"
-          },
-          {
-            "text": "Puntuali, gentili e precise. La pulizia del viso con Sara è il mio appuntamento fisso.",
-            "author": "Federica L.",
-            "source": "Cliente"
-          },
-          {
-            "text": "Acconciatura perfetta dalla prova al giorno del matrimonio, anche con la pioggia.",
-            "author": "Giulia e Paolo",
-            "source": "Sposi"
-          }
-        ],
-        "faqs": [
-          {
-            "question": "Devo prenotare o posso passare?",
-            "answer": "Lavoriamo solo su appuntamento, così nessuno aspetta. Se hai fretta scrivici su WhatsApp: spesso troviamo un posto in giornata."
-          },
-          {
-            "question": "Quanto dura un appuntamento per il colore?",
-            "answer": "Da un’ora e mezza a tre ore, a seconda della tecnica e della lunghezza. Te lo diciamo con precisione quando prenoti."
-          },
-          {
-            "question": "Se non posso venire, come disdico?",
-            "answer": "Avvisaci almeno 24 ore prima con un messaggio o una telefonata: libereremo l’orario per qualcun altro."
-          },
-          {
-            "question": "Usate prodotti adatti a chi ha la pelle sensibile?",
-            "answer": "Sì. Per il colore e i trattamenti viso usiamo linee senza ammoniaca e profumi. Se hai allergie, diccelo prima: facciamo un test qualche giorno prima."
           }
         ]
       }

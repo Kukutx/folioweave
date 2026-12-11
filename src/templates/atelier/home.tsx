@@ -1,6 +1,8 @@
 import Image from "next/image";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/core/contracts";
+import { faqPage } from "@/lib/business-data";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { OpenNow } from "./open-now";
 import { Address, BookingActions, HoursTable, Steps } from "./parts";
@@ -256,51 +258,29 @@ function Work({ atelier }: { atelier: Atelier }) {
 }
 
 function Quotes({ atelier }: { atelier: Atelier }) {
-  if (!atelier.quotes.length) return null;
   return (
-    <section
-      id="quotes"
-      className={`${styles.section} ${styles.quotesSection}`}
-      aria-labelledby="quotes-title"
-    >
-      <div className={styles.container}>
-        <div className={styles.sectionHead}>
-          <h2 id="quotes-title" className={styles.eyebrow}>
-            {atelier.copy.quotesEyebrow}
-          </h2>
-        </div>
-        <ul className={styles.quotes}>
-          {atelier.quotes.map((quote) => (
-            <li key={quote.text}>
-              <figure className={styles.quote}>
-                <blockquote>
-                  <p>{quote.text}</p>
-                </blockquote>
-                <figcaption>
-                  {quote.author}
-                  {quote.source && <span> · {quote.source}</span>}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ReviewsSection
+      reviews={atelier.store.reviews}
+      ratings={atelier.store.ratings}
+      title={atelier.copy.quotesEyebrow}
+      locale={atelier.locale}
+      classes={{
+        section: `${styles.section} ${styles.quotesSection}`,
+        container: styles.container,
+        head: styles.sectionHead,
+        title: styles.eyebrow,
+        ratings: styles.ratings,
+        list: styles.quotes,
+        item: styles.quote,
+      }}
+    />
   );
 }
 
 /** Questions that open to their answers, given to search engines as well. */
 function Faq({ atelier }: { atelier: Atelier }) {
   if (!atelier.faqs.length) return null;
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: atelier.faqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
+  const data = faqPage(atelier.faqs);
   return (
     <section id="faq" className={styles.section} aria-labelledby="faq-title">
       <script

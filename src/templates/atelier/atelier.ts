@@ -18,8 +18,6 @@ export type AtelierOptions = {
   steps?: { title: string; detail?: string }[];
   team?: { name: string; role?: string; bio?: string; image?: Image }[];
   gallery?: (Image & { caption?: string })[];
-  quotes?: { text: string; author: string; source?: string }[];
-  faqs?: { question: string; answer: string }[];
   labels?: Partial<AtelierCopy>;
 };
 
@@ -104,8 +102,7 @@ export function atelierOf(context: TemplateContext) {
     steps: options.steps ?? [],
     team,
     gallery,
-    quotes: options.quotes ?? [],
-    faqs: options.faqs ?? [],
+    faqs: store.faqs ?? [],
     reserveHref,
     /** Footer links to what the enabled plugins open, in the site's words. */
     actions: actions.map((link) => ({

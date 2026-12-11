@@ -650,6 +650,31 @@
   content: "”";
   color: var(--accent);
 }
+/* The overall rating on each review site, read on the day it names. */
+.ratings {
+  display: grid;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ratings strong {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.ratings a,
+.quote figcaption a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-underline-offset: 0.2em;
+}
+.quote [data-stars] {
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
 .quote figcaption {
   font-size: 0.875rem;
   font-weight: 600;

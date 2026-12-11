@@ -16,6 +16,13 @@ same notes as a GitHub release.
   the same id. `npm run folio -- upgrade` moves the former template and
   booking options there (`store-legal-and-rooms`), translated room wording
   included, and the content build names it when an older profile fails.
+- Store block: `store.faqs`, `store.reviews` and `store.ratings` replace the
+  templates' own questions and quotes (`store-faqs-and-reviews` moves them).
+  Reviews may carry stars, the site and the date; a rating shows its scale,
+  count and the day it was read, with a link to the reviews, and is not
+  marked up as review data. Bottega, Tavola, Atelier and Locanda publish
+  their locations through one schema.org builder, now with `legalName` and
+  `vatID`, and share one reviews section.
 - Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
   longer name the site twice in their title, such as "Le camere · Casa
   Gelso | Casa Gelso".
