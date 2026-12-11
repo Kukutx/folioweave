@@ -11,7 +11,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { loadBranchPolicy } from "./profile-boundary.mjs";
+import { isProfileOwnedPath, loadBranchPolicy } from "./profile-boundary.mjs";
 
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
 
@@ -47,6 +47,15 @@ export function releaseTags(cwd) {
     .sort((a, b) => versionKey(b).localeCompare(versionKey(a)));
 }
 
+/** The file a release needs to create and upgrade site repositories. */
+export const SITE_TOOLING = "scripts/site-repo.mjs";
+
+/** Whether the release at `tag` has the site commands, so a site made from
+ * it can upgrade itself. */
+export function supportsSites(cwd, tag) {
+  return tryGit(cwd, ["cat-file", "-e", `${tag}:${SITE_TOOLING}`]) !== null;
+}
+
 function resolveTag(cwd, tag) {
   const tags = releaseTags(cwd);
   if (tag === undefined) {
@@ -76,6 +85,12 @@ export function createSite(root, directory, { tag, dryRun = false } = {}) {
   if (fs.existsSync(target) && fs.readdirSync(target).length)
     throw new Error(`${target} already exists and is not empty.`);
   const release = resolveTag(root, tag);
+  // A site on an older release would have no site upgrade to follow the
+  // next one with.
+  if (!supportsSites(root, release))
+    throw new Error(
+      `FolioWeave ${release} predates site repositories: a site made from it could not run site upgrade. ${tag === undefined ? "Wait for the next release, or name a newer tag with --tag." : "Choose a newer release."}`,
+    );
   const policy = loadBranchPolicy(root);
   const upstream = tryGit(root, ["remote", "get-url", "origin"]) ?? root;
   const plan = {
@@ -137,6 +152,7 @@ export function upgradeSite(root, { tag, dryRun = false, fetch = true } = {}) {
   git(root, ["checkout", "--quiet", "main"]);
   git(root, ["merge", "--quiet", "--ff-only", release]);
   git(root, ["checkout", "--quiet", policy.personalBranch]);
+  let kept = [];
   try {
     git(root, [
       "merge",
@@ -147,12 +163,41 @@ export function upgradeSite(root, { tag, dryRun = false, fetch = true } = {}) {
       "main",
     ]);
   } catch {
-    const conflicts = git(root, ["diff", "--name-only", "--diff-filter=U"]);
-    throw new Error(
-      `Merging ${release} into ${policy.personalBranch} stopped on conflicts:\n${conflicts}\nKeep the site's own content, take the framework's code, then commit and continue with the steps in docs/SITES.md.`,
-    );
+    kept = keepSiteContent(root, [policy, loadBranchPolicy(root)]);
+    const conflicts = unmerged(root);
+    if (conflicts.length)
+      throw new Error(
+        `Merging ${release} into ${policy.personalBranch} stopped on conflicts in framework files:\n${conflicts.join("\n")}\nTake the framework's version (a site does not change framework code), then commit and continue with the steps in docs/SITES.md.`,
+      );
+    git(root, ["commit", "--quiet", "--no-edit"]);
   }
   if (start && start !== policy.personalBranch && start !== "main")
     git(root, ["checkout", "--quiet", start]);
-  return { ...plan, changed: true };
+  return { ...plan, changed: true, kept };
+}
+
+function unmerged(root) {
+  return git(root, ["diff", "--name-only", "--diff-filter=U"])
+    .split(/\r?\n/)
+    .filter(Boolean);
+}
+
+/**
+ * Resolves the merge's conflicts in the site's own files (its profile, media
+ * and generated output; `policies` are the branch policies before and after
+ * the release) by keeping the site's version. A release changes those files
+ * only for its example profile; the content build regenerates the outputs
+ * from the site's profile afterwards. Returns the files it resolved.
+ */
+function keepSiteContent(root, policies) {
+  const owned = unmerged(root).filter((file) =>
+    policies.some((policy) => isProfileOwnedPath(policy, file)),
+  );
+  for (const file of owned) {
+    // Stage 2 is the site's side; without one the site had removed the file.
+    if (tryGit(root, ["checkout", "--ours", "--", file]) !== null)
+      git(root, ["add", "--", file]);
+    else git(root, ["rm", "--quiet", "--force", "--", file]);
+  }
+  return owned;
 }

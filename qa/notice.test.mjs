@@ -12,6 +12,7 @@ import {
   resolveExtensions,
   validateExtensionOptions,
 } from "../src/core/extensions.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 async function load(file) {
@@ -33,7 +34,7 @@ const copy = await load("src/plugins/notice/copy.ts");
 const catalog = loadCatalog(root);
 const manifest = catalog.plugins.find((item) => item.id === "notice");
 const demo = JSON.parse(
-  fs.readFileSync(path.join(root, "governance/demo-site.json"), "utf8"),
+  fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"),
 );
 
 const holidays = {

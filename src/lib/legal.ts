@@ -1,4 +1,4 @@
-import type { StoreView } from "@/core/contracts";
+import type { StoreView } from "@/extension";
 import { siteLanguage } from "@/lib/site-language";
 
 /** The business's registration details from the store block. */

@@ -1,4 +1,4 @@
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { absoluteUrl, businessPlace } from "@/lib/business-data";
 import { locandaOf } from "./locanda";
 

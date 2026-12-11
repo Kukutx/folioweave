@@ -2,7 +2,7 @@ import Image from "next/image";
 import { FaqSection } from "@/components/business/faq-section";
 import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { OpenNow } from "./open-now";
 import { Address, BookingActions, HoursTable, Steps } from "./parts";
 import styles from "./atelier.module.css";

@@ -29,9 +29,17 @@ function framework(t) {
     JSON.stringify({
       coreBranches: ["main", "develop"],
       personalBranch: "personal",
+      profileSpecificFiles: ["site.json", "src/site/config.generated.ts"],
+      personalOnlyPrefixes: ["content/"],
+      sharedExceptions: ["content/README.md"],
     }),
   );
   write(root, "site.json", '{"name":"demo"}\n');
+  write(root, "app.txt", "0\n");
+  git(root, "add", ".");
+  git(root, "commit", "--quiet", "-m", "before site repositories");
+  git(root, "tag", "v1.8.0");
+  write(root, "scripts/site-repo.mjs", "// site tooling\n");
   write(root, "app.txt", "1\n");
   git(root, "add", ".");
   git(root, "commit", "--quiet", "-m", "one");
@@ -47,7 +55,7 @@ function framework(t) {
 
 test("release tags sort by version, not by text", (t) => {
   const { root } = framework(t);
-  assert.deepEqual(releaseTags(root), ["v1.10.0", "v1.9.0"]);
+  assert.deepEqual(releaseTags(root), ["v1.10.0", "v1.9.0", "v1.8.0"]);
 });
 
 test("a new site starts from a release, with main for the framework and personal for the site", (t) => {
@@ -75,6 +83,12 @@ test("a new site starts from a release, with main for the framework and personal
     () => createSite(root, path.join(sandbox, "x"), { tag: "v9.9.9" }),
     /Unknown release tag/,
   );
+  // A site on a release without the site commands could not upgrade itself.
+  assert.throws(
+    () => createSite(root, path.join(sandbox, "y"), { tag: "v1.8.0" }),
+    /v1\.8\.0 predates site repositories/,
+  );
+  assert.equal(fs.existsSync(path.join(sandbox, "y")), false);
 });
 
 test("a site upgrade moves main to the release and merges it into the site", (t) => {
@@ -95,6 +109,7 @@ test("a site upgrade moves main to the release and merges it into the site", (t)
     tag: "v1.10.0",
     branch: "personal",
     changed: true,
+    kept: [],
   });
   assert.equal(
     git(site, "rev-parse", "main"),
@@ -118,6 +133,79 @@ test("a site upgrade moves main to the release and merges it into the site", (t)
   );
   write(site, "dirty.txt", "x");
   assert.throws(() => upgradeSite(site), /Commit or stash/);
+});
+
+/** A site made from v1.10.0 with its own profile and generated output. */
+function clientSite(t) {
+  const { sandbox, root } = framework(t);
+  const site = path.join(sandbox, "client");
+  createSite(root, site, { tag: "v1.10.0" });
+  git(site, "config", "user.email", "qa@example.com");
+  git(site, "config", "user.name", "QA");
+  git(site, "remote", "set-url", "upstream", root);
+  write(site, "site.json", '{"name":"client"}\n');
+  write(site, "src/site/config.generated.ts", "client\n");
+  write(site, "content/blogs/hello.md", "# Hello\n");
+  git(site, "add", ".");
+  git(site, "commit", "--quiet", "-m", "client site");
+  return { root, site };
+}
+
+/** A framework release that also changes the example profile. */
+function release(root, tag, files) {
+  git(root, "switch", "--quiet", "main");
+  for (const [file, text] of Object.entries(files)) write(root, file, text);
+  git(root, "add", ".");
+  git(root, "commit", "--quiet", "-m", tag);
+  git(root, "tag", tag);
+}
+
+test("a release that changes the example profile keeps the site's own and finishes the merge", (t) => {
+  const { root, site } = clientSite(t);
+  release(root, "v1.11.0", {
+    "site.json": '{"name":"demo, updated"}\n',
+    "src/site/config.generated.ts": "demo, updated\n",
+    "app.txt": "3\n",
+  });
+  const result = upgradeSite(site);
+  assert.deepEqual(result.kept, ["site.json", "src/site/config.generated.ts"]);
+  assert.equal(
+    git(site, "status", "--porcelain"),
+    "",
+    "the merge is committed",
+  );
+  assert.equal(git(site, "log", "-1", "--format=%P").split(" ").length, 2);
+  assert.equal(
+    fs.readFileSync(path.join(site, "site.json"), "utf8"),
+    '{"name":"client"}\n',
+  );
+  assert.equal(
+    fs.readFileSync(path.join(site, "src/site/config.generated.ts"), "utf8"),
+    "client\n",
+  );
+  assert.equal(fs.readFileSync(path.join(site, "app.txt"), "utf8"), "3\n");
+  assert.equal(fs.existsSync(path.join(site, "content/blogs/hello.md")), true);
+});
+
+test("a conflict in framework code stops the upgrade and names the files", (t) => {
+  const { root, site } = clientSite(t);
+  // Framework code edited inside the site, which the boundary check refuses.
+  write(site, "app.txt", "patched in the site\n");
+  git(site, "commit", "--quiet", "-am", "patch");
+  release(root, "v1.11.0", {
+    "site.json": '{"name":"demo, updated"}\n',
+    "app.txt": "3\n",
+  });
+  assert.throws(
+    () => upgradeSite(site),
+    /conflicts in framework files:\napp\.txt\n/,
+  );
+  // The site's profile is already resolved; only the framework file is left.
+  assert.equal(git(site, "diff", "--name-only", "--diff-filter=U"), "app.txt");
+  assert.equal(
+    fs.readFileSync(path.join(site, "site.json"), "utf8"),
+    '{"name":"client"}\n',
+  );
 });
 
 test("site upgrade refuses a repository without an upstream", (t) => {

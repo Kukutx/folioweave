@@ -8,18 +8,53 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Internals: the profile's file name, the example profile's path and the
+  files generated from the profile are defined once, in
+  `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
+  and `governance/branch-policy.json` drops `profileConfig`, `demoProfile`
+  and `profileSpecificFiles` (a policy from an older release that still has
+  them keeps working). The demo deploy uses the same profile-owned test as
+  the boundary check. Scripts and QA call the profile `profile`, not
+  `portfolio`, and an unused blog helper is gone.
+- Extension API: templates and plugins import the contract types from
+  `@/extension` and the consent, analytics and floating-surface services from
+  `@/extension/<module>`; lint refuses imports from `src/core/`. Move
+  `@/core/contracts` imports to `@/extension` and `@/core/consent`,
+  `@/core/analytics` or `@/core/floating-surfaces` to `@/extension/...`.
+- Extension API: the version and the oldest version still loaded are declared
+  in `src/core/extension-points.json`, with a register of deprecated slots,
+  views, manifest fields and exports. A manifest for a newer API is refused
+  with a message to upgrade; `folio doctor`, `folio templates` and
+  `folio plugins` warn about deprecated use. The public surface is recorded in
+  `qa/extension-api.json` and checked by lint (`npm run api:record` after an
+  intended change). See `docs/EXTENSION-API.md`.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
   Pond, Stack (dark and automatic appearance), Refract Dark, Tavola's night
   palette and Atelier's ink palette no longer show a white address bar over
   a dark page. Pond's theme switch no longer leaves a second tag behind.
+- Sites: `site upgrade` keeps the site's own `site.json`, media and generated
+  files when a release changes the example profile, and finishes the merge;
+  only conflicts in framework code stop it. `folio upgrade` rebuilds the
+  generated files for the new release even when no migration is due.
+- Sites: `site create` refuses a release that predates the site commands,
+  since a site made from it could not upgrade itself.
+- Setup: choosing a store template whose content the profile does not have
+  yet offers the template's sample content instead of failing after the last
+  question; `folio template use <id> --sample` does the same. The wizard reads
+  answers piped one per line (`npm run folio -- setup < answers.txt`), and
+  `folio setup --defaults` asks nothing.
+- QA: the check for author names in shared code matches the site's names as
+  written, so a site named after a common word (a bakery called Forno) no
+  longer matches the word in a template's sample menu.
 - Store block: `store.legal` (registered name, VAT number, registry details,
   CIN and CIR) and `store.rooms` are the one place for a business's
   registration details and rooms. Every store template's footer, Bottega's
   included, shows the same legal line; Locanda's rooms page and the booking
-  form's room choice read the same rooms. The schema rejects two rooms with
-  the same id. `npm run folio -- upgrade` moves the former template and
+  form's room choice read the same rooms; plugins get them as
+  `context.site.rooms` (`PluginRoom` from `@/extension`). The schema rejects
+  two rooms with the same id. `npm run folio -- upgrade` moves the former template and
   booking options there (`store-legal-and-rooms`), translated room wording
   included, and the content build names it when an older profile fails.
 - Store block: `store.faqs`, `store.reviews` and `store.ratings` replace the

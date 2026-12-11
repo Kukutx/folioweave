@@ -15,6 +15,7 @@ import {
   sha256,
 } from "./resume-core.mjs";
 import { isEntry } from "./entry.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -285,7 +286,7 @@ export async function buildResume(
       `No ${RESUME_SOURCE}. Copy content/resume/resume.example.json to start one.`,
     );
   const config = JSON.parse(
-    await fs.readFile(path.join(root, "site.json"), "utf8"),
+    await fs.readFile(path.join(root, PROFILE_FILE), "utf8"),
   );
   const targets = resolveResumeTargets(root, config);
   return withBuildLock(root, async () => {

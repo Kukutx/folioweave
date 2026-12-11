@@ -1,4 +1,4 @@
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { RefractBlogPost } from "@/templates/_refract/blog/views";
 
 const BlogPost: TemplateModule["BlogPost"] = (props) => (

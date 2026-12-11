@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { FaqSection } from "@/components/business/faq-section";
 import { ReviewsSection } from "@/components/business/reviews-section";
 import styles from "./bottega.module.css";

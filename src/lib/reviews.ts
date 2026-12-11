@@ -1,4 +1,4 @@
-import type { StoreView } from "@/core/contracts";
+import type { StoreView } from "@/extension";
 import { siteLanguage, type SiteLanguage } from "@/lib/site-language";
 
 /** A client's words from the store block. */

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { createRefractData } from "./data";
 import { RefractProvider } from "./data-context";
 import { PortfolioExperience } from "./components/PortfolioExperience";

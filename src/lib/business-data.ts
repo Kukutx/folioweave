@@ -1,4 +1,4 @@
-import type { StoreView, TemplateContext } from "@/core/contracts";
+import type { StoreView, TemplateContext } from "@/extension";
 import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
 import { mapsUrl } from "@/lib/places";
 

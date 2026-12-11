@@ -9,6 +9,7 @@ import { publishedProfile } from "../src/site/content-policy.mjs";
 import { installServiceFixtures } from "./service-fixtures.mjs";
 import { loadQaProfile } from "./profile.mjs";
 import { onlyFor, qaTemplate } from "./template.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = process.cwd();
 const minimalHome = process.argv.includes("--minimal-home");
@@ -38,7 +39,7 @@ for (const entry of ["src", "public", "tsconfig.json", "package.json", "next.con
 await fs.symlink(path.join(root, "node_modules"), dependencyLink, process.platform === "win32" ? "junction" : "dir");
 if (!minimalHome) await fs.copyFile(path.join(root, "qa/fixtures/visual-page.tsx"), path.join(temporary, "src/app/[language]/page.tsx"));
 if (!minimalHome) await fs.copyFile(path.join(root, "qa/fixtures/carousel-states.tsx"), path.join(temporary, "src/app/[language]/carousel-states.tsx"));
-const config = JSON.parse(await fs.readFile("site.json", "utf8"));
+const config = JSON.parse(await fs.readFile(PROFILE_FILE, "utf8"));
 if (minimalHome) {
   for (const name of Object.keys(config.features)) config.features[name] = false;
   config.hero.greetings = config.hero.greetings.slice(0, 1);

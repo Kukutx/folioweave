@@ -4,6 +4,7 @@ import { updateProfile } from "../scripts/profile-edit.mjs";
 import { publishContent } from "../scripts/content-build.mjs";
 import { collectAssets } from "../src/site/content-policy.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 function assertFixture(root) {
   if (path.dirname(path.resolve(root)) !== qaTempRoot)
@@ -71,7 +72,7 @@ export async function demoProjectFixture(t, change = (profile) => profile) {
     path.join(target, "site.schema.json"),
   );
   const demo = JSON.parse(
-    await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+    await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
   );
   demo.features.work = false;
   demo.projects = [];
@@ -89,6 +90,6 @@ export async function demoProjectFixture(t, change = (profile) => profile) {
   await fs.mkdir(path.join(target, "src/blog"), { recursive: true });
   await fs.writeFile(path.join(target, "src/blog/custom-posts.json"), "[]");
   await fs.mkdir(path.join(target, "content/blogs"), { recursive: true });
-  await fs.writeFile(path.join(target, "site.json"), JSON.stringify(profile));
+  await fs.writeFile(path.join(target, PROFILE_FILE), JSON.stringify(profile));
   return { target, profile };
 }
