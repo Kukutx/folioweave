@@ -75,7 +75,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
 
   return (
     <div id="top" className={styles.home}>
-      <header className={styles.header}>
+      <header className={styles.header} data-bottega-header="">
         <div className={`${styles.container} ${styles.headerInner}`}>
           <a
             href="#top"
