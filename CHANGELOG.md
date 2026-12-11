@@ -23,6 +23,22 @@ same notes as a GitHub release.
 - Opening hours are shared: Bottega's hours and status logic moved to
   `src/lib/opening-hours/`, with a new `schedule` module for the dates and
   times a booking form can offer. Bottega's output is unchanged.
+- Studio edits content: a Content section lists the profile's blocks, edits
+  one as JSON and saves it through the same validation and atomic publish as
+  the rest of Studio; a save made against an older copy of the file is
+  refused, and schema errors are shown per field (`npm run studio`).
+- Security headers: plugin CSP sources must be exact HTTPS origins, and
+  `securityHeaders()` refuses wildcards or separators as a last check.
+  Cloudflare's generated `_headers` gives static files the same CSP, HSTS,
+  nosniff and frame headers as pages.
+- Comments: the sign-in token Waline returns in the address (and Giscus's
+  session parameter) is removed as soon as the discussion starts.
+- CI and tooling: the personal boundary check sees files renamed into
+  profile-owned folders and runs for docs-only PRs into `personal`; scripts
+  run through a symlinked or `subst` path no longer exit 0 without running;
+  every `qa/*.test.mjs` must be in a script; deploys run in a `production`
+  environment; npm and npx run without a shell; stale project and resume
+  locks are taken over safely; local servers bind to loopback only.
 - Dependencies: Next.js 16.5.0 and `eslint-config-next` 16.5.0, ESLint 10.16,
   js-yaml 4.3.3, lenis 1.3.30, `@opennextjs/cloudflare` 1.20.20, wrangler
   4.171.0, prettier 3.10.2, cross-spawn 7.1.2 and `actions/setup-node` 7.2.0.
