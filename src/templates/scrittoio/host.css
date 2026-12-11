@@ -1,0 +1,81 @@
+/* Document-level settings for Scrittoio only; everything else lives in
+   scrittoio.module.css. Plugin roots sit outside the template's shell and read
+   the --fw-* tokens from here, per palette. */
+
+/* Fallbacks sized like Public Sans and Source Serif 4, so text keeps its
+   place while the fonts load (see fonts.ts): next/font's overrides for these
+   files against Arial and Times New Roman, with their metric twins as
+   sources. */
+@font-face {
+  font-family: "Scrittoio Sans Fallback";
+  src:
+    local("Arial"), local("ArialMT"), local("Liberation Sans"),
+    local("LiberationSans"), local("Arimo"), local("Helvetica");
+  ascent-override: 92.25%;
+  descent-override: 21.85%;
+  line-gap-override: 0%;
+  size-adjust: 102.98%;
+}
+@font-face {
+  font-family: "Scrittoio Serif Fallback";
+  src:
+    local("Times New Roman"), local("TimesNewRomanPSMT"),
+    local("Liberation Serif"), local("LiberationSerif"), local("Tinos"),
+    local("Times");
+  ascent-override: 87.45%;
+  descent-override: 28.28%;
+  line-gap-override: 0%;
+  size-adjust: 118.46%;
+}
+
+/* --fw-font and --fw-heading-font are set by the layout (PluginFont).
+   Plugin sections line up with the template's container. */
+html[data-template="scrittoio"] {
+  --fw-heading-weight: 600;
+  --fw-content-width: 67rem;
+  --fw-content-gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --fw-surface: #ffffff;
+  --fw-text: #16202e;
+  --fw-border: rgb(22 32 46 / 0.16);
+  --fw-accent: #1f3a5f;
+  --fw-on-accent: #ffffff;
+  --fw-radius: 4px;
+  background: #f6f5f1;
+  color-scheme: light;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+html[data-template="scrittoio"]:has([data-scrittoio-palette="forest"]) {
+  --fw-text: #18211c;
+  --fw-border: rgb(24 33 28 / 0.16);
+  --fw-accent: #2d4a3b;
+  background: #f4f4ef;
+}
+html[data-template="scrittoio"]:has([data-scrittoio-palette="night"]) {
+  --fw-surface: #172029;
+  --fw-text: #e9e6df;
+  --fw-border: rgb(233 230 223 / 0.16);
+  --fw-accent: #d2b67c;
+  --fw-on-accent: #10161c;
+  background: #10161c;
+  color-scheme: dark;
+}
+html[data-template="scrittoio"] body {
+  margin: 0;
+  overflow-x: hidden;
+}
+/* Floating plugins clear the phone contact bar (4rem plus the safe area). */
+@media (max-width: 47.99rem) {
+  html[data-template="scrittoio"]:has([data-scrittoio-bar]) {
+    --fw-floating-right: 16px;
+    --fw-floating-bottom-right: calc(4rem + 16px + env(safe-area-inset-bottom));
+    --fw-floating-bottom-center: calc(
+      4rem + 16px + env(safe-area-inset-bottom)
+    );
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-template="scrittoio"] {
+    scroll-behavior: auto;
+  }
+}

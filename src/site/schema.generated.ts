@@ -498,6 +498,10 @@ export type SiteProfile = {
           id: string;
           name: string;
           /**
+           * A sentence on what the group covers, such as the matters an area of practice takes on.
+           */
+          summary?: string;
+          /**
            * @minItems 1
            */
           items: [
@@ -516,6 +520,10 @@ export type SiteProfile = {
         ...{
           id: string;
           name: string;
+          /**
+           * A sentence on what the group covers, such as the matters an area of practice takes on.
+           */
+          summary?: string;
           /**
            * @minItems 1
            */

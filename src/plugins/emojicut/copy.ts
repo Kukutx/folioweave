@@ -1,7 +1,9 @@
 /**
  * The page's words in English, Italian and Simplified Chinese. Every language
- * has the same keys (qa/emojicut.test.mjs checks); `vendor` is the AI
- * provider's name and `company` who runs it.
+ * has the same keys (qa/emojicut.test.mjs checks). The words are plain data:
+ * the page's server entry picks one language and the browser receives only
+ * that one. Placeholders in braces are filled where the words are shown (see
+ * words.ts): `{vendor}` is the AI provider's name, `{company}` who runs it.
  */
 import { messageLanguage } from "../../i18n/format.ts";
 
@@ -15,7 +17,9 @@ export function langFor(locale: string | undefined): Lang {
 }
 
 /** Inline rich text: plain strings, bold runs and links. */
-export type Rich = Array<string | { b: string } | { link: string; href: string }>;
+export type Rich = Array<
+  string | { b: string } | { link: string; href: string }
+>;
 
 export type Copy = {
   title: string;
@@ -36,12 +40,12 @@ export type Copy = {
   stylePlaceholder: string;
   generate: string;
 
-  keyLabel: (vendor: string) => string;
+  keyLabel: string;
   keyPlaceholder: string;
-  keyGet: (url: string) => Rich;
-  keyPrivate: (company: string) => string;
+  keyGet: Rich;
+  keyPrivate: string;
   keySave: string;
-  keySaved: (vendor: string) => string;
+  keySaved: string;
   keyChange: string;
   keyForget: string;
   cancel: string;
@@ -49,16 +53,16 @@ export type Copy = {
   reading: string;
   designing: string;
   scanning: string;
-  cutting: (done: number, total: number) => string;
-  naming: (done: number, total: number) => string;
+  cutting: string;
+  naming: string;
 
-  count: (n: number) => string;
+  count: { one: string; other: string };
   downloadAll: string;
   addManually: string;
   startOver: string;
   stickers: string;
-  download: (name: string) => string;
-  rename: (name: string) => string;
+  download: string;
+  rename: string;
   nameLabel: string;
 
   help: string;
@@ -71,7 +75,7 @@ export type Copy = {
   helperPrompt: string;
   privacyTitle: string;
   privacyCut: string;
-  privacyAi: (company: string) => string;
+  privacyAi: string;
   credit: Rich;
   close: string;
 
@@ -91,13 +95,15 @@ export type Copy = {
     quota: string;
     safety: string;
     noImage: string;
-    model: (model: string) => string;
+    model: string;
     network: string;
     server: string;
     generic: string;
   };
   /** The sheet prompt sent to the AI; captions follow the UI language. */
-  sheetPrompt: (style?: string) => string;
+  sheetPrompt: string;
+  /** The `{style}` of the sheet prompt when the visitor names none. */
+  defaultStyle: string;
 };
 
 const credit = (lead: string, name: string): Rich => [
@@ -107,7 +113,8 @@ const credit = (lead: string, name: string): Rich => [
 
 const en: Copy = {
   title: "EmojiCut",
-  noscript: "EmojiCut cuts sticker sheets in your browser. Turn on JavaScript to use it.",
+  noscript:
+    "EmojiCut cuts sticker sheets in your browser. Turn on JavaScript to use it.",
   modes: "Mode",
   modeCut: "Cut a sheet",
   modeAi: "Design with AI",
@@ -124,13 +131,16 @@ const en: Copy = {
   stylePlaceholder: "e.g. watercolour, pixel art",
   generate: "Generate sheet",
 
-  keyLabel: (vendor) => `${vendor} API key`,
+  keyLabel: "{vendor} API key",
   keyPlaceholder: "Paste your key",
-  keyGet: (url) => ["AI design uses your own key. ", { link: "Get a key", href: url }, "."],
-  keyPrivate: (company) =>
-    `It is kept only in this browser and sent only to ${company}.`,
+  keyGet: [
+    "AI design uses your own key. ",
+    { link: "Get a key", href: "{url}" },
+    ".",
+  ],
+  keyPrivate: "It is kept only in this browser and sent only to {company}.",
   keySave: "Save key",
-  keySaved: (vendor) => `${vendor} key saved in this browser.`,
+  keySaved: "{vendor} key saved in this browser.",
   keyChange: "Change key",
   keyForget: "Forget key",
   cancel: "Cancel",
@@ -138,16 +148,16 @@ const en: Copy = {
   reading: "Reading the image…",
   designing: "Designing the sheet…",
   scanning: "Finding stickers…",
-  cutting: (done, total) => `Cutting ${done} of ${total}`,
-  naming: (done, total) => `Naming ${done} of ${total}`,
+  cutting: "Cutting {done} of {total}",
+  naming: "Naming {done} of {total}",
 
-  count: (n) => (n === 1 ? "1 sticker" : `${n} stickers`),
+  count: { one: "1 sticker", other: "{n} stickers" },
   downloadAll: "Download all (ZIP)",
   addManually: "Add manually",
   startOver: "Start over",
   stickers: "Stickers",
-  download: (name) => `Download ${name}`,
-  rename: (name) => `Rename ${name}`,
+  download: "Download {name}",
+  rename: "Rename {name}",
   nameLabel: "Sticker name",
 
   help: "How it works",
@@ -158,7 +168,9 @@ const en: Copy = {
       { b: "Design with AI" },
       " and give it a character: AI draws the sheet and names each sticker.",
     ],
-    result: ["Every sticker comes out as a transparent PNG with a white outline."],
+    result: [
+      "Every sticker comes out as a transparent PNG with a white outline.",
+    ],
     fix: [
       "Download them one by one or all as a ZIP. If one is missed, use ",
       { b: "Add manually" },
@@ -166,7 +178,8 @@ const en: Copy = {
     ],
   },
   promptTitle: "Make a sheet yourself",
-  promptIntro: "Send this prompt with a character image to Gemini, then cut the result here.",
+  promptIntro:
+    "Send this prompt with a character image to Gemini, then cut the result here.",
   copyPrompt: "Copy",
   copied: "Copied",
   copyFailed: "Copy failed. Select the text instead.",
@@ -174,13 +187,14 @@ const en: Copy = {
     "Design a cartoon character based on the character in the image and create 16 LINE stickers. Make the poses and text layouts creative, varied and unique. The dialogue should be in English and can show the character in different scenes and emotions, with a two-head-tall body ratio and a pure white background",
   privacyTitle: "Privacy",
   privacyCut: "Cutting happens in this browser. Your images are not uploaded.",
-  privacyAi: (company) =>
-    `AI design sends the image and your key to ${company} only. The key is kept only in this browser.`,
+  privacyAi:
+    "AI design sends the image and your key to {company} only. The key is kept only in this browser.",
   credit: credit("Based on ", "EmojiCut by Rayinf"),
   close: "Close",
 
   cropTitle: "Add a sticker",
-  cropHint: "Drag a box around one sticker. With a keyboard, use the arrow keys; Shift resizes.",
+  cropHint:
+    "Drag a box around one sticker. With a keyboard, use the arrow keys; Shift resizes.",
   cropImage: "Sticker sheet",
   cropAdd: "Add sticker",
 
@@ -192,18 +206,19 @@ const en: Copy = {
     zip: "The ZIP could not be made. Try again.",
     badKey: "This API key is not valid. Check it and save it again.",
     permission: "This API key may not use this model.",
-    quota: "The API quota is used up or there were too many requests. Try again later.",
+    quota:
+      "The API quota is used up or there were too many requests. Try again later.",
     safety: "Blocked by safety filters. Try another image or style.",
     noImage: "The model returned no image. Try again.",
-    model: (model) => `Model ${model} was not found. Please tell the site owner.`,
+    model: "Model {model} was not found. Please tell the site owner.",
     network: "Network error. Check your connection and try again.",
     server: "The AI service is unavailable right now. Try again later.",
     generic: "Generation failed. Try again.",
   },
-  sheetPrompt: (style) =>
-    `Design a cute cartoon character based on the character in the image and create 16 LINE stickers. Make the poses and text layouts creative, varied and unique. The dialogue should be in English and can show the character in different scenes and emotions, with a two-head-tall body ratio.
+  sheetPrompt: `Design a cute cartoon character based on the character in the image and create 16 LINE stickers. Make the poses and text layouts creative, varied and unique. The dialogue should be in English and can show the character in different scenes and emotions, with a two-head-tall body ratio.
 
-Important: the background must be pure white (#FFFFFF), with no other colors or patterns. Leave enough space between stickers.\nArt style: ${style?.trim() || "cute two-head-tall cartoon character, good for everyday chats"}`,
+Important: the background must be pure white (#FFFFFF), with no other colors or patterns. Leave enough space between stickers.\nArt style: {style}`,
+  defaultStyle: "cute two-head-tall cartoon character, good for everyday chats",
 };
 
 const it: Copy = {
@@ -226,17 +241,17 @@ const it: Copy = {
   stylePlaceholder: "ad es. acquerello, pixel art",
   generate: "Genera la tavola",
 
-  keyLabel: (vendor) => `Chiave API di ${vendor}`,
+  keyLabel: "Chiave API di {vendor}",
   keyPlaceholder: "Incolla la tua chiave",
-  keyGet: (url) => [
+  keyGet: [
     "La progettazione con l'IA usa la tua chiave. ",
-    { link: "Ottieni una chiave", href: url },
+    { link: "Ottieni una chiave", href: "{url}" },
     ".",
   ],
-  keyPrivate: (company) =>
-    `Resta solo in questo browser e viene inviata soltanto a ${company}.`,
+  keyPrivate:
+    "Resta solo in questo browser e viene inviata soltanto a {company}.",
   keySave: "Salva la chiave",
-  keySaved: (vendor) => `Chiave di ${vendor} salvata in questo browser.`,
+  keySaved: "Chiave di {vendor} salvata in questo browser.",
   keyChange: "Cambia chiave",
   keyForget: "Elimina la chiave",
   cancel: "Annulla",
@@ -244,16 +259,16 @@ const it: Copy = {
   reading: "Lettura dell'immagine…",
   designing: "Progettazione della tavola…",
   scanning: "Ricerca degli sticker…",
-  cutting: (done, total) => `Ritaglio: ${done} di ${total}`,
-  naming: (done, total) => `Assegnazione dei nomi: ${done} di ${total}`,
+  cutting: "Ritaglio: {done} di {total}",
+  naming: "Assegnazione dei nomi: {done} di {total}",
 
-  count: (n) => (n === 1 ? "1 sticker" : `${n} sticker`),
+  count: { one: "1 sticker", other: "{n} sticker" },
   downloadAll: "Scarica tutto (ZIP)",
   addManually: "Aggiungi a mano",
   startOver: "Ricomincia",
   stickers: "Sticker",
-  download: (name) => `Scarica ${name}`,
-  rename: (name) => `Rinomina ${name}`,
+  download: "Scarica {name}",
+  rename: "Rinomina {name}",
   nameLabel: "Nome dello sticker",
 
   help: "Come funziona",
@@ -282,8 +297,8 @@ const it: Copy = {
   privacyTitle: "Privacy",
   privacyCut:
     "Il ritaglio avviene in questo browser. Le tue immagini non vengono caricate.",
-  privacyAi: (company) =>
-    `La progettazione con l'IA invia l'immagine e la tua chiave soltanto a ${company}. La chiave resta solo in questo browser.`,
+  privacyAi:
+    "La progettazione con l'IA invia l'immagine e la tua chiave soltanto a {company}. La chiave resta solo in questo browser.",
   credit: credit("Basato su ", "EmojiCut di Rayinf"),
   close: "Chiudi",
 
@@ -301,22 +316,25 @@ const it: Copy = {
     process: "Si è verificato un errore durante il ritaglio. Riprova.",
     zip: "Non è stato possibile creare lo ZIP. Riprova.",
     badKey: "La chiave API non è valida. Controllala e salvala di nuovo.",
-    permission: "Questa chiave API potrebbe non avere accesso a questo modello.",
+    permission:
+      "Questa chiave API potrebbe non avere accesso a questo modello.",
     quota:
       "La quota API è esaurita o ci sono state troppe richieste. Riprova più tardi.",
     safety:
       "Bloccato dai filtri di sicurezza. Prova con un'altra immagine o un altro stile.",
     noImage: "Il modello non ha restituito alcuna immagine. Riprova.",
-    model: (model) =>
-      `Il modello ${model} non è stato trovato. Avvisa il proprietario del sito.`,
+    model:
+      "Il modello {model} non è stato trovato. Avvisa il proprietario del sito.",
     network: "Errore di rete. Controlla la connessione e riprova.",
-    server: "Il servizio di IA al momento non è disponibile. Riprova più tardi.",
+    server:
+      "Il servizio di IA al momento non è disponibile. Riprova più tardi.",
     generic: "Generazione non riuscita. Riprova.",
   },
-  sheetPrompt: (style) =>
-    `Progetta un simpatico personaggio in stile cartoon basato sul personaggio dell'immagine e crea 16 sticker per LINE. Pose e impaginazione del testo devono essere creative, varie e originali. I dialoghi devono essere in italiano e possono mostrare il personaggio in situazioni ed emozioni diverse, con proporzioni a due teste (stile chibi).
+  sheetPrompt: `Progetta un simpatico personaggio in stile cartoon basato sul personaggio dell'immagine e crea 16 sticker per LINE. Pose e impaginazione del testo devono essere creative, varie e originali. I dialoghi devono essere in italiano e possono mostrare il personaggio in situazioni ed emozioni diverse, con proporzioni a due teste (stile chibi).
 
-Importante: lo sfondo deve essere bianco puro (#FFFFFF), senza altri colori o motivi. Lascia abbastanza spazio tra uno sticker e l'altro.\nStile grafico: ${style?.trim() || "simpatico personaggio cartoon chibi, adatto alle chat di tutti i giorni"}`,
+Importante: lo sfondo deve essere bianco puro (#FFFFFF), senza altri colori o motivi. Lascia abbastanza spazio tra uno sticker e l'altro.\nStile grafico: {style}`,
+  defaultStyle:
+    "simpatico personaggio cartoon chibi, adatto alle chat di tutti i giorni",
 };
 
 const zh: Copy = {
@@ -338,12 +356,16 @@ const zh: Copy = {
   stylePlaceholder: "例如：水彩、像素风",
   generate: "生成贴纸",
 
-  keyLabel: (vendor) => `${vendor} API Key`,
+  keyLabel: "{vendor} API Key",
   keyPlaceholder: "粘贴你的 Key",
-  keyGet: (url) => ["AI 设计使用你自己的 Key。", { link: "获取 Key", href: url }, "。"],
-  keyPrivate: (company) => `Key 只保存在这个浏览器里，只发送给 ${company}。`,
+  keyGet: [
+    "AI 设计使用你自己的 Key。",
+    { link: "获取 Key", href: "{url}" },
+    "。",
+  ],
+  keyPrivate: "Key 只保存在这个浏览器里，只发送给 {company}。",
   keySave: "保存",
-  keySaved: (vendor) => `${vendor} Key 已保存在这个浏览器里。`,
+  keySaved: "{vendor} Key 已保存在这个浏览器里。",
   keyChange: "更换 Key",
   keyForget: "删除 Key",
   cancel: "取消",
@@ -351,16 +373,16 @@ const zh: Copy = {
   reading: "正在读取图片…",
   designing: "正在设计贴纸…",
   scanning: "正在查找贴纸…",
-  cutting: (done, total) => `正在切图 ${done}/${total}`,
-  naming: (done, total) => `正在命名 ${done}/${total}`,
+  cutting: "正在切图 {done}/{total}",
+  naming: "正在命名 {done}/{total}",
 
-  count: (n) => `${n} 张贴纸`,
+  count: { one: "1 张贴纸", other: "{n} 张贴纸" },
   downloadAll: "全部下载（ZIP）",
   addManually: "手动添加",
   startOver: "重新开始",
   stickers: "贴纸",
-  download: (name) => `下载 ${name}`,
-  rename: (name) => `重命名 ${name}`,
+  download: "下载 {name}",
+  rename: "重命名 {name}",
   nameLabel: "贴纸名称",
 
   help: "使用说明",
@@ -387,13 +409,14 @@ const zh: Copy = {
     "为图中角色设计一个卡通角色，生成 16种 LINE 贴纸。姿势和文字排版要富有创意，变化丰富，设计独特。对话应为简体中文，可以是角色在不同场景，不同情绪的，角色比例二头身，背景纯白",
   privacyTitle: "隐私",
   privacyCut: "切图在这个浏览器里完成，图片不会上传。",
-  privacyAi: (company) =>
-    `AI 设计只把图片和你的 Key 发送给 ${company}。Key 只保存在这个浏览器里。`,
+  privacyAi:
+    "AI 设计只把图片和你的 Key 发送给 {company}。Key 只保存在这个浏览器里。",
   credit: credit("改编自 ", "Rayinf 的 EmojiCut"),
   close: "关闭",
 
   cropTitle: "手动添加贴纸",
-  cropHint: "拖一个框，框住一张贴纸。用键盘时按方向键移动，按住 Shift 调整大小。",
+  cropHint:
+    "拖一个框，框住一张贴纸。用键盘时按方向键移动，按住 Shift 调整大小。",
   cropImage: "贴纸大图",
   cropAdd: "添加贴纸",
 
@@ -408,15 +431,20 @@ const zh: Copy = {
     quota: "API 配额已用完或请求太频繁，请稍后再试。",
     safety: "内容被安全策略拦截，请换一张图片或换个风格再试。",
     noImage: "模型没有返回图片，请重试。",
-    model: (model) => `找不到模型 ${model}，请联系站点作者。`,
+    model: "找不到模型 {model}，请联系站点作者。",
     network: "网络连接失败，请检查网络后重试。",
     server: "AI 服务暂时不可用，请稍后再试。",
     generic: "生成失败，请重试。",
   },
-  sheetPrompt: (style) =>
-    `为图中角色设计一个可爱的卡通角色，生成 16种 LINE 贴纸。姿势和文字排版要富有创意，变化丰富，设计独特。对话应为简体中文，可以是角色在不同场景，不同情绪的，角色比例二头身。
+  sheetPrompt: `为图中角色设计一个可爱的卡通角色，生成 16种 LINE 贴纸。姿势和文字排版要富有创意，变化丰富，设计独特。对话应为简体中文，可以是角色在不同场景，不同情绪的，角色比例二头身。
 
-重要要求：背景必须是纯白色(#FFFFFF)，不要有任何其他颜色或图案。每个贴纸之间要有足够间距。\n画面风格：${style?.trim() || "可爱的卡通二头身角色，适合日常聊天"}`,
+重要要求：背景必须是纯白色(#FFFFFF)，不要有任何其他颜色或图案。每个贴纸之间要有足够间距。\n画面风格：{style}`,
+  defaultStyle: "可爱的卡通二头身角色，适合日常聊天",
 };
 
 export const copies: Record<Lang, Copy> = { en, it, zh };
+
+/** The page's words for a site locale. */
+export function emojiCutCopy(locale: string | undefined): Copy {
+  return copies[langFor(locale)];
+}
