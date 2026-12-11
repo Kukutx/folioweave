@@ -72,6 +72,24 @@ async function fixture(t) {
   return { target, profile };
 }
 
+test("a shop may publish the phone links its schema allows", async () => {
+  const sample = JSON.parse(
+    await fs.readFile(
+      path.join(root, "src/templates/bottega/sample.json"),
+      "utf8",
+    ),
+  );
+  const profile = structuredClone(demo);
+  profile.store = structuredClone(sample.store);
+  profile.store.links = [{ label: "Call", href: "tel:+390212345678" }];
+  assert.doesNotThrow(() => validatePublicationLinks(profile, ["/blogs"]));
+  profile.store.links = [{ label: "Bad", href: "javascript:alert(1)" }];
+  assert.throws(
+    () => validatePublicationLinks(profile, ["/blogs"]),
+    /Unsafe link protocol/,
+  );
+});
+
 test("target catalog and changed route definitions are read from the target on every preparation", async (t) => {
   const { target, profile } = await fixture(t);
   await scaffoldTemplate(target, "other");

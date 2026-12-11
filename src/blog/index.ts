@@ -20,7 +20,7 @@ export function getMarkdownBlogPost(slug: string): MarkdownBlogPost | undefined 
  * generated index and the profile disagree, as in the QA profile sandbox,
  * without importing the Markdown build pipeline into every blog route.
  */
-export function getPublishedCustomBlogPosts(): CustomBlogPost[] {
+function getPublishedCustomBlogPosts(): CustomBlogPost[] {
   const routes = new Set(
     resolvePublishedRoutes({
       demoRoutesEnabled: siteConfig.features.demoRoutes,

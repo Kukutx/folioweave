@@ -13,7 +13,11 @@ import { FloatingHomeButton } from "./floating-home-button";
 import { GreetingToast, OfflineScreen } from "./chrome";
 import { DesignerCursors } from "./designer-cursors";
 import { useLenis } from "@/hooks/use-lenis";
-import { useMediaQuery, useMobileViewport } from "@/hooks/use-media-query";
+import {
+  useMediaQuery,
+  useMobileViewport,
+  usePrefersReducedMotion,
+} from "@/hooks/use-media-query";
 import { siteConfig } from "@/config/site";
 import styles from "./home-experience.module.css";
 import { HomeForeground } from "./theme-scope";
@@ -38,7 +42,7 @@ export function HomeExperience({ children }: { children: ReactNode }) {
   useRasterWarmUp(root);
   const mobile = useMobileViewport();
   const desktop = useMediaQuery("(min-width: 768px)");
-  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  const reducedMotion = usePrefersReducedMotion();
   const nightRef = useSectionRef("interlude");
   const photographyRef = useSectionRef(
     siteConfig.features.photography ? "photography" : "contact",
