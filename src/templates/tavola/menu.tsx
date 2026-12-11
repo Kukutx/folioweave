@@ -174,7 +174,7 @@ const MenuPage: TemplatePageModule["default"] = ({ context }) => {
           </section>
         )}
         <p className={styles.menuBack}>
-          <Link href="/" className={styles.textLink}>
+          <Link href={tavola.home} className={styles.textLink}>
             ← {copy.notFoundHome}
           </Link>
         </p>

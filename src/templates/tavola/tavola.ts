@@ -1,4 +1,5 @@
 import type { StoreView, TemplateContext } from "@/core/contracts";
+import { localizeHref } from "@/i18n/site";
 import manifest from "./manifest.json";
 import {
   tavolaCopy,
@@ -66,7 +67,9 @@ export { external } from "@/lib/links";
 export function tavolaOf(context: TemplateContext) {
   const options = context.options as TavolaOptions;
   const store = context.store;
-  const locale = context.site.identity.locale;
+  const locale = context.language.locale;
+  // Links to the site's own pages stay in the page's language.
+  const local = (href: string) => localizeHref(href, context.language);
   const copy = tavolaCopy(locale, options.labels);
   const contact = store.contact ?? {};
   const chatBase = contact.whatsapp
@@ -80,7 +83,7 @@ export function tavolaOf(context: TemplateContext) {
   const displayPhone = (contact.phone && contact.displayPhone) || phone;
   const sections = options.menu?.sections ?? [];
   const menuHref = sections.length
-    ? `/${options.menuPath || menuPage.path}`
+    ? local(`/${options.menuPath || menuPage.path}`)
     : undefined;
   const actions = context.pluginLinks.filter((link) => link.kind === "action");
   const bookingAction = actions.find((link) => link.path === "book");
@@ -88,7 +91,7 @@ export function tavolaOf(context: TemplateContext) {
   // "Book a table": the author's own link, else the booking form, else a chat
   // with the request started, else a call.
   const reserveHref =
-    options.reserveHref ||
+    (options.reserveHref && local(options.reserveHref)) ||
     bookingAction?.href ||
     whatsapp(copy.reserveMessage) ||
     (phone ? `tel:${phone}` : undefined);
@@ -96,11 +99,11 @@ export function tavolaOf(context: TemplateContext) {
   const hasStory = Boolean(options.story);
   const nav: NavItem[] = [
     ...(menuHref ? [{ href: menuHref, label: copy.navMenu }] : []),
-    ...(hasStory ? [{ href: "/#story", label: copy.navStory }] : []),
+    ...(hasStory ? [{ href: local("/#story"), label: copy.navStory }] : []),
     ...(store.locations.length
-      ? [{ href: "/#stores", label: copy.navVisit }]
+      ? [{ href: local("/#stores"), label: copy.navVisit }]
       : []),
-    { href: "/#contact", label: copy.navContact },
+    { href: local("/#contact"), label: copy.navContact },
     ...(context.capabilities.writing
       ? [{ href: "/blogs", label: copy.navWriting }]
       : []),
@@ -125,6 +128,7 @@ export function tavolaOf(context: TemplateContext) {
     displayPhone,
     email: contact.email,
     links: contact.links ?? [],
+    home: local("/"),
     menuHref,
     sections,
     currency: options.menu?.currency ?? "EUR",

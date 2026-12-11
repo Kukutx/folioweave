@@ -109,7 +109,7 @@ export const BlogIndexView: TemplateModule["BlogIndex"] = ({
   context,
 }) => {
   const labels = [...new Set(posts.flatMap((post) => [...post.tags]))].sort(
-    (a, b) => a.localeCompare(b, context.site.identity.locale),
+    (a, b) => a.localeCompare(b, context.language.locale),
   );
   return (
     <IndexView

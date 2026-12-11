@@ -11,6 +11,7 @@ const Layout: TemplateModule["Layout"] = ({ children, slots }) => (
   >
     <PluginFont template="ticket-club" family={inter.style.fontFamily} />
     {children}
+    {slots.languages}
     {slots.footer}
     {slots.floating}
   </div>

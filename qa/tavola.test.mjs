@@ -116,6 +116,13 @@ function context({
       locations: [{ id: "a", name: "Osteria", city: "Valfiorita" }],
     },
     pluginLinks: links,
+    language: {
+      locale: "it-IT",
+      path: "",
+      label: "Italiano",
+      dir: "ltr",
+      default: true,
+    },
     options: { menu: { sections }, ...(story ? { story } : {}) },
     capabilities: { writing: false },
   };

@@ -408,7 +408,7 @@ without state that draws a 24 × 24 `currentColor` SVG; menus show it. `path` is
 lowercase and unique among enabled plugins. A plugin may have a slot, a page or
 both; a page-only plugin lists no slots and no top-level `entry`.
 
-Only enabled plugins have pages. One dynamic route, `src/app/tools/[tool]`,
+Only enabled plugins have pages. One dynamic route, `src/app/[language]/tools/[tool]`,
 serves them all from `src/portfolio/plugin-pages.generated.tsx`; unknown paths
 are 404s, and enabled pages join the sitemap and the published route list. Menus
 read titles and icons from `src/portfolio/plugin-page-links.generated.tsx`, which
@@ -757,13 +757,17 @@ Besides its options, a plugin receives `context` (`PluginContext` in
 
 | Field          | What it holds                                                                                                  |
 | -------------- | -------------------------------------------------------------------------------------------------------------- |
-| `locale`       | The site locale, such as `it-IT`                                                                               |
+| `locale`       | The page's language, such as `it-IT`                                                                           |
 | `site`         | Public site facts: name, origin, locale, time zone, contacts and the store's locations with their opening hours |
 | `capabilities` | What other enabled plugins provide, such as `consent` (see below)                                              |
 | `pages`        | In site-wide slots: the pages and actions of enabled plugins                                                   |
 | `article`      | In `article.after`: the article's permanent id, title and address                                              |
 
-`site` is built once from the profile by `src/core/plugin-context.ts`. A
+`site` is built once per language from the profile by
+`src/core/plugin-context.ts`: names and hours as visitors read them come from
+the language's translation ([LANGUAGES.md](LANGUAGES.md)), addresses and
+numbers are the same in every language. A plugin's own options translate the
+same way. A
 plugin that needs an address, a phone number or opening hours reads them there
 instead of asking for them again in its options, so the profile stays the one
 source. Plugins still never import the profile or configuration modules

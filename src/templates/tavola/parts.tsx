@@ -12,7 +12,7 @@ export function Header({ tavola }: { tavola: Tavola }) {
     <header className={styles.header}>
       <div className={`${styles.container} ${styles.headerInner}`}>
         <Link
-          href="/"
+          href={tavola.home}
           className={styles.brand}
           aria-label={`${tavola.name} — ${copy.backToHomeLabel}`}
         >
@@ -87,7 +87,7 @@ export function Footer({ tavola }: { tavola: Tavola }) {
     <footer className={styles.footer}>
       <div className={`${styles.container} ${styles.footerGrid}`}>
         <div className={styles.footerBrand}>
-          <Link href="/" className={styles.footerName}>
+          <Link href={tavola.home} className={styles.footerName}>
             {tavola.name}
           </Link>
           {tavola.store.tagline && (

@@ -110,6 +110,7 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
         )}
         <Header tavola={tavola} />
         {children}
+        {slots.languages}
         {slots.footer}
         <Footer tavola={tavola} />
         {bar.length > 0 && (

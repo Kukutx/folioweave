@@ -101,13 +101,13 @@ both the lock and recovery files and rejects subsequent writers.
 ## One route policy
 
 `src/portfolio/routes.json` registers hand-authored pages. Add a route there and
-call `requirePublishedRoute("/your-path")` as the unconditional first statement
-of its default-exported page function. The TypeScript AST check validates the
-import, call and exact path; comments and conditional/dead calls do not qualify.
-The checker scans pages in both directions: unregistered pages, missing pages,
-duplicate URLs and unregistered custom blogs fail the build. Route groups are
-normalized and private folders excluded. Unsupported public routing conventions
-must acquire an explicit policy before use. `demoOnly`
+call `await requirePublishedRoute("/your-path")` as the unconditional first
+statement of its default-exported page function. The TypeScript AST check
+validates the import, call and exact path; comments and conditional/dead calls
+do not qualify. The checker scans pages in both directions: unregistered pages,
+missing pages, duplicate URLs and unregistered custom blogs fail the build.
+Route groups are normalized and private folders excluded. Unsupported public
+routing conventions must acquire an explicit policy before use. `demoOnly`
 belongs to this registry, not to a second blog metadata flag.
 
 The same policy feeds navigation filtering, link checks, sitemap, custom article
@@ -117,14 +117,24 @@ posts, so they do not need manual registration. Plugin pages under
 [PLUGINS.md](PLUGINS.md#plugin-pages)). Optional sections stay in source
 navigation and become visible when their feature is enabled.
 
+Every page lives under `src/app/[language]/`, whose segment is the page's
+language. The default language's pages keep unprefixed addresses: `next.config.ts`
+rewrites `/x` to `/<default>/x` and redirects `/<default>/x` to `/x`, and a
+static export moves the default language's files to the root
+(`promoteDefaultLanguage` in `scripts/deploy.mjs`). `content:build` writes
+`src/portfolio/languages.generated.json`, the published languages and the
+addresses each additional language has; a page outside that list, such as a
+registered page in another language, is a 404, and a static export drops it
+(`removeUnpublished`). The language rules are in [LANGUAGES.md](LANGUAGES.md).
+
 ### Demo implementation boundary
 
 Bundled branded examples are implementation examples, not reusable configuration.
 Their product data, metadata, components, and route-specific styles live under
 `src/demo/`. Their App Router entry files are thin filesystem route shims in the
-`src/app/(demo)/` route group, which may import that demo layer; the group does
-not appear in URLs, and the route contract rejects an example page outside it or
-any other page inside it. Reusable modules under `src/config/`,
+`src/app/[language]/(demo)/` route group, which may import that demo layer; the
+group does not appear in URLs, and the route contract rejects an example page
+outside it or any other page inside it. Reusable modules under `src/config/`,
 `src/components/`, `src/content/`, `src/hooks/`, and `src/lib/` must not depend on
 `src/demo/`. `qa/demo-boundary.test.mjs` enforces that dependency direction and
 keeps known demo-brand copy out of the generic config/component layers.

@@ -1,22 +1,66 @@
 import "server-only";
+import { cache } from "react";
 import { portfolio } from "@/portfolio";
-import { templateOptions } from "@/portfolio/template.generated";
+import { templateId, templateOptions } from "@/portfolio/template.generated";
 import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
+import type { PortfolioConfig } from "@/portfolio/schema";
+import { currentLanguage, profileFor } from "@/i18n/server";
+import {
+  defaultLanguage,
+  isDefaultLanguage,
+  localizeHref,
+  siteLanguages,
+  type SiteLanguage,
+} from "@/i18n/site";
 import type { TemplateContext } from "./contracts";
 import { getBlogIndexPosts } from "@/blog";
 
-export const templateContext: TemplateContext = {
-  site: portfolio.site,
-  introduction: portfolio.hero,
-  biography: portfolio.about,
-  projects: portfolio.projects,
-  photography: portfolio.photography,
-  writing: portfolio.blog,
-  features: portfolio.features,
-  // Publication fills an absent block; the fallback keeps the type honest.
-  store: portfolio.store ?? { locations: [] },
-  closingQuote: portfolio.footerBook ?? { title: "", quote: "", author: "" },
-  pluginLinks: pluginPageLinks,
-  options: templateOptions,
-  capabilities: { writing: getBlogIndexPosts().length > 0 },
-};
+function contextOf(
+  profile: PortfolioConfig,
+  language: SiteLanguage,
+): TemplateContext {
+  return {
+    site: profile.site,
+    introduction: profile.hero,
+    biography: profile.about,
+    projects: profile.projects,
+    photography: profile.photography,
+    writing: profile.blog,
+    features: profile.features,
+    // Publication fills an absent block; the fallback keeps the type honest.
+    store: profile.store ?? { locations: [] },
+    closingQuote: profile.footerBook ?? { title: "", quote: "", author: "" },
+    // Plugin pages live under the language's address too; actions are hashes.
+    pluginLinks: pluginPageLinks.map((link) => ({
+      ...link,
+      href: localizeHref(link.href, language),
+    })),
+    options: isDefaultLanguage(language)
+      ? templateOptions
+      : (profile.template?.settings?.[templateId] ?? templateOptions),
+    capabilities: { writing: getBlogIndexPosts().length > 0 },
+    language: { ...language, default: isDefaultLanguage(language) },
+    languages: siteLanguages,
+  };
+}
+
+/** The default language's context, for code that renders outside a page. */
+export const templateContext: TemplateContext = contextOf(
+  portfolio,
+  defaultLanguage,
+);
+
+const contexts = new Map<string, TemplateContext>([
+  [defaultLanguage.locale, templateContext],
+]);
+
+/** The context of the page being rendered, in its language. */
+export const getTemplateContext = cache(async (): Promise<TemplateContext> => {
+  const language = await currentLanguage();
+  let context = contexts.get(language.locale);
+  if (!context) {
+    context = contextOf(profileFor(language), language);
+    contexts.set(language.locale, context);
+  }
+  return context;
+});

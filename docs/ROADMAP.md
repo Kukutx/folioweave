@@ -52,8 +52,8 @@ What is in place and working:
    lives in `src/components/refract/` and `src/components/refract-blog/`
    instead of under `src/templates/`.
 5. **The starter demo carries third-party product pages.** The demo routes
-   under `src/app/(demo)/` and `src/demo/` present real, branded apps and
-   their privacy policies, inherited from the original portfolio. They make the
+   under `src/app/[language]/(demo)/` and `src/demo/` present real, branded apps
+   and their privacy policies, inherited from the original portfolio. They make the
    starter heavier and raise licensing questions ([ASSETS.md](ASSETS.md)).
 6. **Small-business needs are thin.** Bottega and Tavola are the business
    templates; contact and booking forms, a map, analytics and cookie consent

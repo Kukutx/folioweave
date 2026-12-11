@@ -134,6 +134,7 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
             ))}
           </nav>
         )}
+        {slots.languages}
         {slots.footer}
       </div>
       {slots.floating}
