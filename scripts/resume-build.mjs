@@ -285,7 +285,7 @@ export async function buildResume(
       `No ${RESUME_SOURCE}. Copy content/resume/resume.example.json to start one.`,
     );
   const config = JSON.parse(
-    await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
+    await fs.readFile(path.join(root, "site.json"), "utf8"),
   );
   const targets = resolveResumeTargets(root, config);
   return withBuildLock(root, async () => {

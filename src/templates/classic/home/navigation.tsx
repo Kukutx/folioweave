@@ -14,7 +14,7 @@ import { flushSync } from "react-dom";
 import { siteConfig } from "@/config/site";
 import { scrollToElement, scrollToPosition } from "@/lib/scroll";
 import { lockPageScroll } from "@/lib/scroll-lock";
-import { resolveNavigation } from "@/portfolio/publication-policy.mjs";
+import { resolveNavigation } from "@/site/publication-policy.mjs";
 import { ContactCycleButton, TimeWeatherWidget } from "./chrome";
 
 const navigation = resolveNavigation(

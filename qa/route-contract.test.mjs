@@ -10,7 +10,7 @@ import {
 } from "../scripts/route-contract.mjs";
 
 const source = (body) =>
-  `import { requirePublishedRoute } from "@/portfolio/route-guard"; export default async function Page() { ${body} }`;
+  `import { requirePublishedRoute } from "@/site/route-guard"; export default async function Page() { ${body} }`;
 test("guard must be the unconditional first statement, with the correct import and path", () => {
   assert.equal(
     hasPublicationGuard(
@@ -31,7 +31,7 @@ test("guard must be the unconditional first statement, with the correct import a
   assert.equal(
     hasPublicationGuard(
       source('await requirePublishedRoute("/demo");').replace(
-        "@/portfolio/route-guard",
+        "@/site/route-guard",
         "./fake",
       ),
       "/demo",

@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { exportableParams } from "@/lib/static-params.mjs";
 import { getMarkdownBlogPost, getMarkdownBlogPosts } from "@/blog";
-import BlogPost from "@/portfolio/template-blog-post.generated";
-import ArticlePlugins from "@/portfolio/plugins-article-after.generated";
+import BlogPost from "@/site/template-blog-post.generated";
+import ArticlePlugins from "@/site/plugins-article-after.generated";
 import { BlogPostingJsonLd } from "@/components/blog/blog-json-ld";
 import { pluginContext } from "@/core/plugin-context";
 import { getTemplateContext } from "@/core/template-context";
-import { requireLanguageRoute } from "@/portfolio/route-guard";
+import { requireLanguageRoute } from "@/site/route-guard";
 import { createBlogMetadata } from "@/blog/metadata";
 
 export const dynamicParams = false;

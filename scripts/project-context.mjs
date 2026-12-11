@@ -11,11 +11,11 @@ export async function createProjectContext(root) {
     JSON.parse(await fs.readFile(path.join(root, name), "utf8"));
   const [core, routes] = await Promise.all([
     read("src/core/profile.schema.json"),
-    read("src/portfolio/routes.json"),
+    read("src/site/routes.json"),
   ]);
   const catalog = loadCatalog(root);
   // Validation uses the schema composed from its sources, never the checked-in
-  // portfolio.schema.json, which exists for editors and is kept current by
+  // site.schema.json, which exists for editors and is kept current by
   // npm run plugins:check.
   const schema = composeProfileSchema(core, catalog.blocks);
   const ajv = new Ajv2020({

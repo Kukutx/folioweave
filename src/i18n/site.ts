@@ -2,7 +2,7 @@
  * The site's published languages and the addresses each one has, bound to
  * the generated language manifest. Safe for client code.
  */
-import manifest from "@/portfolio/languages.generated.json";
+import manifest from "@/site/languages.generated.json";
 import { createLanguageRouting } from "./routing.mjs";
 
 export type SiteLanguage = {

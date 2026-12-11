@@ -116,6 +116,14 @@ same notes as a GitHub release.
   `public/templates/`, and `qa:assets` fails on an unlisted one.
 - QA: the raster warm-up check no longer counts an image as fetched early when
   the page had already loaded the same address for another element.
+- Neutral names: the profile is `site.json` (was `portfolio.json`), its
+  schema `site.schema.json`, the example `governance/demo-site.json`, the
+  module `src/site/` (`@/site`) with `SiteProfile` and `Site*` types and the
+  `profile` export. Published `/portfolio/` URLs and `content/assets/portfolio/`
+  keep their names. `npm run folio -- upgrade` renames an existing
+  `portfolio.json` and updates its `$schema`; `scripts/codemods/site-names.mjs`
+  does the rest for a site with its own code
+  ([docs/UPGRADING.md](docs/UPGRADING.md#site-names)).
 
 ## 1.5.3 — 2026-12-11
 

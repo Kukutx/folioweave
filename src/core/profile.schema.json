@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "FolioWeave site profile (core)",
-  "description": "The fields every FolioWeave site has. Content blocks under src/blocks/ and inside templates add their own fields; scripts/plugin-contracts.mjs composes them into portfolio.schema.json.",
+  "description": "The fields every FolioWeave site has. Content blocks under src/blocks/ and inside templates add their own fields; scripts/plugin-contracts.mjs composes them into site.schema.json.",
   "type": "object",
   "additionalProperties": false,
   "allOf": [

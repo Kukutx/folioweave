@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolvePublishedRoutes } from "../src/portfolio/publication-policy.mjs";
+import { resolvePublishedRoutes } from "../src/site/publication-policy.mjs";
 
 test("registered, blog and plugin routes are published once", () => {
   const routes = resolvePublishedRoutes({
