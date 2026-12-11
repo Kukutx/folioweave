@@ -2,11 +2,11 @@
 // The default language comes first and keeps unprefixed addresses.
 export type SiteLanguage = { locale: string; path: string; label: string; dir: "ltr" | "rtl" };
 
-export const defaultLocale = "en-US";
+export const defaultLocale = "en-IT";
 
 export const siteLanguages: readonly SiteLanguage[] = [
   {
-    "locale": "en-US",
+    "locale": "en-IT",
     "path": "en",
     "label": "English",
     "dir": "ltr"
