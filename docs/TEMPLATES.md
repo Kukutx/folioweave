@@ -1,15 +1,23 @@
 # Templates and the integration contract
 
-FolioWeave selects one template per build. The bundled templates include `classic`,
-`refract-light`, and `refract-dark`.
+FolioWeave selects one template per build. Seven templates are bundled: six
+personal sites and one for a small shop.
 Profiles without a `template` field use `classic` and do not enable plugins.
 Template selection, source content and plugin settings are independent.
 
-| Template        | Presentation                                                   | Implementation                 |
-| --------------- | -------------------------------------------------------------- | ------------------------------ |
-| `classic`       | Editorial sections, photography and tactile objects            | `src/templates/classic/`       |
-| `refract-light` | White opening and contrasting dark sections with a globe scene | `src/templates/refract-light/` |
-| `refract-dark`  | Warm dark opening and light drawing stages with a globe scene  | `src/templates/refract-dark/`  |
+| Template        | Presentation                                                                    | Implementation                 |
+| --------------- | ------------------------------------------------------------------------------- | ------------------------------ |
+| `classic`       | Editorial sections, photography and tactile objects                             | `src/templates/classic/`       |
+| `refract-light` | White opening and contrasting dark sections with a globe scene                  | `src/templates/refract-light/` |
+| `refract-dark`  | Warm dark opening and light drawing stages with a globe scene                   | `src/templates/refract-dark/`  |
+| `stack`         | One minimal column: portraits, experience, a fan of work, prints and a chat     | `src/templates/stack/`         |
+| `pond`          | One screen over an ASCII koi pond, with projects and gallery pages              | `src/templates/pond/`          |
+| `ticket-club`   | Links as tickets on a washing line, and a letter in an envelope                 | `src/templates/ticket-club/`   |
+| `bottega`       | A black-and-white shop: one-tap chat and call, locations, products and services | `src/templates/bottega/`       |
+
+Stack has light, dark and automatic appearances (its `appearance` option). Pond
+follows the visitor's system theme and offers a switch. The other templates
+keep one fixed palette.
 
 Refract's two styles share components under `src/components/refract/`. Each has
 its own manifest and template entries. Selecting one fixes the style for that
