@@ -65,6 +65,9 @@ function CarouselContent({
   const [index, setIndex] = useState(0),
     [direction, setDirection] = useState(1),
     [hover, setHover] = useState(false);
+  // Once the visitor moves the slides themselves, the carousel stops turning
+  // on its own (WCAG 2.2.2): hover and focus only pause it while they last.
+  const [held, setHeld] = useState(false);
   const next = useCallback(() => {
     setDirection(1);
     setIndex((value) => (value + 1) % slides.length);
@@ -73,12 +76,18 @@ function CarouselContent({
     setDirection(-1);
     setIndex((value) => (value - 1 + slides.length) % slides.length);
   };
+  const rotating =
+    !held &&
+    !hover &&
+    !focused &&
+    active &&
+    !reducedMotion &&
+    slides.length > 1;
   useEffect(() => {
-    if (hover || focused || !active || reducedMotion || slides.length < 2)
-      return;
+    if (!rotating) return;
     const id = window.setInterval(next, 3000);
     return () => window.clearInterval(id);
-  }, [active, hover, focused, next, reducedMotion, slides.length]);
+  }, [rotating, next]);
   const currentIndex = index % slides.length;
   const frame = {
     "--frame-ratio": slideRatio(images[0].src),
@@ -102,6 +111,8 @@ function CarouselContent({
       <div
         className="media-carousel-container"
         style={frame}
+        // A slide the visitor chose is read out; one that turns by itself is not.
+        aria-live={rotating ? "off" : "polite"}
       >
         <AnimatePresence initial={false} custom={direction}>
           <MotionImage
@@ -129,7 +140,10 @@ function CarouselContent({
           type="button"
           hidden={slides.length < 2}
           className="media-carousel-btn media-carousel-btn-prev"
-          onClick={prev}
+          onClick={() => {
+            setHeld(true);
+            prev();
+          }}
           aria-label="Previous image"
         >
           <ChevronLeft size={24} />
@@ -138,7 +152,10 @@ function CarouselContent({
           type="button"
           hidden={slides.length < 2}
           className="media-carousel-btn media-carousel-btn-next"
-          onClick={next}
+          onClick={() => {
+            setHeld(true);
+            next();
+          }}
           aria-label="Next image"
         >
           <ChevronRight size={24} />
@@ -150,6 +167,7 @@ function CarouselContent({
               key={slideIndex}
               className={`media-carousel-dot ${slideIndex === currentIndex ? "active" : ""}`}
               onClick={() => {
+                setHeld(true);
                 setDirection(slideIndex > currentIndex ? 1 : -1);
                 setIndex(slideIndex);
               }}
