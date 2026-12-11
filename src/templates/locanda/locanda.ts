@@ -1,6 +1,7 @@
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
 import { tagHref } from "@/blog/taxonomy.mjs";
+import { registrationCodes as storeCodes } from "@/lib/legal";
 import manifest from "./manifest.json";
 import { locandaCopy, type LocandaCopy } from "./copy";
 
@@ -8,22 +9,12 @@ export type Location = StoreView["locations"][number];
 export type NavItem = { href: string; label: string };
 
 type Image = { src: string; alt: string };
+/** A room as the store block lists it. */
+export type Room = NonNullable<StoreView["rooms"]>[number];
 export type Amenity = {
   label: string;
   detail?: string;
   icon?: (typeof AMENITY_ICONS)[number];
-};
-export type Room = {
-  id: string;
-  name: string;
-  summary?: string;
-  guests?: number;
-  beds?: string;
-  size?: number;
-  features?: string[];
-  price?: string;
-  priceNote?: string;
-  images?: Image[];
 };
 export type LocandaOptions = {
   roomsPath?: string;
@@ -33,20 +24,12 @@ export type LocandaOptions = {
   priceRange?: string;
   heroImage?: Image;
   intro?: { title?: string; text: string };
-  rooms?: Room[];
   amenities?: Amenity[];
   stay?: { checkIn?: string; checkOut?: string; notes?: string[] };
   around?: { name: string; distance?: string; text?: string }[];
   gallery?: (Image & { caption?: string })[];
   quotes?: { text: string; author: string; source?: string }[];
   faqs?: { question: string; answer: string }[];
-  legal?: {
-    name?: string;
-    vat?: string;
-    registry?: string;
-    cin?: string;
-    cir?: string;
-  };
   labels?: Partial<LocandaCopy>;
 };
 
@@ -100,7 +83,7 @@ export function locandaOf(context: TemplateContext) {
   const phone =
     contact.phone ?? store.locations.find((place) => place.phone)?.phone;
   const displayPhone = (contact.phone && contact.displayPhone) || phone;
-  const rooms = options.rooms ?? [];
+  const rooms = store.rooms ?? [];
   const roomsHref = rooms.length
     ? local(`/${options.roomsPath || roomsPage.path}`)
     : undefined;
@@ -173,7 +156,7 @@ export function locandaOf(context: TemplateContext) {
     gallery,
     quotes: options.quotes ?? [],
     faqs: options.faqs ?? [],
-    legal: options.legal ?? {},
+    legal: store.legal,
     reserveHref,
     reserveRoom,
     /** Footer links to what the enabled plugins open, in the site's words. */
@@ -216,10 +199,13 @@ export function plainText(segments: readonly Segment[]) {
 
 /** The registration codes Italian accommodation must show wherever it is
  * advertised (CIN, and CIR where the region has one), labelled. */
-export function registrationCodes(locanda: Locanda) {
-  const { legal, copy } = locanda;
-  return [
-    legal.cin && { label: copy.cinLabel, code: legal.cin },
-    legal.cir && { label: copy.cirLabel, code: legal.cir },
-  ].filter((entry): entry is { label: string; code: string } => Boolean(entry));
-}
+export const registrationCodes = (locanda: Locanda) =>
+  storeCodes(locanda.legal, legalLabelsOf(locanda.copy));
+
+/** Locanda's own words for the registration numbers, which authors may
+ * rename through its labels. */
+export const legalLabelsOf = (copy: LocandaCopy) => ({
+  vat: copy.vatLabel,
+  cin: copy.cinLabel,
+  cir: copy.cirLabel,
+});

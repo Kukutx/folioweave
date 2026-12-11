@@ -10,12 +10,12 @@ kind of site adds a block instead of editing the core schema.
 
 ## Where blocks live
 
-| Block                                     | Owner                | Used by                                         |
-| ----------------------------------------- | -------------------- | ----------------------------------------------- |
-| `src/blocks/store/`                       | shared               | Bottega, Tavola, Atelier, business plugins, SEO |
-| `src/blocks/photography/`                 | shared               | Classic, Stack, Pond                            |
-| `src/blocks/footerBook/`                  | shared               | Classic, Stack                                  |
-| `src/templates/classic/blocks/interlude/` | the Classic template | Classic                                         |
+| Block                                     | Owner                | Used by                                                  |
+| ----------------------------------------- | -------------------- | -------------------------------------------------------- |
+| `src/blocks/store/`                       | shared               | Bottega, Tavola, Atelier, Locanda, business plugins, SEO |
+| `src/blocks/photography/`                 | shared               | Classic, Stack, Pond                                     |
+| `src/blocks/footerBook/`                  | shared               | Classic, Stack                                           |
+| `src/templates/classic/blocks/interlude/` | the Classic template | Classic                                                  |
 
 - A **shared** block lives in `src/blocks/<key>/block.json`. Any template may
   read or require it, and plugins read it from the published profile.
@@ -78,7 +78,11 @@ A block's schema may reference the core definitions (`localImage`,
 `src/core/profile.schema.json`'s `$defs`) and its own, never another block's:
 blocks stay independent of each other. `src/core/block.schema.json` describes
 the file, and loading fails with the file's path and the reason when a block
-breaks a rule.
+breaks a rule. Besides standard JSON Schema, a list may say `"uniqueBy": "id"`
+so that no two items share that field (the store's rooms use it, since their
+ids are page anchors), and `"x-translate": false` marks a text field that is
+the same in every language, such as a VAT number
+([LANGUAGES.md](LANGUAGES.md)).
 
 Images, PDFs and audio a block references go through the same publication as
 the rest of the profile: they are checked, hashed and copied when published.

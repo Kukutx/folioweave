@@ -11,6 +11,7 @@ import {
 } from "../src/core/extensions.mjs";
 import { fillFromSample, readTemplateSample } from "./template-sample.mjs";
 import { updateProfile } from "./profile-edit.mjs";
+import { TRANSLATIONS_DIRECTORY } from "./languages.mjs";
 import { prepareContent, checkGeneratedContent } from "./content-build.mjs";
 import {
   assertProfilePublicationAllowed,
@@ -378,10 +379,18 @@ try {
       const pending = pendingMigrations(profile);
       // Published files are rebuilt either way: after a framework upgrade
       // they follow the new release's content build, not the old one's.
-      await updateProfile(
+      const { translations } = await updateProfile(
         root,
         (candidate) => migrateProfile(candidate).profile,
-        { dryRun },
+        {
+          dryRun,
+          // Wording a migration moves moves in every translation file too.
+          translate: (sources, previous) =>
+            migrateProfile(previous, undefined, sources).translations,
+        },
+      );
+      const files = Object.keys(translations).map(
+        (name) => `${TRANSLATIONS_DIRECTORY}/${name}`,
       );
       if (!pending.length)
         console.log(
@@ -391,7 +400,7 @@ try {
         );
       else {
         console.log(
-          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
+          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${files.length ? `\n${dryRun ? "Would also update" : "Also updated"} ${files.join(", ")}.` : ""}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
         );
       }
     } else if (command === "doctor" && !action) {

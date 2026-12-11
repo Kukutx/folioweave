@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { legalLabels, legalLine } from "@/lib/legal";
 import { fullAddress, hoursText, mapsUrl, weekOf } from "@/lib/places";
 import { MobileMenu } from "./mobile-menu";
 import styles from "./atelier.module.css";
@@ -73,13 +74,12 @@ const YEAR = String(new Date().getFullYear());
 
 export function Footer({ atelier }: { atelier: Atelier }) {
   const { copy } = atelier;
-  const legal = atelier.options.legal;
   const address = atelier.primary ? fullAddress(atelier.primary) : "";
-  const legalLine = [
-    `${copy.copyright.replace("{year}", YEAR)} ${legal?.name || atelier.name}`,
-    legal?.vat && `${copy.vatLabel} ${legal.vat}`,
-    legal?.registry,
-  ].filter(Boolean);
+  const legal = legalLine(atelier.store.legal, {
+    holder: atelier.name,
+    copyright: copy.copyright.replace("{year}", YEAR),
+    labels: { ...legalLabels(atelier.locale), vat: copy.vatLabel },
+  });
   return (
     <footer className={styles.footer}>
       <div className={`${styles.container} ${styles.footerGrid}`}>
@@ -129,7 +129,7 @@ export function Footer({ atelier }: { atelier: Atelier }) {
       </div>
       <div className={styles.container}>
         <p className={styles.legal}>
-          {legalLine.map((part) => (
+          {legal.map((part) => (
             <span key={part}>{part}</span>
           ))}
         </p>

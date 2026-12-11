@@ -12,6 +12,8 @@ import {
   templatePages,
   validateExtensionOptions,
 } from "../src/core/extensions.mjs";
+import { createProjectContext } from "../scripts/project-context.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 async function load(file) {
@@ -31,6 +33,7 @@ async function load(file) {
 const copy = await load("src/templates/locanda/copy.ts");
 const locanda = await load("src/templates/locanda/locanda.ts");
 const data = await load("src/templates/locanda/structured-data.ts");
+const legalLib = await load("src/lib/legal.ts");
 const manifest = loadCatalog(root).templates.find(
   (item) => item.id === "locanda",
 );
@@ -38,6 +41,7 @@ const sample = JSON.parse(
   fs.readFileSync(path.join(root, "src/templates/locanda/sample.json"), "utf8"),
 );
 const settings = sample.template.settings.locanda;
+const { rooms, legal } = sample.store;
 
 test("every label is in the options schema and worded in Italian, English and Chinese", () => {
   const schemaKeys =
@@ -61,36 +65,59 @@ test("the sample's settings are valid options and publish the rooms page", () =>
     () => validateExtensionOptions(manifest, { palette: "neon" }),
     /locanda options are not valid/,
   );
+  // Rooms and registration details belong to the store block now.
+  for (const moved of [{ rooms }, { legal }])
+    assert.throws(
+      () => validateExtensionOptions(manifest, moved),
+      /locanda options are not valid/,
+    );
+  const pagesFor = (options, store = sample.store) =>
+    templatePages({
+      template: manifest,
+      options,
+      profile: {
+        store,
+        template: { id: "locanda", settings: { locanda: options } },
+      },
+    }).map((page) => page.href);
+  assert.deepEqual(pagesFor(settings), ["/camere"]);
+  assert.deepEqual(
+    pagesFor({}, { locations: [], rooms: [{ id: "a", name: "A" }] }),
+    ["/rooms"],
+  );
+  assert.deepEqual(pagesFor({ roomsPath: "camere" }, { locations: [] }), []);
+});
+
+test("the store block keeps room ids distinct and the codes well formed", async () => {
+  const { validate } = await createProjectContext(root);
+  const demo = JSON.parse(
+    fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"),
+  );
+  const withStore = (store) => ({
+    ...demo,
+    store: { locations: [], ...store },
+  });
+  assert.ok(
+    validate(withStore({ rooms, legal })),
+    JSON.stringify(validate.errors),
+  );
   // Room ids are their anchors on the rooms page, so they must differ.
-  assert.throws(
-    () =>
-      validateExtensionOptions(manifest, {
+  assert.equal(
+    validate(
+      withStore({
         rooms: [
           { id: "fico", name: "Fico" },
           { id: "fico", name: "Fico 2" },
         ],
       }),
-    /uniqueBy/,
+    ),
+    false,
   );
-  assert.throws(
-    () => validateExtensionOptions(manifest, { legal: { cin: "it-123" } }),
-    /locanda options are not valid/,
-  );
-  const pagesFor = (options) =>
-    templatePages({
-      template: manifest,
-      options,
-      profile: {
-        store: sample.store,
-        template: { id: "locanda", settings: { locanda: options } },
-      },
-    }).map((page) => page.href);
-  assert.deepEqual(pagesFor(settings), ["/camere"]);
-  assert.deepEqual(pagesFor({ rooms: [{ id: "a", name: "A" }] }), ["/rooms"]);
-  assert.deepEqual(pagesFor({ roomsPath: "camere" }), []);
+  assert.match(JSON.stringify(validate.errors), /uniqueBy/);
+  assert.equal(validate(withStore({ legal: { cin: "it-123" } })), false);
 });
 
-function context({ links = [], contact = {}, options = {} } = {}) {
+function context({ links = [], contact = {}, options = {}, store = {} } = {}) {
   return {
     site: {
       identity: { name: "Casa", locale: "it-IT" },
@@ -103,6 +130,7 @@ function context({ links = [], contact = {}, options = {} } = {}) {
       locations: [
         { id: "casa", name: "Casa", city: "Colleverde", country: "IT" },
       ],
+      ...store,
     },
     pluginLinks: links,
     language: {
@@ -178,7 +206,9 @@ test("navigation follows the content; plugin actions use the site's words", () =
     plain.actions.map((item) => item.label),
     ["Scrivici un messaggio"],
   );
-  const full = locanda.locandaOf(context({ options: settings }));
+  const full = locanda.locandaOf(
+    context({ options: settings, store: { rooms } }),
+  );
   assert.deepEqual(
     full.nav.map((item) => item.href),
     ["/camere", "/#house", "/#stay", "/#around", "/#stores", "/#contact"],
@@ -205,14 +235,16 @@ test("search engines get the lodging type, times, amenities and rooms", () => {
   assert.equal(data.clockTime("dalle 9:00 alle 11:00", "last"), "11:00");
   assert.equal(data.clockTime("su richiesta", "first"), undefined);
   assert.equal(data.clockTime(undefined, "first"), undefined);
-  const graph = data.structuredData(context({ options: settings }))["@graph"];
+  const graph = data.structuredData(
+    context({ options: settings, store: { rooms } }),
+  )["@graph"];
   assert.equal(graph.length, 1);
   const [place] = graph;
   assert.equal(place["@type"], "BedAndBreakfast");
   assert.equal(place.checkinTime, "15:00");
   assert.equal(place.checkoutTime, "10:30");
   assert.equal(place.petsAllowed, true);
-  assert.equal(place.numberOfRooms, settings.rooms.length);
+  assert.equal(place.numberOfRooms, rooms.length);
   assert.equal(place.amenityFeature.length, settings.amenities.length);
   const suite = place.containsPlace.find((item) => item.name === "Suite Ulivo");
   assert.deepEqual(suite.occupancy, {
@@ -231,12 +263,32 @@ test("search engines get the lodging type, times, amenities and rooms", () => {
 
 test("the footer names the national and regional codes Italian lodging must show", () => {
   const codes = (legal) =>
-    locanda.registrationCodes(
-      locanda.locandaOf(context({ options: { legal } })),
-    );
-  assert.deepEqual(codes(settings.legal), [
+    locanda.registrationCodes(locanda.locandaOf(context({ store: { legal } })));
+  assert.deepEqual(codes(legal), [
     { label: "CIN", code: "IT000000C2EXAMPLE1" },
     { label: "CIR", code: "000000-BB-00001" },
   ]);
   assert.deepEqual(codes({ vat: "00000000000" }), []);
+  // Every store template writes the same line from the store block.
+  assert.deepEqual(
+    legalLib.legalLine(legal, {
+      holder: "Casa Gelso",
+      copyright: "© 2026",
+      labels: legalLib.legalLabels("it-IT"),
+    }),
+    [
+      "© 2026 Casa Gelso di Gelsi Maria",
+      "P.IVA 00000000000",
+      "CIN IT000000C2EXAMPLE1",
+      "CIR 000000-BB-00001",
+    ],
+  );
+  assert.deepEqual(
+    legalLib.legalLine(undefined, {
+      holder: "Casa Gelso",
+      copyright: "© 2026",
+      labels: legalLib.legalLabels("en-GB"),
+    }),
+    ["© 2026 Casa Gelso"],
+  );
 });
