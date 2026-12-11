@@ -53,7 +53,14 @@ settings and address:
 npm run deploy                         # build for the default provider
 npm run deploy -- cloudflare           # build for another listed provider
 npm run deploy -- cloudflare --apply   # build, then publish
+npm run folio -- launch                # build, preview locally, publish when confirmed
 ```
+
+`npm run folio -- setup` asks for the host and writes this block; the other
+hosts can be added by hand. `launch` is the first deployment in one command:
+it builds for the host, serves that build at a local address (a Next server,
+or the static export for Firebase) and publishes only after you answer `y`.
+`--preview` stops after the look and `--yes` skips it.
 
 Without `--apply` nothing leaves the machine. A build for a host uses that
 host's `origin` (else `site.origin`) for canonical links, the sitemap, social

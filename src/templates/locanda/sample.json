@@ -59,7 +59,74 @@
         "primary": true,
         "note": "L’ultimo tratto è sterrato ma percorribile con qualsiasi auto. Su richiesta veniamo a prendervi alla stazione."
       }
-    ]
+    ],
+    "rooms": [
+      {
+        "id": "fico",
+        "name": "Camera Fico",
+        "summary": "Matrimoniale al piano terra, con una porta che dà direttamente sul giardino.",
+        "guests": 2,
+        "beds": "Letto matrimoniale",
+        "size": 18,
+        "features": [
+          "Bagno privato con doccia",
+          "Vista giardino",
+          "Aria condizionata",
+          "Macchina del caffè"
+        ],
+        "price": "da 95 € a notte",
+        "priceNote": "Colazione inclusa, tassa di soggiorno esclusa"
+      },
+      {
+        "id": "gelso",
+        "name": "Camera Gelso",
+        "summary": "La più luminosa, al primo piano: un divano letto la rende adatta a una famiglia con un bambino.",
+        "guests": 3,
+        "beds": "Matrimoniale e divano letto",
+        "size": 24,
+        "features": [
+          "Bagno privato con vasca",
+          "Vista sugli ulivi",
+          "Aria condizionata",
+          "Culla su richiesta"
+        ],
+        "price": "da 115 € a notte",
+        "priceNote": "Colazione inclusa, tassa di soggiorno esclusa"
+      },
+      {
+        "id": "ulivo",
+        "name": "Suite Ulivo",
+        "summary": "Due ambienti sotto il tetto, con angolo cottura: pensata per soggiorni lunghi o per due coppie.",
+        "guests": 4,
+        "beds": "Matrimoniale e due letti singoli",
+        "size": 38,
+        "features": [
+          "Angolo cottura",
+          "Due bagni",
+          "Terrazzino privato",
+          "Riscaldamento a pavimento"
+        ],
+        "price": "da 160 € a notte",
+        "priceNote": "Sconto del 10% dalla settima notte"
+      },
+      {
+        "id": "glicine",
+        "name": "Camera Glicine",
+        "summary": "Piccola e raccolta, per chi viaggia da solo o si ferma una notte di passaggio.",
+        "guests": 1,
+        "beds": "Letto alla francese",
+        "size": 12,
+        "features": ["Bagno privato", "Scrivania", "Vista sul pergolato"],
+        "price": "da 70 € a notte",
+        "priceNote": "Colazione inclusa"
+      }
+    ],
+    "legal": {
+      "name": "Casa Gelso di Gelsi Maria",
+      "vat": "00000000000",
+      "cin": "IT000000C2EXAMPLE1",
+      "cir": "000000-BB-00001"
+    }
   },
   "template": {
     "settings": {
@@ -71,67 +138,6 @@
           "title": "Una casa di campagna, aperta come una volta",
           "text": "Casa Gelso era la casa colonica della tenuta: muri in pietra, travi a vista e finestre sugli ulivi. L’abbiamo restaurata lasciando quello che c’era di buono e aggiungendo il necessario per dormire bene.\n\nLa mattina la colazione è in cucina o sotto il pergolato, con pane, torte e marmellate fatte da noi. Il resto della giornata è vostro."
         },
-        "rooms": [
-          {
-            "id": "fico",
-            "name": "Camera Fico",
-            "summary": "Matrimoniale al piano terra, con una porta che dà direttamente sul giardino.",
-            "guests": 2,
-            "beds": "Letto matrimoniale",
-            "size": 18,
-            "features": [
-              "Bagno privato con doccia",
-              "Vista giardino",
-              "Aria condizionata",
-              "Macchina del caffè"
-            ],
-            "price": "da 95 € a notte",
-            "priceNote": "Colazione inclusa, tassa di soggiorno esclusa"
-          },
-          {
-            "id": "gelso",
-            "name": "Camera Gelso",
-            "summary": "La più luminosa, al primo piano: un divano letto la rende adatta a una famiglia con un bambino.",
-            "guests": 3,
-            "beds": "Matrimoniale e divano letto",
-            "size": 24,
-            "features": [
-              "Bagno privato con vasca",
-              "Vista sugli ulivi",
-              "Aria condizionata",
-              "Culla su richiesta"
-            ],
-            "price": "da 115 € a notte",
-            "priceNote": "Colazione inclusa, tassa di soggiorno esclusa"
-          },
-          {
-            "id": "ulivo",
-            "name": "Suite Ulivo",
-            "summary": "Due ambienti sotto il tetto, con angolo cottura: pensata per soggiorni lunghi o per due coppie.",
-            "guests": 4,
-            "beds": "Matrimoniale e due letti singoli",
-            "size": 38,
-            "features": [
-              "Angolo cottura",
-              "Due bagni",
-              "Terrazzino privato",
-              "Riscaldamento a pavimento"
-            ],
-            "price": "da 160 € a notte",
-            "priceNote": "Sconto del 10% dalla settima notte"
-          },
-          {
-            "id": "glicine",
-            "name": "Camera Glicine",
-            "summary": "Piccola e raccolta, per chi viaggia da solo o si ferma una notte di passaggio.",
-            "guests": 1,
-            "beds": "Letto alla francese",
-            "size": 12,
-            "features": ["Bagno privato", "Scrivania", "Vista sul pergolato"],
-            "price": "da 70 € a notte",
-            "priceNote": "Colazione inclusa"
-          }
-        ],
         "amenities": [
           {
             "label": "Colazione fatta in casa",
@@ -238,13 +244,7 @@
             "question": "Si può pagare con carta?",
             "answer": "Sì, accettiamo carte e bonifico. La tassa di soggiorno si paga all’arrivo."
           }
-        ],
-        "legal": {
-          "name": "Casa Gelso di Gelsi Maria",
-          "vat": "00000000000",
-          "cin": "IT000000C2EXAMPLE1",
-          "cir": "000000-BB-00001"
-        }
+        ]
       }
     }
   }

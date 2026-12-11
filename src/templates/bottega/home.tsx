@@ -4,7 +4,14 @@ import styles from "./bottega.module.css";
 import { fill } from "@/lib/opening-hours/days";
 import { MobileMenu } from "./mobile-menu";
 import { OpenNow } from "./open-now";
-import { ContactButtons, HeaderCta, HoursLine, PhoneLine, Wordmark } from "./parts";
+import {
+  ContactButtons,
+  HeaderCta,
+  HoursLine,
+  LegalLine,
+  PhoneLine,
+  Wordmark,
+} from "./parts";
 import {
   cities,
   external,
@@ -277,9 +284,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
               </p>
             )}
             <PhoneLine shop={shop} />
-            <p className={styles.copyright}>
-              © {context.site.copyrightYear} {shop.name}
-            </p>
+            <LegalLine shop={shop} year={context.site.copyrightYear} />
           </div>
           <nav className={styles.footerNav} aria-label={copy.footerNavigation}>
             {footerNav.map((item) => (

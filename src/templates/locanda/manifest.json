@@ -28,7 +28,7 @@
       "entry": "rooms.tsx",
       "path": "rooms",
       "pathOption": "roomsPath",
-      "requires": "template.settings.locanda.rooms"
+      "requires": "store.rooms"
     }
   ],
   "slots": ["site.top", "site.floating", "site.footer", "article.after"],
@@ -116,94 +116,6 @@
             "type": "string",
             "maxLength": 1200,
             "minLength": 1
-          }
-        }
-      },
-      "rooms": {
-        "type": "array",
-        "maxItems": 24,
-        "uniqueBy": "id",
-        "description": "The rooms or apartments. With at least one, the home page shows them and the rooms page is published.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["id", "name"],
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9-]*$",
-              "description": "Also the room's anchor on the rooms page, such as /camere#fico."
-            },
-            "name": {
-              "type": "string",
-              "maxLength": 80,
-              "minLength": 1
-            },
-            "summary": {
-              "type": "string",
-              "maxLength": 500,
-              "description": "One or two sentences about the room."
-            },
-            "guests": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "description": "How many guests it sleeps."
-            },
-            "beds": {
-              "type": "string",
-              "maxLength": 120,
-              "description": "Such as “a double bed and a sofa bed”."
-            },
-            "size": {
-              "type": "number",
-              "exclusiveMinimum": 0,
-              "maximum": 1000,
-              "description": "Floor area in square metres."
-            },
-            "features": {
-              "type": "array",
-              "maxItems": 12,
-              "items": {
-                "type": "string",
-                "maxLength": 60,
-                "minLength": 1
-              },
-              "description": "Short facts, such as “Private bathroom” or “Garden view”."
-            },
-            "price": {
-              "type": "string",
-              "maxLength": 80,
-              "description": "As guests should read it, such as “from €95 a night”."
-            },
-            "priceNote": {
-              "type": "string",
-              "maxLength": 160,
-              "description": "Such as “breakfast included, tourist tax excluded”."
-            },
-            "images": {
-              "type": "array",
-              "maxItems": 8,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": ["src", "alt"],
-                "properties": {
-                  "src": {
-                    "type": "string",
-                    "pattern": "^/[^/]",
-                    "maxLength": 300,
-                    "description": "A picture under public/, such as /assets/house/garden.jpg."
-                  },
-                  "alt": {
-                    "type": "string",
-                    "maxLength": 300,
-                    "description": "What the picture shows, for readers who cannot see it."
-                  }
-                }
-              },
-              "description": "The first is the room's main picture."
-            }
           }
         }
       },
@@ -373,35 +285,6 @@
               "maxLength": 1200,
               "minLength": 1
             }
-          }
-        }
-      },
-      "legal": {
-        "type": "object",
-        "additionalProperties": false,
-        "description": "Details for the footer. Italian businesses show their VAT number (P.IVA); Italian accommodation shows its national code (CIN, DL 145/2023 art. 13-ter) wherever it is advertised, and the regional code (CIR) where the region has one.",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 140
-          },
-          "vat": {
-            "type": "string",
-            "maxLength": 40
-          },
-          "registry": {
-            "type": "string",
-            "maxLength": 140
-          },
-          "cin": {
-            "type": "string",
-            "pattern": "^[A-Z0-9]{6,20}$",
-            "description": "Codice Identificativo Nazionale, such as IT012345C2ABCDEF12."
-          },
-          "cir": {
-            "type": "string",
-            "maxLength": 40,
-            "description": "Codice Identificativo Regionale, in the form the region gives it."
           }
         }
       },

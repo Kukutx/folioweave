@@ -8,6 +8,21 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- CI: installing browsers no longer fails when `packages.microsoft.com`
+  refuses the runner; the jobs take every package from Ubuntu's archive.
+- Store block: `store.legal` (registered name, VAT number, registry details,
+  CIN and CIR) and `store.rooms` are the one place for a business's
+  registration details and rooms. Every store template's footer, Bottega's
+  included, shows the same legal line; Locanda's rooms page and the booking
+  form's room choice read the same rooms; plugins get them as
+  `context.site.rooms` (`PluginRoom` from `@/extension`). The schema rejects
+  two rooms with the same id. `npm run folio -- upgrade` moves the former
+  template and booking options there (`store-legal-and-rooms`), translated
+  room wording included, and the content build names it when an older
+  profile fails.
+- Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
+  longer name the site twice in their title, such as "Le camere · Casa
+  Gelso | Casa Gelso".
 - Extensions: the generated layout entry imports `browserColors` only from a
   template layout that exports it, so a webpack build of a template without
   it no longer warns "Attempted import error". The extension browser check
@@ -19,6 +34,16 @@ same notes as a GitHub release.
   envelope at rest, an inline script fits it to the window while the page
   is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
   an SVG filter until its bitmap is ready.
+- Setup: `npm run folio -- site create <dir>` installs the new site and runs
+  its guided setup, then commits it on `personal` (`--defaults` answers
+  everything, `--no-setup` keeps the old behaviour). The setup also asks for
+  the host and its project name or ids, which it writes to `deployment`, and
+  for other languages, which start as drafts with their translation files.
+  `npm run folio -- setup --defaults` gives a profile without a host Vercel
+  as its host.
+- `npm run folio -- launch [host]`: builds the site as its host serves it,
+  previews that build on this computer and publishes it once confirmed
+  (`--preview`, `--yes`). `npm run deploy` is unchanged.
 - Shop templates (Tavola, Atelier, Bottega): the "open now" badge keeps its
   line while the page loads, so it no longer pushes the opening's buttons
   down when it appears (Tavola's home page shifted by 0.03 on a phone).

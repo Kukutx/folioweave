@@ -35,6 +35,7 @@ export type {
   PluginPageLink,
   PluginPageProps,
   PluginProps,
+  PluginRoom,
   PluginSite,
   PluginSlotName,
   StoreView,

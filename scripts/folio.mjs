@@ -11,6 +11,7 @@ import {
 } from "../src/core/extensions.mjs";
 import { fillFromSample, readTemplateSample } from "./template-sample.mjs";
 import { updateProfile } from "./profile-edit.mjs";
+import { TRANSLATIONS_DIRECTORY } from "./languages.mjs";
 import { prepareContent, checkGeneratedContent } from "./content-build.mjs";
 import {
   assertProfilePublicationAllowed,
@@ -18,7 +19,7 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
-import { createSite, upgradeSite } from "./site-repo.mjs";
+import { createSite, setUpSite, upgradeSite } from "./site-repo.mjs";
 import {
   legacyProfileFiles,
   migrateProfile,
@@ -38,6 +39,9 @@ const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
 const withSample = args.includes("--sample");
 const defaults = args.includes("--defaults");
+const noSetup = args.includes("--no-setup");
+const yes = args.includes("--yes");
+const previewOnly = args.includes("--preview");
 let options;
 let owner;
 let tag;
@@ -56,9 +60,13 @@ const help = `FolioWeave: choose a template and plugins for this site.
   npm run folio -- language publish <locale>  Publish a finished translation (--dry-run)
   npm run folio -- doctor                     Check configuration and publication without building
   npm run folio -- upgrade                    Apply pending profile migrations, rebuild generated files (--dry-run)
-  npm run folio -- site create <directory>    Start a site repository from a release (--tag vX.Y.Z, --dry-run)
+  npm run folio -- site create <directory>    Start a site repository from a release and set it up
+                                              (--tag vX.Y.Z, --defaults, --no-setup, --dry-run)
   npm run folio -- site upgrade               Move this site to a newer release (--tag vX.Y.Z, --dry-run)
-  npm run folio -- setup                      The guided setup (npm run personalize; --defaults asks nothing)
+  npm run folio -- setup                      The guided setup: profile, template, plugins, languages, host
+                                              (npm run personalize; --defaults asks nothing)
+  npm run folio -- launch [host]              Build as the host serves it, preview it here, then publish
+                                              (--preview only looks; --yes publishes without asking)
 
 --json prints templates, plugins, languages and doctor as JSON. --dry-run validates a change
 and writes nothing. Template switching retains author content and settings. Stop
@@ -118,7 +126,17 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--tag needs a release tag, such as v1.5.3");
       tag = args[++index];
-    } else if (["--json", "--dry-run", "--sample", "--defaults"].includes(arg))
+    } else if (
+      [
+        "--json",
+        "--dry-run",
+        "--sample",
+        "--defaults",
+        "--no-setup",
+        "--yes",
+        "--preview",
+      ].includes(arg)
+    )
       continue;
     else if (arg === "--help" || arg === "-h") positional.unshift("help");
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
@@ -143,6 +161,7 @@ try {
     block: ["create"],
     upgrade: [],
     site: ["create", "upgrade"],
+    launch: [],
   };
   if (command && !Object.hasOwn(known, command)) {
     const close = suggest(command, Object.keys(known));
@@ -168,6 +187,8 @@ try {
             ? "block create needs a block key, as in npm run folio -- block create menu. See docs/CONTENT-BLOCKS.md."
             : `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
       );
+  } else if (command === "launch") {
+    if (id) throw new Error(`Too many arguments: ${id}`);
   } else if (command && action)
     throw new Error(
       `${command} takes no ${action}. See npm run folio -- help.`,
@@ -196,8 +217,15 @@ try {
     throw new Error("--template is only supported for block create");
   if (withSample && !(command === "template" && action === "use"))
     throw new Error("--sample is only supported for template use");
-  if (defaults && command !== "setup")
-    throw new Error("--defaults is only supported for setup");
+  const creating = command === "site" && action === "create";
+  if (defaults && command !== "setup" && !creating)
+    throw new Error("--defaults is only supported for setup and site create");
+  if (noSetup && !creating)
+    throw new Error("--no-setup is only supported for site create");
+  if (noSetup && defaults)
+    throw new Error("--no-setup skips setup; --defaults answers it. Choose one.");
+  if ((yes || previewOnly) && command !== "launch")
+    throw new Error(`${yes ? "--yes" : "--preview"} is only supported for launch`);
   if (tag !== undefined && command !== "site")
     throw new Error("--tag is only supported for site create and site upgrade");
   if (
@@ -211,8 +239,33 @@ try {
   else if (command === "site" && action === "create" && id) {
     const plan = createSite(root, id, { tag, dryRun });
     console.log(
-      `${dryRun ? "Would create" : "Created"} ${plan.directory} from FolioWeave ${plan.tag}: main at the tag, ${plan.branches[1]} for the site, upstream ${plan.upstream}.${dryRun ? "" : `\nNext: cd ${plan.directory}, npm ci, npm run folio -- setup, then add the site's own (private) origin and push main and ${plan.branches[1]}. See docs/SITES.md.`}`,
+      `${dryRun ? "Would create" : "Created"} ${plan.directory} from FolioWeave ${plan.tag}: main at the tag, ${plan.branches[1]} for the site, upstream ${plan.upstream}.`,
     );
+    const push = `add the site's own (private) origin and push main and ${plan.branches[1]} (docs/SITES.md)`;
+    if (dryRun) {
+      // Nothing more to show.
+    } else if (noSetup)
+      console.log(
+        `Next: cd ${plan.directory}, npm ci, npm run folio -- setup, then ${push}.`,
+      );
+    else {
+      const result = setUpSite(plan.directory, { defaults });
+      console.log(
+        `\n${result.committed ? `Committed the setup on ${result.branch}.` : result.staged ? `The setup is staged on ${result.branch}; commit it once Git knows your name (git config user.name / user.email).` : "Setup changed nothing."}\nNext: cd ${plan.directory}, then npm run folio -- launch to preview the site and publish it; ${push}.`,
+      );
+    }
+  } else if (command === "launch") {
+    const child = spawnSync(
+      process.execPath,
+      [
+        path.join(root, "scripts/launch.mjs"),
+        ...(action ? [action] : []),
+        ...(yes ? ["--yes"] : []),
+        ...(previewOnly ? ["--preview"] : []),
+      ],
+      { cwd: root, stdio: "inherit" },
+    );
+    process.exitCode = child.status ?? 1;
   } else if (command === "site" && action === "upgrade" && !id) {
     const result = upgradeSite(root, { tag, dryRun });
     console.log(
@@ -326,10 +379,18 @@ try {
       const pending = pendingMigrations(profile);
       // Published files are rebuilt either way: after a framework upgrade
       // they follow the new release's content build, not the old one's.
-      await updateProfile(
+      const { translations } = await updateProfile(
         root,
         (candidate) => migrateProfile(candidate).profile,
-        { dryRun },
+        {
+          dryRun,
+          // Wording a migration moves moves in every translation file too.
+          translate: (sources, previous) =>
+            migrateProfile(previous, undefined, sources).translations,
+        },
+      );
+      const files = Object.keys(translations).map(
+        (name) => `${TRANSLATIONS_DIRECTORY}/${name}`,
       );
       if (!pending.length)
         console.log(
@@ -339,7 +400,7 @@ try {
         );
       else {
         console.log(
-          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
+          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${files.length ? `\n${dryRun ? "Would also update" : "Also updated"} ${files.join(", ")}.` : ""}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
         );
       }
     } else if (command === "doctor" && !action) {

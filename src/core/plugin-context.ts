@@ -3,14 +3,19 @@ import { siteConfig } from "@/site";
 import { pluginCapabilities } from "@/site/plugin-capabilities.generated";
 import { profileFor } from "@/i18n/server";
 import type { SiteLanguage } from "@/i18n/site";
-import type { PluginContext, PluginLocation, PluginSite } from "./contracts";
+import type {
+  PluginContext,
+  PluginLocation,
+  PluginRoom,
+  PluginSite,
+} from "./contracts";
 
 const sites = new Map<string, PluginSite>();
 
 /** The site facts every plugin may read, built once per language from the
  * profile. The store block is the one source of a business's contacts,
- * places and hours; a personal site has its email address and no locations.
- * Names and hours as visitors read them come from the language's
+ * places, hours and rooms; a personal site has its email address and no
+ * locations. Names and hours as visitors read them come from the language's
  * translation; addresses, numbers and the time zone are the same in all. */
 export function pluginSite(language: SiteLanguage): PluginSite {
   const cached = sites.get(language.locale);
@@ -41,6 +46,12 @@ export function pluginSite(language: SiteLanguage): PluginSite {
       primary: location.primary,
       hours: location.hours,
       openingHours: location.openingHours,
+    })),
+    rooms: (store?.rooms ?? []).map((room): PluginRoom => ({
+      id: room.id,
+      name: room.name,
+      guests: room.guests,
+      beds: room.beds,
     })),
   };
   sites.set(language.locale, site);
