@@ -4,6 +4,16 @@ import ts from "typescript";
 import points from "../src/core/extension-points.json" with { type: "json" };
 import { isEntry } from "./entry.mjs";
 
+/** The file's text, or null when it does not exist (one read, no separate existence check). */
+function readIfPresent(file) {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 /**
  * The public extension API as a reviewable record: every export of every
  * module in src/extension, as its declaration reads, with inline object types
@@ -221,8 +231,9 @@ if (isEntry(import.meta)) {
   const root = path.resolve(import.meta.dirname, "..");
   const current = extensionSurface(root);
   const recordPath = path.join(root, RECORD);
-  const recorded = fs.existsSync(recordPath)
-    ? JSON.parse(fs.readFileSync(recordPath, "utf8"))
+  const recordSource = readIfPresent(recordPath);
+  const recorded = recordSource
+    ? JSON.parse(recordSource)
     : { apiVersion: current.apiVersion, modules: {} };
   const differences = surfaceDifferences(recorded, current);
   if (process.argv.includes("--write")) {

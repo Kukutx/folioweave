@@ -66,30 +66,26 @@ function FormCard({ text, to, labels }: { text: string; to: string; labels: Stac
           setSent(true);
         }}
       >
-        {/* the placeholders are examples, so each field is named for what it asks */}
-        <input
-          name="name"
-          placeholder={labels.namePlaceholder}
-          aria-label={labels.nameLabel}
-          required
-          autoComplete="name"
-        />
-        <input
-          name="email"
-          type="email"
-          placeholder={labels.emailPlaceholder}
-          aria-label={labels.emailLabel}
-          required
-          autoComplete="email"
-          spellCheck={false}
-        />
-        <textarea
-          name="message"
-          placeholder={labels.messagePlaceholder}
-          aria-label={labels.messageLabel}
-          maxLength={300}
-          required
-        />
+        {/* each field is named above it; the placeholders are only examples */}
+        <label className={s.field}>
+          <span className={s.fieldName}>{labels.nameLabel}</span>
+          <input name="name" placeholder={labels.namePlaceholder} required autoComplete="name" />
+        </label>
+        <label className={s.field}>
+          <span className={s.fieldName}>{labels.emailLabel}</span>
+          <input
+            name="email"
+            type="email"
+            placeholder={labels.emailPlaceholder}
+            required
+            autoComplete="email"
+            spellCheck={false}
+          />
+        </label>
+        <label className={s.field}>
+          <span className={s.fieldName}>{labels.messageLabel}</span>
+          <textarea name="message" placeholder={labels.messagePlaceholder} maxLength={300} required />
+        </label>
         <button type="submit" className={s.action} data-done={sent}>
           <span className={s.swap} data-solo="true">
             <I.Check className={s.iconB} />
