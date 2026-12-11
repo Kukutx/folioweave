@@ -402,9 +402,18 @@ export function translatableTexts(profile, lookup) {
 
 /**
  * A starting translation file: every text of the profile in its current
- * wording, laid out the way `applyTranslation` matches it. Lists without ids
- * are copied whole; projects and other lists with ids are keyed by id.
+ * wording, laid out the way `applyTranslation` matches it. Projects and other
+ * lists with ids are keyed by id. Flowing text (strings, rich text segments,
+ * paragraphs) is copied whole, since word order and emphasis change between
+ * languages. Other lists, such as links and images, are keyed by position and
+ * carry only their text, so addresses stay in the profile alone.
  */
+/** A string, a paragraph of segments or a segment with its own `text`. */
+const isFlowingText = (item) =>
+  typeof item === "string" ||
+  Array.isArray(item) ||
+  (isPlainObject(item) && typeof item.text === "string");
+
 export function translationSkeleton(profile, lookup) {
   const walk = (value, candidates, path) => {
     if (typeof value === "string") {
@@ -432,7 +441,12 @@ export function translationSkeleton(profile, lookup) {
             .map((item, index) => [item.id, items[index]])
             .filter(([, item]) => item !== undefined),
         );
-      return structuredClone(value);
+      if (value.some(isFlowingText)) return structuredClone(value);
+      return Object.fromEntries(
+        items
+          .map((item, index) => [String(index), item])
+          .filter(([, item]) => item !== undefined),
+      );
     }
     if (isPlainObject(value)) {
       const entries = Object.entries(value)

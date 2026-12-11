@@ -38,6 +38,27 @@ track that names no `cover` shows the cover embedded in its MP3, FLAC or M4A
 file, if it has one; a track that already names a `cover` is unchanged.
 Existing options need no change.
 
+## Languages: pages under `src/app/[language]/`
+
+Every page now lives under `src/app/[language]/` so that a site can publish
+more than one language ([LANGUAGES.md](LANGUAGES.md)). A site with one
+language keeps every address and renders the same pages. A fork with its own
+hand-authored pages moves them:
+
+- `src/app/<path>/page.tsx` becomes `src/app/[language]/<path>/page.tsx`
+  (demo pages: `src/app/[language]/(demo)/<path>/page.tsx`); `routes.json` is
+  unchanged.
+- The page function is `async` and its first statement is
+  `await requirePublishedRoute("/<path>")`. The route contract rejects the old
+  form.
+- Code that read `siteConfig.identity.locale` to render a page reads the
+  page's language from `await getTemplateContext()` (`context.language`).
+  Plugin slots and pages get it as `context.locale` with no change.
+
+`npm run content:build` writes `src/portfolio/languages.generated.json` and
+`src/portfolio/language-menu.generated.tsx` with the other profile-derived
+files.
+
 ## Same repository: update `personal` from `main`
 
 In the maintained FolioWeave repository, shared implementation lands on `main`

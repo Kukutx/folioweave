@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from "react";
 import type { BlogPostSummary, MarkdownBlogPost } from "@/blog/types";
 import type { ContentBlocks, PortfolioConfig } from "@/portfolio/schema";
+import type { SiteLanguage } from "@/i18n/site";
 import type points from "./extension-points.json";
 import type { Day } from "@/lib/opening-hours/days";
 
@@ -104,6 +105,10 @@ export type TemplateContext = {
   closingQuote: ContentBlocks["footerBook"];
   options: Readonly<Record<string, unknown>>;
   capabilities: { writing: boolean };
+  /** The language of the page; its text above is already in that language. */
+  language: SiteLanguage & { default: boolean };
+  /** Every published language, the default first. */
+  languages: readonly SiteLanguage[];
 };
 export type BlogTagView = {
   label: string;
@@ -114,7 +119,8 @@ export type TemplateModule = {
   Layout: ComponentType<{
     children: ReactNode;
     context: TemplateContext;
-    slots: { footer: ReactNode; floating: ReactNode };
+    /** `languages` is the language menu, or nothing on a one-language site. */
+    slots: { footer: ReactNode; floating: ReactNode; languages: ReactNode };
   }>;
   Home: ComponentType<{ context: TemplateContext }>;
   BlogIndex: ComponentType<{
