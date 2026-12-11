@@ -2,7 +2,7 @@
 // profile has no field for (the navigation, the theme switch, the greeting's pattern) comes from the
 // template options, defaulting to the original's own words.
 
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 
 export type PondLabels = {
   home: string;

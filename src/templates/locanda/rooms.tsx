@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Check } from "lucide-react";
-import type { TemplateContext, TemplatePageModule } from "@/core/contracts";
+import type { TemplateContext, TemplatePageModule } from "@/extension";
 import { BookingActions, RoomFacts, Stay } from "./parts";
 import styles from "./locanda.module.css";
 import { external, locandaOf, type Locanda, type Room } from "./locanda";

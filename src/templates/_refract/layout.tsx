@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { themeVariables, type StylePreset } from "./lib/scene-theme";
 import "./styles.css";
 

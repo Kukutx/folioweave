@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from "node:util";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import { loadQaProfile } from "./profile.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const PIXEL_THRESHOLD = 0.15;
 const PIXEL_BUDGET = 0.002;
@@ -178,17 +179,8 @@ export async function verifyVisualBaseline({
     "CI must never update visual baselines",
   );
   const profile = loadQaProfile();
-  const policy = JSON.parse(
-    await fs.readFile(
-      new URL("../governance/branch-policy.json", import.meta.url),
-      "utf8",
-    ),
-  );
   const demo = JSON.parse(
-    await fs.readFile(
-      new URL(`../${policy.demoProfile}`, import.meta.url),
-      "utf8",
-    ),
+    await fs.readFile(new URL(`../${DEMO_PROFILE}`, import.meta.url), "utf8"),
   );
   const profileName = baselineProfile(profile, demo);
   const baseline = path.join("qa/baselines", profileName, process.platform);

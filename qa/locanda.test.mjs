@@ -13,6 +13,7 @@ import {
   validateExtensionOptions,
 } from "../src/core/extensions.mjs";
 import { createProjectContext } from "../scripts/project-context.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 async function load(file) {
@@ -90,7 +91,7 @@ test("the sample's settings are valid options and publish the rooms page", () =>
 test("the store block keeps room ids distinct and the codes well formed", async () => {
   const { validate } = await createProjectContext(root);
   const demo = JSON.parse(
-    fs.readFileSync(path.join(root, "governance/demo-site.json"), "utf8"),
+    fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"),
   );
   const withStore = (store) => ({
     ...demo,

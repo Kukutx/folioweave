@@ -2,6 +2,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { demoOrigin, demoProjects } from "./demo-targets.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 // A demo project on Vercel is connected to this repository and builds a demo
 // profile in place of the checkout's own. This runs first in every Vercel
@@ -27,16 +28,13 @@ if (process.env.VERCEL !== "1")
 const root = path.resolve(import.meta.dirname, "..");
 const origin = demoOrigin(name);
 if (name === "classic") {
-  const policy = JSON.parse(
-    await fs.readFile(path.join(root, "governance/branch-policy.json"), "utf8"),
-  );
   const profile = JSON.parse(
-    await fs.readFile(path.join(root, policy.demoProfile), "utf8"),
+    await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
   );
   profile.site.origin = origin;
   profile.$schema = "./site.schema.json";
   await fs.writeFile(
-    path.join(root, policy.profileConfig),
+    path.join(root, PROFILE_FILE),
     JSON.stringify(profile, null, 2) + "\n",
   );
 } else {

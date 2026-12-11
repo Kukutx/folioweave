@@ -1,4 +1,4 @@
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { RefractNotFound } from "@/templates/_refract/not-found";
 
 const NotFound: NonNullable<TemplateModule["NotFound"]> = (props) => (

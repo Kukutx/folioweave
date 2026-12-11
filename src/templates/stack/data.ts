@@ -2,7 +2,7 @@
 // wording the profile has no field for (section labels, the visitor's side of the conversation,
 // button text) comes from the template options, defaulting to the original's design wording.
 
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import type { BlogPostSummary } from "@/blog/types";
 import { mediaDimensions } from "@/site/media";
 import { pic, type Pic } from "./images";

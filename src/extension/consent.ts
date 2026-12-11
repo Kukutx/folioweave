@@ -32,8 +32,10 @@ export type ConsentAnswer = "granted" | "denied" | "undecided" | "unmanaged";
 export const CONSENT_STORAGE_KEY = "fw-consent";
 const DAY = 24 * 60 * 60 * 1000;
 
-type Policy = { version: string; maxAgeDays: number };
-let policy: Policy | undefined;
+/** The consent policy a manager enforces: its version and how long a choice
+ * lasts. */
+export type ConsentPolicy = { version: string; maxAgeDays: number };
+let policy: ConsentPolicy | undefined;
 let record: ConsentRecord | null = null;
 const listeners = new Set<() => void>();
 const requests = new Set<(category?: ConsentCategory) => void>();
@@ -45,7 +47,7 @@ function emit() {
 /** A stored record that is well formed, of this policy and not lapsed. */
 export function validRecord(
   value: unknown,
-  current: Policy,
+  current: ConsentPolicy,
   now = Date.now(),
 ): ConsentRecord | null {
   if (!value || typeof value !== "object") return null;
@@ -74,7 +76,7 @@ export function validRecord(
   };
 }
 
-function readStored(current: Policy) {
+function readStored(current: ConsentPolicy) {
   try {
     const raw = window.localStorage.getItem(CONSENT_STORAGE_KEY);
     return raw ? validRecord(JSON.parse(raw), current) : null;
@@ -91,7 +93,7 @@ function onStorage(event: StorageEvent) {
 
 /** The manager starts the store with its policy and learns the stored choice,
  * or null when the visitor has to be asked. The returned function stops it. */
-export function startConsent(current: Policy) {
+export function startConsent(current: ConsentPolicy) {
   policy = current;
   record = readStored(current);
   window.addEventListener("storage", onStorage);

@@ -4,6 +4,18 @@
 
 Treat upgrades as code integration, not as replacement of author content.
 
+## Extension API imports
+
+Templates and plugins depend on the core only through the public extension
+API ([EXTENSION-API.md](EXTENSION-API.md)). Contract types come from
+`@/extension` instead of `@/core/contracts`, and the consent, analytics and
+floating-surface services moved from `src/core/` to `@/extension/consent`,
+`@/extension/analytics` and `@/extension/floating-surfaces`. `npm run lint`
+names each import that still reaches into `src/core/`. A fork or site
+repository with its own templates or plugins can move them with
+`node scripts/codemods/extension-imports.mjs` (`--dry-run` lists the files
+first). Manifests keep `apiVersion: 1`.
+
 ## Content blocks
 
 Profiles need no change. The schema is now composed: the core fields are in

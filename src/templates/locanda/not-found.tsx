@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { contactLinks } from "./parts";
 import styles from "./locanda.module.css";
 import { external, locandaOf } from "./locanda";

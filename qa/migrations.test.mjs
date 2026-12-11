@@ -13,6 +13,7 @@ import {
 import { prepareContent } from "../scripts/content-build.mjs";
 import { demoProjectFixture, updateFixture } from "./project-fixture.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const demo = JSON.parse(fs.readFileSync("governance/demo-site.json", "utf8"));
 
@@ -212,7 +213,7 @@ test("upgrading rewrites the translation files with the profile", async (t) => {
   assert.equal(fs.readFileSync(translation, "utf8"), before);
   await upgrade();
   const profile = JSON.parse(
-    fs.readFileSync(path.join(target, "site.json"), "utf8"),
+    fs.readFileSync(path.join(target, PROFILE_FILE), "utf8"),
   );
   assert.deepEqual(profile.store.rooms, [
     { id: "fico", name: "Fig room", summary: "Garden view" },

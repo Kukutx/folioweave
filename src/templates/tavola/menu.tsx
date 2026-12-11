@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { TemplateContext, TemplatePageModule } from "@/core/contracts";
+import type { TemplateContext, TemplatePageModule } from "@/extension";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { allergenName, ALLERGENS } from "./copy";
 import { Allergens, DishTags, Price } from "./parts";

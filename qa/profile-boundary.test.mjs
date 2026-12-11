@@ -6,6 +6,7 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { qaTempRoot } from "./temp-directory.mjs";
+import { DEMO_PROFILE, PROFILE_FILE, PROFILE_OUTPUTS } from "../src/core/profile-files.mjs";
 import { assertProjectPublicationAllowed } from "../scripts/content-build.mjs";
 import {
   assertProfilePublicationAllowed,
@@ -111,7 +112,7 @@ test("the guarded branch is the deployed one, not the checkout's local name", ()
 });
 
 test("the personalization wizard refuses a core branch before it asks or writes anything", () => {
-  const before = fs.readFileSync(path.join(root, "site.json"), "utf8");
+  const before = fs.readFileSync(path.join(root, PROFILE_FILE), "utf8");
   const wizard = spawnSync(
     process.execPath,
     [path.join(root, "scripts/personalize.mjs"), "--defaults"],
@@ -126,7 +127,7 @@ test("the personalization wizard refuses a core branch before it asks or writes 
   assert.match(wizard.stderr, /git switch -c personal/);
   assert.equal(wizard.stdout, "");
   assert.equal(
-    fs.readFileSync(path.join(root, "site.json"), "utf8"),
+    fs.readFileSync(path.join(root, PROFILE_FILE), "utf8"),
     before,
   );
 });
@@ -237,10 +238,10 @@ test("selecting any template or plugin rewrites only profile-owned files", () =>
   const policy = loadBranchPolicy(root);
   const owned = profileOwnedFiles(policy);
   const catalog = loadCatalog(root);
-  for (const file of policy.profileSpecificFiles)
+  for (const file of Object.values(PROFILE_OUTPUTS))
     assert.ok(
       fs.existsSync(path.join(root, file)),
-      `Branch policy names a file nothing produces: ${file}`,
+      `PROFILE_OUTPUTS names a file nothing produces: ${file}`,
     );
   for (const template of catalog.templates) {
     const profile = structuredClone(demo);
@@ -254,4 +255,16 @@ test("selecting any template or plugin rewrites only profile-owned files", () =>
         `${template.id} rewrites ${target}, which the personal branch may not change`,
       );
   }
+});
+
+test("profile files are named once, in src/core/profile-files.mjs", () => {
+  const policy = loadBranchPolicy(root);
+  for (const field of ["profileConfig", "demoProfile", "profileSpecificFiles"])
+    assert.equal(policy[field], undefined, `the branch policy repeats ${field}`);
+  const owned = profileOwnedFiles(policy);
+  for (const file of [PROFILE_FILE, ...Object.values(PROFILE_OUTPUTS)])
+    assert.ok(owned.includes(file), `${file} is not profile-owned`);
+  assert.ok(!owned.includes(DEMO_PROFILE), "the demo profile is shared");
+  // A site on an older release still has a policy that lists files.
+  assert.ok(profileOwnedFiles({ ...policy, profileSpecificFiles: ["old.json"] }).includes("old.json"));
 });

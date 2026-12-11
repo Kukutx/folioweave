@@ -69,7 +69,7 @@ export type PluginSite = {
 /** What enabled plugins provide to each other, decided at build time. */
 export type PluginCapabilities = {
   /** A consent manager is enabled: plugins that need a visitor's consent ask
-   * it (src/core/consent.ts) rather than deciding on their own. */
+   * it (src/extension/consent.ts) rather than deciding on their own. */
   consent: boolean;
 };
 export type PluginContext = {
