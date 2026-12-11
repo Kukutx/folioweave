@@ -19,9 +19,10 @@ import fs from "node:fs/promises";
 import net from "node:net";
 import path from "node:path";
 import process from "node:process";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { watch as fsWatch } from "node:fs";
 import { prepareContent, publishContent } from "./content-build.mjs";
+import { isEntry } from "./entry.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generated = path.join(root, ".generated");
@@ -369,8 +370,4 @@ Stop with Ctrl+C; the sandbox is removed then.
   preview.child.on("exit", () => void stop());
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-)
-  await main();
+if (isEntry(import.meta)) await main();

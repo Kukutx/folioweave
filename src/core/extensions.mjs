@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import points from "./extension-points.json" with { type: "json" };
+import { isHttpsOrigin, isHttpsUrl } from "../config/security-headers.mjs";
 
 export const API_VERSION = 1;
 export const SLOTS = Object.keys(points.slots);
@@ -30,22 +31,6 @@ export const implementationRoot = path.resolve(import.meta.dirname, "../..");
 const idPattern = /^[a-z][a-z0-9-]*$/;
 const entryPattern = /^[a-z][a-z0-9-]*\.tsx$/;
 const optionValidators = new WeakMap();
-
-function isHttpsUrl(value) {
-  try {
-    const url = new URL(value);
-    return (
-      typeof value === "string" &&
-      /^https:\/\//.test(value) &&
-      !/[\s\\]/.test(value) &&
-      url.protocol === "https:" &&
-      !url.username &&
-      !url.password
-    );
-  } catch {
-    return false;
-  }
-}
 
 function optionsValidator(schema) {
   return new Ajv2020({ allErrors: true, strict: false })
@@ -202,6 +187,26 @@ function validatePluginBudget(manifest) {
   )
     throw new Error(
       `${manifest.id}: budget needs positive whole jsGzipBytes and cssGzipBytes, and a slot entry it applies to`,
+    );
+}
+
+/** Services one enabled plugin may provide to the others. Each is offered by
+ * at most one plugin, and the core tells every plugin whether it is there
+ * (PluginContext.capabilities), so a consumer never guesses from timing. */
+export const PLUGIN_CAPABILITIES = Object.freeze(["consent"]);
+
+function validatePluginProvides(manifest) {
+  const provides = manifest.provides;
+  if (provides === undefined) return;
+  if (
+    !Array.isArray(provides) ||
+    !provides.length ||
+    new Set(provides).size !== provides.length ||
+    provides.some((name) => !PLUGIN_CAPABILITIES.includes(name)) ||
+    !manifest.slots?.length
+  )
+    throw new Error(
+      `${manifest.id}: provides lists capabilities from ${PLUGIN_CAPABILITIES.join(", ")} and needs a slot to run in`,
     );
 }
 
@@ -380,6 +385,7 @@ export function loadCatalog(root = implementationRoot) {
           validatePluginPage(manifest, directory);
           validatePluginAction(manifest, directory);
           validatePluginBudget(manifest);
+          validatePluginProvides(manifest);
         } else validateTemplateExtras(manifest, directory);
         const entries =
           kind === "templates"
@@ -455,13 +461,11 @@ export function loadCatalog(root = implementationRoot) {
             !Array.isArray(origins)
           )
             throw new Error(`${manifest.id}: invalid network declaration`);
-          for (const origin of origins) {
-            const url = new URL(origin);
-            if (url.protocol !== "https:" || url.origin !== origin)
+          for (const origin of origins)
+            if (!isHttpsOrigin(origin) || new URL(origin).origin !== origin)
               throw new Error(
                 `${manifest.id}: network sources must be exact HTTPS origins`,
               );
-          }
         }
         return manifest;
       })
@@ -528,6 +532,15 @@ export function resolveExtensions(config, catalog = loadCatalog()) {
       manifest,
     });
   }
+  const providers = new Map();
+  for (const plugin of plugins)
+    for (const capability of plugin.manifest.provides ?? []) {
+      if (providers.has(capability))
+        throw new Error(
+          `${plugin.id}: ${capability} is already provided by ${providers.get(capability)}; enable only one of them`,
+        );
+      providers.set(capability, plugin.id);
+    }
   const pages = new Map();
   for (const plugin of plugins) {
     const page = plugin.manifest.page;
@@ -578,6 +591,7 @@ const slotTarget = (filename) =>
  * this list, so a new view or slot is profile-owned the moment it is declared. */
 const PAGES_TARGET = "src/portfolio/plugin-pages.generated.tsx";
 const PAGE_LINKS_TARGET = "src/portfolio/plugin-page-links.generated.tsx";
+const CAPABILITIES_TARGET = "src/portfolio/plugin-capabilities.generated.ts";
 export const SELECTION_OUTPUTS = Object.freeze([
   "src/portfolio/security.generated.json",
   "src/portfolio/template.generated.ts",
@@ -585,6 +599,7 @@ export const SELECTION_OUTPUTS = Object.freeze([
   ...Object.values(points.slots).map(slotTarget),
   PAGES_TARGET,
   PAGE_LINKS_TARGET,
+  CAPABILITIES_TARGET,
   ...Object.values(points.optionalViews).map(viewTarget),
   "src/portfolio/template-pages.generated.tsx",
 ]);
@@ -678,6 +693,10 @@ export function extensionOutputs(resolved) {
       };
     }),
     ...pageOutputs(plugins),
+    {
+      target: CAPABILITIES_TARGET,
+      contents: `// Generated: what enabled plugins provide to each other.\nimport 'server-only';\nimport type { PluginCapabilities } from '@/core/contracts';\nexport const pluginCapabilities: PluginCapabilities = ${JSON.stringify(Object.fromEntries(PLUGIN_CAPABILITIES.map((name) => [name, plugins.some((plugin) => plugin.manifest.provides?.includes(name))])))};\n`,
+    },
     ...Object.entries(points.optionalViews).map(([view, filename]) => ({
       target: viewTarget(filename),
       contents: `// Generated route entry; the core's view when the template has none.\nimport 'server-only';\nimport View from ${JSON.stringify(template.entries[view] ? entry("templates", template, template.entries[view]) : DEFAULT_VIEWS[view])};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: NonNullable<TemplateModule[${JSON.stringify(view)}]> = View;\nexport default ActiveView;\n`,
