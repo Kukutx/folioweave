@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import styles from "./bottega.module.css";
 import { fill } from "@/lib/opening-hours/days";
 import { MobileMenu } from "./mobile-menu";

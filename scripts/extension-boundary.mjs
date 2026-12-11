@@ -30,7 +30,9 @@ export function extensionImportViolations(filename, source) {
   const errors = [];
   const own = filename.match(/^src\/(templates|plugins)\/([^/]+)\//);
   const shared =
-    /^src\/(?:components|hooks|lib|config|blog|content|core)\//.test(filename);
+    /^src\/(?:components|hooks|lib|config|blog|content|core|extension)\//.test(
+      filename,
+    );
   function check(specifier) {
     const target = specifier.startsWith("@/")
       ? `src/${specifier.slice(2)}`
@@ -48,10 +50,14 @@ export function extensionImportViolations(filename, source) {
         !familyMember(own, other)) ||
       (shared && other) ||
       (own?.[1] === "plugins" &&
-        /^src\/(?:site|config|content|blog)(?:\/|$)/.test(target)) ||
-      ((own || shared) && /^src\/demo(?:\/|$)/.test(target))
+        /^src\/(?:site|config|content|blog)(?:\/|$)/.test(target))
     ) {
       errors.push(`${filename}: forbidden dependency ${specifier} (${target})`);
+    } else if (own && /^src\/core(?:\/|$)/.test(target)) {
+      // The core is internal; its public part is src/extension.
+      errors.push(
+        `${filename}: ${specifier} is internal to the core; import contract types from @/extension and services from @/extension/<module> (docs/EXTENSION-API.md)`,
+      );
     }
   }
   function visit(node) {

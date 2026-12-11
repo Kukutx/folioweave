@@ -6,7 +6,7 @@
 // (like the stack's ×, and Escape) goes back to the line.
 
 import { notFound } from "next/navigation";
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { clubLabels, letterOf } from "./data";
 import { Backdrop } from "./parts";
 import { PageHead } from "./header";

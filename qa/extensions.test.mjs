@@ -758,7 +758,10 @@ test("template scaffold is discoverable, supports all page contracts and cannot 
     const manifest = JSON.parse(await fs.readFile(filename, "utf8"));
     manifest.apiVersion = 99;
     await fs.writeFile(filename, JSON.stringify(manifest));
-    assert.throws(() => loadCatalog(sandbox), /unsupported extension API/);
+    assert.throws(
+      () => loadCatalog(sandbox),
+      /written for extension API 99.*Upgrade FolioWeave/,
+    );
   } finally {
     await fs.rm(sandbox, { recursive: true, force: true });
   }

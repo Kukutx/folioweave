@@ -1,5 +1,5 @@
 import "server-only";
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { contactOf } from "@/site/contact";
 import { resolveNavigation } from "@/site/publication-policy.mjs";
 import { mediaMessages } from "@/components/media/messages";

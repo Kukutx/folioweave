@@ -2,8 +2,8 @@
 
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
-import type { PluginProps } from "@/core/contracts";
-import { useFloatingSurface } from "@/core/floating-surfaces";
+import type { PluginProps } from "@/extension";
+import { useFloatingSurface } from "@/extension/floating-surfaces";
 import { clearActionHash, useActionHash } from "@/hooks/use-action-hash";
 import { buttonLabel } from "./button";
 import BookingIcon from "./icon";

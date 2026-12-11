@@ -8,6 +8,18 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Extension API: templates and plugins import the contract types from
+  `@/extension` and the consent, analytics and floating-surface services from
+  `@/extension/<module>`; lint refuses imports from `src/core/`. Move
+  `@/core/contracts` imports to `@/extension` and `@/core/consent`,
+  `@/core/analytics` or `@/core/floating-surfaces` to `@/extension/...`.
+- Extension API: the version and the oldest version still loaded are declared
+  in `src/core/extension-points.json`, with a register of deprecated slots,
+  views, manifest fields and exports. A manifest for a newer API is refused
+  with a message to upgrade; `folio doctor`, `folio templates` and
+  `folio plugins` warn about deprecated use. The public surface is recorded in
+  `qa/extension-api.json` and checked by lint (`npm run api:record` after an
+  intended change). See `docs/EXTENSION-API.md`.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).

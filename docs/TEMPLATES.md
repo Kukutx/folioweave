@@ -93,8 +93,8 @@ Template source changes belong on a feature branch from `develop`; the CLI refus
 to create shared template source on the protected `personal` branch.
 
 Keep the incoming design's components, local styles and assets together. Each
-view has its own entry file and default export, typed with `TemplateModule` in
-`src/core/contracts.ts`. Do not combine these entries into a barrel imported by
+view has its own entry file and default export, typed with `TemplateModule` from
+`@/extension` ([EXTENSION-API.md](EXTENSION-API.md)). Do not combine these entries into a barrel imported by
 the root layout: that also pulls page-specific client code into other routes.
 
 | Export      | Input                             | Responsibility                                                     |

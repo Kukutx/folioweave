@@ -13,7 +13,7 @@ import {
 } from "@/components/plugin-ui/form";
 import { formCopy } from "@/components/plugin-ui/form-copy";
 import { useFormDelivery } from "@/components/plugin-ui/use-form-delivery";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import { fill } from "@/lib/opening-hours/days";
 import {
   cleanLine,

@@ -47,6 +47,7 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run folio -- template create <id>`           | Scaffolds a new template under `src/templates/`.                                                                                                                                                                                         |
 | `npm run folio -- block create <key>`             | Scaffolds a shared content block; add `--template <id>` for one that template owns ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).                                                                                                             |
 | `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest, and composes `site.schema.json` after editing the core schema or a content block.                                                                                       |
+| `npm run api:record`                              | Records the public extension API in `qa/extension-api.json` after an intended change; `npm run lint` fails while the record is out of date ([EXTENSION-API.md](EXTENSION-API.md)).                                                       |
 
 Pass flags after `--`, for example `npm run qa:runtime -- --diagnostic --viewport=mobile`.
 

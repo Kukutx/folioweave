@@ -31,7 +31,7 @@ Home navigation uses known section IDs from the publication policy and matching
 hashes. Optional sections are filtered by feature flags. Add a section to the
 server-side `HomePage` composition and policy together.
 
-Template modules own their presentation and share core content through `TemplateModule`. Independent plugins use semantic slots. See [TEMPLATES.md](TEMPLATES.md) and [PLUGINS.md](PLUGINS.md) for the first extension API. Thin App Router entries still own routing.
+Template modules own their presentation and share core content through `TemplateModule`. Independent plugins use semantic slots. See [TEMPLATES.md](TEMPLATES.md) and [PLUGINS.md](PLUGINS.md) for each kind, and [EXTENSION-API.md](EXTENSION-API.md) for what the public extension API covers, how it is versioned and how parts of it are deprecated. Thin App Router entries still own routing.
 
 ## Rendering and motion
 

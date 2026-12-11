@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import type { TemplateContext, TemplateModule } from "@/core/contracts";
+import type { TemplateContext, TemplateModule } from "@/extension";
 import { PluginFont } from "@/components/system/plugin-font";
 import { serializeJsonLd } from "@/lib/json-ld";
 import styles from "./bottega.module.css";

@@ -1,4 +1,4 @@
-import type { TemplateContext } from "@/core/contracts";
+import type { TemplateContext } from "@/extension";
 import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
 import { mapsUrl } from "@/lib/places";
 import { locandaOf } from "./locanda";
