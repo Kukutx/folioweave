@@ -293,9 +293,13 @@
   transition: none;
 }
 
-/* the fan of work */
+/* the fan of work. Wider than the column; where the window is narrower than the fan (plus 4 px each
+   side) it scales by k = (100vw - 8px) / span, written as tan(atan2()) because CSS cannot yet divide
+   one length by another, and stays centred. The geometry comes from work.tsx. */
 .fanBox {
+  --k: min(1, tan(atan2(100vw - 8px, var(--span))));
   position: relative;
+  height: min(var(--h), calc((var(--h) + 6px) * var(--k) + 8px));
   margin-top: 62px;
 }
 .fanInner {
@@ -304,6 +308,14 @@
   top: 0;
   width: 580px;
   transform-origin: 0 0;
+  transform: translate(
+      calc(
+        clamp(0px, (100vw - 8px - var(--span)) / 2, var(--recorded)) -
+          var(--mid) * var(--k)
+      ),
+      calc(var(--dy) * var(--k) * -1)
+    )
+    scale(var(--k));
 }
 .stack {
   position: relative;
@@ -311,7 +323,7 @@
 }
 .slot {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 0;
   outline: none;
   transition: translate 0.2s ease;
@@ -525,17 +537,22 @@
 .spotFoot svg {
   color: var(--st-muted);
 }
+/* the prints: a little wider than the column (650 px with their tilt); on a narrower window the strip
+   scales to fit, centred, in CSS like the fan */
 .photosBox {
+  --k: min(1, tan(atan2(100vw - 8px, 650px)));
   position: relative;
+  height: calc(247px * var(--k));
   margin-top: 40px;
 }
 .photos {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 0;
   width: 580px;
   height: 247px;
   transform-origin: 0 0;
+  transform: translateX(calc(-290px * var(--k))) scale(var(--k));
 }
 .photos figure {
   position: absolute;

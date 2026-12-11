@@ -5,8 +5,9 @@ import { buildStack, type StackData } from "./data";
 import { Chat } from "./chat";
 import { Hero } from "./hero";
 import * as I from "./icons";
-import { Art, NavLinks, NoScriptHolds, Prints, Shuffle, Signature, WallClock } from "./islands";
+import { Art, NavLinks, NoScriptHolds, Shuffle, Signature, WallClock } from "./islands";
 import { PreviewLink, PreviewProvider } from "./preview";
+import { Prints } from "./prints";
 import { Work } from "./work";
 import s from "./stack.module.css";
 
