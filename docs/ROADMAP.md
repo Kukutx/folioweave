@@ -1,5 +1,3 @@
-<!-- site-names: keep: this page names the files as they were before. -->
-
 # Roadmap
 
 Where FolioWeave stands, where it does not yet match its purpose, and the order
@@ -27,8 +25,8 @@ What is in place and working:
 | Area       | State                                                                                                                                                                  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                  |
-| Templates  | Seven, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites) and Bottega (small shop)                              |
-| Plugins    | Five: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge                                                                                    |
+| Templates  | Eight, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites), Bottega (small shop) and Tavola (restaurant)         |
+| Plugins    | Ten: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge; for businesses cookie consent, analytics, contact form, booking and map            |
 | Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries |
 | Content    | `site.json` checked against `site.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks       |
 | Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                       |
@@ -47,9 +45,9 @@ What is in place and working:
    templates use (`store` for Bottega; `photography`, `footerBook` and
    `interlude` for Classic) sit in the core `site.schema.json`. A new
    business template, such as a restaurant menu, would have to edit it.
-3. **Names said "portfolio"** (closed). The profile is now `site.json`, its
-   schema `site.schema.json` and its module `src/site/`; published URLs
-   under `/portfolio/` keep their name.
+3. **Names still say "portfolio".** The profile file (`site.json`), the
+   schema, `src/site/` and much of the documentation describe a
+   portfolio, which no longer covers a shop or another business site.
 4. **Template code is not all inside its template.** Refract's implementation
    lives in `src/components/refract/` and `src/components/refract-blog/`
    instead of under `src/templates/`.
@@ -57,10 +55,10 @@ What is in place and working:
    The branded example routes, their privacy policies and the photographs
    inherited from the original portfolio are gone; the example profile uses
    generated artwork only.
-6. **Small-business needs are thin.** Bottega is the only business template.
-   There is no contact or booking form, no cookie consent for analytics, and no
-   multilingual content: Bottega switches only its interface wording between
-   Italian and English.
+6. **Small-business needs are thin.** Bottega and Tavola are the business
+   templates; contact and booking forms, a map, analytics and cookie consent
+   are plugins. There is no multilingual content yet: templates switch only
+   their interface wording with the site's language.
 7. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
    `studio` now edits the profile block by block as validated JSON, which
    suits a developer or a careful owner, not yet a shop owner.
@@ -90,11 +88,8 @@ These change the profile schema. Each change that does ships a migration that
    they need, with their own schema fragments, the way they already declare
    options. The core schema keeps only what every site has: identity,
    location, links, SEO, deployment, template and plugins.
-3. **Neutral names.** Rename `portfolio.json` to a site profile and the
-   matching schema, folders and documentation. Done: `site.json`,
-   `site.schema.json`, `src/site/` and the `SiteProfile` types;
-   `npm run folio -- upgrade` renames an existing profile and
-   `scripts/codemods/site-names.mjs` updates a site's own code.
+3. **Neutral names.** Rename `site.json` to a site profile and the
+   matching schema, folders and documentation, in the same migration.
 4. **Self-contained templates.** Move Refract into its template folder and
    replace the branded demo routes with neutral example content. Done:
    Refract is the `src/templates/_refract/` family, and the example
@@ -103,16 +98,16 @@ These change the profile schema. Each change that does ships a migration that
 
 ### P2: serve small businesses
 
-- More business templates, for example a restaurant or café with a menu and a
-  studio or service business with bookings.
-- Plugins for a contact or booking form, maps and opening hours as structured
-  data, privacy-friendly analytics with cookie consent, and reviews.
+- More business templates: Tavola (restaurant or café, December 2026) is in;
+  next, a studio or service business with appointments.
+- Plugins: contact form, booking requests, map, privacy-friendly analytics
+  and cookie consent are in (December 2026); reviews are still to do.
 - Multilingual content (Italian, English, Chinese) with localized routes and
   `hreflang`, not only interface wording.
 
 ### P3: let site owners edit
 
-- Done: `studio` edits `portfolio.json` one block at a time, validated and
+- Done: `studio` edits `site.json` one block at a time, validated and
   published by the same pipeline as a build.
 - Next: forms generated from the schema for the common blocks (identity,
   contacts, opening hours, products and services), image upload into

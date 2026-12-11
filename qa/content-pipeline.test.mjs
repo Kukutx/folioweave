@@ -304,6 +304,12 @@ test("unsafe paths and unpublished links fail before writing", async () => {
     assert.throws(() => localAssetPath(value), /Unsafe/);
   }
   assert.equal(localAssetPath("//example.com/photo.png"), null);
+  // Text that merely starts with a slash is not a path.
+  assert.equal(localAssetPath("/ hg"), null);
+  assert.deepEqual(
+    [...collectAssets({ note: "/ per person", image: "/a/b.png" })],
+    ["/a/b.png"],
+  );
   const config = structuredClone(personal);
   config.site.navigation.push({
     label: "Broken",

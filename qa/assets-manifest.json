@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Every public file of the reusable app and its example profile, outside the template-owned public/templates/. Each must exist unchanged and nothing else may appear; node scripts/demo-art.mjs records the showcase entries.",
-  "count": 52,
+  "count": 53,
   "assets": [
     {
       "referencePath": "apple-touch-icon.png",
@@ -296,6 +296,12 @@
       "publicPath": "favicon.ico",
       "size": 640,
       "sha256": "c62d3cb9bc21e455c978cc10cc46e64a0f6e14bd919fd671763e508969f3e995"
+    },
+    {
+      "referencePath": "fonts/Caveat-OFL.txt",
+      "publicPath": "fonts/Caveat-OFL.txt",
+      "size": 4384,
+      "sha256": "163a2b400e16916ad3196296c946c526d0efce6baf22a2164269ffc62fb9f671"
     },
     {
       "referencePath": "fonts/caveat-latin-400.woff2",
