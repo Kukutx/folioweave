@@ -136,7 +136,14 @@ and floating layer, and the language menu where a visitor looks for it,
 usually the footer.
 The menu is empty on a site with one language. `context.language` is the
 page's language (its `locale`, address `path` and text direction `dir`), and
-`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)). Render `afterArticle`
+`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)).
+Keep the template's own wording in a `messages.ts` beside it, one dictionary
+per language picked with `pickMessages` from `@/i18n/format`, and choose it on
+the server from `context.language.locale`. Client components receive what they
+show as props or through a provider built from `context` (Classic's
+`content.ts` and `ClassicContentProvider`); they never import the profile
+(`@/site`, `@/config/site`), which would send the whole profile, in the
+default language, to every page. Render `afterArticle`
 exactly once in `BlogPost`. Include a slot
 in the manifest only when the template actually supports it. Per-article plugins
 receive a stable id, title and canonical site-relative href; a template must not

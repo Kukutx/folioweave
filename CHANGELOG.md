@@ -47,6 +47,14 @@ same notes as a GitHub release.
   `src/app/[language]/`; a fork with its own pages follows
   [docs/UPGRADING.md](docs/UPGRADING.md). A site with one language renders the
   same pages as before.
+- Classic follows the page's language: its labels, buttons, screen-reader
+  names and greetings come from English, Italian and Chinese dictionaries, and
+  its content from the page's context instead of module constants. The shared
+  media components (gallery, carousel, resume preview, camera) and the global
+  error page take their wording the same way. Client code no longer imports
+  the profile: the home page sends about 10 KB less JavaScript (gzip) and
+  every other page about 4 KB less; the page itself carries the content it
+  shows.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,
