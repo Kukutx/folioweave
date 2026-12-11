@@ -119,9 +119,14 @@ to publish; a value other than `cloudflare` or `firebase` stops it with an
 error. Secrets stay encrypted in a public repository too. The job runs in the
 `production` environment, which GitHub creates on its first run: under
 Settings → Environments → production, keep the token there instead of among
-the repository's secrets and allow only the `personal` branch, so no other
-branch's workflow can read it. The deploy downloads the hosts' CLIs at a
-pinned major version (`HOST_CLIS` in `scripts/npm-command.mjs`).
+the repository's secrets and limit its deployment branches to `personal` and
+the repository's default branch, so no other branch's workflow can read it.
+Both are needed: GitHub runs the deploy that a finished CI run starts on the
+default branch (`workflow_run` events carry its ref), and the manual one on
+`personal`. `DEPLOY_PROVIDER` stays a repository variable, because the job's
+condition is read before the environment applies. The deploy downloads the
+hosts' CLIs at a pinned major version (`HOST_CLIS` in
+`scripts/npm-command.mjs`).
 
 ### Moved addresses
 
@@ -139,6 +144,33 @@ permanently; `subpaths` also moves everything under it:
 Hosts that run the app get them through `next.config.ts` (308); Firebase gets
 them in `firebase.generated.json` (301). A destination that is itself
 redirected is refused.
+
+### HTTPS only (HSTS)
+
+Every host sends `Strict-Transport-Security: max-age=63072000`: browsers that
+have visited the site reach it over HTTPS only for two years. It covers the
+site's own host, not its subdomains, so a business whose other subdomains
+(a shop, a booking page, a router's admin page) still use plain HTTP keeps
+them working. A site that serves every subdomain over HTTPS can widen the
+rule in `deployment.hsts`:
+
+```json
+"hsts": { "includeSubDomains": true, "preload": true }
+```
+
+- `includeSubDomains`: the rule covers every subdomain too. Browsers keep it
+  for `maxAge` seconds, so a subdomain added later without HTTPS stays
+  unreachable for them until then.
+- `preload`: also marks the domain for the browsers' built-in list. It needs
+  `includeSubDomains` and a `maxAge` of at least a year, and the domain still
+  has to be submitted at [hstspreload.org](https://hstspreload.org). Leaving
+  the list takes months, so turn it on only for a domain that will stay on
+  HTTPS everywhere.
+- `maxAge`: seconds browsers remember the rule. A short value (300) is a safe
+  way to try it; `0` tells browsers to forget it.
+
+The setting reaches every host from the same place
+(`src/portfolio/headers.generated.json`, written by `npm run content:build`).
 
 ## Vercel
 

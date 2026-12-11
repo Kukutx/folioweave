@@ -508,6 +508,23 @@ export type PortfolioConfig = {
        */
       subpaths?: boolean;
     }[];
+    /**
+     * Strict-Transport-Security: how long browsers reach this site over HTTPS only. By default it covers this host alone for two years. Subdomains and the browsers' preload list are opt-in, because both bind every subdomain of the domain to HTTPS and are slow to undo.
+     */
+    hsts?: {
+      /**
+       * Seconds browsers remember the rule. Default 63072000 (two years); 0 tells them to forget it.
+       */
+      maxAge?: number;
+      /**
+       * Apply the rule to every subdomain too. Turn on only when every subdomain, including internal ones, serves HTTPS.
+       */
+      includeSubDomains?: boolean;
+      /**
+       * Ask to be built into browsers (https://hstspreload.org). Needs includeSubDomains and a maxAge of at least one year; leaving the list takes months.
+       */
+      preload?: boolean;
+    };
   };
   plugins?: {
     [k: string]: {

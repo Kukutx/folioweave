@@ -77,16 +77,38 @@ test("the weather service is allowed on a static host only when the profile show
 
 test("Cloudflare static assets carry the same security headers as pages", () => {
   const network = { "frame-src": ["https://giscus.app"] };
-  const file = cloudflareAssetHeaders(network);
+  const file = cloudflareAssetHeaders({ network, hsts: {} });
   const [all, hashed] = file.split(/(?<=\n)(?=\/)/);
   assert.match(all, /^\/\*\n/);
-  for (const { key, value } of securityHeaders({ network }))
+  for (const { key, value } of securityHeaders({ network, hsts: {} }))
     assert.ok(all.includes(`\n  ${key}: ${value}\n`), key);
   assert.match(all, /frame-src 'self' https:\/\/giscus\.app/);
   assert.doesNotMatch(all, /open-meteo/, "the Worker answers the weather itself");
   assert.match(hashed, /^\/_next\/static\/\*\n  Cache-Control: public, max-age=31536000, immutable\n$/);
   // Cloudflare refuses header lines longer than 2,000 characters.
   for (const line of file.split("\n")) assert.ok(line.length <= 2000, line.slice(0, 40));
+});
+
+test("HSTS covers this host alone unless the profile opts in to more", () => {
+  const hsts = (settings) =>
+    securityHeaders({ hsts: settings }).find((h) => h.key === "Strict-Transport-Security").value;
+  assert.equal(hsts(undefined), "max-age=63072000");
+  assert.equal(hsts({ maxAge: 300 }), "max-age=300");
+  assert.equal(hsts({ maxAge: 0 }), "max-age=0", "0 lets a site take the rule back");
+  assert.equal(hsts({ includeSubDomains: true }), "max-age=63072000; includeSubDomains");
+  assert.equal(
+    hsts({ includeSubDomains: true, preload: true }),
+    "max-age=63072000; includeSubDomains; preload",
+  );
+  // The preload list takes only a year or more over every subdomain.
+  for (const settings of [{ preload: true }, { includeSubDomains: true, preload: true, maxAge: 86400 }])
+    assert.throws(() => hsts(settings), /preload needs includeSubDomains/, JSON.stringify(settings));
+  assert.throws(() => hsts({ maxAge: -1 }), /whole seconds/);
+  // Every host gets the profile's choice.
+  const opted = { includeSubDomains: true };
+  assert.match(cloudflareAssetHeaders({ network: {}, hsts: opted }), /Strict-Transport-Security: max-age=63072000; includeSubDomains\n/);
+  const firebase = firebaseConfig("example-site", [], { network: {}, hsts: opted }).hosting.headers[0].headers;
+  assert.equal(firebase.find((h) => h.key === "Strict-Transport-Security").value, "max-age=63072000; includeSubDomains");
 });
 
 test("the policy refuses a source that is not an exact HTTPS origin", () => {

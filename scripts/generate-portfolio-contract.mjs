@@ -6,6 +6,7 @@ import { publishedPortfolio } from "../src/portfolio/content-policy.mjs";
 import { compile } from "json-schema-to-typescript";
 import { resolveExtensions } from "../src/core/extensions.mjs";
 import { profileRedirects } from "../src/config/redirects.mjs";
+import { hstsPolicy } from "../src/config/security-headers.mjs";
 import { createProjectContext } from "./project-context.mjs";
 import { isEntry } from "./entry.mjs";
 
@@ -34,6 +35,12 @@ export async function prepareContract(
     "src",
     "portfolio",
     "redirects.generated.json",
+  );
+  const headersPath = path.join(
+    root,
+    "src",
+    "portfolio",
+    "headers.generated.json",
   );
   const validatorPath = path.join(
     root,
@@ -75,6 +82,12 @@ export async function prepareContract(
     [
       redirectsPath,
       `${JSON.stringify(profileRedirects(portfolio), null, 2)}\n`,
+    ],
+    // The site's own header settings, for next.config.ts and scripts/deploy.mjs
+    // (src/config/security-headers.mjs).
+    [
+      headersPath,
+      `${JSON.stringify({ hsts: hstsPolicy(portfolio.deployment?.hsts) }, null, 2)}\n`,
     ],
     [validatorPath, generatedValidator],
     [declarationPath, generatedDeclaration],

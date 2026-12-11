@@ -47,6 +47,20 @@ hand-authored pages moves them:
 `src/portfolio/language-menu.generated.tsx` with the other profile-derived
 files.
 
+## HSTS: subdomains and preload are opt-in
+
+`Strict-Transport-Security` used to carry `includeSubDomains; preload` on every
+site. It now covers only the site's own host, for the same two years, unless
+the profile says otherwise. A site that relied on the old value, above all one
+whose domain is on the browsers' preload list, keeps it with:
+
+```json
+"deployment": { "hsts": { "includeSubDomains": true, "preload": true } }
+```
+
+A preloaded domain whose header drops `preload` can be removed from the list.
+See [DEPLOYMENT.md](DEPLOYMENT.md#https-only-hsts).
+
 ## Same repository: update `personal` from `main`
 
 In the maintained FolioWeave repository, shared implementation lands on `main`
@@ -150,7 +164,7 @@ Do not hand-merge:
 ```text
 src/portfolio/*.generated.ts
 src/portfolio/*.generated.tsx
-src/portfolio/security.generated.json
+src/portfolio/*.generated.json
 src/blog/*.generated.ts
 public/portfolio/
 ```
