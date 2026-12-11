@@ -2,10 +2,12 @@
  * Addresses across languages, from a language manifest
  * (src/site/languages.generated.json): the default language keeps
  * unprefixed addresses, every other one is served under its path prefix and
- * has only the routes the manifest lists for it. Pure; client-safe.
+ * has only the routes the manifest lists for it. The default language has
+ * every route except the `exclusive` ones, which only additional languages
+ * publish (a post written in one language alone). Pure; client-safe.
  *
  * @typedef {{ locale: string, path: string, label: string, dir: "ltr" | "rtl" }} SiteLanguage
- * @typedef {{ defaultLocale: string, languages: SiteLanguage[], routes: Record<string, string[]> }} LanguageManifest
+ * @typedef {{ defaultLocale: string, languages: SiteLanguage[], routes: Record<string, string[]>, exclusive?: string[] }} LanguageManifest
  */
 
 const ASSET = /\.[a-z0-9]{2,5}$/i;
@@ -20,10 +22,12 @@ export function createLanguageRouting(manifest) {
   /** @param {string | undefined} path */
   const languageByPath = (path) =>
     languages.find((language) => language.path === path);
+  const exclusive = new Set(manifest.exclusive ?? []);
   /** @param {SiteLanguage} language @param {string} pathname */
   const hasRoute = (language, pathname) =>
-    isDefaultLanguage(language) ||
-    (manifest.routes[language.locale] ?? []).includes(pathname);
+    isDefaultLanguage(language)
+      ? !exclusive.has(pathname)
+      : (manifest.routes[language.locale] ?? []).includes(pathname);
   /** @param {SiteLanguage} language @param {string} pathname @param {string} rest */
   const prefixed = (language, pathname, rest = "") =>
     isDefaultLanguage(language)
@@ -86,6 +90,8 @@ export function createLanguageRouting(manifest) {
     languages,
     defaultLanguage,
     isMultilingual: languages.length > 1,
+    /** Routes only additional languages publish, which the default lacks. */
+    exclusiveRoutes: [...exclusive],
     isDefaultLanguage,
     languageByPath,
     hasRoute,

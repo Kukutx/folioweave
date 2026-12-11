@@ -1,5 +1,6 @@
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
+import { tagHref } from "@/blog/taxonomy.mjs";
 import manifest from "./manifest.json";
 import {
   tavolaCopy,
@@ -104,7 +105,7 @@ export function tavolaOf(context: TemplateContext) {
       : []),
     { href: local("/#contact"), label: copy.navContact },
     ...(context.capabilities.writing
-      ? [{ href: "/blogs", label: copy.navWriting }]
+      ? [{ href: local("/blogs"), label: copy.navWriting }]
       : []),
   ];
 
@@ -128,6 +129,9 @@ export function tavolaOf(context: TemplateContext) {
     email: contact.email,
     links: contact.links ?? [],
     home: local("/"),
+    /** The blog and a tag's page, in the page's language where it has them. */
+    blog: local("/blogs"),
+    tag: (label: string) => local(tagHref(label)),
     menuHref,
     sections,
     currency: options.menu?.currency ?? "EUR",

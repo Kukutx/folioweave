@@ -122,6 +122,10 @@ export type TemplateContext = {
    * such as a booking form, from anywhere on the site. */
   pluginLinks: readonly PluginPageLink[];
   options: Readonly<Record<string, unknown>>;
+  /**
+   * `writing`: a blog this page can link to, in its language or, while the
+   * language has no posts of its own, in the default language.
+   */
   capabilities: { writing: boolean };
   /** The language of the page; its text above is already in that language. */
   language: SiteLanguage & { default: boolean };

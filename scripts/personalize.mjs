@@ -267,7 +267,7 @@ if (geo) {
 }
 
 profile.site.identity = {
-  ...portfolio.site.identity,
+  ...profile.site.identity,
   name,
   firstName,
   initials,
@@ -283,7 +283,7 @@ profile.site.contact = {
 };
 profile.site.copyrightYear = new Date().getFullYear();
 profile.site.location = {
-  ...portfolio.site.location,
+  ...profile.site.location,
   city,
   country,
   ...(geo

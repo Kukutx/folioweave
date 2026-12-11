@@ -5,6 +5,7 @@ import {
   applyTranslation,
   createSchemaLookup,
 } from "../src/i18n/translations.mjs";
+import { loadMarkdownBlogPosts } from "../src/blog/content-core.mjs";
 
 /** Where translation files live, one `<locale>.json` per additional language. */
 export const TRANSLATIONS_DIRECTORY = "content/translations";
@@ -26,6 +27,87 @@ export async function readTranslationSources(root) {
         "utf8",
       );
   return sources;
+}
+
+/** Where posts live: the default language's directly, another's in `<locale>/`. */
+export const BLOGS_DIRECTORY = "content/blogs";
+
+/**
+ * Each additional language's posts, from `content/blogs/<locale>/*.md`, held
+ * to the same rules as the default language's. A file translates the
+ * default-language post with the same name, or stands alone in its language.
+ * A folder must be named after a language that `site.languages` lists; a
+ * draft language's posts are checked like the others. Returns, by locale,
+ * the language and all its posts (drafts included).
+ */
+export async function loadLanguagePosts({ root, languages, reservedSlugs }) {
+  const directory = path.join(root, BLOGS_DIRECTORY);
+  const entries = await fs
+    .readdir(directory, { withFileTypes: true })
+    .catch((error) => {
+      if (error.code === "ENOENT") return [];
+      throw error;
+    });
+  const all = [...languages.languages, ...languages.drafts];
+  const errors = [];
+  const byLocale = {};
+  for (const entry of entries) {
+    if (!entry.isDirectory() || /^[_.]/.test(entry.name)) continue;
+    const where = `${BLOGS_DIRECTORY}/${entry.name}/`;
+    let locale;
+    try {
+      locale = canonicalLocale(entry.name);
+    } catch {
+      errors.push(`${where} is not named after a language tag such as it-IT.`);
+      continue;
+    }
+    const language = all.find((item) => item.locale === locale);
+    if (!language || language.default) {
+      errors.push(
+        language
+          ? `${where} holds posts in the default language; they go directly in ${BLOGS_DIRECTORY}/.`
+          : `${where} holds posts in ${locale}, which site.languages does not list.`,
+      );
+      continue;
+    }
+    if (entry.name !== locale) {
+      errors.push(`${where} must be named ${locale}.`);
+      continue;
+    }
+    try {
+      byLocale[locale] = {
+        language,
+        posts: loadMarkdownBlogPosts({
+          blogsDir: path.join(directory, entry.name),
+          reservedSlugs,
+          hrefPrefix: `/${language.path}`,
+        }).posts,
+      };
+    } catch (error) {
+      for (const issue of error.issues ?? [error.message])
+        errors.push(`${where}${issue}`);
+    }
+  }
+  if (errors.length)
+    throw new Error(
+      `Posts in additional languages are not ready to publish:\n- ${errors.join("\n- ")}`,
+    );
+  return byLocale;
+}
+
+/**
+ * How far a language's posts cover the default language's, by file name:
+ * the posts it translates, the ones it does not yet, and its own.
+ * @param {string[]} defaultSlugs @param {string[]} ownSlugs
+ */
+export function postCoverage(defaultSlugs, ownSlugs) {
+  const own = new Set(ownSlugs);
+  const base = new Set(defaultSlugs);
+  return {
+    translated: defaultSlugs.filter((slug) => own.has(slug)),
+    untranslated: defaultSlugs.filter((slug) => !own.has(slug)),
+    only: ownSlugs.filter((slug) => !base.has(slug)),
+  };
 }
 
 const MAX_LISTED = 12;

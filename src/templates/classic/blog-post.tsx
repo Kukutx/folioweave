@@ -1,5 +1,6 @@
 import { MarkdownBlogPostPage } from "@/components/blog/markdown-blog-post";
 import { BlogBackToTop } from "@/components/blog/blog-back-to-top";
+import { blogMessages } from "@/components/blog/messages";
 import type { TemplateModule } from "@/extension";
 
 const BlogPost: TemplateModule["BlogPost"] = ({
@@ -8,8 +9,12 @@ const BlogPost: TemplateModule["BlogPost"] = ({
   context,
 }) => (
   <>
-    <MarkdownBlogPostPage post={post} afterArticle={afterArticle} />
-    <BlogBackToTop locale={context.site.identity.locale} />
+    <MarkdownBlogPostPage
+      post={post}
+      afterArticle={afterArticle}
+      context={context}
+    />
+    <BlogBackToTop label={blogMessages(context.language.locale).backToTop} />
   </>
 );
 export default BlogPost;

@@ -5,7 +5,8 @@ import { ArrowUp } from "lucide-react";
 import { scrollToPosition } from "@/lib/scroll";
 import styles from "./blog-tools.module.css";
 
-export function BlogBackToTop({ locale }: { locale: string }) {
+/** `label` is the button's name in the page's language. */
+export function BlogBackToTop({ label }: { label: string }) {
   const [visible, setVisible] = useState(false);
   const current = useRef(false);
   useEffect(() => {
@@ -23,7 +24,6 @@ export function BlogBackToTop({ locale }: { locale: string }) {
       window.removeEventListener("resize", update);
     };
   }, []);
-  const label = /^zh(?:-|$)/i.test(locale) ? "回到顶部" : "Back to top";
   return (
     visible && (
       <button

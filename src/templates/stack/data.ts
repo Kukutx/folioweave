@@ -1,10 +1,12 @@
 // Profile → Stack. Every name, text, picture and link the page shows comes from the profile; the
 // wording the profile has no field for (section labels, the visitor's side of the conversation,
-// button text) comes from the template options, defaulting to the original's design wording.
+// button text) comes from the template options, defaulting to the original's design wording in the
+// page's language (English, Italian or Chinese).
 
 import type { TemplateContext } from "@/extension";
 import type { BlogPostSummary } from "@/blog/types";
 import { mediaDimensions } from "@/site/media";
+import { format, pickMessages } from "@/i18n/format";
 import { pic, type Pic } from "./images";
 
 /** The floating site preview: its picture and the picture's width / height. */
@@ -43,7 +45,10 @@ export type StackLabels = {
   selectedWork: string;
   contact: string;
   allWriting: string;
+  topics: string;
   home: string;
+  signature: string;
+  closeHint: string;
   notFoundTitle: string;
   notFoundText: string;
 };
@@ -79,54 +84,172 @@ export type StackOptions = {
   signature?: { viewBox: string; strokes: { d: string; width?: number }[]; label?: string };
 };
 
-export const DEFAULT_LABELS: StackLabels = {
-  est: "EST.",
-  navHome: "/HOME",
-  navAbout: "/ABOUT",
-  navWork: "/WORK",
-  navThoughts: "/THOUGHTS",
-  navContact: "/CONTACT",
-  experience: "EXPERIENCE",
-  now: "NOW",
-  stuff: "STUFF I DO",
-  stack: "STACK",
-  ventures: "VENTURES",
-  writing: "WRITING",
-  minutes: "m",
-  personal: "PERSONAL",
-  shotWith: "Shot with",
-  seeMore: "See more on IG",
-  copy: "Copy",
-  copied: "Copied",
-  submit: "Submit",
-  nameLabel: "Name",
-  emailLabel: "E-mail",
-  messageLabel: "Message",
-  namePlaceholder: "John Doe",
-  emailPlaceholder: "john@doe.com",
-  messagePlaceholder: "Enter your message",
-  formOpened: "Your mail app opens with the message, ready to send.",
-  endingNote: "Ending on a note I try to live by",
-  showPhotos: "Show photos of",
-  hidePhotos: "Hide photos of",
-  selectedWork: "Selected work",
-  contact: "Contact",
-  allWriting: "All writing",
-  home: "Home",
-  notFoundTitle: "Nothing here.",
-  notFoundText: "The link may be outdated, or the page has moved.",
+/** `showPhotos`, `hidePhotos` and `shotWith` take `{name}` or `{camera}` where the language puts it;
+ * without one, the name or camera follows the label. */
+const en: { labels: StackLabels; chat: StackChat } = {
+  labels: {
+    est: "EST.",
+    navHome: "/HOME",
+    navAbout: "/ABOUT",
+    navWork: "/WORK",
+    navThoughts: "/THOUGHTS",
+    navContact: "/CONTACT",
+    experience: "EXPERIENCE",
+    now: "NOW",
+    stuff: "STUFF I DO",
+    stack: "STACK",
+    ventures: "VENTURES",
+    writing: "WRITING",
+    minutes: "m",
+    personal: "PERSONAL",
+    shotWith: "Shot with",
+    seeMore: "See more on IG",
+    copy: "Copy",
+    copied: "Copied",
+    submit: "Submit",
+    nameLabel: "Name",
+    emailLabel: "E-mail",
+    messageLabel: "Message",
+    namePlaceholder: "John Doe",
+    emailPlaceholder: "john@doe.com",
+    messagePlaceholder: "Enter your message",
+    formOpened: "Your mail app opens with the message, ready to send.",
+    endingNote: "Ending on a note I try to live by",
+    showPhotos: "Show photos of",
+    hidePhotos: "Hide photos of",
+    selectedWork: "Selected work",
+    contact: "Contact",
+    allWriting: "All writing",
+    topics: "Topics",
+    home: "Home",
+    signature: "{name}'s signature",
+    closeHint: "CLICK ANYWHERE OR PRESS ESC.",
+    notFoundTitle: "Nothing here.",
+    notFoundText: "The link may be outdated, or the page has moved.",
+  },
+  chat: {
+    greeting: "hey, how do i actually reach you?",
+    emailReply: "fastest way is to email me. keep it short.",
+    messageAsk: "hmm too lazy to email tho",
+    formReply: "fair. just use the form below, lands in the same inbox.",
+    elsewhereAsk: "also where else are you online?",
+    linksReply: "you can find me here too.",
+    thanks: "nice. i’ll connect.",
+    goodbye: "always down to chat, swap ideas, or hear what you’re building.",
+  },
 };
 
-export const DEFAULT_CHAT: StackChat = {
-  greeting: "hey, how do i actually reach you?",
-  emailReply: "fastest way is to email me. keep it short.",
-  messageAsk: "hmm too lazy to email tho",
-  formReply: "fair. just use the form below, lands in the same inbox.",
-  elsewhereAsk: "also where else are you online?",
-  linksReply: "you can find me here too.",
-  thanks: "nice. i’ll connect.",
-  goodbye: "always down to chat, swap ideas, or hear what you’re building.",
+const it: typeof en = {
+  labels: {
+    est: "DAL",
+    navHome: "/HOME",
+    navAbout: "/CHI SONO",
+    navWork: "/LAVORI",
+    navThoughts: "/PENSIERI",
+    navContact: "/CONTATTI",
+    experience: "ESPERIENZE",
+    now: "OGGI",
+    stuff: "COSA FACCIO",
+    stack: "STRUMENTI",
+    ventures: "PROGETTI",
+    writing: "SCRITTI",
+    minutes: "min",
+    personal: "PERSONALE",
+    shotWith: "Scattate con",
+    seeMore: "Altre foto su IG",
+    copy: "Copia",
+    copied: "Copiato",
+    submit: "Invia",
+    nameLabel: "Nome",
+    emailLabel: "E-mail",
+    messageLabel: "Messaggio",
+    namePlaceholder: "Mario Rossi",
+    emailPlaceholder: "mario@rossi.it",
+    messagePlaceholder: "Scrivi il tuo messaggio",
+    formOpened: "Si apre la tua app di posta con il messaggio, pronto da inviare.",
+    endingNote: "Chiudo con una frase che provo a seguire",
+    showPhotos: "Mostra le foto di",
+    hidePhotos: "Nascondi le foto di",
+    selectedWork: "Lavori scelti",
+    contact: "Contatti",
+    allWriting: "Tutti gli scritti",
+    topics: "Argomenti",
+    home: "Home",
+    signature: "Firma di {name}",
+    closeHint: "TOCCA OVUNQUE O PREMI ESC.",
+    notFoundTitle: "Qui non c’è niente.",
+    notFoundText: "Il link potrebbe essere vecchio, oppure la pagina è stata spostata.",
+  },
+  chat: {
+    greeting: "ciao, ma come faccio a contattarti?",
+    emailReply: "la cosa più veloce è scrivermi una mail. breve, mi raccomando.",
+    messageAsk: "mmh, ma non ho voglia di scrivere una mail",
+    formReply: "ci sta. usa il modulo qui sotto, arriva nella stessa casella.",
+    elsewhereAsk: "e dove ti trovo online?",
+    linksReply: "mi trovi anche qui.",
+    thanks: "perfetto, ti seguo.",
+    goodbye: "sempre felice di fare due chiacchiere, scambiare idee o sentire a cosa stai lavorando.",
+  },
 };
+
+const zh: typeof en = {
+  labels: {
+    est: "始于",
+    navHome: "/首页",
+    navAbout: "/关于",
+    navWork: "/作品",
+    navThoughts: "/随想",
+    navContact: "/联系",
+    experience: "经历",
+    now: "至今",
+    stuff: "我做的事",
+    stack: "工具",
+    ventures: "项目",
+    writing: "文章",
+    minutes: "分钟",
+    personal: "生活",
+    shotWith: "用 {camera} 拍摄",
+    seeMore: "去 IG 看更多",
+    copy: "复制",
+    copied: "已复制",
+    submit: "发送",
+    nameLabel: "名字",
+    emailLabel: "邮箱",
+    messageLabel: "留言",
+    namePlaceholder: "张三",
+    emailPlaceholder: "zhangsan@example.com",
+    messagePlaceholder: "写下你想说的话",
+    formOpened: "邮件应用会打开，消息已经写好，直接发送即可。",
+    endingNote: "最后，用一句我努力践行的话作结",
+    showPhotos: "显示{name}的照片",
+    hidePhotos: "隐藏{name}的照片",
+    selectedWork: "精选作品",
+    contact: "联系",
+    allWriting: "全部文章",
+    topics: "主题",
+    home: "首页",
+    signature: "{name}的签名",
+    closeHint: "点击任意位置或按 ESC 关闭。",
+    notFoundTitle: "这里什么都没有。",
+    notFoundText: "链接可能已经过期，或者页面已经搬走了。",
+  },
+  chat: {
+    greeting: "嘿，到底怎么才能联系到你？",
+    emailReply: "最快是发邮件给我，写短一点就好。",
+    messageAsk: "嗯……可我懒得写邮件",
+    formReply: "也行，用下面的表单吧，会发到同一个邮箱。",
+    elsewhereAsk: "网上还能在哪儿找到你？",
+    linksReply: "这些地方也能找到我。",
+    thanks: "好嘞，我去关注。",
+    goodbye: "随时欢迎来聊天、交流想法，或者说说你在做的东西。",
+  },
+};
+
+const wordsFor = (context: TemplateContext) => pickMessages({ en, it, zh }, context.language.locale);
+
+/** A label with `{key}` filled in, or followed by the value when it has no placeholder. */
+export const withValue = (label: string, key: string, value: string) =>
+  label.includes(`{${key}}`) ? format(label, { [key]: value }) : `${label} ${value}`;
 
 export type SocialIcon = TemplateContext["site"]["socialLinks"][number]["icon"];
 
@@ -204,13 +327,13 @@ export function appearanceOf(context: TemplateContext): StackAppearance {
 
 export function stackLabels(context: TemplateContext): StackLabels {
   const options = context.options as StackOptions;
-  return { ...DEFAULT_LABELS, ...options.labels };
+  return { ...wordsFor(context).labels, ...options.labels };
 }
 
 export function buildStack(context: TemplateContext, posts: readonly BlogPostSummary[]) {
   const options = context.options as StackOptions;
   const labels = stackLabels(context);
-  const chatCopy = { ...DEFAULT_CHAT, ...options.chat };
+  const chatCopy = { ...wordsFor(context).chat, ...options.chat };
   const { identity, contact, socialLinks, location } = context.site;
   const locale = identity.locale;
   const about = context.features.about;
@@ -398,7 +521,7 @@ export function buildStack(context: TemplateContext, posts: readonly BlogPostSum
       ? { ...options.song, cover: options.song.cover ? pic(options.song.cover, SIZES.cover) : undefined }
       : null,
     signature: options.signature?.strokes.length
-      ? { ...options.signature, label: options.signature.label ?? `${identity.name}'s signature` }
+      ? { ...options.signature, label: options.signature.label ?? format(labels.signature, { name: identity.name }) }
       : null,
     pocketLabel: options.pocketLabel,
     chat,

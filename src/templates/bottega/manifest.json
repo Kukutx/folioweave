@@ -3,6 +3,9 @@
   "name": "Bottega",
   "description": "A black-and-white site for a small local shop: large type, one-tap WhatsApp and call, locations, a product overview and a services price list.",
   "translations": {
+    "it": {
+      "description": "Un sito in bianco e nero per i negozi di quartiere: caratteri grandi, WhatsApp e telefono a portata di dito, negozi e orari, categorie di prodotti e listino dei servizi."
+    },
     "zh": {
       "description": "给本地小店的黑白网站：大字号、一键 WhatsApp 和电话、门店与营业时间、商品分类和服务价目表。"
     }
