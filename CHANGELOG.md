@@ -6,6 +6,21 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## 1.5.3 — 2026-12-11
+
+- Dependencies: Next.js 16.5.0 and `eslint-config-next` 16.5.0, ESLint 10.16,
+  js-yaml 4.3.3, lenis 1.3.30, `@opennextjs/cloudflare` 1.20.20, wrangler
+  4.171.0, prettier 3.10.2, cross-spawn 7.1.2 and `actions/setup-node` 7.2.0.
+  Three plugins bundled by `eslint-config-next` do not list ESLint 10 as a
+  peer yet; `overrides` point them at the project's ESLint.
+- QA: the base page bundle budget is 265 KB of JavaScript (was 260 KB).
+  Next.js 16.5's runtime adds about 2.5 KB gzip to every page; the site's
+  own chunks did not grow.
+- Docs: [docs/ROADMAP.md](docs/ROADMAP.md) records the current state, the
+  gaps against the project's purpose and the priorities. The README
+  describes FolioWeave as a website framework for individuals and small
+  businesses.
+
 ## 1.5.2 — 2026-12-07
 
 - Dependencies: glob 14, `@opennextjs/cloudflare` 1.20.19, wrangler 4.169.1,
