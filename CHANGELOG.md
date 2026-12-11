@@ -68,6 +68,16 @@ same notes as a GitHub release.
   marked up as review data. Bottega, Tavola, Atelier and Locanda publish
   their locations through one schema.org builder, now with `legalName` and
   `vatID`, and share one reviews section.
+- Templates: Scrittoio, for a professional practice such as a law firm, an
+  accountant, a notary or a medical, dental or therapy practice: areas of
+  work with their services and fees on their own page, the professionals with
+  role and credentials (`store.team`), how working together goes, questions,
+  offices and hours, the certified email and the register entries in the
+  footer. `practice` sets the schema.org type (LegalService, Notary,
+  AccountingService, MedicalClinic, Dentist and others). Health practices
+  leave reviews and ratings out unless `reviews` is true, since Italian
+  health information may not promote (L. 145/2018, art. 1 c. 525). Service
+  groups in the store block may carry a `summary`.
 - Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
   longer name the site twice in their title, such as "Le camere · Casa
   Gelso | Casa Gelso".

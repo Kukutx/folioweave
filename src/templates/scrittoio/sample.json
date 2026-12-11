@@ -1,0 +1,246 @@
+{
+  "site": {
+    "identity": {
+      "name": "Studio Rinaldi Ferri",
+      "firstName": "Rinaldi",
+      "initials": "RF",
+      "role": "Studio legale associato",
+      "company": "",
+      "locale": "it-IT"
+    },
+    "location": {
+      "timeZone": "Europe/Rome",
+      "timeZoneLabel": "CET"
+    }
+  },
+  "hero": {
+    "roleLine": [
+      {
+        "text": "Studio legale associato"
+      }
+    ],
+    "summary": [
+      {
+        "text": "Assistiamo persone, famiglie e piccole imprese in materia civile, di famiglia e del lavoro, dalla prima consulenza fino al giudizio. Ogni pratica ha un avvocato di riferimento e, prima di iniziare, un preventivo scritto."
+      }
+    ]
+  },
+  "store": {
+    "tagline": "Diritto di famiglia, del lavoro e civile a Valfiorita",
+    "contact": {
+      "phone": "+390000000000",
+      "displayPhone": "000 000 0000",
+      "email": "segreteria@example.com",
+      "links": [
+        {
+          "label": "LinkedIn",
+          "href": "https://example.com/studio-rinaldi-ferri"
+        }
+      ]
+    },
+    "services": {
+      "title": "Aree di attività e onorari",
+      "intro": "Il primo incontro serve a capire la questione e le strade possibili. Prima di ogni incarico ricevi per iscritto, come prevede la legge, il compenso prevedibile, le spese e i tempi.",
+      "cardTitle": "Aree di attività",
+      "cardText": "Seguiamo privati e piccole imprese in materia di famiglia, lavoro e diritto civile, con un avvocato di riferimento per ogni pratica.",
+      "note": "Importi indicativi, al netto di IVA e cassa forense. Per contenziosi e pratiche complesse il compenso è indicato nel preventivo scritto, secondo i parametri ministeriali.",
+      "groups": [
+        {
+          "id": "consulenza",
+          "name": "Consulenza",
+          "summary": "Un primo parere per capire se e come procedere, in studio o in videochiamata.",
+          "items": [
+            {
+              "name": "Primo incontro in studio (45 minuti)",
+              "price": "70 €",
+              "note": "Detratto dal compenso se ci affidi la pratica"
+            },
+            {
+              "name": "Consulenza in videochiamata (45 minuti)",
+              "price": "70 €"
+            },
+            {
+              "name": "Parere scritto",
+              "price": "da 250 €"
+            }
+          ]
+        },
+        {
+          "id": "famiglia",
+          "name": "Famiglia e persone",
+          "summary": "Separazioni e divorzi, consensuali o giudiziali, affidamento dei figli, mantenimento e successioni.",
+          "items": [
+            {
+              "name": "Separazione consensuale",
+              "price": "da 1.500 €"
+            },
+            {
+              "name": "Divorzio congiunto",
+              "price": "da 1.200 €"
+            },
+            {
+              "name": "Negoziazione assistita",
+              "price": "da 900 €"
+            },
+            {
+              "name": "Successioni e testamenti",
+              "price": "su preventivo"
+            },
+            {
+              "name": "Separazione o divorzio giudiziale",
+              "price": "su preventivo"
+            }
+          ]
+        },
+        {
+          "id": "lavoro",
+          "name": "Lavoro",
+          "summary": "Licenziamenti, contestazioni disciplinari, differenze retributive e accordi in sede protetta, per lavoratori e piccoli datori di lavoro.",
+          "items": [
+            {
+              "name": "Impugnazione del licenziamento",
+              "price": "su preventivo"
+            },
+            {
+              "name": "Conciliazione in sede sindacale",
+              "price": "da 400 €"
+            },
+            {
+              "name": "Verifica di busta paga e TFR",
+              "price": "da 150 €"
+            }
+          ]
+        },
+        {
+          "id": "civile",
+          "name": "Civile e contratti",
+          "summary": "Contratti, locazioni, recupero crediti e risarcimento danni, con la mediazione quando conviene.",
+          "items": [
+            {
+              "name": "Recupero crediti stragiudiziale",
+              "price": "da 150 €",
+              "note": "Diffida e contatti con il debitore"
+            },
+            {
+              "name": "Redazione o revisione di un contratto",
+              "price": "da 300 €"
+            },
+            {
+              "name": "Sfratto per morosità",
+              "price": "da 900 €"
+            },
+            {
+              "name": "Mediazione civile",
+              "price": "su preventivo"
+            },
+            {
+              "name": "Risarcimento danni",
+              "price": "su preventivo"
+            }
+          ]
+        }
+      ]
+    },
+    "locations": [
+      {
+        "id": "studio",
+        "name": "Studio Rinaldi Ferri",
+        "tagline": "Al secondo piano, con ascensore",
+        "street": "Corso Garibaldi, 21",
+        "postalCode": "12345",
+        "city": "Valfiorita",
+        "region": "VF",
+        "country": "IT",
+        "openingHours": [
+          {
+            "days": ["mo", "tu", "we", "th", "fr"],
+            "opens": "09:00",
+            "closes": "13:00"
+          },
+          {
+            "days": ["mo", "tu", "we", "th", "fr"],
+            "opens": "14:30",
+            "closes": "18:30"
+          }
+        ],
+        "primary": true,
+        "note": "Si riceve su appuntamento. Parcheggio pubblico in piazza Mercato, a due minuti a piedi."
+      }
+    ],
+    "team": [
+      {
+        "name": "Avv. Laura Rinaldi",
+        "role": "Socia fondatrice · famiglia e persone",
+        "credentials": "Iscritta all’Ordine degli Avvocati di Valfiorita dal 2006; mediatrice familiare",
+        "bio": "Segue separazioni, divorzi e successioni, cercando prima di tutto un accordo che regga nel tempo."
+      },
+      {
+        "name": "Avv. Marco Ferri",
+        "role": "Socio fondatore · lavoro",
+        "credentials": "Iscritto all’Ordine degli Avvocati di Valfiorita dal 2008; patrocinante in Cassazione",
+        "bio": "Assiste lavoratori e piccole imprese in conciliazioni, vertenze e cause di lavoro."
+      },
+      {
+        "name": "Avv. Giulia Neri",
+        "role": "Civile e contratti",
+        "credentials": "Iscritta all’Ordine degli Avvocati di Valfiorita dal 2017",
+        "bio": "Si occupa di contratti, locazioni e recupero crediti, anche in mediazione."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Quanto costa il primo incontro?",
+        "answer": "70 €, più IVA e cassa forense, per circa 45 minuti. Se poi ci affidi la pratica, l’importo viene detratto dal compenso."
+      },
+      {
+        "question": "Cosa devo portare al primo appuntamento?",
+        "answer": "Un documento d’identità e le carte che riguardano la questione: contratti, lettere ricevute, sentenze o verbali. Se non sai cosa serve, chiedi in segreteria quando prenoti."
+      },
+      {
+        "question": "Posso avere un preventivo prima di decidere?",
+        "answer": "Sì. Dopo il primo incontro ricevi per iscritto il compenso previsto, le spese e i tempi indicativi. Decidi tu se e quando procedere."
+      },
+      {
+        "question": "Fate consulenze online?",
+        "answer": "Sì, in videochiamata, allo stesso costo del primo incontro in studio. I documenti si inviano prima per email."
+      }
+    ],
+    "legal": {
+      "name": "Studio Legale Associato Rinaldi Ferri",
+      "vat": "00000000000",
+      "pec": "studiorinaldiferri@pec.example.it",
+      "details": [
+        {
+          "label": "Albo",
+          "value": "Ordine degli Avvocati di Valfiorita"
+        }
+      ]
+    }
+  },
+  "template": {
+    "settings": {
+      "scrittoio": {
+        "practice": "law",
+        "servicesPath": "servizi",
+        "steps": [
+          {
+            "title": "Primo contatto",
+            "detail": "Chiami o scrivi in segreteria: ci racconti in breve la questione e fissiamo il primo incontro."
+          },
+          {
+            "title": "Primo incontro",
+            "detail": "In studio o in videochiamata esaminiamo i documenti e ti spieghiamo le strade possibili, con rischi e tempi di ognuna."
+          },
+          {
+            "title": "Preventivo scritto",
+            "detail": "Ricevi per iscritto il compenso previsto e le spese. Se decidi di procedere, firmi il mandato."
+          },
+          {
+            "title": "La pratica",
+            "detail": "L’avvocato di riferimento ti aggiorna a ogni passaggio e risponde alle tue domande, anche per email."
+          }
+        ]
+      }
+    }
+  }
+}
