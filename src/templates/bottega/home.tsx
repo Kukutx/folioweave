@@ -4,7 +4,7 @@ import styles from "./bottega.module.css";
 import { fill } from "./hours";
 import { MobileMenu } from "./mobile-menu";
 import { OpenNow } from "./open-now";
-import { ContactButtons, HeaderCta, PhoneLine, Wordmark } from "./parts";
+import { ContactButtons, HeaderCta, HoursLine, PhoneLine, Wordmark } from "./parts";
 import {
   cities,
   external,
@@ -266,12 +266,16 @@ const Home: TemplateModule["Home"] = ({ context }) => {
                 {!sameHours && hoursText(location, shop.locale) && (
                   <>
                     <br />
-                    {hoursLine(hoursText(location, shop.locale))}
+                    <HoursLine text={hoursLine(hoursText(location, shop.locale))} />
                   </>
                 )}
               </p>
             ))}
-            {sharedHours && <p className={styles.footerLine}>{sharedHours}</p>}
+            {sharedHours && (
+              <p className={styles.footerLine}>
+                <HoursLine text={sharedHours} />
+              </p>
+            )}
             <PhoneLine shop={shop} />
             <p className={styles.copyright}>
               © {context.site.copyrightYear} {shop.name}
