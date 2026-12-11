@@ -6,21 +6,25 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## 1.5.4 — 2026-12-11
-
-Known issue: a site with more than one language fails `npm run content:check`
-in this release; the fix comes in 1.5.5. Sites with one language are not
-affected.
+## Unreleased
 
 - Setup: `npm run folio -- site create <dir>` installs the new site and runs
   its guided setup, then commits it on `personal` (`--defaults` answers
   everything, `--no-setup` keeps the old behaviour). The setup also asks for
   the host and its project name or ids, which it writes to `deployment`, and
   for other languages, which start as drafts with their translation files.
-  `npm run folio -- setup --defaults` gives a profile without a host Vercel.
+  `npm run folio -- setup --defaults` gives a profile without a host Vercel
+  as its host.
 - `npm run folio -- launch [host]`: builds the site as its host serves it,
   previews that build on this computer and publishes it once confirmed
   (`--preview`, `--yes`). `npm run deploy` is unchanged.
+
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
+
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
