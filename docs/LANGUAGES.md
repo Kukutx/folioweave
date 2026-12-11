@@ -185,7 +185,9 @@ browser receives only that one.
 Plugins (badge, tools menu, comments, music player, EmojiCut, booking,
 contact form, map, consent banner) choose their wording by the same rule from
 the page's locale, in the same three languages; an option that names a label
-still replaces it in every language.
+still replaces it in every language. A plugin's server entry picks the wording
+and hands its browser components the page's language alone
+([PLUGINS.md](PLUGINS.md#what-a-plugin-can-read)).
 
 Every template's own wording follows the page's language: Classic
 (`messages.ts`), Refract and the shop templates Bottega, Atelier and Tavola
