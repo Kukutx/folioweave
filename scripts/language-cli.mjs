@@ -8,17 +8,33 @@ import {
 import { updateProfile } from "./profile-edit.mjs";
 import { createProjectContext } from "./project-context.mjs";
 import {
+  BLOGS_DIRECTORY,
+  postCoverage,
   prepareLanguages,
   readTranslationSources,
   TRANSLATIONS_DIRECTORY,
 } from "./languages.mjs";
+import { loadMarkdownBlogPosts } from "../src/blog/content-core.mjs";
 
 async function readProfile(root) {
   return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
 }
 
+/** Names of the published posts in a folder; the build reports a folder
+ * that does not load, so here it counts as none. */
+function postNames(directory) {
+  try {
+    return loadMarkdownBlogPosts({ blogsDir: directory })
+      .posts.filter((post) => !post.draft)
+      .map((post) => post.slug);
+  } catch {
+    return [];
+  }
+}
+
 /**
- * Every language of the site with its coverage. Unlike publication, this
+ * Every language of the site with its coverage: its texts, and which of the
+ * default language's posts it translates. Unlike publication, this
  * reports a language whose translation is incomplete instead of failing.
  */
 export async function languageStatus(root) {
@@ -41,6 +57,7 @@ export async function languageStatus(root) {
     strict: false,
   });
   const { languages, drafts } = siteLanguages(profile);
+  const defaultPosts = postNames(path.join(root, BLOGS_DIRECTORY));
   return {
     defaultLocale: prepared.defaultLocale,
     languages: [...languages, ...drafts].map((entry) => {
@@ -56,6 +73,14 @@ export async function languageStatus(root) {
         total: report?.total ?? 0,
         missing: report?.missing ?? [],
         unchanged: report?.unchanged ?? [],
+        ...(entry.default
+          ? {}
+          : {
+              posts: postCoverage(
+                defaultPosts,
+                postNames(path.join(root, BLOGS_DIRECTORY, entry.locale)),
+              ),
+            }),
       };
     }),
     warnings: prepared.warnings,

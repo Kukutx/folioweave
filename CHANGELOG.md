@@ -57,6 +57,18 @@ same notes as a GitHub release.
   page's locale in `site.identity.locale`, so dates and the wording templates
   pick by locale follow the page. The core 404 page has English, Italian and
   Chinese wording.
+- Posts in every language: an additional language writes its posts in
+  `content/blogs/<locale>/`. A file named like a default-language post is its
+  translation (`hreflang`, language menu); a new name is a post in that
+  language alone. A language with posts gets its own blog, tag pages and
+  sitemap entries, and links in its posts stay in it; one without posts keeps
+  linking to the default language's; `folio languages` counts the posts each
+  language translates and lists the rest with `--json`. The shared blog
+  components (article, cards, tag pages, search, back-to-top, copy button)
+  take their wording from English, Italian and Chinese dictionaries; the
+  search no longer guesses Chinese from the locale on its own. Articles carry
+  their language in Open Graph and JSON-LD on a multilingual site, and
+  `x-default` is left out where the default language has no version.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,

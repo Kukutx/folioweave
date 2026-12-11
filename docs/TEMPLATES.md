@@ -171,11 +171,14 @@ Classic navigation entries for unavailable sections are omitted from publication
 without deleting author input.
 
 Use `ArticleBody` from `@/components/blog/article-body` for Markdown content. It
-owns GFM, stable heading anchors, image geometry and external-link behavior; its
-`components` prop allows code-block presentation. The core article route emits
-BlogPosting JSON-LD exactly once. Use `context.capabilities.writing` to omit a
-Writing link when the published site has no articles. The scaffold demonstrates
-these contracts, including feature-aware work sections.
+owns GFM, stable heading anchors, image geometry and external-link behavior, and
+keeps a translated post's internal links in its language; its `components` prop
+allows code-block presentation. The core article route emits BlogPosting JSON-LD
+exactly once. Use `context.capabilities.writing` to omit a Writing link when the
+page has no blog to link to, and `getListedBlogPosts(context.language)` from
+`@/blog` for a list of recent posts: the page language's own, or the default
+language's while it has none. The scaffold demonstrates these contracts,
+including feature-aware work sections.
 
 ### Optional views, extra pages and stores
 

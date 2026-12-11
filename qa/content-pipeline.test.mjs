@@ -18,7 +18,11 @@ import {
 } from "../scripts/content-build.mjs";
 import { commitGeneratedOutputs } from "../scripts/atomic-output.mjs";
 import { publishedCustomBlogPosts } from "../src/blog/content-core.mjs";
-import { resolveExtensions } from "../src/core/extensions.mjs";
+import { loadCatalog, resolveExtensions } from "../src/core/extensions.mjs";
+import {
+  createSchemaLookup,
+  translationSkeleton,
+} from "../src/i18n/translations.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const personal = JSON.parse(
@@ -173,6 +177,47 @@ test("Markdown-only downloads are published; draft downloads stay in source", as
       prepareContent(temporary, config),
       /unpublished route/,
     );
+
+    // A post in another language publishes with that language, under its
+    // prefix, and its download is published like the default language's.
+    await fs.writeFile(filename, article(false));
+    const italian = structuredClone(config);
+    italian.site.languages = [{ locale: "it-IT" }];
+    const lookup = createSchemaLookup({
+      schema: JSON.parse(
+        await fs.readFile(path.join(root, "site.schema.json"), "utf8"),
+      ),
+      catalog: loadCatalog(root),
+    });
+    await fs.mkdir(path.join(temporary, "content/translations"));
+    await fs.writeFile(
+      path.join(temporary, "content/translations/it-IT.json"),
+      JSON.stringify(translationSkeleton(italian, lookup)),
+    );
+    await fs.mkdir(path.join(temporary, "content/blogs/it-IT"));
+    await fs.writeFile(
+      path.join(temporary, "content/blogs/it-IT/scarica.md"),
+      article(false).replace("title: Download", "title: Scarica"),
+    );
+    const multilingual = await prepareContent(temporary, italian);
+    assert.deepEqual(
+      multilingual.translatedPosts["it-IT"].map((post) => post.href),
+      ["/it/blogs/scarica"],
+    );
+    assert.deepEqual(multilingual.languageBlogRoutes["it-IT"], [
+      "/blogs",
+      "/blogs/scarica",
+    ]);
+    // They belong to site.json's languages; the demo profile check,
+    // whose profile lists none, leaves them out.
+    await assert.rejects(
+      prepareContent(temporary, config),
+      /which site\.languages does not list/,
+    );
+    const demoCheck = await prepareContent(temporary, config, {
+      languages: false,
+    });
+    assert.deepEqual(demoCheck.translatedPosts, {});
   } finally {
     assert.equal(path.dirname(temporary), qaTempRoot);
     assert.ok(path.basename(temporary).startsWith("folioweave-content-test-"));

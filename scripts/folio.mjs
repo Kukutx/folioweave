@@ -138,10 +138,15 @@ try {
     else {
       for (const message of [...status.errors, ...status.warnings])
         console.warn(message);
-      for (const entry of status.languages)
+      for (const entry of status.languages) {
+        const posts = entry.posts;
+        const postTotal = posts
+          ? posts.translated.length + posts.untranslated.length
+          : 0;
         console.log(
-          `${entry.default ? "*" : " "} ${entry.locale} /${entry.default ? "" : entry.path} ${entry.label}${entry.draft ? " (draft)" : ""}${entry.default ? " — default language" : ` — ${entry.total} texts, ${entry.missing.length} missing, ${entry.unchanged.length} still worded as in ${status.defaultLocale}`}`,
+          `${entry.default ? "*" : " "} ${entry.locale} /${entry.default ? "" : entry.path} ${entry.label}${entry.draft ? " (draft)" : ""}${entry.default ? " — default language" : ` — ${entry.total} texts, ${entry.missing.length} missing, ${entry.unchanged.length} still worded as in ${status.defaultLocale}`}${posts && (postTotal || posts.only.length) ? `; ${posts.translated.length} of ${postTotal} posts translated${posts.only.length ? `, ${posts.only.length} of its own` : ""}` : ""}`,
         );
+      }
     }
     if (status.errors.length) process.exitCode = 1;
   } else if (command === "language" && action === "add" && id) {

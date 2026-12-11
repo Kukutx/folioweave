@@ -4,17 +4,25 @@ import { ArrowLeft } from "lucide-react";
 import { BlogCardList } from "@/components/blog/blog-card-list";
 import { BlogTags } from "@/components/blog/blog-tags";
 import { BlogSearch } from "@/components/blog/blog-search";
+import {
+  blogMessages,
+  blogSearchMessages,
+} from "@/components/blog/messages";
 import { blogSearchDocuments } from "@/blog/search";
 import type { BlogPostSummary } from "@/blog/types";
 import type { TemplateContext, BlogTagView as TagView } from "@/core/contracts";
+import { format } from "@/i18n/format";
+import { localizeHref } from "@/i18n/site";
 import "@/styles/blogs.css";
 
 function Copyright({ context }: { context: TemplateContext }) {
   return (
     <footer className="writing-footer">
       <p>
-        © {context.site.copyrightYear} {context.site.identity.name}. All rights
-        reserved.
+        {format(blogMessages(context.language.locale).copyright, {
+          year: context.site.copyrightYear,
+          name: context.site.identity.name,
+        })}
       </p>
     </footer>
   );
@@ -49,12 +57,12 @@ export function BlogIndexView({
         </div>
       </header>
       <main className="writing-list-container">
-        <BlogCardList posts={posts} />
+        <BlogCardList posts={posts} language={context.language} />
       </main>
       <Copyright context={context} />
       <BlogSearch
         posts={blogSearchDocuments(posts)}
-        locale={context.site.identity.locale}
+        messages={blogSearchMessages(context.language.locale)}
       />
     </div>
   );
@@ -67,25 +75,31 @@ export function BlogTagView({
   tag: TagView;
   context: TemplateContext;
 }) {
+  const { language } = context;
+  const messages = blogMessages(language.locale);
   return (
     <div className="writing-container">
       <header className="writing-header blog-tag-header">
-        <Link href="/blogs" className="back-link">
-          <ArrowLeft size={18} /> All posts
+        <Link href={localizeHref("/blogs", language)} className="back-link">
+          <ArrowLeft size={18} /> {messages.allPosts}
         </Link>
         <h1 className="writing-title">{tag.label}</h1>
         <p className="writing-subtitle">
-          {tag.posts.length} {tag.posts.length === 1 ? "post" : "posts"} tagged
+          {format(
+            tag.posts.length === 1 ? messages.tagCountOne : messages.tagCountMany,
+            { count: tag.posts.length },
+          )}
         </p>
         <BlogTags
           tags={tag.labels}
+          language={language}
           current={tag.label}
           className="blog-tag-browser"
-          label="All tags"
+          label={messages.allTags}
         />
       </header>
       <main className="writing-list-container">
-        <BlogCardList posts={tag.posts} />
+        <BlogCardList posts={tag.posts} language={language} />
       </main>
       <Copyright context={context} />
     </div>

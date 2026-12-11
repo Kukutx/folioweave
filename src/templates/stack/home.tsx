@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { TemplateModule } from "@/core/contracts";
-import { getBlogIndexPosts } from "@/blog";
+import { getListedBlogPosts } from "@/blog";
 import { buildStack, type StackData } from "./data";
 import { Chat } from "./chat";
 import { Hero } from "./hero";
@@ -199,7 +199,10 @@ function Personal({ d }: { d: StackData }) {
 }
 
 const Home: TemplateModule["Home"] = ({ context }) => {
-  const d = buildStack(context, context.capabilities.writing ? getBlogIndexPosts() : []);
+  const d = buildStack(
+    context,
+    context.capabilities.writing ? getListedBlogPosts(context.language) : [],
+  );
   const hasWork = d.words.length > 0;
   const workAt = d.experience.length ? "experience" : hasWork ? "stuff" : "ventures";
   return (
