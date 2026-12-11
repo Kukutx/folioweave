@@ -252,11 +252,15 @@ export function TicketClub({ data }: { data: ClubData }) {
       const kk = rc.width / STAGE.w;
       return { x: (e.clientX - rc.left) / kk, y: (e.clientY - rc.top) / kk };
     };
+    // the frame loop sleeps while nothing moves; input that starts something reads the frame it happens at,
+    // not the last one drawn (or what it starts would be over at its first frame)
+    const sync = () => { if (!raf) st.F = frameAt(performance.now()); };
     const hovVal = (h: Hov, F: number) => lerp(h.from, h.to, QR.ease((F - h.F0 - QR.delay) / QR.dur));
     const setHov = (i: number, on: boolean) => {
       const h = tk[i].hov;
       const to = on ? 1 : 0;
       if (h.to === to) return;
+      sync();
       tk[i].hov = { F0: st.F, from: hovVal(h, st.F), to };
       wake(WAKE.hover);
     };
@@ -267,6 +271,7 @@ export function TicketClub({ data }: { data: ClubData }) {
       cleanups.push(() => el.removeEventListener(ev, fn, opts));
     };
     const rehang = (i: number, delay = 0) => {
+      sync();
       Object.assign(tk[i], { D: -1, T: 0, back: null, auto: -1, downF: -1, fall: null, drag: false, kbd: false, base: reduced ? st.F - 400 : st.F - REHANG_AT + delay });
       wake(WAKE.hang + delay);
     };
@@ -280,6 +285,7 @@ export function TicketClub({ data }: { data: ClubData }) {
       on(hit, "pointerdown", (ev) => {
         const e = ev as PointerEvent, t = tk[i];
         if (t.D >= 0 || t.auto >= 0 || e.button > 0) return;
+        sync();
         t.kbd = false;
         const p = toStage(e);
         t.drag = true; t.y0 = p.y; t.py = p.y; t.back = null; t.downF = st.F;
@@ -308,6 +314,7 @@ export function TicketClub({ data }: { data: ClubData }) {
         if (e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();
         if (t.D >= 0 || t.drag || t.auto >= 0) return;
+        sync();
         t.sign = -1; t.downF = st.F; t.back = null; t.kbd = true;
         if (reduced) t.T = DETACH_T;
         t.auto = st.F;
@@ -317,6 +324,18 @@ export function TicketClub({ data }: { data: ClubData }) {
     // phone: the falling stubs follow the track's scroll
     on(track.current, "scroll", () => wake(1), { passive: true });
 
+    // what a take did, for screen readers: a live region of its own that changes only once the copy has
+    // succeeded or failed (the toast shows the outcome too, but it appears and changes text in one frame,
+    // and says nothing new when the same ticket is taken twice); emptied first so a repeat is announced
+    let sayT = 0;
+    const say = (m: string) => {
+      const el = E.say;
+      if (!el) return;
+      el.textContent = "";
+      clearTimeout(sayT);
+      sayT = window.setTimeout(() => { el.textContent = m; }, 60);
+    };
+    cleanups.push(() => clearTimeout(sayT));
     const set = (el: HTMLElement | undefined, css: Partial<CSSStyleDeclaration>) => { if (el) Object.assign(el.style, css); };
     const txt = (el: HTMLElement | undefined, v: string) => { if (el && el.textContent !== v) el.textContent = v; };
     const attr = (el: HTMLElement | undefined, a: string, v: string) => { if (el && el.getAttribute(a) !== v) el.setAttribute(a, v); };
@@ -369,7 +388,11 @@ export function TicketClub({ data }: { data: ClubData }) {
           t.auto = -1;
           const take = { i, D: F, failed: false };
           st.takes.push(take);
-          void copy(copyText(linksRef.current[i])).then((ok) => { if (!ok) { take.failed = true; wake(2); } });
+          const link = linksRef.current[i];
+          void copy(copyText(link)).then((ok) => {
+            if (!ok) { take.failed = true; wake(2); }
+            say(ok ? C.tickets[i].toast : L.copyFailed.replace("{link}", shortLink(link)));
+          });
           const fm = t.sign > 0 ? -1 : 1;
           const fh = t.sign > 0 ? TW - FALL.hinge : FALL.hinge;
           t.fall = ticketM(i, poses[i].a + ar, yr).translate(fh, VP).rotate(fm * FALL.piece).translate(-fh, -VP);
@@ -428,6 +451,9 @@ export function TicketClub({ data }: { data: ClubData }) {
         } else set(E["fall" + i], { visibility: "hidden" });
         // taken
         const takenA = D < 0 ? 0 : kf(F - D, TAKEN_IN);
+        // hung again from its own button: focus goes back to the new stub (before the button is hidden and
+        // leaves the tab order, which would drop focus to the page)
+        if (takenA === 0 && document.activeElement === E["again" + i]) E["hit" + i]?.focus({ preventScroll: true });
         set(E["taken" + i], { opacity: String(takenA), visibility: takenA > 0 ? "visible" : "hidden" });
         attr(E["again" + i], "tabindex", takenA > 0.5 ? "0" : "-1");
         if (t.kbd && takenA > 0) {
@@ -724,7 +750,7 @@ export function TicketClub({ data }: { data: ClubData }) {
                 {T(PANEL_TXT.foot, `${M} ${s.w500}`, "rgb(140,134,120)", L.clipboardFoot)}
                 {T(PANEL_TXT.keys, `${M} ${s.w500}`, "rgb(96,92,80)", L.keys)}
               </div>
-              <div data-k="toast" className={s.toast} role="status"
+              <div data-k="toast" className={s.toast} aria-hidden
                 style={{ ["--x" as string]: `${TOAST.cx}px`, ["--y" as string]: `${TOAST.y}px`, height: TOAST.h, visibility: "hidden" }}>
                 {check(20.3, 15.4, 11.4, "rgb(150,226,214)", 1.25)}
                 <span data-k="toastText" className={`${I} ${s.w400}`}>{C.tickets[0].toast}</span>
@@ -748,6 +774,7 @@ export function TicketClub({ data }: { data: ClubData }) {
           </div>
         )}
       </div>
+      <p data-k="say" className={s.srOnly} role="status" />
     </div>
   );
 }
