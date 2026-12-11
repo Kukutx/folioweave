@@ -5,7 +5,9 @@
    --envelope-ink / --envelope-ink-soft        address / date      --muted  hint      --accent  tag
    --envelope-focus                            the keyboard focus ring (default: --accent) */
 .root {
-  --env-grain: none; /* set to the grain bitmap (grain.ts) */
+  /* the grain bitmap (grain.ts) once it is painted; until then the same noise drawn by an SVG filter
+     (feTurbulence as grain.ts computes it, in one warm tone at alpha .78 − 1.25 × noise) */
+  --env-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' seed='0' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .678 0 0 0 0 .651 0 0 0 0 .549 0 0 0 -1.25 .78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   position: relative;
   display: grid;
   place-items: center;
@@ -41,6 +43,42 @@
   transform-origin: 0 0;
   pointer-events: none;
   will-change: transform, opacity;
+}
+/* the resting pose, in the server HTML already: the stage scaled into the root and centred there, the envelope
+   tilted (placeStage sets the variables; the frame loop writes the same pose inline once it runs) */
+.scene {
+  transform: translate(var(--env-ox, 0px), var(--env-oy, 0px)) scale(var(--env-k, 1)) rotate(-2.873deg);
+}
+.hints {
+  transform: translate(var(--env-ox, 0px), var(--env-oy, 0px)) scale(var(--env-k, 1));
+}
+/* the opening (the recorded drop-in, from the first paint): the envelope and what is in it come down and
+   straighten into the resting pose about the stage's corner while they fade in; the hint follows */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .root[data-opening] {
+    transform-origin: var(--env-ox, 0px) var(--env-oy, 0px);
+    animation:
+      env-in 0.942s cubic-bezier(0.245, 0.943, 0.473, 0.979) -0.027s both,
+      env-fade 0.945s cubic-bezier(0.245, 0.943, 0.473, 0.979) 0.01s both;
+  }
+  .root[data-opening] .hintIn {
+    animation: env-fade 0.3s linear 1.217s both;
+  }
+  .root[data-opening][data-paused],
+  .root[data-opening][data-paused] .hintIn {
+    animation-play-state: paused;
+  }
+}
+@keyframes env-in {
+  from {
+    translate: calc(-3.1px * var(--env-k, 1)) calc(39.3px * var(--env-k, 1));
+    rotate: -4.58deg;
+  }
+}
+@keyframes env-fade {
+  from {
+    opacity: 0;
+  }
 }
 .body {
   position: absolute;
