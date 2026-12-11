@@ -101,3 +101,10 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
   );
 };
 export default Layout;
+
+/** The night palette's paper (tavola.module.css) in both colour schemes; the
+ * light palettes keep the author's colour. */
+export const browserColors: TemplateModule["browserColors"] = (context) =>
+  tavolaOf(context).options.palette === "night"
+    ? { light: "#16120f", dark: "#16120f" }
+    : {};

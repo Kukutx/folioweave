@@ -133,6 +133,11 @@ export type BlogTagView = {
   posts: BlogPostSummary[];
   labels: string[];
 };
+/** The browser's own colour (theme-color) in each colour scheme, as a CSS
+ * colour. A template's Layout entry may export `browserColors(context)`
+ * returning the colours of the schemes it paints dark; a scheme it leaves
+ * out uses the author's `site.themeColor`. */
+export type BrowserColors = { light?: string; dark?: string };
 export type TemplateModule = {
   Layout: ComponentType<{
     children: ReactNode;
@@ -160,6 +165,8 @@ export type TemplateModule = {
   BlogTag: ComponentType<{ tag: BlogTagView; context: TemplateContext }>;
   /** Optional; the core's own 404 page is used when a template has none. */
   NotFound?: ComponentType<{ context: TemplateContext }>;
+  /** Optional, a named export of the Layout entry (see BrowserColors). */
+  browserColors?: (context: TemplateContext) => BrowserColors;
 };
 /** A page module a template adds under `pages` in its manifest. */
 export type TemplatePageModule = {

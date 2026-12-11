@@ -668,7 +668,11 @@ export function extensionOutputs(resolved) {
     },
     ...Object.entries(points.views).map(([view, filename]) => ({
       target: viewTarget(filename),
-      contents: `// Generated route entry.\nimport 'server-only';\nimport View from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule[${JSON.stringify(view)}] = View;\nexport default ActiveView;\n`,
+      contents:
+        view === "Layout"
+          ? // The layout entry may also name the template's browser colours.
+            `// Generated route entry.\nimport 'server-only';\nimport View, * as Entry from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = (Entry as Pick<TemplateModule, "browserColors">).browserColors;\n`
+          : `// Generated route entry.\nimport 'server-only';\nimport View from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule[${JSON.stringify(view)}] = View;\nexport default ActiveView;\n`,
     })),
     ...Object.entries(points.slots).map(([slot, filename]) => {
       const selected = plugins.filter((plugin) => plugin.slot === slot);
