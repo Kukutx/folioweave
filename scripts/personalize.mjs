@@ -13,6 +13,8 @@ import {
   isEmailAddress,
 } from "../src/site/content-policy.mjs";
 import { configureExtensions } from "./extension-wizard.mjs";
+import { chooseLanguages, configureDeployment } from "./setup-steps.mjs";
+import { addLanguage } from "./language-cli.mjs";
 import { createPrompt } from "./prompt.mjs";
 import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
@@ -123,7 +125,9 @@ function initialsFor(name) {
 }
 
 console.log("\nFolioWeave personalization\n");
-console.log("Choose your profile, template and optional plugins.\n");
+console.log(
+  "Choose your profile, template, plugins, languages and host.\n",
+);
 
 // A profile that is still the bundled demo starts clean by default. A profile
 // branch cannot publish the demo at all, so there its first run starts clean,
@@ -378,6 +382,8 @@ if (cleanStart) {
 }
 
 if (rl) await configureExtensions(rl, profile, root);
+await configureDeployment(rl, profile, { cleanStart });
+const newLanguages = await chooseLanguages(rl, profile);
 try {
   const save = (lease) =>
     updateProfile(root, () => profile, {
@@ -398,6 +404,12 @@ try {
 }
 
 console.log("\n✓ site.json updated");
+// Each language starts as a draft with the current wording to translate;
+// it is published once its translation is complete.
+for (const tag of newLanguages) {
+  const { locale, file } = await addLanguage(root, tag);
+  console.log(`✓ ${locale} added as a draft: translate ${file}`);
+}
 console.log(
   "✓ content/assets/portfolio/{profile,photography,projects,resume} is ready",
 );
@@ -409,5 +421,11 @@ console.log("  2. Edit site.json to add projects/photos and enable sections");
 console.log(
   "  3. Optional: generate the resume from one source (see content/resume/README.md)",
 );
-console.log("  4. Run npm run content:build && npm run content:check");
-console.log("  5. Run npm run dev\n");
+console.log(
+  "  4. Preview locally with npm run dev, or the production build and first deployment with npm run folio -- launch",
+);
+if (newLanguages.length)
+  console.log(
+    `  5. Translate, then publish each language: npm run folio -- language publish ${newLanguages[0]}`,
+  );
+console.log("");

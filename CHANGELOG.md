@@ -60,6 +60,17 @@ same notes as a GitHub release.
   first opens. `qa/plugin-client-copy.test.mjs` bundles each plugin's first
   paint and fails when another language's wording is inside; EmojiCut's page
   is the one plugin still listed there.
+- Setup: `npm run folio -- site create <dir>` installs the new site and runs
+  its guided setup, then commits it on `personal` (`--defaults` answers
+  everything, `--no-setup` keeps the old behaviour). The setup also asks for
+  the host and its project name or ids, which it writes to `deployment`, and
+  for other languages, which start as drafts with their translation files.
+  `npm run folio -- setup --defaults` gives a profile without a host Vercel
+  as its host.
+- `npm run folio -- launch [host]`: builds the site as its host serves it,
+  previews that build on this computer and publishes it once confirmed
+  (`--preview`, `--yes`). `npm run deploy` is unchanged.
+
 - CI: a `security` workflow runs a gitleaks secret scan, dependency review and
   a zizmor audit of the workflows on pull requests, on pushes to `develop`,
   `main` and `personal`, and weekly (CodeQL stays on the repository's default
