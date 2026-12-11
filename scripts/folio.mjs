@@ -15,6 +15,11 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldTemplate } from "./template-scaffold.mjs";
+import {
+  addLanguage,
+  languageStatus,
+  publishLanguage,
+} from "./language-cli.mjs";
 
 const root = implementationRoot;
 const args = process.argv.slice(2);
@@ -30,10 +35,13 @@ const help = `FolioWeave: choose a template and plugins for this site.
   npm run folio -- plugins                    List the plugins; * marks the enabled ones
   npm run folio -- plugin enable <id>         Enable a plugin (--options file.json, --dry-run)
   npm run folio -- plugin disable <id>        Disable a plugin (--dry-run)
+  npm run folio -- languages                  List the site's languages and their translation status
+  npm run folio -- language add <locale>      Start a translation (--dry-run)
+  npm run folio -- language publish <locale>  Publish a finished translation (--dry-run)
   npm run folio -- doctor                     Check configuration and publication without building
   npm run folio -- setup                      The guided setup (npm run personalize)
 
---json prints templates, plugins and doctor as JSON. --dry-run validates a change
+--json prints templates, plugins, languages and doctor as JSON. --dry-run validates a change
 and writes nothing. Template switching retains author content and settings. Stop
 the development server before changing extensions; restart it afterward.
 `;
@@ -102,6 +110,8 @@ try {
     setup: [],
     template: ["use", "create"],
     plugin: ["enable", "disable"],
+    languages: [],
+    language: ["add", "publish"],
   };
   if (command && !Object.hasOwn(known, command)) {
     const close = suggest(command, Object.keys(known));
@@ -112,11 +122,11 @@ try {
   if (command && known[command].length) {
     if (!known[command].includes(action))
       throw new Error(
-        `${command} needs one of: ${known[command].join(", ")}, as in npm run folio -- ${command} ${known[command][0]} <id>.`,
+        `${command} needs one of: ${known[command].join(", ")}, as in npm run folio -- ${command} ${known[command][0]} <${command === "language" ? "locale" : "id"}>.`,
       );
     if (!id)
       throw new Error(
-        `${command} ${action} needs ${command === "template" ? "a template" : "a plugin"} id. List them with npm run folio -- ${command}s.`,
+        `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
       );
   } else if (command && action)
     throw new Error(
@@ -124,10 +134,11 @@ try {
     );
   const edits =
     (command === "template" && action === "use") ||
-    (command === "plugin" && ["enable", "disable"].includes(action));
+    (command === "plugin" && ["enable", "disable"].includes(action)) ||
+    (command === "language" && ["add", "publish"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for template use and plugin enable/disable",
+      "--dry-run is only supported for template use, plugin enable/disable and language add/publish",
     );
   if (
     options &&
@@ -139,9 +150,12 @@ try {
     throw new Error(
       "--options is only supported for template use and plugin enable",
     );
-  if (json && !["templates", "plugins", "doctor"].includes(command))
+  if (
+    json &&
+    !["templates", "plugins", "languages", "doctor"].includes(command)
+  )
     throw new Error(
-      "--json is only supported for templates, plugins and doctor",
+      "--json is only supported for templates, plugins, languages and doctor",
     );
   if (!command) console.log(help);
   else if (command === "setup" && !action) {
@@ -160,6 +174,32 @@ try {
     await scaffoldTemplate(root, id);
     console.log(
       `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
+    );
+  } else if (command === "languages" && !action) {
+    const status = await languageStatus(root);
+    if (json) console.log(JSON.stringify(status, null, 2));
+    else {
+      for (const message of [...status.errors, ...status.warnings])
+        console.warn(message);
+      for (const entry of status.languages)
+        console.log(
+          `${entry.default ? "*" : " "} ${entry.locale} /${entry.default ? "" : entry.path} ${entry.label}${entry.draft ? " (draft)" : ""}${entry.default ? " — default language" : ` — ${entry.total} texts, ${entry.missing.length} missing, ${entry.unchanged.length} still worded as in ${status.defaultLocale}`}`,
+        );
+    }
+    if (status.errors.length) process.exitCode = 1;
+  } else if (command === "language" && action === "add" && id) {
+    const { locale, file } = await addLanguage(root, id, { dryRun });
+    console.log(
+      dryRun
+        ? `${locale} can be added; no files changed.`
+        : `Added ${locale} as a draft. Translate ${file} (it starts with the current wording), then run npm run folio -- language publish ${locale}.`,
+    );
+  } else if (command === "language" && action === "publish" && id) {
+    const locale = await publishLanguage(root, id, { dryRun });
+    console.log(
+      dryRun
+        ? `${locale} is ready to publish; no files changed.`
+        : `${locale} is published. Rebuild before deployment.`,
     );
   } else {
     const catalog = loadCatalog(root);

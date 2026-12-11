@@ -8,6 +8,16 @@ const text = zh
       personal: "个人网站",
       store: "商店",
       plugins: "插件",
+      content: "内容",
+      contentIntro:
+        "一次改 portfolio.json 的一部分。保存时会用和构建一样的规则检查并发布；检查不过就什么都不写。",
+      discard: "放弃修改",
+      save: "保存并发布",
+      editing: (k) => `${blockName(k)}（${k}），JSON 格式`,
+      invalidJson: (m) => `JSON 写法有误：${m}`,
+      contentSaved: (k) =>
+        `${blockName(k)} 已保存并发布。正在运行的 npm run dev 会自动更新。`,
+      unsaved: "当前部分有没保存的修改，确定放弃吗？",
       current: "当前",
       preview: "用我的内容预览",
       use: "使用这个模板",
@@ -32,6 +42,16 @@ const text = zh
       personal: "Personal sites",
       store: "Stores",
       plugins: "Plugins",
+      content: "Content",
+      contentIntro:
+        "Edit one part of portfolio.json at a time. Saving checks it with the same validation as a build and publishes it; nothing is written if it fails.",
+      discard: "Discard changes",
+      save: "Save and publish",
+      editing: (k) => `${blockName(k)} (${k}), as JSON`,
+      invalidJson: (m) => `This is not valid JSON: ${m}`,
+      contentSaved: (k) =>
+        `${blockName(k)} is saved and published. A running npm run dev picks it up on its own.`,
+      unsaved: "This part has unsaved changes. Discard them?",
       current: "Current",
       preview: "Preview with my content",
       use: "Use this template",
@@ -66,6 +86,39 @@ function name(block) {
         interlude: "an interlude",
       };
   return names[block] ?? block;
+}
+
+function blockName(key) {
+  const names = zh
+    ? {
+        site: "网站与身份",
+        features: "功能开关",
+        hero: "首屏",
+        about: "关于",
+        projects: "项目",
+        photography: "摄影",
+        blog: "博客",
+        footerBook: "页脚书摘",
+        seo: "搜索与分享",
+        interlude: "插曲",
+        store: "店铺资料",
+        deployment: "部署",
+      }
+    : {
+        site: "Site and identity",
+        features: "Features",
+        hero: "Opening",
+        about: "About",
+        projects: "Projects",
+        photography: "Photography",
+        blog: "Blog",
+        footerBook: "Footer book",
+        seo: "Search and sharing",
+        interlude: "Interlude",
+        store: "Shop details",
+        deployment: "Deployment",
+      };
+  return names[key] ?? key;
 }
 
 for (const element of document.querySelectorAll("[data-text]")) {
@@ -161,7 +214,7 @@ async function load() {
 }
 
 function render() {
-  for (const tab of document.querySelectorAll("[role=tab]")) {
+  for (const tab of document.querySelectorAll(".tabs [role=tab]")) {
     const count = state.templates.filter(
       (template) => template.category === tab.dataset.category,
     ).length;
@@ -300,16 +353,130 @@ function followPreview() {
   }, 1500);
 }
 
+/* Content: one block of the profile at a time, as JSON. */
+let content = null;
+let selected = null;
+const editor = document.getElementById("editor");
+const editorError = document.getElementById("editor-error");
+const pretty = (value) => JSON.stringify(value, null, 2);
+const original = () =>
+  pretty(content.blocks.find((block) => block.key === selected)?.value);
+const dirty = () => content && selected && editor.value !== original();
+
+function showError(message) {
+  editorError.hidden = !message;
+  editorError.textContent = message ?? "";
+}
+
+function renderContent() {
+  const list = document.getElementById("blocks");
+  list.replaceChildren(
+    ...content.blocks.map((block) => {
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "block";
+      tab.setAttribute("role", "tab");
+      tab.id = `block-${block.key}`;
+      tab.setAttribute("aria-controls", "editor-panel");
+      tab.setAttribute("aria-selected", String(block.key === selected));
+      tab.tabIndex = block.key === selected ? 0 : -1;
+      tab.textContent = blockName(block.key);
+      tab.addEventListener("click", () => select(block.key));
+      return tab;
+    }),
+  );
+  document
+    .getElementById("editor-panel")
+    .setAttribute("aria-labelledby", `block-${selected}`);
+  document.getElementById("editor-label").textContent = text.editing(selected);
+}
+
+function select(key) {
+  if (key !== selected && dirty() && !confirm(text.unsaved)) return;
+  selected = key;
+  editor.value = original();
+  showError(null);
+  renderContent();
+}
+
+async function loadContent(keep = selected) {
+  content = await (await fetch("/api/content")).json();
+  selected = content.blocks.some((block) => block.key === keep)
+    ? keep
+    : content.blocks[0]?.key;
+  editor.value = original();
+  renderContent();
+}
+
+document.getElementById("blocks").addEventListener("keydown", (event) => {
+  const keys = content.blocks.map((block) => block.key);
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
+    event.key
+  ];
+  if (!step) return;
+  event.preventDefault();
+  const next =
+    keys[(keys.indexOf(selected) + step + keys.length) % keys.length];
+  select(next);
+  document.getElementById(`block-${next}`)?.focus();
+});
+
+document.getElementById("discard").addEventListener("click", () => {
+  editor.value = original();
+  showError(null);
+});
+
+document.getElementById("save").addEventListener("click", async (event) => {
+  let value;
+  try {
+    value = JSON.parse(editor.value);
+  } catch (error) {
+    showError(text.invalidJson(error.message));
+    return;
+  }
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    content = await post(`/api/content/${selected}`, {
+      value,
+      version: content.version,
+    });
+    editor.value = original();
+    showError(null);
+    say(text.contentSaved(selected));
+  } catch (error) {
+    showError(text.failed + error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+editor.addEventListener("keydown", (event) => {
+  // Tab indents inside the editor; Escape then Tab leaves it, as usual.
+  if (event.key !== "Tab" || event.shiftKey || event.altKey) return;
+  if (editor.dataset.escaped === "true") return;
+  event.preventDefault();
+  editor.setRangeText("  ", editor.selectionStart, editor.selectionEnd, "end");
+});
+editor.addEventListener("keyup", (event) => {
+  if (event.key === "Escape") editor.dataset.escaped = "true";
+});
+editor.addEventListener("blur", () => delete editor.dataset.escaped);
+
+addEventListener("beforeunload", (event) => {
+  if (dirty()) event.preventDefault();
+});
+
 function selectTab(tab) {
   category = tab.dataset.category;
   render();
   tab.focus();
 }
-for (const tab of document.querySelectorAll("[role=tab]")) {
+for (const tab of document.querySelectorAll(".tabs [role=tab]")) {
   tab.addEventListener("click", () => selectTab(tab));
   // The tab pattern: arrows, Home and End move between the visible tabs.
   tab.addEventListener("keydown", (event) => {
-    const tabs = [...document.querySelectorAll("[role=tab]")].filter(
+    const tabs = [...document.querySelectorAll(".tabs [role=tab]")].filter(
       (item) => !item.hidden,
     );
     const at = tabs.indexOf(tab);
@@ -325,4 +492,4 @@ for (const tab of document.querySelectorAll("[role=tab]")) {
   });
 }
 
-await load();
+await Promise.all([load(), loadContent()]);

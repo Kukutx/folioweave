@@ -9,6 +9,7 @@ Each page answers one kind of question. Pick the group that matches what you are
 | [QUICKSTART.md](QUICKSTART.md)           | You have just cloned the repository and want your own site running.        |
 | [PERSONALIZATION.md](PERSONALIZATION.md) | You need to know what a field in `portfolio.json` does.                    |
 | [RECIPES.md](RECIPES.md)                 | You want a copyable example: add a project, a post, photography, a resume. |
+| [LANGUAGES.md](LANGUAGES.md)             | The site is in more than one language: translations and their checks.      |
 | [DEPLOYMENT.md](DEPLOYMENT.md)           | You are publishing the site, or want to know how the public demos update.  |
 | [UPGRADING.md](UPGRADING.md)             | You are bringing a newer FolioWeave into an existing site.                 |
 | [COMMANDS.md](COMMANDS.md)               | You want to know which command to run.                                     |
@@ -31,3 +32,4 @@ Each page answers one kind of question. Pick the group that matches what you are
 | [REPOSITORY-MODEL.md](REPOSITORY-MODEL.md) | You are moving a change between `develop`, `main` and `personal`.                 |
 | [VISUAL-QA.md](VISUAL-QA.md)               | A visual or runtime check failed, or a baseline needs approving.                  |
 | [ASSETS.md](ASSETS.md)                     | You are adding, replacing or redistributing media, fonts or data.                 |
+| [ROADMAP.md](ROADMAP.md)                   | You want the current state, the known gaps and what is planned next.              |

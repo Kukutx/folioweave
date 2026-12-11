@@ -3,19 +3,10 @@ import type { TemplateContext, TemplateModule } from "@/core/contracts";
 import { serializeJsonLd } from "@/lib/json-ld";
 import styles from "./bottega.module.css";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
-import { DAYS } from "./hours";
+import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
 import { external, mapsUrl, shopOf } from "./shop";
 import "./host.css";
 
-const SCHEMA_DAYS = [
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-  "Sunday",
-];
 const absolute = (origin: string, href: string) =>
   href.startsWith("/") ? `${origin}${href}` : href;
 const https = (links: readonly { href: string }[] = []) =>

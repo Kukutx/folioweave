@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { TemplateModule } from "@/core/contracts";
 import styles from "./bottega.module.css";
-import { fill } from "./hours";
+import { fill } from "@/lib/opening-hours/days";
 import { MobileMenu } from "./mobile-menu";
 import { OpenNow } from "./open-now";
 import { ContactButtons, HeaderCta, HoursLine, PhoneLine, Wordmark } from "./parts";
