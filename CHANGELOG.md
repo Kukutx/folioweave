@@ -8,6 +8,13 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
 - Setup: `npm run folio -- site create <dir>` installs the new site and runs
   its guided setup, then commits it on `personal` (`--defaults` answers
   everything, `--no-setup` keeps the old behaviour). The setup also asks for
@@ -25,6 +32,13 @@ Known issue: a site with more than one language fails `npm run content:check`
 in this release; the fix comes in 1.5.5. Sites with one language are not
 affected.
 
+- CI: a `security` workflow runs a gitleaks secret scan, dependency review and
+  a zizmor audit of the workflows on pull requests, on pushes to `develop`,
+  `main` and `personal`, and weekly (CodeQL stays on the repository's default
+  setup); every checkout drops the token after cloning, and Dependabot waits
+  seven days after a release before proposing it. `github/` actions
+  (`codeql-action/upload-sarif`) count as GitHub-owned in the pinned-actions
+  check.
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
@@ -309,6 +323,9 @@ affected.
   word; the form's wording loads with the form.
 - Plugin forms: fields side by side keep their own height when one shows a
   message.
+- Code scanning: Ticket Club's no-JavaScript ticket links use the authored
+  addresses, never a visitor's stored ones; the codemods and the extension API
+  record read a file once instead of checking for it first.
 
 ## 1.5.3 — 2026-12-11
 
