@@ -86,6 +86,12 @@ same notes as a GitHub release.
   beside it ([docs/ASSETS.md](docs/ASSETS.md)).
 - Content: text that starts with a slash, such as a price note `/ hg`, no
   longer stops publication as an unsafe asset path.
+- Plugins ask which page they are on without the language prefix
+  (`usePagePath()`): a map or badge set to the home page shows on every
+  language's home page, and in the prerendered HTML too, where the page sees
+  its `/it` route rather than the address the browser shows. The launcher's
+  home and page links stay in the page's language and mark the current page
+  in any language.
 
 ## 1.5.3 — 2026-12-11
 

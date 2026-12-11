@@ -9,6 +9,7 @@ import FloatingPlugins from "@/portfolio/plugins-site-floating.generated";
 import LanguageMenu from "@/portfolio/language-menu.generated";
 import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
 import { profileFor } from "@/i18n/server";
+import { localizeHref } from "@/i18n/site";
 import { pluginContext } from "./plugin-context";
 import { coreMessages } from "@/i18n/messages";
 import type { TemplateContext } from "./contracts";
@@ -40,7 +41,10 @@ export function SiteDocument({
             floating: (
               <FloatingPlugins
                 context={pluginContext(context.language, {
-                  pages: pluginPageLinks,
+                  pages: pluginPageLinks.map((link) => ({
+                    ...link,
+                    href: localizeHref(link.href, context.language),
+                  })),
                 })}
               />
             ),
