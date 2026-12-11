@@ -19,11 +19,14 @@ same notes as a GitHub release.
   screenshots inherited from the original portfolio. The example profile shows
   six fictional projects, twelve landscapes and an interlude ridge drawn from
   shapes by `scripts/demo-art.mjs`, and `qa/demo-boundary.test.mjs` keeps it
-  that way. `features.demoRoutes`, `site.navigation[].demoOnly` and
+  that way. The landscapes are published as WebP so that the image optimizer
+  and the gallery treat them as photographs. `features.demoRoutes`, `site.navigation[].demoOnly` and
   `seo.caseStudiesDescription` are gone; `npm run folio -- upgrade` removes
   them from an existing profile, and the content build names that command when
   a profile still has them. `qa/assets-manifest.json` now lists every public
   file outside `public/templates/`, and `qa:assets` fails on an unlisted one.
+- QA: the raster warm-up check no longer counts an image as fetched early when
+  the page had already loaded the same address for another element.
 - Content blocks: profile fields that only some sites need are blocks with
   their own schema and empty value, instead of part of the core schema.
   `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;

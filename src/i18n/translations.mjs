@@ -160,7 +160,7 @@ function isText(candidates, key, value) {
   return looksLikeText(value);
 }
 
-/** `projects[district].story.body`, `site.navigation[0].label`. */
+/** `projects[open-atlas].story.body`, `site.navigation[0].label`. */
 export function formatAddress(path) {
   return path
     .map((part, index) =>

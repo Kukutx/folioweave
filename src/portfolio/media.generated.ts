@@ -80,51 +80,51 @@ export const mediaManifest: Record<string, { width: number; height: number }> = 
     "width": 1920,
     "height": 765
   },
-  "/assets/showcase/scene-01.svg": {
+  "/assets/showcase/scene-01.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-02.svg": {
+  "/assets/showcase/scene-02.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-03.svg": {
+  "/assets/showcase/scene-03.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-04.svg": {
+  "/assets/showcase/scene-04.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-05.svg": {
+  "/assets/showcase/scene-05.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-06.svg": {
+  "/assets/showcase/scene-06.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-07.svg": {
+  "/assets/showcase/scene-07.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-08.svg": {
+  "/assets/showcase/scene-08.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-09.svg": {
+  "/assets/showcase/scene-09.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-10.svg": {
+  "/assets/showcase/scene-10.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-11.svg": {
+  "/assets/showcase/scene-11.webp": {
     "width": 1125,
     "height": 2000
   },
-  "/assets/showcase/scene-12.svg": {
+  "/assets/showcase/scene-12.webp": {
     "width": 1125,
     "height": 2000
   },
