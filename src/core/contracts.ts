@@ -129,8 +129,15 @@ export type TemplateModule = {
   Layout: ComponentType<{
     children: ReactNode;
     context: TemplateContext;
-    /** `languages` is the language menu, or nothing on a one-language site. */
-    slots: { footer: ReactNode; floating: ReactNode; languages: ReactNode };
+    /** `languages` is the language menu, or nothing on a one-language site.
+     * `top` goes above the header, in the page's flow, for templates that
+     * list `site.top` among their slots. */
+    slots: {
+      top: ReactNode;
+      footer: ReactNode;
+      floating: ReactNode;
+      languages: ReactNode;
+    };
   }>;
   Home: ComponentType<{ context: TemplateContext }>;
   BlogIndex: ComponentType<{
