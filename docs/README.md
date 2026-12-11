@@ -31,3 +31,4 @@ Each page answers one kind of question. Pick the group that matches what you are
 | [REPOSITORY-MODEL.md](REPOSITORY-MODEL.md) | You are moving a change between `develop`, `main` and `personal`.                 |
 | [VISUAL-QA.md](VISUAL-QA.md)               | A visual or runtime check failed, or a baseline needs approving.                  |
 | [ASSETS.md](ASSETS.md)                     | You are adding, replacing or redistributing media, fonts or data.                 |
+| [ROADMAP.md](ROADMAP.md)                   | You want the current state, the known gaps and what is planned next.              |

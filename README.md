@@ -2,9 +2,9 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![Node.js 24](https://img.shields.io/badge/node-24.x-339933.svg) ![Next.js 16](https://img.shields.io/badge/Next.js-16-000000.svg) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)
 
-A **Next.js 16 portfolio framework** with selectable templates, shared plugins, and a content workflow for personal websites.
+A **Next.js 16 website framework for individuals and small businesses**: selectable templates, shared plugins, a validated content pipeline and deployment.
 
-FolioWeave brings several site designs into one application: the Classic and Refract portfolios, the one-page Stack, Pond and Ticket Club, and Bottega for a small shop. Choose a template through the CLI, keep your profile and Markdown articles, and enable plugins such as music, comments or the work badge independently. Layout, motion, content publication, and extension contracts live in the reusable code; personal information and media stay in the authoring layer.
+FolioWeave brings several site designs into one application: the Classic and Refract portfolios, the one-page Stack, Pond and Ticket Club, and Bottega for a small shop. A design is a template, a feature is a plugin a site turns on, and content stays apart from code; new kinds of site and new features are added as extensions. [docs/ROADMAP.md](docs/ROADMAP.md) has the current state and what comes next. Choose a template through the CLI, keep your profile and Markdown articles, and enable plugins such as music, comments or the work badge independently. Layout, motion, content publication, and extension contracts live in the reusable code; personal information and media stay in the authoring layer.
 
 ## Templates
 
@@ -261,6 +261,7 @@ Start with the group that matches what you are doing; [docs/README.md](docs/READ
 - [Repository model and branch boundaries](docs/REPOSITORY-MODEL.md)
 - [Visual QA](docs/VISUAL-QA.md)
 - [Asset policy](docs/ASSETS.md)
+- [Roadmap](docs/ROADMAP.md)
 - [Changelog and releases](CHANGELOG.md)
 
 ## Demo routes and media

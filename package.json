@@ -3,7 +3,7 @@
   "version": "1.5.2",
   "private": true,
   "type": "module",
-  "description": "A Next.js portfolio framework with selectable templates, shared plugins, and a validated content pipeline.",
+  "description": "A Next.js website framework for individuals and small businesses: selectable templates, shared plugins and a validated content pipeline.",
   "license": "MIT",
   "author": "Kukutx (https://github.com/Kukutx)",
   "homepage": "https://github.com/Kukutx/folioweave#readme",
@@ -24,7 +24,9 @@
     "plugin-system",
     "typescript",
     "framer-motion",
-    "design-portfolio"
+    "design-portfolio",
+    "small-business",
+    "website-framework"
   ],
   "engines": {
     "node": "24.x"
