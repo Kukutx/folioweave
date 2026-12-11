@@ -39,6 +39,16 @@ fails when a file no longer matches its entry. The check only reads: after an
 intentional demo asset change, edit that asset's `size` and `sha256` in the
 manifest by hand (the failure prints the actual values) and commit both together.
 
+## Template fonts
+
+Templates self-host their web fonts beside their code (`src/templates/<id>/fonts/`,
+plus `public/fonts/` and the Refract components). Every bundled family is
+distributed under the SIL Open Font License 1.1, which requires its copyright
+notice and license to travel with the font: each folder keeps a
+`<Family>-OFL.txt` for every family it ships. Add one whenever a template
+brings a new family, and prefer the files and notices published by the font's
+project or by Fontsource.
+
 ## Refract assets
 
 Refract Light and Refract Dark share their static design assets under

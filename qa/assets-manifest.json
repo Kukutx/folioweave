@@ -1,7 +1,7 @@
 {
   "version": 1,
   "description": "Reference/demo assets preserved from the deployed portfolio. These files intentionally remain in public even when not all are currently rendered.",
-  "count": 73,
+  "count": 74,
   "assets": [
     {
       "referencePath": "apple-touch-icon.png",
@@ -134,6 +134,12 @@
       "publicPath": "fonts/caveat-latin-400.woff2",
       "size": 48864,
       "sha256": "7bd727afb3d294b5be1f3df1e47f875144e35d2ec9ba8f4c2484b885722dadb9"
+    },
+    {
+      "referencePath": "fonts/Caveat-OFL.txt",
+      "publicPath": "fonts/Caveat-OFL.txt",
+      "size": 4384,
+      "sha256": "163a2b400e16916ad3196296c946c526d0efce6baf22a2164269ffc62fb9f671"
     },
     {
       "referencePath": "media/5c0589_0a1ded0ebf574f41a427c109a3ab6ca8~mv2.webp",

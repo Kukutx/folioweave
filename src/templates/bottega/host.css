@@ -27,7 +27,7 @@
   size-adjust: 87.6%;
 }
 html[data-template="bottega"] {
-  --fw-font: "BottegaSans", system-ui, sans-serif;
+  /* --fw-font is set to Inter by the layout (PluginFont). */
   --fw-surface: #ffffff;
   --fw-text: #050505;
   --fw-border: rgb(0 0 0 / 0.15);
