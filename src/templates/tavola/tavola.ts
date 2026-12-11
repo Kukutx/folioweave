@@ -59,12 +59,8 @@ const ACTION_LABELS: Record<string, keyof TavolaCopy> = {
   cookies: "cookieSettings",
 };
 
-/** External links open in a new tab; tel:, mailto:, hashes and site paths do not. */
-export function external(href: string) {
-  return /^https?:\/\//.test(href)
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {};
-}
+// External links open in a new tab; tel:, mailto:, hashes and site paths do not.
+export { external } from "@/lib/links";
 
 /** Everything a view needs, read once from the published profile. */
 export function tavolaOf(context: TemplateContext) {

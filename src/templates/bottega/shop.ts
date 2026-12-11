@@ -126,12 +126,8 @@ export function cities(locations: readonly Location[]) {
   return [...new Set(locations.map((location) => location.city))];
 }
 
-/** External links open in a new tab; tel:, mailto: and site paths do not. */
-export function external(href: string) {
-  return /^https?:\/\//.test(href)
-    ? { target: "_blank", rel: "noopener noreferrer" }
-    : {};
-}
+// External links open in a new tab; tel:, mailto: and site paths do not.
+export { external } from "@/lib/links";
 
 type Segment = TemplateContext["introduction"]["summary"][number];
 

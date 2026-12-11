@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { DAYS, dayName, openingsOn, timeOf } from "@/lib/opening-hours/days";
-import { fullAddress, hoursText, mapsUrl } from "@/lib/places";
+import { fullAddress, hoursText, mapsUrl, weekOf } from "@/lib/places";
 import { allergenName, ALLERGENS, tagName, type TavolaCopy } from "./copy";
 import { MobileMenu } from "./mobile-menu";
 import styles from "./tavola.module.css";
@@ -151,8 +150,8 @@ export function HoursTable({
   location: Location;
   tavola: Tavola;
 }) {
-  const entries = location.openingHours ?? [];
-  if (!entries.length) {
+  const week = weekOf(location, tavola.locale);
+  if (!week.length) {
     const text = hoursText(location, tavola.locale);
     if (!text) return null;
     return (
@@ -165,30 +164,20 @@ export function HoursTable({
   }
   return (
     <dl className={styles.hours}>
-      {DAYS.map((day) => {
-        const openings = openingsOn(entries, day);
-        const name = dayName(day, tavola.locale);
-        return (
-          <div
-            key={day}
-            className={styles.hoursRow}
-            data-closed={openings.length ? undefined : ""}
-          >
-            <dt>
-              {name.charAt(0).toLocaleUpperCase(tavola.locale) + name.slice(1)}
-            </dt>
-            <dd>
-              {openings.length
-                ? openings.map((opening) => (
-                    <span key={opening.opens}>
-                      {timeOf(opening.opens)}–{timeOf(opening.closes)}
-                    </span>
-                  ))
-                : tavola.copy.closed}
-            </dd>
-          </div>
-        );
-      })}
+      {week.map((row) => (
+        <div
+          key={row.day}
+          className={styles.hoursRow}
+          data-closed={row.ranges.length ? undefined : ""}
+        >
+          <dt>{row.name}</dt>
+          <dd>
+            {row.ranges.length
+              ? row.ranges.map((range) => <span key={range}>{range}</span>)
+              : tavola.copy.closed}
+          </dd>
+        </div>
+      ))}
     </dl>
   );
 }

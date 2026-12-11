@@ -1,7 +1,13 @@
 // Wording and links for a business's places, shared by store templates and
 // plugins: the address as one line, a map search, directions and the hours
 // as visitors read them. Works on any object shaped like a store location.
-import { DAYS, dayName, type Day } from "@/lib/opening-hours/days";
+import {
+  DAYS,
+  dayName,
+  openingsOn,
+  timeOf,
+  type Day,
+} from "@/lib/opening-hours/days";
 
 export type Place = {
   name?: string;
@@ -91,4 +97,22 @@ export function directionsUrls(
     apple: `https://maps.apple.com/?daddr=${point}${label ? `&q=${encodeURIComponent(label)}` : ""}`,
     osm: `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=17/${latitude}/${longitude}`,
   };
+}
+
+/** The week from Monday as an hours table reads it: each day's name in the
+ * site language, capitalised, with its openings as "12:30–14:30" (none when
+ * closed). Empty without machine-readable hours. */
+export function weekOf(location: Location, locale: string) {
+  const entries = location.openingHours ?? [];
+  if (!entries.length) return [];
+  return DAYS.map((day) => {
+    const name = dayName(day, locale);
+    return {
+      day,
+      name: name.charAt(0).toLocaleUpperCase(locale) + name.slice(1),
+      ranges: openingsOn(entries, day).map(
+        (opening) => `${timeOf(opening.opens)}–${timeOf(opening.closes)}`,
+      ),
+    };
+  });
 }
