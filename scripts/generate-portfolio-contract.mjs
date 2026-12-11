@@ -1,12 +1,13 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import standaloneCode from "ajv/dist/standalone/index.js";
 import { publishedPortfolio } from "../src/portfolio/content-policy.mjs";
 import { compile } from "json-schema-to-typescript";
 import { resolveExtensions } from "../src/core/extensions.mjs";
 import { profileRedirects } from "../src/config/redirects.mjs";
 import { createProjectContext } from "./project-context.mjs";
+import { isEntry } from "./entry.mjs";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -84,10 +85,7 @@ export async function prepareContract(
   return outputs;
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+if (isEntry(import.meta)) {
   const outputs = await prepareContract();
   const stale = [];
   for (const [target, expected] of outputs) {

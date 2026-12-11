@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
@@ -168,7 +168,14 @@ function shutdown(signal) {
   if (resumeTimer) clearTimeout(resumeTimer);
   resumeWatcher?.close();
   for (const watcher of watchers) watcher.close();
-  if (child.exitCode === null) child.kill(signal);
+  if (child.exitCode !== null) return;
+  // On Windows a signal reaches only the Next CLI; its server worker is a
+  // grandchild and would keep the port. Stop the whole tree there.
+  if (process.platform === "win32" && child.pid)
+    spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+      stdio: "ignore",
+    });
+  else child.kill(signal);
 }
 
 process.on("SIGINT", () => shutdown("SIGINT"));
