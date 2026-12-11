@@ -1,20 +1,37 @@
 # Templates and the integration contract
 
-FolioWeave selects one template per build. The bundled templates include `classic`,
-`refract-light`, and `refract-dark`.
-Profiles without a `template` field use `classic` and do not enable plugins.
-Template selection, source content and plugin settings are independent.
+FolioWeave selects one template per build. Profiles without a `template` field
+use `classic` and do not enable plugins. Template selection, source content and
+plugin settings are independent.
 
-| Template        | Presentation                                                   | Implementation                 |
-| --------------- | -------------------------------------------------------------- | ------------------------------ |
-| `classic`       | Editorial sections, photography and tactile objects            | `src/templates/classic/`       |
-| `refract-light` | White opening and contrasting dark sections with a globe scene | `src/templates/refract-light/` |
-| `refract-dark`  | Warm dark opening and light drawing stages with a globe scene  | `src/templates/refract-dark/`  |
+| Template        | Category | Presentation                                                      | Implementation                              |
+| --------------- | -------- | ----------------------------------------------------------------- | ------------------------------------------- |
+| `classic`       | personal | Editorial sections, photography and tactile objects               | `src/templates/classic/`                    |
+| `refract-light` | personal | White opening and contrasting dark sections with a globe scene    | `src/templates/refract-light/`, `_refract/` |
+| `refract-dark`  | personal | Warm dark opening and light drawing stages with a globe scene     | `src/templates/refract-dark/`, `_refract/`  |
+| `stack`         | personal | One column: portraits, experience, a fan of work and a chat       | `src/templates/stack/`                      |
+| `pond`          | personal | One screen over an ASCII koi pond with a light/dark switch        | `src/templates/pond/`                       |
+| `ticket-club`   | personal | Links hung as tickets on a line, with a sealed letter             | `src/templates/ticket-club/`                |
+| `bottega`       | store    | A small shop: locations, hours, products, prices and one-tap chat | `src/templates/bottega/`                    |
 
-Refract's two styles share components under `src/components/refract/`. Each has
-its own manifest and template entries. Selecting one fixes the style for that
-build; visitors do not get a light/dark switch. See [REFRACT.md](REFRACT.md) for
-the profile adapter, available settings and credits.
+`npm run folio -- templates` lists the same catalog from the manifests.
+
+Refract's two styles form a template family: each has its own manifest and
+entries, and both import the scene, profile adapter, styles and views from
+`src/templates/_refract/`. Selecting one fixes the style for that build;
+visitors do not get a light/dark switch. See [REFRACT.md](REFRACT.md) for the
+profile adapter, available settings and credits.
+
+### Template families
+
+A directory whose name starts with `_` is not a template: the catalog skips it.
+It holds code that several styles of one design share, and only that design's
+templates may import it: `_refract` is open to `refract` and `refract-<style>`,
+not to Classic, a plugin or a shared module. A family imports neither a
+concrete template nor another family. `npm run lint` enforces both rules, so a
+family cannot turn into a library that unrelated templates depend on. Code that
+several unrelated templates need belongs in `src/components/`, `src/lib/` or
+`src/hooks/` instead.
 
 ## Use the CLI
 
@@ -239,10 +256,10 @@ Classic owns its ordered cascade under `src/templates/classic/styles.css` and
 in the same template directory. Shared media components remain reusable.
 The application root no longer imports Classic's portfolio styles unconditionally.
 
-Refract owns its shared styles and scene modules under `src/components/refract/`.
-Its two template entry sets select a fixed style and consume the same profile
-contract. Keep scene implementation in that shared directory rather than having
-one template import the other. Blog views belong to the template contract; a
+Refract keeps its shared styles and scene modules in its family directory,
+`src/templates/_refract/`. Its two template entry sets select a fixed style and
+consume the same profile contract. Keep scene implementation in the family
+directory rather than having one template import the other. Blog views belong to the template contract; a
 homepage Canvas scene must not become a dependency of every article route.
 
 Classic's blog index has a native search control at the Home button's bottom-right

@@ -7,7 +7,7 @@ import type { ResearchFigureConfig } from "../data";
 import {
   panelMotion,
   sceneLayout,
-} from "@/components/refract/lib/scene-progress";
+} from "@/templates/_refract/lib/scene-progress";
 import { NorthEastIcon } from "./Icons";
 import { useRefractData } from "../data-context";
 

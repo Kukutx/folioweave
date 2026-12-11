@@ -45,6 +45,7 @@ const profiles = [
     },
   },
 ];
+const FRAME_MS = 1000 / 60;
 const percentile = (values, p) =>
   [...values].sort((a, b) => a - b)[
     Math.max(0, Math.ceil(values.length * p) - 1)
@@ -520,7 +521,10 @@ try {
           longestTask: summary.longestTaskMs <= budgets.longestTaskMs,
           interactionWorkP95:
             summary.interactionWorkP95Ms <= budgets.interactionWorkP95Ms,
-          frameP95: summary.frameP95Ms <= budgets.frameP95Ms,
+          // rAF deltas are whole vsync intervals plus timer jitter, so six
+          // 60 Hz frames can read 100.1 ms against a 100 ms budget. Half a
+          // frame of tolerance keeps the budget a whole number of frames.
+          frameP95: summary.frameP95Ms <= budgets.frameP95Ms + FRAME_MS / 2,
         };
         const values = {
           cls: summary.cls,

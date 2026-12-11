@@ -1,6 +1,6 @@
 "use client";
 
-import { sceneLayout } from "@/components/refract/lib/scene-progress";
+import { sceneLayout } from "@/templates/_refract/lib/scene-progress";
 
 import { useEffect } from "react";
 import { animate, stagger } from "animejs";
