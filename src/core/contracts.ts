@@ -64,6 +64,8 @@ export type PluginContext = {
   article?: { id: string; title: string; href: string };
   /** Pages of enabled plugins; site-wide slots receive them for navigation. */
   pages?: PluginPageLink[];
+  /** The slot the plugin is mounted in; absent on a plugin's own page. */
+  slot?: PluginSlotName;
   /** Public site facts; present wherever the core renders plugins. */
   site?: PluginSite;
   capabilities?: PluginCapabilities;

@@ -567,6 +567,172 @@ still respond to dragging and tapping. Without WebGL the badge opens to the
 dimmed page with its close button. `node --test qa/badge.test.mjs` covers the
 options and placement; check the scene in a browser with motion on.
 
+## Business plugins
+
+Five plugins serve small-business sites. All are off by default, read the
+site's own contacts, places and opening hours from `context.site` (the
+profile's `store` block), ship Italian, English and Chinese wording that
+options can replace, and work without a server of their own, so a static
+host is enough. Their dialogs share one look (`src/components/plugin-ui/`)
+that follows the template's `--fw-*` tokens and becomes a bottom sheet on
+phones.
+
+### Cookie consent
+
+`consent` shows the cookie banner and preferences, and provides the
+`consent` capability the other plugins read.
+
+```json
+{ "policyUrl": "/privacy", "categories": ["analytics", "media"] }
+```
+
+It follows the GDPR and the Italian Garante's cookie guidelines (10 June
+2021): optional categories are off until the visitor turns them on;
+"Reject all" and "Accept all" have the same size and weight; the X closes
+the banner and keeps only technical cookies, and the banner says so;
+scrolling is not consent; the choice is recorded with its date and policy
+version and lasts `maxAgeDays` (180 by default, the six months after which
+the Garante allows asking again); and a small cookie button on every page
+(or any `#cookies` link) reopens the preferences.
+
+| Option       | Values / default                                                      |
+| ------------ | --------------------------------------------------------------------- |
+| `policyUrl`  | Required: a page of the site or an HTTPS address                      |
+| `categories` | `analytics`, `media`, `marketing`; default `["analytics", "media"]`   |
+| `version`    | Default `"1"`; change it when the services change to ask everyone again |
+| `maxAgeDays` | 1–395, default 180                                                    |
+| `layout`     | `card` (default, a bottom corner) or `bar` (across the bottom)        |
+| `position`   | `left` (default) or `right`                                           |
+| `reopen`     | `button` (default) or `none` (link to `#cookies` yourself)            |
+| `copy`       | Replaces any wording; `{categories}` in `text` lists the categories   |
+
+The choice is stored in the visitor's browser (`localStorage`, key
+`fw-consent`), which is how the site keeps its proof of the choice; a
+server-side consent log would need a service of your own. The plugin does
+not write the cookie policy for you.
+
+### Privacy-friendly analytics
+
+`analytics` counts page views with Plausible, Umami, GoatCounter or Matomo.
+It does not load the provider's script: FolioWeave's own few lines call the
+provider's documented collection endpoint, so the only network permission
+is `connect-src` to the `host` you name.
+
+```json
+{ "provider": "plausible", "host": "https://plausible.io", "site": "example.com" }
+```
+
+It stores nothing in the browser, drops query parameters other than
+campaign tags (`utm_*`, `ref`, `source`) and the fragment, cuts referrers to
+their origin and path, counts nothing on `localhost` or in automated
+browsers, and honours Do Not Track and Global Privacy Control
+(`respectDoNotTrack`). Presses on phone, email and WhatsApp links count as a
+`Contact` event with the method (`contactClicks`), and the form plugins
+report `Contact form` and `Booking request` when a message goes out.
+
+With a consent manager enabled, counting waits for the visitor to allow
+statistics (`consent: "ask"`). Set `consent: "exempt"` only for a setup you
+have confirmed needs no consent (aggregate, cookieless, not shared). Without
+a manager, counting starts at once. Any plugin or template can report an
+event with `trackEvent(name, props)` from `src/core/analytics.ts`; never
+pass what a visitor typed.
+
+| Option              | Values / default                                                    |
+| ------------------- | ------------------------------------------------------------------- |
+| `provider`          | `plausible`, `umami`, `goatcounter`, `matomo`                       |
+| `host`              | The collector's HTTPS address, cloud or self-hosted                 |
+| `site`              | Plausible domain, Umami website id or Matomo site id (not GoatCounter) |
+| `consent`           | `ask` (default) or `exempt`                                         |
+| `respectDoNotTrack` | `true` by default                                                   |
+| `contactClicks`     | `true` by default                                                   |
+| `outboundLinks`     | `false` by default                                                  |
+| `exclude`           | Paths not to count, such as `/tools`                                |
+
+### Contact form
+
+`contact-form` collects a name, an email and/or phone, an optional topic and
+location, and a message. In `site.floating` (the default) it opens as a
+dialog from any `#contact-form` link; with `"slot": "site.footer"` it is a
+section above the footer.
+
+```json
+{
+  "send": { "via": "formspree", "endpoint": "https://formspree.io/f/abcdwxyz" },
+  "topics": ["Preventivo", "Informazioni"],
+  "privacyUrl": "/privacy"
+}
+```
+
+`send` decides where messages go; `booking` uses the same block:
+
+| `via`       | What happens                                                                    |
+| ----------- | ------------------------------------------------------------------------------- |
+| `formspree` | Posts to your Formspree form `endpoint`                                         |
+| `web3forms` | Posts to `https://api.web3forms.com/submit` with your public `accessKey`        |
+| `webhook`   | Posts JSON (`form`, `subject`, `fields`, `text`, `replyTo`, `locale`, `page`) to any HTTPS `endpoint`, such as a Cloudflare Worker |
+| `whatsapp`  | Opens WhatsApp with the message written, to the store's number or `to`          |
+| `email`     | Opens the visitor's email app with the message written, to the site's address or `to` |
+
+Only the endpoint's origin is added to `connect-src`. Bots meet a hidden
+field and a minimum time; they are shown success and nothing is sent. A
+request that times out is never sent again on its own, and the visitor is
+told it may still have arrived. A privacy notice links `privacyUrl`; answering
+a request needs no consent under the GDPR (art. 6.1.b), so the tick box
+(`privacyCheckbox`) is off unless you want it. Other options: `phone`
+(`hidden`, `optional`, `required`), `email` (`required` or `optional`, then a
+phone or an email is required), `askLocation`, `maxLength`, `title`, `intro`
+and `copy`.
+
+### Booking requests
+
+`booking` opens a booking form from any `#book` link, and with
+`"button": "floating"` from a Book button on every page. It offers only the
+days and times the business is open: the location's `openingHours` (or the
+plugin's own `hours`, such as kitchen times), every `interval` minutes, with
+`duration` minutes before closing, `notice` minutes ahead and up to
+`horizon` days, skipping `closedDates` and, with `closedOnHolidays`, the
+country's public holidays. Times are computed in the site's time zone,
+whatever the visitor's.
+
+```json
+{
+  "kind": "table",
+  "party": { "max": 10 },
+  "notice": 60,
+  "closedDates": ["2026-12-25"],
+  "send": { "via": "whatsapp" }
+}
+```
+
+A booking is a request until the business replies; the form says so. With
+`kind: "appointment"` it asks for one of `services` (each with its own
+`duration`) instead of the party size. Several locations with hours let the
+visitor choose, or `location` fixes one. A phone number is always asked;
+`email` is `hidden`, `optional` (default) or `required`, and `notes` offers
+a field for allergies or a high chair.
+
+### Map and directions
+
+`map` adds a section above the footer with each place's address, hours and
+directions links, and a map from OpenStreetMap.
+
+```json
+{
+  "places": [
+    { "location": "centro", "latitude": 45.4642, "longitude": 9.19, "note": "Ingresso dal cortile" }
+  ]
+}
+```
+
+A place names a store `location` (its name, address and hours come from the
+profile) or its own `name` and `address`, always with coordinates. Nothing
+is requested from OpenStreetMap until the visitor presses Show the map or has
+allowed external content (`media`) in the consent manager; with a manager,
+"Always show maps" records that permission. Only
+`https://www.openstreetmap.org` is added to `frame-src`. Directions open
+Google Maps and Apple Maps by default (`directions`), and the section shows
+on the home page only unless `show` is `all`.
+
 ## Create another plugin
 
 A plugin directory contains a `manifest.json`, a component entry and local styles.
