@@ -169,10 +169,7 @@ export function InstaxCamera({ onPrint }: { onPrint?: () => void }) {
               />,
               document.body,
             )}
-          <div
-            className="camera"
-            aria-label="Photorealistic illustration of a Polaroid camera"
-          >
+          <div className="camera" role="group" aria-label="Polaroid camera">
             <div className="top">
               <div className="flash" />
               <div className="timer" />
@@ -183,7 +180,12 @@ export function InstaxCamera({ onPrint }: { onPrint?: () => void }) {
                 onKeyDown={keyboard}
                 role={!streaming && !captured ? "button" : undefined}
                 tabIndex={!streaming && !captured ? 0 : -1}
-                aria-label="Start camera"
+                // Starts with the words on the lens (WCAG 2.5.3).
+                aria-label={
+                  !streaming && !captured
+                    ? "Tap lens to start the camera"
+                    : undefined
+                }
               >
                 <div className="glass">
                   {!streaming && !captured && (
@@ -214,7 +216,7 @@ export function InstaxCamera({ onPrint }: { onPrint?: () => void }) {
                 className={`shutter ${streaming ? "" : "disabled"}`}
                 onClick={shoot}
                 disabled={!streaming}
-                aria-label="Take photo"
+                aria-label="Click to take a photo"
               >
                 <span className="shutter-label">Click</span>
               </button>

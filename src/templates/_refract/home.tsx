@@ -52,7 +52,8 @@ export function RefractHome({
                       alt={profile.portraitAlt}
                       width={480}
                       height={480}
-                      sizes="(max-width: 899px) 60vw, 22vw"
+                      // The portrait's column (scene.css, presets.css).
+                      sizes="(max-width: 599px) min(55vw, 220px), (max-width: 899px) 220px, 300px"
                     />
                     <figcaption>{profile.name}</figcaption>
                   </figure>

@@ -190,8 +190,11 @@ function RichText({
     const key = `${segment.brand.name}-${index}`;
     const content = (
       <>
-        {/* The name follows as text, so the icon is decorative. */}
-        <img src={segment.brand.icon} alt="" />{" "}
+        {/* The name follows as text, so the icon is decorative. Low fetch
+            priority stops Chrome raising an in-viewport icon (the demo's are
+            0.5-0.85 MB PNGs) to High, where it competes with the portrait
+            and the fonts for the first bytes. */}
+        <img src={segment.brand.icon} alt="" fetchPriority="low" />{" "}
         {segment.brand.name}
       </>
     );
