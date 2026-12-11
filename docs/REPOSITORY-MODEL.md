@@ -114,11 +114,15 @@ profile the starter default.
 
 ## Releases
 
-A merge of `develop` into `main` is a release. Before it, add the release's
-entry to `CHANGELOG.md` (on `develop`, with the shared change) and bump
-`version` in `package.json`: major for a schema or contract change that needs
-a migration, minor for features, patch for fixes. After it, tag `main` and
-publish the notes:
+A merge of `develop` into `main` is a release. Each shared change describes
+itself in a file under `changelog.d/` ([changelog.d/README.md](../changelog.d/README.md)),
+so branches never edit the same lines of `CHANGELOG.md`. Before the release,
+on `develop`, run `npm run changelog -- release <version>`: it writes those
+notes, after any entries still under "Unreleased", as the version's dated
+section of `CHANGELOG.md` and removes the files. Edit the section if it needs
+an introduction, and bump `version` in `package.json`: major for a schema or
+contract change that needs a migration, minor for features, patch for fixes.
+After the merge, tag `main` and publish the notes:
 
 ```bash
 git fetch origin

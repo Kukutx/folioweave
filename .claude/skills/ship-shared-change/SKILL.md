@@ -14,7 +14,10 @@ Shared paths: `src/`, `scripts/`, `qa/` (except `qa/baselines/personal/`),
 
 1. Branch from `develop` (`git switch -c <type>/<topic> origin/develop`).
 2. Make the change reusable: no personal names, media or copy, and no real
-   product, brand or person in the example profile.
+   product, brand or person in the example profile. Describe a change users or
+   extension authors will notice in a new file under `changelog.d/`
+   (changelog.d/README.md), never in `CHANGELOG.md` itself; a new test suite
+   goes in `qa/content-tests.txt` in alphabetical order.
 3. `npm run check`, then the suites the change touches (docs/COMMANDS.md), for
    example `npm run qa:all`, `npm run qa:visual-fixtures`, `npm run qa:profiles`.
    A motion change is also checked in a browser with motion on (AGENTS.md).
@@ -23,7 +26,8 @@ Shared paths: `src/`, `scripts/`, `qa/` (except `qa/baselines/personal/`),
    ones, then `npm run qa:visual-compare`.
 5. PR into `develop`; when green, PR `develop` → `main` (`validate` and
    `visual-regression` must pass). That merge is a release: its
-   `CHANGELOG.md` entry and `package.json` version land on `develop` first,
+   `CHANGELOG.md` section (`npm run changelog -- release <version>` collects
+   `changelog.d/`) and `package.json` version land on `develop` first,
    and `main` is tagged and released after it (docs/REPOSITORY-MODEL.md,
    "Releases").
 6. Bring `main` into `personal`: branch from `personal`, merge `origin/main`,

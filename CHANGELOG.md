@@ -4,7 +4,9 @@ FolioWeave follows [Semantic Versioning](https://semver.org). A major version
 changes the profile schema or an extension contract in a way that needs a
 migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
-same notes as a GitHub release.
+same notes as a GitHub release. Changes waiting for the next release are
+described in [changelog.d/](changelog.d/README.md), one file each, and written
+here when the release is made.
 
 ## Unreleased
 
