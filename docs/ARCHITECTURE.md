@@ -107,8 +107,8 @@ import, call and exact path; comments and conditional/dead calls do not qualify.
 The checker scans pages in both directions: unregistered pages, missing pages,
 duplicate URLs and unregistered custom blogs fail the build. Route groups are
 normalized and private folders excluded. Unsupported public routing conventions
-must acquire an explicit policy before use. `demoOnly`
-belongs to this registry, not to a second blog metadata flag.
+must acquire an explicit policy before use. A registration has only a `path`;
+a custom article is published while its page is registered.
 
 The same policy feeds navigation filtering, link checks, sitemap, custom article
 publication and browser test targets. Markdown routes are derived from published
@@ -117,17 +117,15 @@ posts, so they do not need manual registration. Plugin pages under
 [PLUGINS.md](PLUGINS.md#plugin-pages)). Optional sections stay in source
 navigation and become visible when their feature is enabled.
 
-### Demo implementation boundary
+### Example profile
 
-Bundled branded examples are implementation examples, not reusable configuration.
-Their product data, metadata, components, and route-specific styles live under
-`src/demo/`. Their App Router entry files are thin filesystem route shims in the
-`src/app/(demo)/` route group, which may import that demo layer; the group does
-not appear in URLs, and the route contract rejects an example page outside it or
-any other page inside it. Reusable modules under `src/config/`,
-`src/components/`, `src/content/`, `src/hooks/`, and `src/lib/` must not depend on
-`src/demo/`. `qa/demo-boundary.test.mjs` enforces that dependency direction and
-keeps known demo-brand copy out of the generic config/component layers.
+The starter ships an example profile, not example code. Its projects, photography
+and interlude artwork are drawn from shapes by `scripts/demo-art.mjs` into
+`public/assets/showcase/`, so the example carries no third-party product, brand,
+photograph or likeness. `qa/demo-boundary.test.mjs` checks that the committed
+artwork is exactly what the generator draws, that the profile references only
+that artwork, neutral placeholders and framework assets, and that neither the
+profile nor reusable source mentions a retired third-party name.
 
 ## Server and client ownership
 

@@ -429,7 +429,7 @@ export function normalizeCustomBlogPosts(value) {
   return posts;
 }
 
-export function publishedCustomBlogPosts(posts, demoRoutesEnabled) {
-  const routes = new Set(resolvePublishedRoutes({ demoRoutesEnabled }));
+export function publishedCustomBlogPosts(posts, definitions) {
+  const routes = new Set(resolvePublishedRoutes({ definitions }));
   return posts.filter((post) => routes.has(post.href));
 }

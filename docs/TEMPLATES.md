@@ -228,8 +228,7 @@ homepage Canvas scene must not become a dependency of every article route.
 Classic's blog index has a native search control at the Home button's bottom-right
 position. It searches published titles, subtitles, summaries and tags; Markdown
 body content is not sent to the search client. The search panel loads when opened.
-Classic articles and the built-in Clipt article show a return-to-top control after
-scrolling. These controls are not plugins. Other templates can opt into the shared
+Classic articles show a return-to-top control after scrolling. These controls are not plugins. Other templates can opt into the shared
 components under `src/components/blog/` and the summary projection in
 `src/blog/search.ts`; they are not injected into another template's views.
 

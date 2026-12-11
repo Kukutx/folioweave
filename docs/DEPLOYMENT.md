@@ -14,8 +14,6 @@ Set the canonical URL in `portfolio.json`:
 }
 ```
 
-For a personal site, normally keep `features.demoRoutes: false` so bundled examples and the demo podcast API are not published.
-
 Run:
 
 ```bash
@@ -85,8 +83,8 @@ adapter on Linux or macOS (CI or a Linux machine): it does not support
 Windows. Adding a host is one entry in the schema's `deployment.providers`,
 one step in `scripts/deploy.mjs` and a row here.
 
-A route handler that answers live is named `route.server.ts` (the weather,
-the demo podcasts): hosts that run the app serve it, and the static export
+A route handler that answers live is named `route.server.ts` (such as the
+weather): hosts that run the app serve it, and the static export
 leaves it out. Every other handler and metadata route (manifest, robots,
 sitemap) is marked `force-static`, which `qa/deploy.test.mjs` checks.
 

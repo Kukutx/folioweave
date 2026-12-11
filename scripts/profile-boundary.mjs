@@ -75,22 +75,12 @@ export function evaluateProfileBoundary(
   const errors = [];
 
   if (core) {
-    if (portfolio.features?.demoRoutes !== true) {
-      errors.push(
-        `${targetBranch} requires features.demoRoutes=true in ${policy.profileConfig}.`,
-      );
-    }
     if (!isDeepStrictEqual(portfolio, demoPortfolio)) {
       errors.push(
         `${targetBranch} requires ${policy.profileConfig} to match ${policy.demoProfile}.`,
       );
     }
   } else if (personal) {
-    if (portfolio.features?.demoRoutes !== false) {
-      errors.push(
-        `${policy.personalBranch} requires features.demoRoutes=false; refusing to publish the demo profile over the personal site.`,
-      );
-    }
     if (isDeepStrictEqual(portfolio, demoPortfolio)) {
       errors.push(
         `${policy.personalBranch} cannot publish the canonical demo profile from ${policy.demoProfile}.`,

@@ -82,9 +82,6 @@ export function hasPublicationGuard(source, route) {
   );
 }
 
-/** The route group that holds every bundled example page. */
-export const DEMO_GROUP = "(demo)";
-
 export async function validateRouteContract(root, routes, customPosts) {
   const app = path.join(root, "src/app");
   const files = await fs.readdir(app, { recursive: true, withFileTypes: true });
@@ -102,25 +99,14 @@ export async function validateRouteContract(root, routes, customPosts) {
   for (const item of routes) {
     if (
       !/^\/[a-z0-9]+(?:[/-][a-z0-9]+)*$/.test(item.path) ||
-      typeof item.demoOnly !== "boolean"
+      Object.keys(item).some((key) => key !== "path")
     )
-      throw new Error(`Invalid route registration: ${item.path}`);
+      throw new Error(`Invalid route registration: ${JSON.stringify(item)}`);
     if (registered.has(item.path) || contentRoutes.has(item.path))
       throw new Error(`Duplicate/reserved route registration: ${item.path}`);
     registered.set(item.path, item);
     if (!pages.has(item.path))
       throw new Error(`Registered page missing: ${item.path}`);
-    // Bundled examples stay together so they can be read, or removed, as one.
-    const grouped = path
-      .relative(app, pages.get(item.path))
-      .split(path.sep)
-      .includes(DEMO_GROUP);
-    if (grouped !== item.demoOnly)
-      throw new Error(
-        item.demoOnly
-          ? `Example route ${item.path} must live under src/app/${DEMO_GROUP}/`
-          : `${item.path} is not an example route; move it out of src/app/${DEMO_GROUP}/`,
-      );
   }
   for (const [route, filename] of pages) {
     if (contentRoutes.has(route)) continue;

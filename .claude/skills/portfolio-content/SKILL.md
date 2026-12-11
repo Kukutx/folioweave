@@ -58,8 +58,8 @@ For author content only; shared code, schema, QA or docs follow
 - When a product is renamed or redesigned, replace its icon, screens,
   description and listing screenshot together.
 - Alt text names what is shown.
-- Media bundled with the demo (`public/media`, `public/brink`, …) belongs to the
-  demo; a personal profile uses its own.
+- Artwork of the example profile (`public/assets/showcase/`, `public/assets/demo/`)
+  belongs to the example; a personal profile uses its own media.
 
 ## Copy
 

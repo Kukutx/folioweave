@@ -44,8 +44,8 @@ qa/baselines/personal/
 Generated TypeScript and `public/portfolio/` are rebuilt from those inputs. Do
 not hand-maintain generated publication output.
 
-`npm run qa:boundary` enforces both profile ownership and the reusable-core/demo
-layering rule. Reusable modules must not depend on `src/demo/`.
+`npm run qa:boundary` enforces profile ownership and keeps the example profile
+free of real products, brands and people.
 
 ## Branch and content boundaries
 
@@ -63,8 +63,8 @@ layering rule. Reusable modules must not depend on `src/demo/`.
 those profiles on separate branches prevents personal content from becoming the
 default template; it does not make that content confidential.
 
-Run `npm run qa:boundary` to classify profile changes and verify that reusable
-source does not depend on `src/demo/`. On `personal`, the check compares the net
+Run `npm run qa:boundary` to classify profile changes and verify that the
+example profile stays neutral. On `personal`, the check compares the net
 tree with `main` and fails if any reusable path exists only on the personal
 branch. CI fetches the relevant shared base explicitly, so this check cannot
 silently fall back to an empty shallow-clone comparison. Promote shared patches
@@ -171,12 +171,13 @@ profile. Pulling
 upstream changes remains a normal Git integration task; preserve author-owned
 inputs when resolving schema/content conflicts and regenerate outputs afterward.
 
-## Demo code and licensing
+## Example profile and licensing
 
-Branded/example route implementation is isolated under `src/demo/`. Thin Next.js
-route entries sit together in the `src/app/(demo)/` route group because App
-Router routes are filesystem owned. `features.demoRoutes: false` removes demo routes from publication, sitemap,
-navigation, and browser targets while leaving example source available.
+The example profile is content: `governance/demo-portfolio.json` plus artwork
+that `scripts/demo-art.mjs` draws from shapes into `public/assets/showcase/`.
+It ships no example routes and no third-party product, brand, photograph or
+likeness; `qa/demo-boundary.test.mjs` checks the artwork against its generator
+and the profile and reusable source against a list of retired third-party names.
 
 The MIT license covers software and documentation, not automatically every
 photograph, logo, trademark, font, resume, or product screenshot. Review

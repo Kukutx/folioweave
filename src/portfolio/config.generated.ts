@@ -62,13 +62,6 @@ const portfolio = {
         "label": "Photography",
         "href": "#photography",
         "sectionId": "photography"
-      },
-      {
-        "label": "Blogs",
-        "href": "/blogs",
-        "sectionId": null,
-        "newTab": true,
-        "demoOnly": true
       }
     ],
     "location": {
@@ -95,8 +88,7 @@ const portfolio = {
     "about": true,
     "work": true,
     "photography": true,
-    "resume": true,
-    "demoRoutes": true
+    "resume": true
   },
   "hero": {
     "greetings": [
@@ -134,8 +126,8 @@ const portfolio = {
       },
       {
         "brand": {
-          "name": "District by Zomato",
-          "icon": "/assets/district-icon-fad26ad7.png"
+          "name": "Open Atlas",
+          "icon": "/assets/showcase/atlas-icon.svg"
         }
       },
       {
@@ -143,12 +135,12 @@ const portfolio = {
       },
       {
         "brand": {
-          "name": "Brink",
-          "icon": "/brink/logo.png"
+          "name": "Field Notes",
+          "icon": "/assets/showcase/notes-icon.svg"
         }
       },
       {
-        "text": ", a podcast player."
+        "text": ", a reading notebook."
       }
     ]
   },
@@ -248,20 +240,20 @@ const portfolio = {
   },
   "projects": [
     {
-      "id": "district",
+      "id": "tickets",
       "enabled": true,
-      "name": "District by Zomato",
+      "name": "Example Studio Tickets",
       "date": "Jan 2025 — Apr 2026",
-      "description": "I design for the Movies vertical at District by Zomato, facilitating over 75 million ticket sales. My focus is on creating scalable, easy-to-use flows that balance business goals with a great user experience.",
-      "icon": "/assets/district-icon-fad26ad7.png",
+      "description": "Example role at a studio: designing the ticketing flows of an events app, from discovery to checkout. Replace this with what you did, for whom, and the result you can show.",
+      "icon": "/assets/showcase/tickets-icon.svg",
       "badge": {
-        "text": "Best App of 2025 - Google Play",
+        "text": "Example award · 2025",
         "tone": "gold"
       },
       "actions": [
         {
           "label": "View Case Study",
-          "href": "/district",
+          "href": "https://example.com/case-study",
           "icon": "arrow"
         }
       ],
@@ -275,28 +267,28 @@ const portfolio = {
       "media": {
         "kind": "image",
         "image": {
-          "src": "/media/5c0589_7a30aeef55604850b2cb9994e87dd196~mv2.webp",
-          "mobile": "/media/5c0589_0a1ded0ebf574f41a427c109a3ab6ca8~mv2.webp",
-          "alt": "District by Zomato"
+          "src": "/assets/showcase/tickets-desktop.svg",
+          "mobile": "/assets/showcase/tickets-mobile.svg",
+          "alt": "Example ticketing app screens"
         }
       }
     },
     {
-      "id": "brink",
+      "id": "field-notes",
       "enabled": true,
-      "name": "Brink",
+      "name": "Field Notes",
       "date": "Feb 2026 — Present",
-      "description": "A podcast player and news app I designed and built solo — discovery, playback, and headlines all in one place. Features include trending podcast recommendations, timestamped bookmarks, and a walking mode. Built with a modern Liquid Glass design for iOS.",
-      "icon": "/brink/logo.png",
+      "description": "An example side project: a reading notebook designed and built solo, with highlights, tags and a calm daily review. Use a card like this for work you made and shipped yourself.",
+      "icon": "/assets/showcase/notes-icon.svg",
       "badge": {
-        "text": "Featured on 9to5Mac",
+        "text": "Example mention",
         "tone": "gold",
-        "href": "https://9to5mac.com/2026/06/20/indie-app-spotlight-brink-brings-a-feature-rich-experience-to-iphone-podcast-listening/"
+        "href": "https://example.com/mention"
       },
       "actions": [
         {
-          "label": "View in App Store",
-          "href": "https://apps.apple.com/in/app/brink-podcasts-and-news/id6760338948",
+          "label": "View Product",
+          "href": "https://example.com/field-notes",
           "icon": "arrow"
         }
       ],
@@ -304,32 +296,32 @@ const portfolio = {
       "media": {
         "kind": "image",
         "image": {
-          "src": "/media/brink-work-desktop.jpg",
-          "mobile": "/media/brink-work-mobile.jpg",
-          "alt": "Brink podcast discovery screens"
+          "src": "/assets/showcase/notes-desktop.svg",
+          "mobile": "/assets/showcase/notes-mobile.svg",
+          "alt": "Example reading notebook screens"
         }
       }
     },
     {
-      "id": "clipt",
+      "id": "open-atlas",
       "enabled": true,
-      "name": "Clipt",
+      "name": "Open Atlas",
       "date": "Jan 2026",
-      "description": "I designed and built Clipt to solve a personal pain point: the lack of a native, synced clipboard history on iOS. Built with SwiftUI and SwiftData, it features a custom keyboard extension for instant access to your clips, seamless iCloud synchronization, and a polished, native feel that fits perfectly into the Apple ecosystem.",
-      "icon": "/media/5c0589_4015772c87e6491eb8881e3764409267~mv2.webp",
+      "description": "An example travel planner that keeps places, routes and notes together offline. A project can link to the product and to a longer story about how it was made.",
+      "icon": "/assets/showcase/atlas-icon.svg",
       "badge": {
-        "text": "#1 Paid App in India - App Store",
+        "text": "Example ranking",
         "tone": "blue"
       },
       "actions": [
         {
           "label": "View Product",
-          "href": "/clipt",
+          "href": "https://example.com/open-atlas",
           "icon": "arrow"
         },
         {
           "label": "Read the Story",
-          "href": "/blogs/clipt",
+          "href": "https://example.com/open-atlas/story",
           "icon": "book",
           "tone": "accent"
         }
@@ -338,22 +330,22 @@ const portfolio = {
       "media": {
         "kind": "image",
         "image": {
-          "src": "/media/5c0589_f2650350f5424f63986ad52a542e14b7~mv2.webp",
-          "mobile": "/media/5c0589_4397853e33df48cbae9a1f8b56d8417f~mv2.webp",
-          "alt": "Clipt - Clipboard History"
+          "src": "/assets/showcase/atlas-desktop.svg",
+          "mobile": "/assets/showcase/atlas-mobile.svg",
+          "alt": "Example travel planner screens"
         }
       }
     },
     {
-      "id": "habee",
+      "id": "daily-loop",
       "enabled": true,
-      "name": "Habee",
+      "name": "Daily Loop",
       "date": "Jan 2026",
-      "description": "A minimal habit tracker built with SwiftUI — simple, focused, and designed to help you build better routines without overwhelming you with features.",
+      "description": "A minimal example habit tracker: simple, focused, and designed to build routines without overwhelming anyone with features.",
       "actions": [
         {
-          "label": "View in App Store",
-          "href": "https://apps.apple.com/in/app/habee-habit-tracker/id6757213438",
+          "label": "View Product",
+          "href": "https://example.com/daily-loop",
           "icon": "arrow"
         }
       ],
@@ -361,22 +353,22 @@ const portfolio = {
       "media": {
         "kind": "image",
         "image": {
-          "src": "/media/5c0589_8035037444ae49d2bb661f3a5c001786~mv2.webp",
-          "mobile": "/media/5c0589_e510a0a265744c628a6f5be98d165764~mv2.webp",
-          "alt": "Habee - Habit Tracker"
+          "src": "/assets/showcase/habits-desktop.svg",
+          "mobile": "/assets/showcase/habits-mobile.svg",
+          "alt": "Example habit tracker screens"
         }
       }
     },
     {
-      "id": "og-walls",
+      "id": "common-ground",
       "enabled": true,
-      "name": "OG Walls",
+      "name": "Common Ground",
       "date": "Aug 2025",
-      "description": "OG Walls is an Android app I built that offers a free collection of high-quality wallpapers. All the photos in the app are original and were captured by me. The app is a showcase of my personal photography portfolio, giving users a unique and refreshing alternative to generic stock photos.",
+      "description": "An example photo collection app with original pictures, organised by place and season. Use a card like this for personal work that shows another side of your craft.",
       "actions": [
         {
-          "label": "View in Play Store",
-          "href": "https://play.google.com/store/apps/details?id=com.ogwalls.app",
+          "label": "View Product",
+          "href": "https://example.com/common-ground",
           "icon": "arrow"
         }
       ],
@@ -384,29 +376,29 @@ const portfolio = {
       "media": {
         "kind": "image",
         "image": {
-          "src": "/media/5c0589_b6de3c913beb49b386b9792f9f4ade48~mv2.webp",
-          "mobile": "/media/5c0589_4ea5c5899e764cfc9e88a6e43827f725~mv2.webp",
-          "alt": "OG Walls"
+          "src": "/assets/showcase/gallery-desktop.svg",
+          "mobile": "/assets/showcase/gallery-mobile.svg",
+          "alt": "Example photo collection screens"
         }
       }
     },
     {
-      "id": "notchshelf",
+      "id": "material-studies",
       "enabled": true,
-      "name": "NotchShelf",
+      "name": "Material Studies",
       "date": "Jan 2026",
-      "description": "I turned the MacBook Notch into a functional workspace! NotchShelf transforms that \"dead space\" into a dynamic utility belt with a Quick Shelf for files, a Screenshot Magnet, and a Quick Mirror. Built with SwiftUI as my first macOS app, it reached #1 Paid App in India on the Mac App Store.",
-      "icon": "/notchshelf-logo.webp",
+      "description": "An example desktop tool for collecting colour, type and material references into boards. A carousel suits a project best shown through several screens.",
+      "icon": "/assets/showcase/studio-icon.svg",
       "badge": {
-        "text": "#1 Paid App in India - App Store",
+        "text": "Example ranking",
         "tone": "blue",
-        "previewImage": "/media/5c0589_43f2662bccd344f6b5d833dc0ec16ea0~mv2.webp",
+        "previewImage": "/assets/showcase/studio-mention.svg",
         "previewMaxWidth": 300
       },
       "actions": [
         {
-          "label": "View in App Store",
-          "href": "https://apps.apple.com/in/app/notchshelf-folders-in-notch/id6757535797?mt=12",
+          "label": "View Product",
+          "href": "https://example.com/material-studies",
           "icon": "arrow"
         }
       ],
@@ -415,24 +407,24 @@ const portfolio = {
         "kind": "carousel",
         "images": [
           {
-            "src": "/media/5c0589_6ac998ac67574efe8de1ce8e005273f0~mv2.webp",
-            "alt": "NotchShelf screenshot 1"
+            "src": "/assets/showcase/studio-window-1.svg",
+            "alt": "Material Studies example screen 1"
           },
           {
-            "src": "/media/5c0589_ea6630f53b474533bae973ba423892b5~mv2.webp",
-            "alt": "NotchShelf screenshot 2"
+            "src": "/assets/showcase/studio-window-2.svg",
+            "alt": "Material Studies example screen 2"
           },
           {
-            "src": "/media/5c0589_6cdb4dc09a8c4b0c951116889a6e4856~mv2.webp",
-            "alt": "NotchShelf screenshot 3"
+            "src": "/assets/showcase/studio-window-3.svg",
+            "alt": "Material Studies example screen 3"
           },
           {
-            "src": "/media/5c0589_543c0982737648b7ba00cf8f05a23000~mv2.webp",
-            "alt": "NotchShelf screenshot 4"
+            "src": "/assets/showcase/studio-window-4.svg",
+            "alt": "Material Studies example screen 4"
           },
           {
-            "src": "/media/5c0589_4e9f8672707a43daa7b64d6d2cfe31b9~mv2.webp",
-            "alt": "NotchShelf screenshot 5"
+            "src": "/assets/showcase/studio-window-5.svg",
+            "alt": "Material Studies example screen 5"
           }
         ]
       }
@@ -442,86 +434,62 @@ const portfolio = {
     "intro": "And hey, I love photography.",
     "images": [
       {
-        "src": "/media/5c0589_73583c6e0d78476c97acc3a7ea179510~mv2.webp",
-        "alt": "Portfolio photograph 1"
+        "src": "/assets/showcase/scene-01.svg",
+        "alt": "Example landscape 1"
       },
       {
-        "src": "/media/5c0589_efb61fd0050843a4b8cdec62493de85e~mv2.webp",
-        "alt": "Portfolio photograph 2"
+        "src": "/assets/showcase/scene-02.svg",
+        "alt": "Example landscape 2"
       },
       {
-        "src": "/media/5c0589_e5a8942da56147d49a06a929fc312864~mv2.webp",
-        "alt": "Portfolio photograph 3"
+        "src": "/assets/showcase/scene-03.svg",
+        "alt": "Example landscape 3"
       },
       {
-        "src": "/media/5c0589_7ab49e27a66b414f87aac76285523413~mv2.webp",
-        "alt": "Portfolio photograph 4"
+        "src": "/assets/showcase/scene-04.svg",
+        "alt": "Example landscape 4"
       },
       {
-        "src": "/media/5c0589_34bde73293b34a3e820a380e8566259c~mv2.webp",
-        "alt": "Portfolio photograph 5"
+        "src": "/assets/showcase/scene-05.svg",
+        "alt": "Example landscape 5"
       },
       {
-        "src": "/media/5c0589_b20ecdaceb33447d9dd3088dabcd24a6~mv2.webp",
-        "alt": "Portfolio photograph 6"
+        "src": "/assets/showcase/scene-06.svg",
+        "alt": "Example landscape 6"
       },
       {
-        "src": "/media/5c0589_993e246b6ef145f7ae710024bcc04b61~mv2.webp",
-        "alt": "Portfolio photograph 7"
+        "src": "/assets/showcase/scene-07.svg",
+        "alt": "Example landscape 7"
       },
       {
-        "src": "/media/5c0589_2114ae1b4c2a4844a205efd5c32caf39~mv2.webp",
-        "alt": "Portfolio photograph 8"
+        "src": "/assets/showcase/scene-08.svg",
+        "alt": "Example landscape 8"
       },
       {
-        "src": "/media/5c0589_9176cd08731745888749fd42c230945c~mv2.webp",
-        "alt": "Portfolio photograph 9"
+        "src": "/assets/showcase/scene-09.svg",
+        "alt": "Example landscape 9"
       },
       {
-        "src": "/media/5c0589_6d20c3f02c4141b797c006682f422e28~mv2.webp",
-        "alt": "Portfolio photograph 10"
+        "src": "/assets/showcase/scene-10.svg",
+        "alt": "Example landscape 10"
       },
       {
-        "src": "/media/5c0589_c2e0392b0d4e4d3cad2515d76472fa6c~mv2.webp",
-        "alt": "Portfolio photograph 11"
+        "src": "/assets/showcase/scene-11.svg",
+        "alt": "Example landscape 11"
       },
       {
-        "src": "/media/5c0589_37bc8f979b374232882320fb4f341eb2~mv2.webp",
-        "alt": "Portfolio photograph 12"
-      },
-      {
-        "src": "/media/5c0589_c551be0fd9ce4bfd8a179abe76b1ae83~mv2.webp",
-        "alt": "Portfolio photograph 13"
-      },
-      {
-        "src": "/media/5c0589_bc243d74532e485db6c65812ab8b622b~mv2.webp",
-        "alt": "Portfolio photograph 14"
-      },
-      {
-        "src": "/media/5c0589_aa87bfa7f0d74a45933715685ed66614~mv2.webp",
-        "alt": "Portfolio photograph 15"
-      },
-      {
-        "src": "/media/5c0589_4f0120a34ba646dc9d951d108953e15e~mv2.webp",
-        "alt": "Portfolio photograph 16"
-      },
-      {
-        "src": "/media/5c0589_bafbecbb93a046538a666329f8b3a4b0~mv2.webp",
-        "alt": "Portfolio photograph 17"
-      },
-      {
-        "src": "/media/5c0589_fdc7d062ceaa435582bfe4e4d4a48d06~mv2.webp",
-        "alt": "Portfolio photograph 18"
+        "src": "/assets/showcase/scene-12.svg",
+        "alt": "Example landscape 12"
       }
     ]
   },
   "footerBook": {
-    "title": "PHIL'S-OPHY",
-    "quote": "When life gives you lemonade, make lemons. Life will be all like 'Whaaat?!'",
-    "author": "Phil Dunphy"
+    "title": "STUDIO NOTES",
+    "quote": "Ship the small version first, then make it lovely.",
+    "author": "Example Studio"
   },
   "seo": {
-    "description": "FolioWeave example portfolio template demonstrating product design work, case studies, photography, writing, and interactive portfolio components.",
+    "description": "FolioWeave example site demonstrating product design work, project stories, photography and interactive components.",
     "keywords": [
       "portfolio template",
       "product design portfolio",
@@ -542,8 +510,7 @@ const portfolio = {
       "Design Systems",
       "Interaction Design",
       "Web Design"
-    ],
-    "caseStudiesDescription": "Example product-design case studies demonstrating long-form project storytelling, responsive media, metrics, and portfolio navigation."
+    ]
   },
   "blog": {
     "title": "Blogs",
@@ -582,7 +549,7 @@ const portfolio = {
     "returnTitle": "Then I bring it back down.",
     "handwrittenTitle": "And keep it simple.",
     "returnDescription": "Good solutions don't ask for attention. They just work—quietly and effectively.",
-    "image": "/media/5c0589_8d8640a87e5a4209b0cb5e6ba984ddc8~mv2.webp"
+    "image": "/assets/showcase/ridge.svg"
   },
   "store": {
     "locations": []

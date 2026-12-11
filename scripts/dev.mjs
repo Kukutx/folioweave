@@ -45,11 +45,6 @@ const watchedInputs = [
     accepts: (name) => name === "custom-posts.json",
   },
   {
-    relativePath: "src/demo",
-    recursive: false,
-    accepts: (name) => name === "custom-posts.json",
-  },
-  {
     relativePath: "src/portfolio",
     recursive: false,
     accepts: (name) => name === "routes.json",

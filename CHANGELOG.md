@@ -8,6 +8,16 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Neutral example: the starter no longer ships the branded example routes
+  (case studies, privacy policies, the podcast API) or the photographs and
+  screenshots inherited from the original portfolio. The example profile shows
+  six fictional projects, twelve landscapes and an interlude ridge drawn from
+  shapes by `scripts/demo-art.mjs`, and `qa/demo-boundary.test.mjs` keeps it
+  that way. `features.demoRoutes`, `site.navigation[].demoOnly` and
+  `seo.caseStudiesDescription` are gone; `npm run folio -- upgrade` removes
+  them from an existing profile, and the content build names that command when
+  a profile still has them. `qa/assets-manifest.json` now lists every public
+  file outside `public/templates/`, and `qa:assets` fails on an unlisted one.
 - Content blocks: profile fields that only some sites need are blocks with
   their own schema and empty value, instead of part of the core schema.
   `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;

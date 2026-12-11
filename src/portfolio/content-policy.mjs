@@ -183,7 +183,6 @@ export function validatePublicationLinks(
   }
   const routes = new Set(
     resolvePublishedRoutes({
-      demoRoutesEnabled: config.features.demoRoutes,
       blogRoutes,
       definitions,
     }),

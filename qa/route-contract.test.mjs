@@ -71,38 +71,24 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
     /Custom blog/,
   );
   await assert.rejects(
-    validateRouteContract(root, [{ path: "/missing", demoOnly: true }], []),
+    validateRouteContract(root, [{ path: "/missing" }], []),
     /page missing/,
   );
-  await write("(demo)/demo");
+  await assert.rejects(
+    validateRouteContract(root, [{ path: "/extra", demoOnly: true }], []),
+    /Invalid route registration/,
+  );
+  await write("(site)/extra");
   await assert.rejects(validateRouteContract(root, [], []), /Unclassified/);
-  const routes = [{ path: "/demo", demoOnly: true }];
+  const routes = [{ path: "/extra" }];
   await assert.rejects(validateRouteContract(root, routes, []), /must begin/);
   await write(
-    "(demo)/demo",
-    source('requirePublishedRoute("/demo"); return null;'),
+    "(site)/extra",
+    source('requirePublishedRoute("/extra"); return null;'),
   );
   await validateRouteContract(root, routes, []);
-  // Examples live in their group and nothing else does.
   await assert.rejects(
-    validateRouteContract(root, [{ path: "/demo", demoOnly: false }], []),
-    /not an example route/,
-  );
-  await write(
-    "(site)/stray",
-    source('requirePublishedRoute("/stray"); return null;'),
-  );
-  await assert.rejects(
-    validateRouteContract(
-      root,
-      [...routes, { path: "/stray", demoOnly: true }],
-      [],
-    ),
-    /must live under src\/app\/\(demo\)/,
-  );
-  await validateRouteContract(
-    root,
-    [...routes, { path: "/stray", demoOnly: false }],
-    [],
+    validateRouteContract(root, [...routes, { path: "/blogs" }], []),
+    /reserved/,
   );
 });

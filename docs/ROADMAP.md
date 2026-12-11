@@ -51,10 +51,10 @@ What is in place and working:
 4. **Template code is not all inside its template.** Refract's implementation
    lives in `src/components/refract/` and `src/components/refract-blog/`
    instead of under `src/templates/`.
-5. **The starter demo carries third-party product pages.** The demo routes
-   under `src/app/(demo)/` and `src/demo/` present real, branded apps and
-   their privacy policies, inherited from the original portfolio. They make the
-   starter heavier and raise licensing questions ([ASSETS.md](ASSETS.md)).
+5. **The starter demo carried third-party product pages** (closed).
+   The branded example routes, their privacy policies and the photographs
+   inherited from the original portfolio are gone; the example profile uses
+   generated artwork only.
 6. **Small-business needs are thin.** Bottega is the only business template.
    There is no contact or booking form, no cookie consent for analytics, and no
    multilingual content: Bottega switches only its interface wording between
@@ -73,10 +73,10 @@ What is in place and working:
 - Keep updates flowing through `develop` and watch the remaining headroom of
   the bundle budget.
 
-### P1: make one framework deliver many sites (2.0)
+### P1: make one framework deliver many sites
 
-These change the profile schema, so they ship together as one major version
-with one migration in [UPGRADING.md](UPGRADING.md).
+These change the profile schema. Each change that does ships a migration that
+`npm run folio -- upgrade` applies (see [UPGRADING.md](UPGRADING.md)).
 
 1. **Site delivery model.** Keep the framework in this repository and give
    each delivered site its own repository (private for clients) that tracks
@@ -90,7 +90,10 @@ with one migration in [UPGRADING.md](UPGRADING.md).
 3. **Neutral names.** Rename `portfolio.json` to a site profile and the
    matching schema, folders and documentation, in the same migration.
 4. **Self-contained templates.** Move Refract into its template folder and
-   replace the branded demo routes with neutral example content.
+   replace the branded demo routes with neutral example content. Done:
+   Refract is the `src/templates/_refract/` family, and the example
+   profile is a placeholder author with generated, shape-only artwork and no
+   example routes.
 
 ### P2: serve small businesses
 
