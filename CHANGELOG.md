@@ -44,13 +44,6 @@ same notes as a GitHub release.
   instead of Simplified Chinese in some places, and `it_IT` reads like
   `it-IT`. Every plugin's catalog name and description has an Italian
   version.
-
-## 1.5.4 — 2026-12-11
-
-Known issue: a site with more than one language fails `npm run content:check`
-in this release; the fix comes in 1.5.5. Sites with one language are not
-affected.
-
 - CI: a `security` workflow runs a gitleaks secret scan, dependency review and
   a zizmor audit of the workflows on pull requests, on pushes to `develop`,
   `main` and `personal`, and weekly (CodeQL stays on the repository's default
@@ -58,6 +51,13 @@ affected.
   seven days after a release before proposing it. `github/` actions
   (`codeql-action/upload-sarif`) count as GitHub-owned in the pinned-actions
   check.
+
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
+
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
