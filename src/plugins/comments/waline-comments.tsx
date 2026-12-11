@@ -14,7 +14,7 @@ import {
   type CSSProperties,
   type FormEvent,
 } from "react";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import { prefersReducedMotion } from "@/lib/motion";
 import { optionDefaults, type CommentsOptions } from "./options.generated";
 import { commentCopy, type CommentCopy } from "./copy";

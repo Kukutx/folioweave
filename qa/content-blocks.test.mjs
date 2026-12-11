@@ -19,11 +19,12 @@ import { prepareProfileSchema } from "../scripts/plugin-contracts.mjs";
 import { scaffoldBlock } from "../scripts/template-scaffold.mjs";
 import { seedProjectDefinitions } from "./project-fixture.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = async (file) =>
   JSON.parse(await fs.readFile(path.join(root, file), "utf8"));
-const demo = await read("governance/demo-site.json");
+const demo = await read(DEMO_PROFILE);
 const core = await read("src/core/profile.schema.json");
 
 async function sandbox(t) {

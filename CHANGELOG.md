@@ -8,6 +8,26 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Internals: the profile's file name, the example profile's path and the
+  files generated from the profile are defined once, in
+  `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
+  and `governance/branch-policy.json` drops `profileConfig`, `demoProfile`
+  and `profileSpecificFiles` (a policy from an older release that still has
+  them keeps working). The demo deploy uses the same profile-owned test as
+  the boundary check. Scripts and QA call the profile `profile`, not
+  `portfolio`, and an unused blog helper is gone.
+- Extension API: templates and plugins import the contract types from
+  `@/extension` and the consent, analytics and floating-surface services from
+  `@/extension/<module>`; lint refuses imports from `src/core/`. Move
+  `@/core/contracts` imports to `@/extension` and `@/core/consent`,
+  `@/core/analytics` or `@/core/floating-surfaces` to `@/extension/...`.
+- Extension API: the version and the oldest version still loaded are declared
+  in `src/core/extension-points.json`, with a register of deprecated slots,
+  views, manifest fields and exports. A manifest for a newer API is refused
+  with a message to upgrade; `folio doctor`, `folio templates` and
+  `folio plugins` warn about deprecated use. The public surface is recorded in
+  `qa/extension-api.json` and checked by lint (`npm run api:record` after an
+  intended change). See `docs/EXTENSION-API.md`.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
@@ -21,6 +41,20 @@ same notes as a GitHub release.
   envelope at rest, an inline script fits it to the window while the page
   is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
   an SVG filter until its bitmap is ready.
+- Sites: `site upgrade` keeps the site's own `site.json`, media and generated
+  files when a release changes the example profile, and finishes the merge;
+  only conflicts in framework code stop it. `folio upgrade` rebuilds the
+  generated files for the new release even when no migration is due.
+- Sites: `site create` refuses a release that predates the site commands,
+  since a site made from it could not upgrade itself.
+- Setup: choosing a store template whose content the profile does not have
+  yet offers the template's sample content instead of failing after the last
+  question; `folio template use <id> --sample` does the same. The wizard reads
+  answers piped one per line (`npm run folio -- setup < answers.txt`), and
+  `folio setup --defaults` asks nothing.
+- QA: the check for author names in shared code matches the site's names as
+  written, so a site named after a common word (a bakery called Forno) no
+  longer matches the word in a template's sample menu.
 - QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
   six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;

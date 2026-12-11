@@ -6,16 +6,17 @@ import {
   changedPathsSince,
   evaluateProfileBoundary,
   loadBranchPolicy,
-  profileOwnedFiles,
+  isProfileOwnedPath,
   sharedBaseCandidates,
 } from "./profile-boundary.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const policy = loadBranchPolicy(root);
-const portfolio = JSON.parse(
-  fs.readFileSync(path.join(root, policy.profileConfig), "utf8"),
+const profile = JSON.parse(
+  fs.readFileSync(path.join(root, PROFILE_FILE), "utf8"),
 );
-const boundary = evaluateProfileBoundary(root, portfolio);
+const boundary = evaluateProfileBoundary(root, profile);
 const { targetBranch: branch, core, personal } = boundary;
 const errors = [...boundary.errors];
 for (const file of policy.sharedExceptions) {
@@ -100,12 +101,7 @@ function relative(file) {
   return path.relative(root, file).replaceAll("\\", "/");
 }
 
-const profileOwned = profileOwnedFiles(policy);
-function isPersonalOnly(file) {
-  if (policy.sharedExceptions.includes(file)) return false;
-  if (profileOwned.includes(file)) return true;
-  return policy.personalOnlyPrefixes.some((prefix) => file.startsWith(prefix));
-}
+const isPersonalOnly = (file) => isProfileOwnedPath(policy, file);
 
 if (core) {
   const leaked = [

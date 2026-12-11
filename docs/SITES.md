@@ -37,13 +37,21 @@ npm run folio -- site create ../client-site --tag v1.5.3
 ```
 
 It clones the framework into the new folder, puts `main` at the release, starts
-`personal` from it and keeps no other branch. Then, in the new folder:
+`personal` from it and keeps no other branch. It refuses a release older than
+the site commands, since a site made from it could not run `site upgrade`.
+Then, in the new folder:
 
 ```bash
 npm ci
 npm run folio -- setup          # identity, links, template and plugins
 npm run build
 ```
+
+`setup` asks its questions on the terminal, or reads the answers one per line
+from a file (`npm run folio -- setup < answers.txt`; an empty line keeps the
+shown value). A store template whose content the new profile does not have yet
+(Tavola's menu, Bottega's shop) starts from the template's sample content,
+which the owner then replaces in `site.json`.
 
 Commit the result on `personal`, create the site's repository (private for a
 client) and push both branches:
@@ -66,7 +74,7 @@ When the framework publishes a release:
 npm run folio -- site upgrade --dry-run     # what would change
 npm run folio -- site upgrade               # or --tag vX.Y.Z
 npm ci
-npm run folio -- upgrade                    # profile migrations, if any
+npm run folio -- upgrade                    # profile migrations; rebuilds generated files
 npm run check
 npm run qa:visual-compare                   # on Windows
 ```
@@ -74,8 +82,13 @@ npm run qa:visual-compare                   # on Windows
 `site upgrade` fetches the release tags, fast-forwards `main` to the release
 and merges it into `personal`. It stops if `main` has commits of its own (move
 them to `personal`, or to the framework) or if the working tree is not clean.
-If the merge stops on a conflict, keep the site's own content and take the
-framework's code, commit, and continue with the commands above.
+A release that changes the example profile conflicts with the site's own
+`site.json` and generated files: `site upgrade` keeps the site's version of
+every profile-owned path (the ones `npm run qa:boundary` allows to differ) and
+finishes the merge, and `npm run folio -- upgrade` then rebuilds the generated
+files for the new release; commit what it changes. A conflict in framework
+code means the site changed it, which the boundary check refuses: take the
+framework's version, commit, and continue with the commands above.
 [UPGRADING.md](UPGRADING.md) lists what each release asks of a profile.
 
 Open the upgrade as a pull request into `personal` when the branch is

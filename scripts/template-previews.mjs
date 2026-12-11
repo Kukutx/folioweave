@@ -17,10 +17,11 @@ import {
 import { resolveChromePath } from "../qa/chrome.mjs";
 import { installServiceFixtures } from "../qa/service-fixtures.mjs";
 import { startPreview } from "./template-preview.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const wanted = process.argv.slice(2);
 const demoProfile = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 const templates = loadCatalog(root).templates.filter(
   (template) => !wanted.length || wanted.includes(template.id),

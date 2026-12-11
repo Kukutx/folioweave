@@ -16,7 +16,7 @@ import process from "node:process";
 import {
   implementationRoot as root,
   loadCatalog,
-  profileValue,
+  missingProfileBlocks,
 } from "../src/core/extensions.mjs";
 import {
   editableBlocks,
@@ -25,6 +25,12 @@ import {
   updateProfile,
 } from "./profile-edit.mjs";
 import { startPreview } from "./template-preview.mjs";
+import {
+  fillFromSample,
+  readTemplateSample,
+  templateSamplePath,
+} from "./template-sample.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const usage = "Usage: npm run studio [-- --port <n>]";
 const argv = process.argv.slice(2);
@@ -86,20 +92,7 @@ async function stopPreview() {
 }
 
 async function readProfile() {
-  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
-}
-
-async function readSample(id) {
-  const file = path.join(root, "src/templates", id, "sample.json");
-  return JSON.parse(await fs.readFile(file, "utf8").catch(() => "null"));
-}
-
-/** Blocks a template requires that the profile does not have yet. The
- * catalog has already checked that each one is a block or optional field. */
-function missingBlocks(template, profile) {
-  return (template.requires ?? []).filter(
-    (block) => profileValue(profile, block) === undefined,
-  );
+  return JSON.parse(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
 }
 
 async function state() {
@@ -115,8 +108,8 @@ async function state() {
       category: template.category ?? "personal",
       current: template.id === current,
       preview: template.preview ? `/template-preview/${template.id}` : null,
-      missing: missingBlocks(template, profile),
-      sample: (await readSample(template.id)) !== null,
+      missing: missingProfileBlocks(profile, template),
+      sample: readTemplateSample(root, template.id) !== null,
     })),
   );
   return {
@@ -136,34 +129,15 @@ async function state() {
   };
 }
 
-/** Deep-merge only what the profile lacks, so author data always wins. */
-function fillMissing(profile, sample) {
-  if (!sample) return profile;
-  const next = structuredClone(profile);
-  for (const [key, value] of Object.entries(sample)) {
-    if (key === "template") continue;
-    if (next[key] === undefined) next[key] = value;
-  }
-  return next;
-}
-
 async function useTemplate(id, { withSample }) {
   const catalog = loadCatalog(root);
   const template = catalog.templates.find((item) => item.id === id);
   if (!template) throw new Error(`Unknown template: ${id}`);
-  const sample = withSample ? await readSample(id) : null;
+  const sample = withSample ? readTemplateSample(root, id) : null;
   await updateProfile(root, (candidate) => {
-    const profile = fillMissing(candidate, sample);
-    const settings = profile.template?.settings ?? {};
-    const sampleSettings = sample?.template?.settings?.[id];
-    profile.template = {
-      id,
-      settings:
-        sampleSettings && settings[id] === undefined
-          ? { ...settings, [id]: sampleSettings }
-          : settings,
-    };
-    const missing = missingBlocks(template, profile);
+    const profile = fillFromSample(candidate, sample, id);
+    profile.template = { id, settings: profile.template?.settings ?? {} };
+    const missing = missingProfileBlocks(profile, template);
     if (missing.length)
       throw new Error(
         `${template.name} needs ${missing.join(", ")} in site.json.`,
@@ -187,7 +161,7 @@ const digest = (source) => createHash("sha256").update(source).digest("hex");
 
 /** The editable blocks with the version of the file they were read from. */
 async function content() {
-  const source = await fs.readFile(path.join(root, "site.json"), "utf8");
+  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
   const profile = JSON.parse(source);
   return {
     version: digest(source),
@@ -200,7 +174,7 @@ async function content() {
 
 /** Save one block only if the file is still the one the editor loaded. */
 async function saveBlock(key, { value, remove = false, version }) {
-  const source = await fs.readFile(path.join(root, "site.json"), "utf8");
+  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
   if (version !== digest(source))
     throw new Error(
       "site.json changed since this page loaded it. Reload to edit the current file.",
@@ -222,8 +196,8 @@ async function openPreview(id) {
   if (!template) throw new Error(`Unknown template: ${id}`);
   await stopPreview();
   // The author's content wins; the template's sample only fills what it needs.
-  const fills = (await readSample(id))
-    ? [path.join(root, "src/templates", id, "sample.json")]
+  const fills = readTemplateSample(root, id)
+    ? [templateSamplePath(root, id)]
     : [];
   const started = await startPreview({ template: id, fills, quiet: true });
   preview = Object.assign(started, { isReady: false });

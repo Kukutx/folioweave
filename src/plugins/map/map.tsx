@@ -1,8 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import type { PluginProps } from "@/core/contracts";
-import { grantConsent, useConsent } from "@/core/consent";
+import type { PluginProps } from "@/extension";
+import { grantConsent, useConsent } from "@/extension/consent";
 import { usePagePath } from "@/hooks/use-page-path";
 import { fill } from "@/lib/opening-hours/days";
 import { directionsUrls, fullAddress, hoursText } from "@/lib/places";
