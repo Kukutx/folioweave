@@ -16,12 +16,10 @@ const pluginsDir = path.join(root, "src/plugins");
 /** Plugins whose client components still import every language. Each one
  * leaves this list when its wording moves to its server entry. */
 const PENDING = new Set([
-  "badge",
   "booking",
   "comments",
   "consent",
   "contact-form",
-  "launcher",
   "map",
 ]);
 
