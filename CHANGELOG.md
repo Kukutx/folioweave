@@ -6,7 +6,7 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## 1.6.0 — 2026-12-11
+## 1.5.3 — 2026-12-11
 
 - Plugins can read the site's facts: `PluginContext` gains `site` (name,
   origin, locale, time zone, contacts and the store's locations with their
