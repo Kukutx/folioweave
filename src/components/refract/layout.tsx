@@ -10,7 +10,7 @@ export function RefractLayout({
 }: {
   children: ReactNode;
   context: TemplateContext;
-  slots: { footer: ReactNode; floating: ReactNode };
+  slots: { footer: ReactNode; floating: ReactNode; languages: ReactNode };
   style: StylePreset;
 }) {
   return (
@@ -22,6 +22,7 @@ export function RefractLayout({
       >
         {children}
       </div>
+      {slots.languages}
       {slots.footer}
       {slots.floating}
     </>

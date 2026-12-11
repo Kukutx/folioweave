@@ -94,6 +94,7 @@ export async function commitGeneratedOutputs(
         relative === ".generated/publication.json" ||
         relative === "src/site/security.generated.json" ||
         relative === "src/site/redirects.generated.json" ||
+        relative === "src/site/languages.generated.json" ||
         /^src\/blog\/[\w-]+\.generated\.ts$/.test(relative) ||
         /^src\/site\/(?:[\w-]+\.generated\.tsx?|profile-validator\.(?:cjs|d\.cts))$/.test(
           relative,

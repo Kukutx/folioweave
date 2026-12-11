@@ -11,6 +11,7 @@ const Layout: TemplateModule["Layout"] = ({ children, slots }) => (
   <div className={`${s.site} ${mono.variable}`} data-pond-site="" suppressHydrationWarning>
     <script dangerouslySetInnerHTML={{ __html: restoreThemeScript }} />
     {children}
+    {slots.languages}
     {slots.footer}
     {slots.floating}
   </div>
