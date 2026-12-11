@@ -1,7 +1,7 @@
 # Extending FolioWeave
 
 Normal editing belongs in `portfolio.json`, `content/blogs/` and
-`content/assets/portfolio/`. See [PERSONALIZATION.md](PERSONALIZATION.md). Branded/example implementation belongs in `src/demo/`; reusable config/components must not depend on that layer.
+`content/assets/portfolio/`. See [PERSONALIZATION.md](PERSONALIZATION.md). The example profile is content only; never add a real product, brand or person to it.
 
 ## Content contracts
 
@@ -31,7 +31,7 @@ Home navigation uses known section IDs from the publication policy and matching
 hashes. Optional sections are filtered by feature flags. Add a section to the
 server-side `HomePage` composition and policy together.
 
-Template modules own their presentation and share core content through `TemplateModule`. Independent plugins use semantic slots. See [TEMPLATES.md](TEMPLATES.md) and [PLUGINS.md](PLUGINS.md) for the first extension API. Thin App Router entries still own routing; demo implementation stays under `src/demo/`.
+Template modules own their presentation and share core content through `TemplateModule`. Independent plugins use semantic slots. See [TEMPLATES.md](TEMPLATES.md) and [PLUGINS.md](PLUGINS.md) for the first extension API. Thin App Router entries still own routing.
 
 ## Rendering and motion
 
@@ -72,8 +72,9 @@ screenshots alongside assertions.
 
 ## Integrations and publication
 
-Weather and podcasts use bounded requests and the shared cache policy. Missing
-weather is an explicit unavailable state, not a fabricated temperature or icon.
+The weather integration uses bounded requests and the shared cache policy.
+Missing weather is an explicit unavailable state, not a fabricated temperature
+or icon.
 Keep upstream response limits and request cancellation when adding integrations.
 
 Protected generic demo media remains under `public/` and is checked against

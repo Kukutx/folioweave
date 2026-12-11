@@ -42,7 +42,7 @@ Development and production builds invoke this pipeline automatically. `npm run d
 - `site`: identity, origin, locale, location/time zone, contact, social links,
   navigation, resume and site icons. `site.languages` adds languages besides
   the default `site.identity.locale` ([LANGUAGES.md](LANGUAGES.md)).
-- `features`: weather, about, work, photography, resume and demoRoutes switches.
+- `features`: weather, about, work, photography and resume switches.
 - `hero`: greetings, portraits, and rich-text role/summary segments. A brand
   segment with `project` set to a Work project id scrolls to that project when
   clicked; with `href` (an `https://` address, such as an employer's page) it
@@ -108,7 +108,7 @@ another published item references the same file.
 With `npm run dev` running, adding, editing or removing a Markdown file rebuilds the Blog publication automatically. Markdown creates routes, index entries, metadata and sitemap entries.
 For interactive React articles, add metadata to `src/blog/custom-posts.json`,
 register the page in `src/portfolio/routes.json` and use its route guard.
-Only the route registry owns the custom page's `demoOnly` flag. Bundled interactive examples keep their metadata in `src/demo/custom-posts.json`; the content build combines both registries and generates only the currently published custom-post runtime index.
+A custom post is published while its page is registered; the content build generates the runtime index of the published ones.
 
 ## Resume
 

@@ -517,7 +517,7 @@ try {
         "/sitemap.xml",
       ])
         assert.ok((await fetch(base + route)).ok, route);
-      assert.equal((await fetch(base + "/clipt")).status, 404);
+      assert.equal((await fetch(base + "/no-such-page")).status, 404);
       for (const mode of [
         { width: 1440, fallback: false },
         { width: 1440, fallback: true },

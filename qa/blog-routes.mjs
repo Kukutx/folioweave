@@ -8,22 +8,15 @@ import {
   publishedCustomBlogPosts,
   publishedMarkdownBlogPosts,
 } from "../src/blog/content-core.mjs";
-import {
-  resolveDisabledDemoRoutes,
-  resolvePublishedRoutes,
-} from "../src/portfolio/publication-policy.mjs";
+import { resolvePublishedRoutes } from "../src/portfolio/publication-policy.mjs";
 import { taxonomyRoutes } from "../src/blog/taxonomy.mjs";
 import { qaTemplate } from "./template.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const blogsDir = path.join(root, "content", "blogs");
-const customPostsPaths = [
-  path.join(root, "src", "blog", "custom-posts.json"),
-  path.join(root, "src", "demo", "custom-posts.json"),
-];
+const customPostsPaths = [path.join(root, "src", "blog", "custom-posts.json")];
 
 function loadBlogRoutes() {
-  const portfolio = loadQaProfile();
   const customPosts = normalizeCustomBlogPosts(
     customPostsPaths.flatMap((file) => JSON.parse(fs.readFileSync(file, "utf8"))),
   );
@@ -33,10 +26,7 @@ function loadBlogRoutes() {
       reservedSlugs: customPosts.map((post) => post.slug),
     }).posts,
   );
-  const custom = publishedCustomBlogPosts(
-    customPosts,
-    portfolio.features?.demoRoutes !== false,
-  );
+  const custom = publishedCustomBlogPosts(customPosts);
   return {
     markdown: markdown.map((post) => post.href).sort(),
     custom: custom.map((post) => post.href).sort(),
@@ -53,19 +43,12 @@ async function publishedBlogRoutes() {
 export async function publicationRoutes() {
   const portfolio = loadQaProfile();
   const blogRoutes = await publishedBlogRoutes();
-  const routes = resolvePublishedRoutes({
-    demoRoutesEnabled: portfolio.features?.demoRoutes === true,
-    blogRoutes,
-  });
+  const routes = resolvePublishedRoutes({ blogRoutes });
   const templateRoutes = qaTemplate(portfolio).pages.map((page) => page.href);
   return [...new Set([...routes, ...templateRoutes])];
 }
 
-export async function disabledDemoRoutes() {
-  const portfolio = loadQaProfile();
-  const blogRoutes = await publishedBlogRoutes();
-  return resolveDisabledDemoRoutes({
-    demoRoutesEnabled: portfolio.features?.demoRoutes === true,
-    blogRoutes,
-  });
+/** Pages the site must answer with 404: the blog index of a site without posts. */
+export async function unpublishedRoutes() {
+  return (await publishedBlogRoutes()).length ? [] : ["/blogs"];
 }

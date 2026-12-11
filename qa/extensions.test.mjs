@@ -589,7 +589,6 @@ test("audio follows the same authored and published resource boundary", async ()
     for (const item of [
       "portfolio.schema.json",
       "src/blog/custom-posts.json",
-      "src/demo/custom-posts.json",
     ]) {
       await fs.mkdir(path.dirname(path.join(sandbox, item)), {
         recursive: true,

@@ -78,10 +78,6 @@ export type PortfolioConfig = {
       href: string;
       sectionId: string | null;
       newTab?: boolean;
-      /**
-       * Hide this navigation item when features.demoRoutes is false.
-       */
-      demoOnly?: boolean;
     }[];
     location: {
       city: string;
@@ -119,7 +115,7 @@ export type PortfolioConfig = {
     };
   };
   /**
-   * Feature switches for optional homepage sections and bundled example routes.
+   * Feature switches for optional homepage sections.
    */
   features: {
     /**
@@ -142,10 +138,6 @@ export type PortfolioConfig = {
      * Enable the interactive resume printer and require configured resume files.
      */
     resume: boolean;
-    /**
-     * Expose bundled example detail/blog/privacy routes and the demo-only podcast API.
-     */
-    demoRoutes: boolean;
   };
   hero: {
     /**
@@ -229,7 +221,6 @@ export type PortfolioConfig = {
      * Optional personal/site award. Remove when not applicable.
      */
     award?: string;
-    caseStudiesDescription: string;
   };
   template?: {
     id: string;

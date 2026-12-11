@@ -107,8 +107,8 @@ validates the import, call and exact path; comments and conditional/dead calls
 do not qualify. The checker scans pages in both directions: unregistered pages,
 missing pages, duplicate URLs and unregistered custom blogs fail the build.
 Route groups are normalized and private folders excluded. Unsupported public
-routing conventions must acquire an explicit policy before use. `demoOnly`
-belongs to this registry, not to a second blog metadata flag.
+routing conventions must acquire an explicit policy before use. A registration
+has only a `path`; a custom article is published while its page is registered.
 
 The same policy feeds navigation filtering, link checks, sitemap, custom article
 publication and browser test targets. Markdown routes are derived from published
@@ -127,17 +127,19 @@ addresses each additional language has; a page outside that list, such as a
 registered page in another language, is a 404, and a static export drops it
 (`removeUnpublished`). The language rules are in [LANGUAGES.md](LANGUAGES.md).
 
-### Demo implementation boundary
+### Example profile
 
-Bundled branded examples are implementation examples, not reusable configuration.
-Their product data, metadata, components, and route-specific styles live under
-`src/demo/`. Their App Router entry files are thin filesystem route shims in the
-`src/app/[language]/(demo)/` route group, which may import that demo layer; the
-group does not appear in URLs, and the route contract rejects an example page
-outside it or any other page inside it. Reusable modules under `src/config/`,
-`src/components/`, `src/content/`, `src/hooks/`, and `src/lib/` must not depend on
-`src/demo/`. `qa/demo-boundary.test.mjs` enforces that dependency direction and
-keeps known demo-brand copy out of the generic config/component layers.
+The starter ships an example profile, not example code. Its projects, photography
+and interlude artwork are drawn from shapes by `scripts/demo-art.mjs` into
+`public/assets/showcase/`, so the example carries no third-party product, brand,
+photograph or likeness. The landscapes stand in for photographs and are
+published as WebP, so the image optimizer handles them as it handles an
+author's photos; the rest is SVG. The same run records the files in
+`qa/assets-manifest.json`. `qa/demo-boundary.test.mjs` checks that the committed
+artwork is what the generator draws (each photo by what it shows, since WebP
+encoding differs slightly between platforms), that the profile references only
+that artwork, neutral placeholders and framework assets, and that neither the
+profile nor reusable source mentions a retired third-party name.
 
 ## Server and client ownership
 

@@ -169,12 +169,30 @@ public/portfolio/
 
 Resolve the author inputs first, then run `npm run content:build`.
 
-## Demo changes
+## Profile format changes
 
-The reusable starter may update `governance/demo-portfolio.json` and `src/demo/`.
-The `personal` branch can take those shared implementation changes while keeping
-`features.demoRoutes: false`; the publication pipeline removes demo-only custom
-posts/routes from the personal runtime.
+A release that changes what a profile may contain ships a migration in
+`src/core/migrations.mjs`. After merging such a release, run:
+
+```bash
+npm run folio -- upgrade --dry-run
+npm run folio -- upgrade
+```
+
+It applies the pending migrations to `portfolio.json`, validates the result and
+regenerates the publication. Review the profile diff and commit it with the
+generated files. Until then `npm run content:build` fails and names the
+migrations it needs.
+
+`retire-example-routes` removes `features.demoRoutes`,
+`site.navigation[].demoOnly` and `seo.caseStudiesDescription`, which the
+retired example case-study pages used.
+
+## Example profile changes
+
+The reusable starter may update `governance/demo-portfolio.json` and the
+generated artwork in `public/assets/showcase/`. A personal profile never
+references either, so `personal` takes those changes without conflicts.
 
 See [REPOSITORY-MODEL.md](REPOSITORY-MODEL.md) for branch ownership and the
 shared-change workflow.

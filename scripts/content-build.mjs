@@ -37,6 +37,7 @@ import {
 import { commitGeneratedOutputs } from "./atomic-output.mjs";
 import { assertProfilePublicationAllowed } from "./profile-boundary.mjs";
 import { createProjectContext } from "./project-context.mjs";
+import { pendingMigrations } from "../src/core/migrations.mjs";
 import {
   assertProjectLease,
   withProjectWriteLock,
@@ -82,23 +83,25 @@ export async function prepareContent(root = projectRoot, candidate) {
     JSON.parse(await fs.readFile(path.join(root, name), "utf8"));
   const config = candidate ?? JSON.parse(profileSource);
   const { validate } = context;
-  if (!validate(config))
-    throw new Error(`Invalid portfolio: ${JSON.stringify(validate.errors)}`);
+  if (!validate(config)) {
+    const pending = pendingMigrations(config);
+    throw new Error(
+      pending.length
+        ? `The profile uses an older format. Run npm run folio -- upgrade to apply: ${pending.map((item) => item.id).join(", ")}. Details: ${JSON.stringify(validate.errors)}`
+        : `Invalid portfolio: ${JSON.stringify(validate.errors)}`,
+    );
+  }
   const extensions = resolveExtensions(config, context.catalog);
   requireProfileBlocks(config, extensions.template);
   const custom = normalizeCustomBlogPosts([
     ...(await read("src/blog/custom-posts.json")),
-    ...(await read("src/demo/custom-posts.json")),
   ]);
   const { posts } = loadMarkdownBlogPosts({
     blogsDir: path.join(root, "content/blogs"),
     reservedSlugs: custom.map((post) => post.slug),
   });
   const livePosts = posts.filter((post) => !post.draft);
-  const liveCustom = publishedCustomBlogPosts(
-    custom,
-    config.features.demoRoutes,
-  );
+  const liveCustom = publishedCustomBlogPosts(custom, context.routes);
   // Tag pages exist because posts carry tags; deriving them here also rejects
   // two tags that would collapse into one page.
   const blogRoutes = [
@@ -113,7 +116,6 @@ export async function prepareContent(root = projectRoot, candidate) {
     context.catalog.blocks,
   );
   const routes = resolvePublishedRoutes({
-    demoRoutesEnabled: config.features.demoRoutes,
     blogRoutes,
     pluginRoutes: [
       ...pluginPageRoutes(extensions),

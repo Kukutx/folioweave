@@ -15,6 +15,7 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
+import { migrateProfile, pendingMigrations } from "../src/core/migrations.mjs";
 import {
   addLanguage,
   languageStatus,
@@ -28,7 +29,7 @@ const dryRun = args.includes("--dry-run");
 let options;
 let owner;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -48,12 +49,13 @@ try {
   const [command, action, id] = positional;
   if (positional.length > 3) throw new Error("Too many arguments");
   const edits =
+    (command === "upgrade" && !action) ||
     (command === "template" && action === "use") ||
     (command === "plugin" && ["enable", "disable"].includes(action)) ||
     (command === "language" && ["add", "publish"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for template use, plugin enable/disable and language add/publish",
+      "--dry-run is only supported for upgrade, template use, plugin enable/disable and language add/publish",
     );
   if (
     options &&
@@ -151,6 +153,21 @@ try {
             `${item.active ? "*" : " "} ${item.id} (${item.version}) — ${item.description}`,
           ),
         );
+    } else if (command === "upgrade" && !action) {
+      const pending = pendingMigrations(profile);
+      if (!pending.length) console.log("The profile is already current.");
+      else {
+        await updateProfile(
+          root,
+          (candidate) => migrateProfile(candidate).profile,
+          {
+            dryRun,
+          },
+        );
+        console.log(
+          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
+        );
+      }
     } else if (command === "doctor" && !action) {
       const resolved = resolveExtensions(profile, catalog);
       assertProfilePublicationAllowed(root, profile);

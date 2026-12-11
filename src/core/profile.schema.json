@@ -542,10 +542,6 @@
               },
               "newTab": {
                 "type": "boolean"
-              },
-              "demoOnly": {
-                "type": "boolean",
-                "description": "Hide this navigation item when features.demoRoutes is false."
               }
             }
           },
@@ -637,14 +633,7 @@
     "features": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "weather",
-        "about",
-        "work",
-        "photography",
-        "resume",
-        "demoRoutes"
-      ],
+      "required": ["weather", "about", "work", "photography", "resume"],
       "properties": {
         "weather": {
           "type": "boolean",
@@ -665,13 +654,9 @@
         "resume": {
           "type": "boolean",
           "description": "Enable the interactive resume printer and require configured resume files."
-        },
-        "demoRoutes": {
-          "type": "boolean",
-          "description": "Expose bundled example detail/blog/privacy routes and the demo-only podcast API."
         }
       },
-      "description": "Feature switches for optional homepage sections and bundled example routes."
+      "description": "Feature switches for optional homepage sections."
     },
     "hero": {
       "type": "object",
@@ -813,12 +798,7 @@
     "seo": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "description",
-        "keywords",
-        "knowsAbout",
-        "caseStudiesDescription"
-      ],
+      "required": ["description", "keywords", "knowsAbout"],
       "properties": {
         "title": {
           "type": "string",
@@ -850,9 +830,6 @@
         "award": {
           "type": "string",
           "description": "Optional personal/site award. Remove when not applicable."
-        },
-        "caseStudiesDescription": {
-          "type": "string"
         }
       },
       "description": "Root metadata and structured-data content derived into Next.js SEO outputs."
