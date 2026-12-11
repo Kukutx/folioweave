@@ -16,3 +16,11 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => (
   </div>
 );
 export default Layout;
+
+/** The dark page (--st-bg in shell.css) wherever Stack draws it: always with
+ * the dark appearance, in a dark colour scheme with the automatic one. */
+export const browserColors: TemplateModule["browserColors"] = (context) => {
+  const appearance = appearanceOf(context);
+  if (appearance === "dark") return { light: "#111111", dark: "#111111" };
+  return appearance === "auto" ? { dark: "#111111" } : {};
+};

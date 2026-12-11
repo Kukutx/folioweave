@@ -152,3 +152,10 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
   );
 };
 export default Layout;
+
+/** The ink palette's paper (atelier.module.css) in both colour schemes; the
+ * light palettes keep the author's colour. */
+export const browserColors: TemplateModule["browserColors"] = (context) =>
+  atelierOf(context).options.palette === "ink"
+    ? { light: "#121110", dark: "#121110" }
+    : {};

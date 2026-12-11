@@ -715,6 +715,29 @@ visitor choose, or `location` fixes one. A phone number is always asked;
 `email` is `hidden`, `optional` (default) or `required`, and `notes` offers
 a field for allergies or a high chair.
 
+With `kind: "stay"`, for a B&B or a guesthouse, it asks for the arrival and
+departure days, the number of guests (`party`) and, when `rooms` are listed,
+which room, without opening hours or times. The earliest arrival is the day
+`notice` minutes from now, the latest the last day of the `horizon` (up to
+400 days). A stay lasts `nights.min` to `nights.max` nights (1 and 14 by
+default) and may not include a night in `closedDates`, though it may leave
+on one. A room's `guests` caps the party size when it is chosen. With the
+Locanda template, list the same rooms under the same ids as its `rooms`
+option.
+
+```json
+{
+  "kind": "stay",
+  "horizon": 365,
+  "nights": { "min": 2, "max": 21 },
+  "party": { "max": 6 },
+  "rooms": [
+    { "id": "fico", "name": "Camera del fico", "detail": "2 ospiti", "guests": 2 }
+  ],
+  "send": { "via": "whatsapp" }
+}
+```
+
 ### Map and directions
 
 `map` adds a section above the footer with each place's address, hours and
@@ -774,7 +797,7 @@ remembers it under `fw-notice-closed`, a preference the visitor set, until
 the notice's text or dates change. `pages: "home"` limits the bar to the
 home page.
 
-The bar sits in the `site.top` slot, which Tavola and Atelier offer
+The bar sits in the `site.top` slot, which Tavola, Atelier and Locanda offer
 ([TEMPLATES.md](TEMPLATES.md)).
 
 ## Create another plugin

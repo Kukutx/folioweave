@@ -28,6 +28,7 @@ export const OLDEST_EXTENSION_API_VERSION: number = points.api.oldestSupported;
 
 export type {
   BlogTagView,
+  BrowserColors,
   PluginCapabilities,
   PluginContext,
   PluginLocation,
@@ -45,9 +46,14 @@ export type { BlogPostSummary, MarkdownBlogPost } from "@/blog/types";
 export type { ContentBlocks } from "@/site/schema";
 export type { SiteLanguage } from "@/i18n/site";
 
+/** The entries of a TemplateModule that are views (components); the
+ * others, such as `browserColors`, are helpers of the Layout entry. */
+export type TemplateView = Exclude<keyof TemplateModule, "browserColors">;
+
 /** The props each template view receives, by entry name. */
-export type TemplateViewProps<View extends keyof TemplateModule> =
-  ComponentProps<NonNullable<TemplateModule[View]>>;
+export type TemplateViewProps<View extends TemplateView> = ComponentProps<
+  NonNullable<TemplateModule[View]>
+>;
 export type LayoutProps = TemplateViewProps<"Layout">;
 export type HomeProps = TemplateViewProps<"Home">;
 export type BlogIndexProps = TemplateViewProps<"BlogIndex">;

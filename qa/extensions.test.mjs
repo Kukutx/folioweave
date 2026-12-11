@@ -282,6 +282,40 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
   assert.equal(loadCatalog(sandbox).plugins[0].id, "remote");
 });
 
+test("a template's layout entry names its browser colours, and they are colours it paints", async () => {
+  const layoutEntry = extensionOutputs(resolveExtensions(demo)).find((item) =>
+    item.target.endsWith("template-layout.generated.ts"),
+  ).contents;
+  assert.match(
+    layoutEntry,
+    /import View, \* as Entry from "@\/templates\/classic\/layout";[\s\S]*export const browserColors/,
+  );
+  // A colour written in a layout's browserColors must be one of the
+  // template's own paints, so the two cannot drift apart unnoticed.
+  for (const id of await fs.readdir(path.join(root, "src/templates"))) {
+    const directory = path.join(root, "src/templates", id);
+    const layout = await fs
+      .readFile(path.join(directory, "layout.tsx"), "utf8")
+      .catch(() => "");
+    const declared = layout.split("export const browserColors")[1];
+    if (!declared) continue;
+    const styles = (
+      await Promise.all(
+        (await fs.readdir(directory))
+          .filter((file) => file.endsWith(".css"))
+          .map((file) => fs.readFile(path.join(directory, file), "utf8")),
+      )
+    )
+      .join("\n")
+      .toLowerCase();
+    for (const color of declared.match(/#[0-9a-f]{6}\b/gi) ?? [])
+      assert.ok(
+        styles.includes(color.toLowerCase()),
+        `${id}: browser colour ${color} is not one of its CSS colours`,
+      );
+  }
+});
+
 test("plugin pages are generated only for enabled plugins and menus never import page code", () => {
   const none = extensionOutputs(resolveExtensions(demo));
   const pagesOf = (outputs, name) =>

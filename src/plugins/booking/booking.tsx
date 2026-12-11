@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import type { PluginProps } from "@/extension";
 import { useFloatingSurface } from "@/extension/floating-surfaces";
 import { clearActionHash, useActionHash } from "@/hooks/use-action-hash";
-import { bookingCopy } from "./copy";
+import { buttonLabel } from "./button";
 import BookingIcon from "./icon";
 import { optionDefaults, type BookingOptions } from "./options.generated";
 import styles from "./booking.module.css";
@@ -22,7 +22,6 @@ function Booking({ options, context }: PluginProps<BookingOptions>) {
   const [open, setOpen] = useState(false);
   const buttonRef = useFloatingSurface(8);
   useActionHash(HASH, () => setOpen(true));
-  const text = bookingCopy(context.locale, settings.kind, settings.copy);
   const close = () => {
     setOpen(false);
     clearActionHash(HASH);
@@ -41,7 +40,7 @@ function Booking({ options, context }: PluginProps<BookingOptions>) {
           }}
         >
           <BookingIcon />
-          <span>{text.button}</span>
+          <span>{buttonLabel(context.locale, settings.copy)}</span>
         </a>
       )}
       {open &&
@@ -50,7 +49,6 @@ function Booking({ options, context }: PluginProps<BookingOptions>) {
             <BookingDialog
               options={settings}
               context={context}
-              title={settings.title ?? text.title}
               onClose={close}
             />
           </Suspense>,

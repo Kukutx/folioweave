@@ -39,6 +39,7 @@
       "BlogPostSummary": "type { slug: string; id?: string; href: string; title: string; subtitle?: string; date: string; displayDate?: string; description: string; excerpt?: string; intro?: string; cover?: string; tags: readonly string[]; readingMinutes: number; kind: \"markdown\" | \"custom\" }",
       "BlogTagProps": "type TemplateViewProps<\"BlogTag\">",
       "BlogTagView": "type { label: string; posts: BlogPostSummary[]; labels: string[] }",
+      "BrowserColors": "type { light?: string; dark?: string }",
       "ContentBlocks": "type { [Key in ContentBlockKey]-?: NonNullable<AuthorProfile[Key]> }",
       "EXTENSION_API_VERSION": "const number",
       "HomeProps": "type TemplateViewProps<\"Home\">",
@@ -57,11 +58,12 @@
       "SiteLanguage": "type { locale: string; path: string; label: string; dir: \"ltr\" | \"rtl\" }",
       "StoreView": "type ContentBlocks[\"store\"]",
       "TemplateContext": "type { site: SiteProfile[\"site\"]; introduction: SiteProfile[\"hero\"]; biography: SiteProfile[\"about\"]; projects: SiteProfile[\"projects\"]; photography: ContentBlocks[\"photography\"]; writing: SiteProfile[\"blog\"]; features: SiteProfile[\"features\"]; blocks: ContentBlocks; store: StoreView; closingQuote: ContentBlocks[\"footerBook\"]; pluginLinks: readonly PluginPageLink[]; options: Readonly<Record<string, unknown>>; capabilities: { writing: boolean }; language: SiteLanguage & { default: boolean }; languages: readonly SiteLanguage[] }",
-      "TemplateModule": "type { Layout: ComponentType<{ children: ReactNode; context: TemplateContext; slots: { top, footer, floating, languages } }>; Home: ComponentType<{ context: TemplateContext }>; BlogIndex: ComponentType<{ posts: BlogPostSummary[]; context: TemplateContext }>; BlogPost: ComponentType<{ post: MarkdownBlogPost; afterArticle: ReactNode; context: TemplateContext }>; BlogTag: ComponentType<{ tag: BlogTagView; context: TemplateContext }>; NotFound?: ComponentType<{ context: TemplateContext }> }",
+      "TemplateModule": "type { Layout: ComponentType<{ children: ReactNode; context: TemplateContext; slots: { top, footer, floating, languages } }>; Home: ComponentType<{ context: TemplateContext }>; BlogIndex: ComponentType<{ posts: BlogPostSummary[]; context: TemplateContext }>; BlogPost: ComponentType<{ post: MarkdownBlogPost; afterArticle: ReactNode; context: TemplateContext }>; BlogTag: ComponentType<{ tag: BlogTagView; context: TemplateContext }>; NotFound?: ComponentType<{ context: TemplateContext }>; browserColors?: (context: TemplateContext) => BrowserColors }",
       "TemplatePageDescription": "type ReturnType<TemplatePageModule[\"describe\"]>",
       "TemplatePageModule": "type { default: ComponentType<{ context: TemplateContext }>; describe: (context: TemplateContext) => { title, description? } }",
       "TemplatePageProps": "type { context: TemplateContext }",
-      "TemplateViewProps": "type<View extends keyof TemplateModule> ComponentProps<NonNullable<TemplateModule[View]>>"
+      "TemplateView": "type Exclude<keyof TemplateModule, \"browserColors\">",
+      "TemplateViewProps": "type<View extends TemplateView> ComponentProps<NonNullable<TemplateModule[View]>>"
     }
   }
 }
