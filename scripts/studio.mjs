@@ -22,9 +22,38 @@ import {
 import { updateProfile } from "./profile-edit.mjs";
 import { startPreview } from "./template-preview.mjs";
 
+const usage = "Usage: npm run studio [-- --port <n>]";
+const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(
+    `${usage}\n\nOpens FolioWeave Studio on 127.0.0.1 (port 4100 by default): the template gallery, live previews with your content, and the plugin switches.`,
+  );
+  process.exit(0);
+}
+const portArgument = argv.indexOf("--port");
+const port = portArgument >= 0 ? Number(argv[portArgument + 1]) : 4100;
+const unknown = argv.filter(
+  (arg, index) =>
+    !(
+      portArgument >= 0 &&
+      (index === portArgument || index === portArgument + 1)
+    ),
+);
+if (
+  unknown.length ||
+  (portArgument >= 0 && argv[portArgument + 1] === undefined) ||
+  !Number.isInteger(port) ||
+  port < 1 ||
+  port > 65535
+) {
+  console.error(
+    unknown.length
+      ? `Unknown argument: ${unknown.join(" ")}\n${usage}`
+      : `--port needs a port number from 1 to 65535.\n${usage}`,
+  );
+  process.exit(2);
+}
 const token = randomBytes(24).toString("hex");
-const portArgument = process.argv.indexOf("--port");
-const port = portArgument > 0 ? Number(process.argv[portArgument + 1]) : 4100;
 const assets = path.join(root, "scripts/studio");
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -54,7 +83,8 @@ async function readSample(id) {
 function missingBlocks(template, profile) {
   return (template.requires ?? []).filter(
     (block) =>
-      OPTIONAL_BLOCKS.includes(block) && profileValue(profile, block) === undefined,
+      OPTIONAL_BLOCKS.includes(block) &&
+      profileValue(profile, block) === undefined,
   );
 }
 
@@ -265,6 +295,14 @@ const server = http.createServer(async (request, response) => {
   }
 });
 
+server.on("error", (error) => {
+  console.error(
+    error.code === "EADDRINUSE"
+      ? `Port ${port} is already in use (another Studio?). Choose another: npm run studio -- --port ${port + 1}`
+      : `Studio could not start: ${error.message}`,
+  );
+  process.exit(1);
+});
 server.listen(port, "127.0.0.1", () => {
   console.log(
     `FolioWeave Studio: ${origin}\nChanges to the template or plugins take effect after restarting npm run dev.\nStop with Ctrl+C.`,
