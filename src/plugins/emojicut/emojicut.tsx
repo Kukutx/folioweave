@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 import { useApiKey } from "./ai/key-store";
 import { AIError, type StickerAI } from "./ai/provider";
 import type { Copy } from "./copy";
+import { format, sheetPrompt } from "./words";
 import { createCutSession, CutError, type CutResult, type CutSession } from "./cut/cutter";
 import { MAX_SHEET_BYTES } from "./cut/protocol";
 import type { Rect } from "./cut/segment";
@@ -43,7 +44,7 @@ type Run = { id: number; session: CutSession | null; abort: AbortController | nu
 
 function errorText(copy: Copy, error: PageError): string {
   if (error.kind !== "ai") return copy.errors[error.kind];
-  if (error.ai === "model") return copy.errors.model(error.model ?? "");
+  if (error.ai === "model") return format(copy.errors.model, { model: error.model ?? "" });
   return copy.errors[error.ai];
 }
 
@@ -178,7 +179,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
     try {
       sheet = await ai.designSheet({
         reference: reference.blob,
-        prompt: copy.sheetPrompt(style || undefined),
+        prompt: sheetPrompt(copy, style),
         apiKey,
         signal: abort.signal,
       });

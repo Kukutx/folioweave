@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { X } from "lucide-react";
 import type { StickerAI } from "../ai/provider";
 import type { Copy } from "../copy";
+import { format } from "../words";
 import { DropScreen } from "./drop-screen";
 import { KeyForm } from "./key-form";
 import controls from "./controls.module.css";
@@ -108,7 +109,7 @@ export function AiPanel({
       </div>
       {alert}
       <p className={styles.keyLine}>
-        <span>{copy.keySaved(ai.name)}</span>
+        <span>{format(copy.keySaved, { vendor: ai.name })}</span>
         <button type="button" className={controls.text} onClick={() => setEditingKey(true)}>
           {copy.keyChange}
         </button>
