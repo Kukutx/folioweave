@@ -213,7 +213,15 @@ function analyzeMarkdown(content, label, issues, warnings) {
 /**
  * @param {{ blogsDir: string, reservedSlugs?: string[] }} options
  */
-export function loadMarkdownBlogPosts({ blogsDir, reservedSlugs = [] }) {
+/**
+ * The posts in one folder. `hrefPrefix` is the language's address prefix
+ * (`/it`) for an additional language's folder, empty for the default one.
+ */
+export function loadMarkdownBlogPosts({
+  blogsDir,
+  reservedSlugs = [],
+  hrefPrefix = "",
+}) {
   if (!fs.existsSync(blogsDir)) return { posts: [], warnings: [] };
   const issues = [];
   const warnings = [];
@@ -314,7 +322,7 @@ export function loadMarkdownBlogPosts({ blogsDir, reservedSlugs = [] }) {
     posts.push({
       ...(id ? { id } : {}),
       slug,
-      href: `/blogs/${slug}`,
+      href: `${hrefPrefix}/blogs/${slug}`,
       title,
       ...(subtitle ? { subtitle } : {}),
       date,

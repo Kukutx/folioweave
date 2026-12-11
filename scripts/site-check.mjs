@@ -11,7 +11,9 @@ await checkGeneratedContent(prepared, root);
 const demo = JSON.parse(
   await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
-await prepareContent(root, demo);
+// The author's translations and posts in other languages belong to
+// site.json's languages, which the demo profile does not list.
+await prepareContent(root, demo, { languages: false });
 const custom = JSON.parse(
   await fs.readFile(path.join(root, "src/blog/custom-posts.json"), "utf8"),
 );

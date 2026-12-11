@@ -18,7 +18,9 @@ const FOLD = { anchor: 1 / 3 };
 // letter, never on the server, so its code is a chunk of its own instead of part of the page's first load
 const TicketPunch = dynamic(() => import("./kit/ticket-punch").then((m) => m.TicketPunch), { ssr: false });
 
-export function EditionView({ header, envelope, letter, stack }: {
+export function EditionView({ home, header, envelope, letter, stack }: {
+  /** The line's address in the page's language, where × and Escape go. */
+  home: string;
   header: ReactNode;
   envelope: EnvelopeContent;
   letter: LetterContent;
@@ -30,10 +32,10 @@ export function EditionView({ header, envelope, letter, stack }: {
   const fitIn = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) router.push("/"); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented) router.push(home); };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, home]);
 
   useEffect(() => {
     // on a wide screen the envelope and the letter are scaled down (never up) to fit under the header;
@@ -63,7 +65,7 @@ export function EditionView({ header, envelope, letter, stack }: {
         <div ref={fit} className={s.fit}>
           <div ref={fitIn} className={s.fitIn}>
             <Envelope fold={FOLD} {...envelope}>
-              <LetterStack onClose={() => router.push("/")} prepare labels={stack} pages={[
+              <LetterStack onClose={() => router.push(home)} prepare labels={stack} pages={[
                 { content: <Letter {...letter} /> },
                 { content: <TicketPunch className={s.punch} />, bare: true },
               ]} />

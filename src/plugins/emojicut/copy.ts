@@ -1,13 +1,17 @@
 /**
- * The page's words in English and Simplified Chinese. Both languages have the
- * same keys (qa/emojicut.test.mjs checks); `vendor` is the AI provider's
- * name and `company` who runs it.
+ * The page's words in English, Italian and Simplified Chinese. Every language
+ * has the same keys (qa/emojicut.test.mjs checks); `vendor` is the AI
+ * provider's name and `company` who runs it.
  */
+import { messageLanguage } from "../../i18n/format.ts";
 
-export type Lang = "zh" | "en";
+export type Lang = "en" | "it" | "zh";
 
+const LANGS: readonly Lang[] = ["en", "it", "zh"];
+
+/** The page's language for a site locale, chosen like every other dictionary. */
 export function langFor(locale: string | undefined): Lang {
-  return /^zh\b/i.test(locale ?? "") ? "zh" : "en";
+  return messageLanguage(locale ?? "en", LANGS);
 }
 
 /** Inline rich text: plain strings, bold runs and links. */
@@ -202,6 +206,119 @@ const en: Copy = {
 Important: the background must be pure white (#FFFFFF), with no other colors or patterns. Leave enough space between stickers.\nArt style: ${style?.trim() || "cute two-head-tall cartoon character, good for everyday chats"}`,
 };
 
+const it: Copy = {
+  title: "EmojiCut",
+  noscript:
+    "EmojiCut ritaglia le tavole di sticker direttamente nel browser. Attiva JavaScript per usarlo.",
+  modes: "Modalità",
+  modeCut: "Ritaglia una tavola",
+  modeAi: "Progetta con l'IA",
+
+  dropSheet: "Trascina qui una tavola di sticker",
+  dropSheetHint: "Oppure incollala. Funziona meglio con lo sfondo bianco.",
+  dropSheetLabel: "Scegli la tavola di sticker da ritagliare",
+  chooseImage: "Scegli un'immagine",
+  dropCharacter: "Trascina qui l'immagine di un personaggio",
+  dropCharacterHint: "L'IA ne ricava una tavola di 16 sticker.",
+  dropCharacterLabel: "Scegli l'immagine del personaggio",
+  removeImage: "Rimuovi l'immagine",
+  styleLabel: "Stile (facoltativo)",
+  stylePlaceholder: "ad es. acquerello, pixel art",
+  generate: "Genera la tavola",
+
+  keyLabel: (vendor) => `Chiave API di ${vendor}`,
+  keyPlaceholder: "Incolla la tua chiave",
+  keyGet: (url) => [
+    "La progettazione con l'IA usa la tua chiave. ",
+    { link: "Ottieni una chiave", href: url },
+    ".",
+  ],
+  keyPrivate: (company) =>
+    `Resta solo in questo browser e viene inviata soltanto a ${company}.`,
+  keySave: "Salva la chiave",
+  keySaved: (vendor) => `Chiave di ${vendor} salvata in questo browser.`,
+  keyChange: "Cambia chiave",
+  keyForget: "Elimina la chiave",
+  cancel: "Annulla",
+
+  reading: "Lettura dell'immagine…",
+  designing: "Progettazione della tavola…",
+  scanning: "Ricerca degli sticker…",
+  cutting: (done, total) => `Ritaglio: ${done} di ${total}`,
+  naming: (done, total) => `Assegnazione dei nomi: ${done} di ${total}`,
+
+  count: (n) => (n === 1 ? "1 sticker" : `${n} sticker`),
+  downloadAll: "Scarica tutto (ZIP)",
+  addManually: "Aggiungi a mano",
+  startOver: "Ricomincia",
+  stickers: "Sticker",
+  download: (name) => `Scarica ${name}`,
+  rename: (name) => `Rinomina ${name}`,
+  nameLabel: "Nome dello sticker",
+
+  help: "Come funziona",
+  helpSteps: {
+    cut: ["Trascina una tavola di sticker sulla stampante, oppure incollala."],
+    ai: [
+      "Oppure passa a ",
+      { b: "Progetta con l'IA" },
+      " e carica un personaggio: l'IA disegna la tavola e dà un nome a ogni sticker.",
+    ],
+    result: ["Ogni sticker diventa un PNG trasparente con un bordo bianco."],
+    fix: [
+      "Scaricali uno alla volta o tutti insieme in uno ZIP. Se ne manca uno, usa ",
+      { b: "Aggiungi a mano" },
+      " e trascina un riquadro intorno allo sticker.",
+    ],
+  },
+  promptTitle: "Crea la tavola in autonomia",
+  promptIntro:
+    "Invia a Gemini questo prompt insieme all'immagine di un personaggio, poi ritaglia qui il risultato.",
+  copyPrompt: "Copia",
+  copied: "Copiato",
+  copyFailed: "Copia non riuscita. Seleziona il testo a mano.",
+  helperPrompt:
+    "Progetta un personaggio in stile cartoon basato sul personaggio dell'immagine e crea 16 sticker per LINE. Pose e impaginazione del testo devono essere creative, varie e originali. I dialoghi devono essere in italiano e possono mostrare il personaggio in situazioni ed emozioni diverse, con proporzioni a due teste (stile chibi) e sfondo bianco puro",
+  privacyTitle: "Privacy",
+  privacyCut:
+    "Il ritaglio avviene in questo browser. Le tue immagini non vengono caricate.",
+  privacyAi: (company) =>
+    `La progettazione con l'IA invia l'immagine e la tua chiave soltanto a ${company}. La chiave resta solo in questo browser.`,
+  credit: credit("Basato su ", "EmojiCut di Rayinf"),
+  close: "Chiudi",
+
+  cropTitle: "Aggiungi uno sticker",
+  cropHint:
+    "Trascina un riquadro intorno a uno sticker. Da tastiera usa le frecce; con Maiusc cambi le dimensioni.",
+  cropImage: "Tavola di sticker",
+  cropAdd: "Aggiungi lo sticker",
+
+  errors: {
+    noStickers: "Nessuno sticker trovato. Usa una tavola con lo sfondo bianco.",
+    read: "Non è stato possibile leggere questo file come immagine.",
+    tooLarge:
+      "L'immagine è troppo grande per essere ritagliata qui. Provane una più piccola.",
+    process: "Si è verificato un errore durante il ritaglio. Riprova.",
+    zip: "Non è stato possibile creare lo ZIP. Riprova.",
+    badKey: "La chiave API non è valida. Controllala e salvala di nuovo.",
+    permission: "Questa chiave API potrebbe non avere accesso a questo modello.",
+    quota:
+      "La quota API è esaurita o ci sono state troppe richieste. Riprova più tardi.",
+    safety:
+      "Bloccato dai filtri di sicurezza. Prova con un'altra immagine o un altro stile.",
+    noImage: "Il modello non ha restituito alcuna immagine. Riprova.",
+    model: (model) =>
+      `Il modello ${model} non è stato trovato. Avvisa il proprietario del sito.`,
+    network: "Errore di rete. Controlla la connessione e riprova.",
+    server: "Il servizio di IA al momento non è disponibile. Riprova più tardi.",
+    generic: "Generazione non riuscita. Riprova.",
+  },
+  sheetPrompt: (style) =>
+    `Progetta un simpatico personaggio in stile cartoon basato sul personaggio dell'immagine e crea 16 sticker per LINE. Pose e impaginazione del testo devono essere creative, varie e originali. I dialoghi devono essere in italiano e possono mostrare il personaggio in situazioni ed emozioni diverse, con proporzioni a due teste (stile chibi).
+
+Importante: lo sfondo deve essere bianco puro (#FFFFFF), senza altri colori o motivi. Lascia abbastanza spazio tra uno sticker e l'altro.\nStile grafico: ${style?.trim() || "simpatico personaggio cartoon chibi, adatto alle chat di tutti i giorni"}`,
+};
+
 const zh: Copy = {
   title: "EmojiCut",
   noscript: "EmojiCut 在浏览器里切贴纸大图，需要开启 JavaScript 才能使用。",
@@ -302,4 +419,4 @@ const zh: Copy = {
 重要要求：背景必须是纯白色(#FFFFFF)，不要有任何其他颜色或图案。每个贴纸之间要有足够间距。\n画面风格：${style?.trim() || "可爱的卡通二头身角色，适合日常聊天"}`,
 };
 
-export const copies: Record<Lang, Copy> = { en, zh };
+export const copies: Record<Lang, Copy> = { en, it, zh };

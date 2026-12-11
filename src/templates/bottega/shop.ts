@@ -8,6 +8,8 @@ import {
   type BottegaOptions,
 } from "./copy";
 import { hoursText } from "@/lib/places";
+import { tagHref } from "@/blog/taxonomy.mjs";
+import { localizeHref } from "@/i18n/site";
 
 export type Location = StoreView["locations"][number];
 export type NavItem = { href: string; label: string };
@@ -20,6 +22,8 @@ export function shopOf(context: TemplateContext) {
   const options = context.options as BottegaOptions;
   const store = context.store;
   const locale = context.site.identity.locale;
+  /** An address of this site, in the page's language where it has one. */
+  const href = (path: string) => localizeHref(path, context.language);
   const copy: BottegaCopy = bottegaCopy(locale, options.labels);
   const contact = store.contact ?? {};
   const whatsappBase = contact.whatsapp
@@ -32,25 +36,29 @@ export function shopOf(context: TemplateContext) {
   const displayPhone = contact.displayPhone || phone;
   const email = contact.email;
   const catalogHref = store.catalog
-    ? `/${options.catalogPath || defaultPath("catalog")}`
+    ? href(`/${options.catalogPath || defaultPath("catalog")}`)
     : undefined;
   const servicesHref = store.services
-    ? `/${options.servicesPath || defaultPath("services")}`
+    ? href(`/${options.servicesPath || defaultPath("services")}`)
     : undefined;
   const locations = store.locations;
   const hasOffer = Boolean(store.catalog || store.services);
 
   const nav: NavItem[] = [
-    ...(hasOffer ? [{ href: "/#services", label: copy.navServices }] : []),
-    ...(locations.length ? [{ href: "/#stores", label: copy.navStores }] : []),
+    ...(hasOffer ? [{ href: href("/#services"), label: copy.navServices }] : []),
+    ...(locations.length ? [{ href: href("/#stores"), label: copy.navStores }] : []),
     ...(servicesHref ? [{ href: servicesHref, label: copy.navServicesPage }] : []),
     ...(catalogHref ? [{ href: catalogHref, label: copy.navCatalogPage }] : []),
-    { href: "/#contact", label: copy.navContact },
+    { href: href("/#contact"), label: copy.navContact },
   ];
 
   return {
     copy,
     locale,
+    href,
+    home: href("/"),
+    blog: href("/blogs"),
+    tag: (label: string) => href(tagHref(label)),
     name: context.site.identity.name,
     wordmark: options.wordmark ?? "split",
     store,

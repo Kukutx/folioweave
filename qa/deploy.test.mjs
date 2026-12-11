@@ -186,7 +186,7 @@ test("a static export keeps only what the site publishes", async () => {
   const fs = await import("node:fs");
   const os = await import("node:os");
   const path = await import("node:path");
-  const { exportableParams, UNPUBLISHED } = await import("../src/lib/static-params.mjs");
+  const { exportableParams, languageParams, UNPUBLISHED } = await import("../src/lib/static-params.mjs");
   const before = process.env.FOLIO_HOSTING;
   try {
     process.env.FOLIO_HOSTING = "firebase";
@@ -194,6 +194,11 @@ test("a static export keeps only what the site publishes", async () => {
     assert.deepEqual(exportableParams([{ slug: "a" }], "slug"), [{ slug: "a" }]);
     delete process.env.FOLIO_HOSTING;
     assert.deepEqual(exportableParams([], "slug"), [], "hosts that run the app need none");
+    // A language without posts names the placeholder while another has some,
+    // or Next prerenders none of the route's pages.
+    assert.deepEqual(languageParams([], "slug", true), [{ slug: UNPUBLISHED }]);
+    assert.deepEqual(languageParams([{ slug: "a" }], "slug", true), [{ slug: "a" }]);
+    assert.deepEqual(languageParams([], "slug", false), []);
   } finally {
     if (before === undefined) delete process.env.FOLIO_HOSTING;
     else process.env.FOLIO_HOSTING = before;

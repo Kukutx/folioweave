@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { BlogPostSummary } from "@/blog/types";
-import { tagHref } from "@/blog/taxonomy.mjs";
 import { ArticleBody } from "@/components/blog/article-body";
 import type { TemplateContext, TemplateModule } from "@/extension";
 import styles from "./tavola.module.css";
@@ -28,7 +27,7 @@ function Topics({
   return (
     <nav className={styles.topics} aria-label={tavola.copy.articleTopics}>
       <Link
-        href="/blogs"
+        href={tavola.blog}
         className={styles.topic}
         aria-current={active ? undefined : "page"}
       >
@@ -37,7 +36,7 @@ function Topics({
       {labels.map((label) => (
         <Link
           key={label}
-          href={tagHref(label)}
+          href={tavola.tag(label)}
           className={styles.topic}
           aria-current={active === label ? "page" : undefined}
         >
@@ -144,7 +143,7 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({
   return (
     <main id="content" className={styles.page}>
       <article className={`${styles.container} ${styles.article}`}>
-        <Link href="/blogs" className={styles.textLink}>
+        <Link href={tavola.blog} className={styles.textLink}>
           ← {copy.allArticles}
         </Link>
         <header className={styles.articleHead}>
@@ -161,7 +160,7 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({
           {post.tags.length > 0 && (
             <div className={styles.topics}>
               {post.tags.map((tag) => (
-                <Link key={tag} href={tagHref(tag)} className={styles.topic}>
+                <Link key={tag} href={tavola.tag(tag)} className={styles.topic}>
                   {tag}
                 </Link>
               ))}
@@ -187,7 +186,7 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({
         </div>
         <div className={styles.after}>{afterArticle}</div>
         <p className={styles.articleEnd}>
-          <Link href="/blogs" className={styles.textLink}>
+          <Link href={tavola.blog} className={styles.textLink}>
             ← {copy.allArticles}
           </Link>
           <a href="#content" className={styles.textLink}>

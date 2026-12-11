@@ -14,16 +14,17 @@ import { PageHead } from "./header";
 import { cond, inter, mono } from "./fonts";
 import s from "./ticket-club.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 /** The red page with the header; the brand goes home, "PERSONAL EDITION ↗" to the letter. */
 export function Shell({ context, children, className }: { context: TemplateContext; children: ReactNode; className?: string }) {
   const L = clubLabels(context);
-  const edition = letterOf(context) ? `/${editionPathOf(context)}` : null;
+  const edition = letterOf(context) ? localizeHref(`/${editionPathOf(context)}`, context.language) : null;
   return (
     <div className={`${s.page} ${mono.className} ${b.page}`}>
       <Backdrop />
       <div className={b.shell}>
-        <PageHead brandTop={L.brandTop} brandBottom={L.brandBottom} edition={L.edition} editionHref={edition} home />
+        <PageHead brandTop={L.brandTop} brandBottom={L.brandBottom} edition={L.edition} editionHref={edition} home={localizeHref("/", context.language)} />
         <main id="main" className={`${b.main} ${className ?? ""}`}>{children}</main>
       </div>
     </div>
@@ -126,9 +127,22 @@ export function PostTickets({ posts, context, labels }: { posts: readonly BlogPo
 }
 
 /** Topics as the line's tools row: mono links between slashes. */
-export function Tags({ labels, active, all }: { labels: readonly string[]; active?: string; all: string }) {
+export function Tags({
+  labels,
+  active,
+  all,
+  language,
+}: {
+  labels: readonly string[];
+  active?: string;
+  all: string;
+  language: TemplateContext["language"];
+}) {
   if (!labels.length) return null;
-  const items = [{ label: all, href: "/blogs", on: !active }, ...labels.map((l) => ({ label: l, href: tagHref(l), on: l === active }))];
+  const items = [
+    { label: all, href: localizeHref("/blogs", language), on: !active },
+    ...labels.map((l) => ({ label: l, href: localizeHref(tagHref(l), language), on: l === active })),
+  ];
   return (
     <nav className={`${s.tools} ${b.tags}`} aria-label={all}>
       {items.map((t, i) => (
