@@ -15,6 +15,16 @@ same notes as a GitHub release.
   envelope at rest, an inline script fits it to the window while the page
   is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
   an SVG filter until its bitmap is ready.
+- Setup: `npm run folio -- site create <dir>` installs the new site and runs
+  its guided setup, then commits it on `personal` (`--defaults` answers
+  everything, `--no-setup` keeps the old behaviour). The setup also asks for
+  the host and its project name or ids, which it writes to `deployment`, and
+  for other languages, which start as drafts with their translation files.
+  `npm run folio -- setup --defaults` gives a profile without a host Vercel
+  as its host.
+- `npm run folio -- launch [host]`: builds the site as its host serves it,
+  previews that build on this computer and publishes it once confirmed
+  (`--preview`, `--yes`). `npm run deploy` is unchanged.
 - Studio: the Content section also edits the current template's settings, the
   options of enabled plugins and each language's translation file (with its
   coverage), adds a language and publishes a finished draft. A block the
