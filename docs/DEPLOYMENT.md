@@ -119,9 +119,10 @@ repository's settings, under Secrets and variables → Actions:
   console → IAM → Service accounts → Keys). A `FIREBASE_TOKEN` from `firebase login:ci` still works,
   but Firebase has deprecated those tokens and plans to remove them.
 
-Without the variable the workflow does nothing, so forks and clones never try
-to publish; a value other than `cloudflare` or `firebase` stops it with an
-error. Secrets stay encrypted in a public repository too. The job runs in the
+Without the variable, or with `vercel`, the workflow does nothing, so forks,
+clones and sites that only Vercel serves never try to publish; any other value
+stops it with an error. A site that moves to Vercel alone deletes the variable
+and the host's token, and removes the old host from `deployment.providers`. Secrets stay encrypted in a public repository too. The job runs in the
 `production` environment, which GitHub creates on its first run: under
 Settings → Environments → production, keep the token there instead of among
 the repository's secrets and limit its deployment branches to `personal` and

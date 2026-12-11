@@ -4,7 +4,8 @@ name: Deploy
 # itself (Cloudflare, Firebase), after CI has validated the revision a merge
 # pushed to `personal` (docs/DEPLOYMENT.md, "Deploying from GitHub Actions").
 # It runs only in a repository that names its host in the DEPLOY_PROVIDER
-# variable and holds that host's token as a secret; elsewhere it does nothing.
+# variable and holds that host's token as a secret; elsewhere, and for a site
+# that Vercel publishes (unset or `vercel`), it does nothing.
 on:
   workflow_run:
     workflows: [CI]
@@ -26,7 +27,7 @@ jobs:
     # A validated push to personal, never a pull request into it; by hand only
     # from personal.
     if: >-
-      vars.DEPLOY_PROVIDER != '' && (
+      vars.DEPLOY_PROVIDER != '' && vars.DEPLOY_PROVIDER != 'vercel' && (
         (github.event_name == 'workflow_run' &&
           github.event.workflow_run.conclusion == 'success' &&
           github.event.workflow_run.event == 'push') ||
@@ -39,14 +40,14 @@ jobs:
     # default branch, whose ref workflow_run runs carry (docs/DEPLOYMENT.md).
     environment: production
     steps:
-      # Vercel publishes `personal` through its own Git integration; without a
-      # token its CLI would wait at a sign-in prompt until the timeout.
+      # Vercel publishes `personal` through its own Git integration and is
+      # skipped above; anything else is a typo, not a host to try.
       - name: Require a host this workflow publishes to
         if: vars.DEPLOY_PROVIDER != 'cloudflare' && vars.DEPLOY_PROVIDER != 'firebase'
         env:
           DEPLOY_PROVIDER: ${{ vars.DEPLOY_PROVIDER }}
         run: |
-          echo "::error::DEPLOY_PROVIDER is '$DEPLOY_PROVIDER'. This workflow publishes to cloudflare or firebase; Vercel deploys from its Git integration, so unset the variable for it."
+          echo "::error::DEPLOY_PROVIDER is '$DEPLOY_PROVIDER'. This workflow publishes to cloudflare or firebase; for Vercel, which deploys from its Git integration, unset the variable or set it to vercel."
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
