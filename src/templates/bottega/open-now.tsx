@@ -2,9 +2,13 @@
 
 import { useSyncExternalStore } from "react";
 import styles from "./bottega.module.css";
-import { statusAt, type Entry, type StatusLabels } from "./status";
+import {
+  statusAt,
+  type Entry,
+  type StatusLabels,
+} from "@/lib/opening-hours/status";
 
-export type { StatusLabels } from "./status";
+export type { StatusLabels } from "@/lib/opening-hours/status";
 
 // The clock as a store: one snapshot per minute, refreshed every minute and
 // whenever the page becomes visible again. The server has no snapshot, so

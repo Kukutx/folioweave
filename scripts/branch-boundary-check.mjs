@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  changedPathsSince,
   evaluateProfileBoundary,
   loadBranchPolicy,
   profileOwnedFiles,
@@ -111,6 +112,7 @@ if (core) {
     ...walk(path.join(root, "content", "blogs")),
     ...walk(path.join(root, "content", "resume")),
     ...walk(path.join(root, "content", "assets", "portfolio")),
+    ...walk(path.join(root, "content", "translations")),
     ...walk(path.join(root, "qa", "baselines", "personal")),
   ]
     .map(relative)
@@ -123,24 +125,7 @@ if (core) {
 }
 
 const sharedBase = resolveDiffBase();
-let changedFiles = [];
-if (hasGitMetadata) {
-  const untracked = git("ls-files", "--others", "--exclude-standard")
-    .split(/\r?\n/)
-    .filter(Boolean);
-  if (sharedBase) {
-    const tracked = git("diff", "--name-only", sharedBase, "--")
-      .split(/\r?\n/)
-      .filter(Boolean);
-    changedFiles = [...new Set([...tracked, ...untracked])].sort();
-  } else {
-    const workingTree = git("status", "--short")
-      .split(/\r?\n/)
-      .filter(Boolean)
-      .map((line) => line.slice(3));
-    changedFiles = [...new Set([...workingTree, ...untracked])].sort();
-  }
-}
+const changedFiles = hasGitMetadata ? changedPathsSince(git, sharedBase) : [];
 
 const sharedChanges = changedFiles.filter((file) => !isPersonalOnly(file));
 const profileChanges = changedFiles.filter((file) => isPersonalOnly(file));
