@@ -10,20 +10,25 @@
 // sitemap and social cards. Credentials never live in the repository: the
 // providers' own CLIs keep them (`wrangler login`, `vercel login`,
 // `firebase login`) or read them from the environment in CI
-// (CLOUDFLARE_API_TOKEN, VERCEL_TOKEN, FIREBASE_TOKEN).
+// (CLOUDFLARE_API_TOKEN, VERCEL_TOKEN, GOOGLE_APPLICATION_CREDENTIALS).
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { firebaseRedirects, profileRedirects } from "../src/config/redirects.mjs";
+import { firebaseLanguageRedirects } from "../src/config/language-routes.mjs";
 import { isPlaceholderPath } from "../src/lib/static-params.mjs";
 import { securityHeaders } from "../src/config/security-headers.mjs";
 import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
 import { isEntry } from "./entry.mjs";
 import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PROVIDERS = ["vercel", "cloudflare", "firebase"];
+/** The hosts the profile schema accepts, read from the schema itself. */
+const PROVIDERS = JSON.parse(
+  fs.readFileSync(path.join(root, "site.schema.json"), "utf8"),
+).properties.deployment.properties.provider.enum;
 /** Workers runtime date and flags the Next adapter needs. */
 const CLOUDFLARE_RUNTIME = {
   compatibility_date: "2026-11-01",
@@ -51,7 +56,7 @@ function run(tool, args, env = {}) {
 
 export function readDeployment(profile) {
   const deployment = profile.deployment;
-  if (!deployment) fail("portfolio.json has no `deployment` block (see docs/DEPLOYMENT.md).");
+  if (!deployment) fail("site.json has no `deployment` block (see docs/DEPLOYMENT.md).");
   return deployment;
 }
 
@@ -62,7 +67,7 @@ export function target(profile, requested) {
   if (!PROVIDERS.includes(provider))
     fail(`unknown provider "${provider}"; use one of ${PROVIDERS.join(", ")}.`);
   const settings = deployment.providers[provider];
-  if (!settings) fail(`portfolio.json lists no settings for ${provider} under deployment.providers.`);
+  if (!settings) fail(`site.json lists no settings for ${provider} under deployment.providers.`);
   return {
     provider,
     settings,
@@ -75,8 +80,15 @@ export function target(profile, requested) {
 /** The extra sources enabled plugins add to the policy (content:build). */
 function extensionNetwork() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/portfolio/security.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, "src/site/security.generated.json"), "utf8"),
   );
+}
+
+/** The profile's Strict-Transport-Security settings (content:build). */
+function siteHsts() {
+  return JSON.parse(
+    fs.readFileSync(path.join(root, "src/site/headers.generated.json"), "utf8"),
+  ).hsts;
 }
 
 /** Workers serve static assets (public files and Next's build output) without
@@ -86,11 +98,14 @@ function extensionNetwork() {
  * output is content-hashed, so it is cached for good, as Vercel and Firebase
  * do. The weather is answered by the Worker, so the policy needs no extra
  * source for it. */
-export function cloudflareAssetHeaders(network = extensionNetwork()) {
+export function cloudflareAssetHeaders({
+  network = extensionNetwork(),
+  hsts = siteHsts(),
+} = {}) {
   const block = (pattern, headers) =>
     `${pattern}\n${headers.map(({ key, value }) => `  ${key}: ${value}\n`).join("")}`;
   return [
-    block("/*", securityHeaders({ network })),
+    block("/*", securityHeaders({ network, hsts })),
     block("/_next/static/*", [
       { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
     ]),
@@ -132,7 +147,7 @@ export function staticNetwork(network, { weather = false } = {}) {
 export function firebaseConfig(
   site,
   redirects = [],
-  { weather = false, network = extensionNetwork() } = {},
+  { weather = false, network = extensionNetwork(), hsts = siteHsts() } = {},
 ) {
   return {
     hosting: {
@@ -140,11 +155,17 @@ export function firebaseConfig(
       public: "out",
       cleanUrls: true,
       trailingSlash: false,
-      redirects: firebaseRedirects(redirects),
+      redirects: [
+        ...firebaseRedirects(redirects),
+        ...firebaseLanguageRedirects(languageManifest()),
+      ],
       headers: [
         {
           source: "**",
-          headers: securityHeaders({ network: staticNetwork(network, { weather }) }),
+          headers: securityHeaders({
+            network: staticNetwork(network, { weather }),
+            hsts,
+          }),
         },
         {
           source: "/_next/static/**",
@@ -153,6 +174,39 @@ export function firebaseConfig(
       ],
     },
   };
+}
+
+function languageManifest() {
+  return JSON.parse(
+    fs.readFileSync(path.join(root, "src/site/languages.generated.json"), "utf8"),
+  );
+}
+
+/** A static export has no rewrites: the default language's pages, exported
+ * under its prefix (`out/en.html`, `out/en/products.html`), move to the root
+ * so they keep their unprefixed addresses. Returns the files it moved. */
+export function promoteDefaultLanguage(out, prefix = languageManifest().languages[0].path) {
+  const moved = [];
+  const move = (from, to) => {
+    if (fs.existsSync(to))
+      throw new Error(`The export already has ${path.relative(out, to)}; the default language's page cannot take its place.`);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.renameSync(from, to);
+    moved.push(path.relative(out, to));
+  };
+  for (const extension of [".html", ".txt"]) {
+    const home = path.join(out, `${prefix}${extension}`);
+    if (fs.existsSync(home)) move(home, path.join(out, `index${extension}`));
+  }
+  const folder = path.join(out, prefix);
+  if (fs.existsSync(folder)) {
+    for (const relative of fs.readdirSync(folder, { recursive: true }).map(String)) {
+      const from = path.join(folder, relative);
+      if (fs.statSync(from).isFile()) move(from, path.join(out, relative));
+    }
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+  return moved;
 }
 
 /** Next's mark on a page that rendered notFound(). */
@@ -200,15 +254,15 @@ export function removeUnpublished(out) {
   const removed = [...placeholders, ...notFound];
   for (const relative of removed)
     fs.rmSync(path.join(out, relative), { recursive: true, force: true });
-  // Folders those pages leave empty go too.
-  for (const relative of new Set(notFound.map((file) => path.dirname(file)))) {
-    const folder = path.join(out, relative);
-    if (
-      relative !== "." &&
-      fs.existsSync(folder) &&
-      fs.readdirSync(folder).length === 0
-    )
-      fs.rmdirSync(folder);
+  // Folders those pages leave empty go too, up through their parents (a
+  // language's folder whose pages are all elsewhere, such as `out/it/blogs`).
+  for (let relative of new Set(notFound.map((file) => path.dirname(file)))) {
+    while (relative !== ".") {
+      const folder = path.join(out, relative);
+      if (fs.existsSync(folder) && fs.readdirSync(folder).length) break;
+      fs.rmSync(folder, { recursive: true, force: true });
+      relative = path.dirname(relative);
+    }
   }
   return removed;
 }
@@ -253,6 +307,7 @@ const steps = {
     };
     run("npm", ["run", "build"], env);
     removeUnpublished(path.join(root, "out"));
+    promoteDefaultLanguage(path.join(root, "out"));
     const site = settings.site ?? settings.projectId;
     fs.writeFileSync(
       path.join(root, "firebase.generated.json"),
@@ -268,7 +323,7 @@ if (isEntry(import.meta)) {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
   const requested = args.find((arg) => !arg.startsWith("--"));
-  const profile = JSON.parse(fs.readFileSync(path.join(root, "portfolio.json"), "utf8"));
+  const profile = JSON.parse(fs.readFileSync(path.join(root, PROFILE_FILE), "utf8"));
   const chosen = target(profile, requested);
   console.log(`Deploying to ${chosen.provider} as ${chosen.origin}${apply ? "" : " (build only)"}.`);
   steps[chosen.provider](chosen, apply);

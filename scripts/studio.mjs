@@ -16,8 +16,7 @@ import process from "node:process";
 import {
   implementationRoot as root,
   loadCatalog,
-  OPTIONAL_BLOCKS,
-  profileValue,
+  missingProfileBlocks,
 } from "../src/core/extensions.mjs";
 import {
   editableBlocks,
@@ -26,14 +25,45 @@ import {
   updateProfile,
 } from "./profile-edit.mjs";
 import { startPreview } from "./template-preview.mjs";
+import {
+  fillFromSample,
+  readTemplateSample,
+  templateSamplePath,
+} from "./template-sample.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
-const token = randomBytes(24).toString("hex");
-const portArgument = process.argv.indexOf("--port");
-const port = portArgument > 0 ? Number(process.argv[portArgument + 1]) : 4100;
-if (!Number.isInteger(port) || port < 1 || port > 65535) {
-  console.error("Usage: npm run studio [-- --port <1-65535>]");
+const usage = "Usage: npm run studio [-- --port <n>]";
+const argv = process.argv.slice(2);
+if (argv.includes("--help") || argv.includes("-h")) {
+  console.log(
+    `${usage}\n\nOpens FolioWeave Studio on 127.0.0.1 (port 4100 by default): the template gallery, live previews with your content, and the plugin switches.`,
+  );
+  process.exit(0);
+}
+const portArgument = argv.indexOf("--port");
+const port = portArgument >= 0 ? Number(argv[portArgument + 1]) : 4100;
+const unknown = argv.filter(
+  (arg, index) =>
+    !(
+      portArgument >= 0 &&
+      (index === portArgument || index === portArgument + 1)
+    ),
+);
+if (
+  unknown.length ||
+  (portArgument >= 0 && argv[portArgument + 1] === undefined) ||
+  !Number.isInteger(port) ||
+  port < 1 ||
+  port > 65535
+) {
+  console.error(
+    unknown.length
+      ? `Unknown argument: ${unknown.join(" ")}\n${usage}`
+      : `--port needs a port number from 1 to 65535.\n${usage}`,
+  );
   process.exit(2);
 }
+const token = randomBytes(24).toString("hex");
 const assets = path.join(root, "scripts/studio");
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -62,23 +92,7 @@ async function stopPreview() {
 }
 
 async function readProfile() {
-  return JSON.parse(
-    await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
-  );
-}
-
-async function readSample(id) {
-  const file = path.join(root, "src/templates", id, "sample.json");
-  return JSON.parse(await fs.readFile(file, "utf8").catch(() => "null"));
-}
-
-/** Optional blocks a template needs that the profile does not have yet. */
-function missingBlocks(template, profile) {
-  return (template.requires ?? []).filter(
-    (block) =>
-      OPTIONAL_BLOCKS.includes(block) &&
-      profileValue(profile, block) === undefined,
-  );
+  return JSON.parse(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
 }
 
 async function state() {
@@ -94,8 +108,8 @@ async function state() {
       category: template.category ?? "personal",
       current: template.id === current,
       preview: template.preview ? `/template-preview/${template.id}` : null,
-      missing: missingBlocks(template, profile),
-      sample: (await readSample(template.id)) !== null,
+      missing: missingProfileBlocks(profile, template),
+      sample: readTemplateSample(root, template.id) !== null,
     })),
   );
   return {
@@ -115,37 +129,18 @@ async function state() {
   };
 }
 
-/** Deep-merge only what the profile lacks, so author data always wins. */
-function fillMissing(profile, sample) {
-  if (!sample) return profile;
-  const next = structuredClone(profile);
-  for (const [key, value] of Object.entries(sample)) {
-    if (key === "template") continue;
-    if (next[key] === undefined) next[key] = value;
-  }
-  return next;
-}
-
 async function useTemplate(id, { withSample }) {
   const catalog = loadCatalog(root);
   const template = catalog.templates.find((item) => item.id === id);
   if (!template) throw new Error(`Unknown template: ${id}`);
-  const sample = withSample ? await readSample(id) : null;
+  const sample = withSample ? readTemplateSample(root, id) : null;
   await updateProfile(root, (candidate) => {
-    const profile = fillMissing(candidate, sample);
-    const settings = profile.template?.settings ?? {};
-    const sampleSettings = sample?.template?.settings?.[id];
-    profile.template = {
-      id,
-      settings:
-        sampleSettings && settings[id] === undefined
-          ? { ...settings, [id]: sampleSettings }
-          : settings,
-    };
-    const missing = missingBlocks(template, profile);
+    const profile = fillFromSample(candidate, sample, id);
+    profile.template = { id, settings: profile.template?.settings ?? {} };
+    const missing = missingProfileBlocks(profile, template);
     if (missing.length)
       throw new Error(
-        `${template.name} needs ${missing.join(", ")} in portfolio.json.`,
+        `${template.name} needs ${missing.join(", ")} in site.json.`,
       );
     return profile;
   });
@@ -166,7 +161,7 @@ const digest = (source) => createHash("sha256").update(source).digest("hex");
 
 /** The editable blocks with the version of the file they were read from. */
 async function content() {
-  const source = await fs.readFile(path.join(root, "portfolio.json"), "utf8");
+  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
   const profile = JSON.parse(source);
   return {
     version: digest(source),
@@ -179,10 +174,10 @@ async function content() {
 
 /** Save one block only if the file is still the one the editor loaded. */
 async function saveBlock(key, { value, remove = false, version }) {
-  const source = await fs.readFile(path.join(root, "portfolio.json"), "utf8");
+  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
   if (version !== digest(source))
     throw new Error(
-      "portfolio.json changed since this page loaded it. Reload to edit the current file.",
+      "site.json changed since this page loaded it. Reload to edit the current file.",
     );
   try {
     await updateProfile(
@@ -201,8 +196,8 @@ async function openPreview(id) {
   if (!template) throw new Error(`Unknown template: ${id}`);
   await stopPreview();
   // The author's content wins; the template's sample only fills what it needs.
-  const fills = (await readSample(id))
-    ? [path.join(root, "src/templates", id, "sample.json")]
+  const fills = readTemplateSample(root, id)
+    ? [templateSamplePath(root, id)]
     : [];
   const started = await startPreview({ template: id, fills, quiet: true });
   preview = Object.assign(started, { isReady: false });
@@ -331,7 +326,7 @@ const server = http.createServer(async (request, response) => {
 server.on("error", (error) => {
   console.error(
     error.code === "EADDRINUSE"
-      ? `Port ${port} is in use (is Studio already running?). Choose another with npm run studio -- --port <n>.`
+      ? `Port ${port} is already in use (another Studio?). Choose another: npm run studio -- --port ${port + 1}`
       : `Studio could not start: ${error.message}`,
   );
   process.exit(1);

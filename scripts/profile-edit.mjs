@@ -10,6 +10,7 @@ import {
   readOptional,
   withProjectWriteLock,
 } from "./project-lock.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 /** Validate first; failed publication restores exactly the prior author config. */
 export async function updateProfile(
@@ -19,7 +20,7 @@ export async function updateProfile(
 ) {
   const update = async (lease) => {
     assertProjectLease(root, lease);
-    const filename = path.join(root, "portfolio.json");
+    const filename = path.join(root, PROFILE_FILE);
     const previous = await fs.readFile(filename, "utf8");
     if (expectedSource !== undefined && previous !== expectedSource)
       throw new Error(
@@ -95,7 +96,7 @@ export function replaceBlock(profile, key, value, { remove = false } = {}) {
 
 /** Schema errors arrive as a JSON list; give the author one line per problem. */
 export function readableError(message) {
-  const list = message.match(/^Invalid portfolio: (\[.*\])$/s)?.[1];
+  const list = message.match(/^Invalid site profile: (\[.*\])$/s)?.[1];
   if (!list) return message;
   try {
     return JSON.parse(list)

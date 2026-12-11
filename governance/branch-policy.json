@@ -4,18 +4,6 @@
     "develop"
   ],
   "personalBranch": "personal",
-  "profileConfig": "portfolio.json",
-  "profileSpecificFiles": [
-    "portfolio.json",
-    "src/portfolio/config.generated.ts",
-    "src/portfolio/redirects.generated.json",
-    "src/portfolio/media.generated.ts",
-    "src/portfolio/languages.generated.ts",
-    "src/portfolio/translations.generated.ts",
-    "src/blog/posts.generated.ts",
-    "src/blog/custom-posts.generated.ts"
-  ],
-  "demoProfile": "governance/demo-portfolio.json",
   "personalOnlyPrefixes": [
     "content/blogs/",
     "content/resume/",

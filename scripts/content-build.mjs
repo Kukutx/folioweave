@@ -13,21 +13,21 @@ import {
 import { withEmbeddedArtwork } from "../src/core/audio-artwork.mjs";
 import {
   collectAssets,
-  publishedPortfolio,
+  publishedProfile,
   validatePublicationLinks,
   validateContentLinks,
-} from "../src/portfolio/content-policy.mjs";
+} from "../src/site/content-policy.mjs";
 import {
   loadMarkdownBlogPosts,
   normalizeCustomBlogPosts,
   publishedMarkdownBlogPosts,
   publishedCustomBlogPosts,
 } from "../src/blog/content-core.mjs";
-import { resolvePublishedRoutes } from "../src/portfolio/publication-policy.mjs";
+import { resolvePublishedRoutes } from "../src/site/publication-policy.mjs";
 import { taxonomyRoutes } from "../src/blog/taxonomy.mjs";
 import { siteLanguages } from "../src/i18n/locales.mjs";
 
-import { prepareContract } from "./generate-portfolio-contract.mjs";
+import { prepareContract } from "./generate-profile-contract.mjs";
 import {
   describeLanguages,
   prepareLanguages,
@@ -35,8 +35,13 @@ import {
   TRANSLATIONS_DIRECTORY,
 } from "./languages.mjs";
 import { commitGeneratedOutputs } from "./atomic-output.mjs";
+import { PROFILE_FILE, PROFILE_OUTPUTS } from "../src/core/profile-files.mjs";
 import { assertProfilePublicationAllowed } from "./profile-boundary.mjs";
 import { createProjectContext } from "./project-context.mjs";
+import {
+  legacyProfileFiles,
+  pendingMigrations,
+} from "../src/core/migrations.mjs";
 import {
   assertProjectLease,
   withProjectWriteLock,
@@ -73,51 +78,70 @@ export async function prepareContent(root = projectRoot, candidate) {
   root = path.resolve(root);
   const [profileSource, publicationSource, translationSources] =
     await Promise.all([
-      readOptional(path.join(root, "portfolio.json")),
+      readOptional(path.join(root, PROFILE_FILE)),
       readOptional(path.join(root, ".generated/publication.json")),
       readTranslationSources(root),
     ]);
+  if (profileSource === null && candidate === undefined) {
+    const legacy = legacyProfileFiles(root)[0];
+    if (legacy)
+      throw new Error(
+        `${legacy[0]} is now ${legacy[1]}. Run npm run folio -- upgrade to rename it.`,
+      );
+  }
   const context = await createProjectContext(root);
   const read = async (name) =>
     JSON.parse(await fs.readFile(path.join(root, name), "utf8"));
   const config = candidate ?? JSON.parse(profileSource);
   const { validate } = context;
-  if (!validate(config))
-    throw new Error(`Invalid portfolio: ${JSON.stringify(validate.errors)}`);
+  if (!validate(config)) {
+    const pending = pendingMigrations(config);
+    throw new Error(
+      pending.length
+        ? `The profile uses an older format. Run npm run folio -- upgrade to apply: ${pending.map((item) => item.id).join(", ")}. Details: ${JSON.stringify(validate.errors)}`
+        : `Invalid site profile: ${JSON.stringify(validate.errors)}`,
+    );
+  }
   const extensions = resolveExtensions(config, context.catalog);
   requireProfileBlocks(config, extensions.template);
   const custom = normalizeCustomBlogPosts([
     ...(await read("src/blog/custom-posts.json")),
-    ...(await read("src/demo/custom-posts.json")),
   ]);
   const { posts } = loadMarkdownBlogPosts({
     blogsDir: path.join(root, "content/blogs"),
     reservedSlugs: custom.map((post) => post.slug),
   });
   const livePosts = posts.filter((post) => !post.draft);
-  const liveCustom = publishedCustomBlogPosts(
-    custom,
-    config.features.demoRoutes,
-  );
+  const liveCustom = publishedCustomBlogPosts(custom, context.routes);
   // Tag pages exist because posts carry tags; deriving them here also rejects
   // two tags that would collapse into one page.
   const blogRoutes = [
     ...[...livePosts, ...liveCustom].map((post) => post.href),
     ...taxonomyRoutes([...livePosts, ...liveCustom]),
   ];
+  const pluginRoutes = [
+    ...pluginPageRoutes(extensions),
+    ...templatePages(extensions).map((page) => page.href),
+  ];
+  // Profile and plugin links may point to the template's and plugins' pages,
+  // and to what an enabled plugin opens in place (#book, #cookies).
+  const linkRoutes = [...blogRoutes, ...pluginRoutes];
+  const linkSections = [
+    ...extensions.template.sections,
+    ...extensions.plugins.flatMap((plugin) =>
+      plugin.manifest.action ? [plugin.manifest.action.hash] : [],
+    ),
+  ];
   validatePublicationLinks(
     config,
-    blogRoutes,
-    extensions.template.sections,
+    linkRoutes,
+    linkSections,
     context.routes,
+    context.catalog.blocks,
   );
   const routes = resolvePublishedRoutes({
-    demoRoutesEnabled: config.features.demoRoutes,
     blogRoutes,
-    pluginRoutes: [
-      ...pluginPageRoutes(extensions),
-      ...templatePages(extensions).map((page) => page.href),
-    ],
+    pluginRoutes,
     definitions: context.routes,
   });
   // A registered page wins over a template page at the same address.
@@ -148,9 +172,10 @@ export async function prepareContent(root = projectRoot, candidate) {
       );
       validatePublicationLinks(
         localized,
-        blogRoutes,
-        extensions.template.sections,
+        linkRoutes,
+        linkSections,
         context.routes,
+        context.catalog.blocks,
       );
     },
     takenPaths: [
@@ -161,7 +186,12 @@ export async function prepareContent(root = projectRoot, candidate) {
   });
   for (const warning of languages.warnings) console.warn(warning);
   const translatedPublications = Object.values(languages.translations).map(
-    (localized) => publishedPortfolio(localized, extensions.template.sections),
+    (localized) =>
+      publishedProfile(
+        localized,
+        extensions.template.sections,
+        context.catalog.blocks,
+      ),
   );
   const blogAssets = (items) =>
     items.flatMap((post) => [
@@ -169,7 +199,11 @@ export async function prepareContent(root = projectRoot, candidate) {
       ...(post.bodyImages ?? []).map((image) => image.url),
       ...(post.bodyLinks ?? []),
     ]);
-  const publication = publishedPortfolio(config, extensions.template.sections);
+  const publication = publishedProfile(
+    config,
+    extensions.template.sections,
+    context.catalog.blocks,
+  );
   const authored = collectAssets([
     // Dormant extension settings are retained for switching, and validated only
     // when activated. Ordinary author content (including drafts) still validates.
@@ -253,15 +287,31 @@ export async function prepareContent(root = projectRoot, candidate) {
   };
 }
 
-/** The published languages, small enough for client code (language menus). */
-function languagesModule({ defaultLocale, languages }) {
-  const entries = languages.map(({ locale, path, label, dir }) => ({
-    locale,
-    path,
-    label,
-    dir,
-  }));
-  return `// Generated by content:build from site.identity.locale and site.languages. Do not edit.\n// The default language comes first and keeps unprefixed addresses.\nexport type SiteLanguage = { locale: string; path: string; label: string; dir: "ltr" | "rtl" };\n\nexport const defaultLocale = ${JSON.stringify(defaultLocale)};\n\nexport const siteLanguages: readonly SiteLanguage[] = ${JSON.stringify(entries, null, 2)};\n`;
+/**
+ * The published languages and, for each additional one, the routes it has: the
+ * home page and the template's and plugins' pages. Hand-authored pages and the
+ * blog stay in the default language. Small enough for client code.
+ */
+export function languageManifest(languages, routes, extensions) {
+  const localized = [
+    "/",
+    ...templatePages(extensions).map((page) => page.href),
+    ...pluginPageRoutes(extensions),
+  ].filter((route) => routes.includes(route));
+  return {
+    defaultLocale: languages.defaultLocale,
+    languages: languages.languages.map(({ locale, path, label, dir }) => ({
+      locale,
+      path,
+      label,
+      dir,
+    })),
+    routes: Object.fromEntries(
+      languages.languages
+        .filter((language) => !language.default)
+        .map((language) => [language.locale, localized]),
+    ),
+  };
 }
 
 export function generatedOutputs(prepared, root = projectRoot) {
@@ -290,23 +340,37 @@ export function generatedOutputs(prepared, root = projectRoot) {
           prepared.assets[asset],
         ]),
     },
-    { target: "src/portfolio/media.generated.ts", contents: metadata },
+    { target: PROFILE_OUTPUTS.media, contents: metadata },
     {
-      target: "src/portfolio/languages.generated.ts",
-      contents: languagesModule(
-        prepared.languages ?? siteLanguages(prepared.config),
-      ),
+      target: PROFILE_OUTPUTS.languages,
+      contents: `${JSON.stringify(
+        languageManifest(
+          prepared.languages ?? siteLanguages(prepared.config),
+          prepared.routes,
+          prepared.extensions,
+        ),
+        null,
+        2,
+      )}\n`,
     },
     {
-      target: "src/portfolio/translations.generated.ts",
-      contents: `// Generated by content:build from ${TRANSLATIONS_DIRECTORY}/. Do not edit.\n// The published profile of each additional language; server code only.\nimport 'server-only';\nimport type { PortfolioConfig } from './schema.generated';\n\nconst translations: Record<string, PortfolioConfig> = ${JSON.stringify(prepared.translatedPublications ?? {}, null, 2)} satisfies Record<string, PortfolioConfig>;\n\nexport default translations;\n`,
+      target: PROFILE_OUTPUTS.languageMenu,
+      contents:
+        (prepared.languages ?? siteLanguages(prepared.config)).languages
+          .length > 1
+          ? `// Generated by content:build: the site publishes more than one language.\nexport { default } from "@/components/system/language-menu";\n`
+          : `// Generated by content:build: one language, so no menu and no client code.\nexport default function LanguageMenu(_props: { label: string }) {\n  void _props;\n  return null;\n}\n`,
     },
     {
-      target: "src/blog/posts.generated.ts",
+      target: PROFILE_OUTPUTS.translations,
+      contents: `// Generated by content:build from ${TRANSLATIONS_DIRECTORY}/. Do not edit.\n// The published profile of each additional language; server code only.\nimport 'server-only';\nimport type { SiteProfile } from './schema';\n\nconst translations: Partial<Record<string, SiteProfile>> = ${JSON.stringify(prepared.translatedPublications ?? {}, null, 2)} satisfies Record<string, SiteProfile>;\n\nexport default translations;\n`,
+    },
+    {
+      target: PROFILE_OUTPUTS.posts,
       contents: `// Generated by content:build. Published content only.\nimport type { MarkdownBlogPost } from './types';\nexport const markdownPosts = ${JSON.stringify(prepared.posts, null, 2)} satisfies MarkdownBlogPost[];\n`,
     },
     {
-      target: "src/blog/custom-posts.generated.ts",
+      target: PROFILE_OUTPUTS.customPosts,
       contents: `// Generated by content:build. Published custom content only.\nimport type { CustomBlogPost } from './types';\nexport const customBlogPosts = ${JSON.stringify(prepared.customPosts, null, 2)} satisfies CustomBlogPost[];\n`,
     },
     {
@@ -353,7 +417,7 @@ export async function publishContent(prepared, root = projectRoot, options) {
     assertProjectPublicationAllowed(prepared, root, options);
     const verify = async () => {
       const [source, publication, translations] = await Promise.all([
-        readOptional(path.join(root, "portfolio.json")),
+        readOptional(path.join(root, PROFILE_FILE)),
         readOptional(path.join(root, ".generated/publication.json")),
         readTranslationSources(root),
       ]);
