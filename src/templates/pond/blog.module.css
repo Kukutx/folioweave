@@ -62,6 +62,10 @@
 .body :global(:is(ul, ol)) {
   padding-left: 2ch;
 }
+/* "1." and "10." need more room than a bullet: the numbers stay inside the column */
+.body :global(ol) {
+  padding-left: 3.5ch;
+}
 .body :global(li + li) {
   margin-top: 6px;
 }

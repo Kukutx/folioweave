@@ -100,7 +100,10 @@
 .nav {
   grid-column: 2;
   display: flex;
-  gap: 32px;
+  /* longer labels (another language) wrap onto a second row instead of widening the page */
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 32px;
   font-size: 13px;
   line-height: 20px;
 }
@@ -272,7 +275,7 @@ a.link {
   .nav {
     grid-column: 1;
     justify-self: center;
-    gap: 14px;
+    gap: 4px 14px;
     font-size: 12px;
   }
   .stats {
