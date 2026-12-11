@@ -584,6 +584,53 @@ plugin contract composes UI; filesystem API routes still need explicit app-level
 ownership and the existing publication policy. Installing arbitrary npm packages
 or executing remote plugin code is outside this first local-source API.
 
+### What a plugin can read
+
+Besides its options, a plugin receives `context` (`PluginContext` in
+`src/core/contracts.ts`):
+
+| Field          | What it holds                                                                                                  |
+| -------------- | -------------------------------------------------------------------------------------------------------------- |
+| `locale`       | The site locale, such as `it-IT`                                                                               |
+| `site`         | Public site facts: name, origin, locale, time zone, contacts and the store's locations with their opening hours |
+| `capabilities` | What other enabled plugins provide, such as `consent` (see below)                                              |
+| `pages`        | In site-wide slots: the pages and actions of enabled plugins                                                   |
+| `article`      | In `article.after`: the article's permanent id, title and address                                              |
+
+`site` is built once from the profile by `src/core/plugin-context.ts`. A
+plugin that needs an address, a phone number or opening hours reads them there
+instead of asking for them again in its options, so the profile stays the one
+source. Plugins still never import the profile or configuration modules
+themselves. Opening hours come with a shared library,
+`src/lib/opening-hours/`: weekday names, the open-now status, public holidays
+and the dates and times a booking form can offer.
+
+### Capabilities and consent
+
+A plugin can provide a service to the others by naming it under `provides`.
+The one capability today is `consent`: a consent manager that shows the cookie
+banner and records the visitor's choice.
+
+```json
+"provides": ["consent"]
+```
+
+At most one enabled plugin may provide each capability, and the core tells
+every plugin whether it is there through `context.capabilities`. A plugin that
+needs consent (analytics, an embedded map or video) reads it from
+`src/core/consent.ts` only when `context.capabilities.consent` is true:
+
+```tsx
+const answer = useConsent("media", context.capabilities?.consent ?? false);
+// "granted" | "denied" | "undecided" | "unmanaged"
+```
+
+Without a manager the answer is `unmanaged`, and the plugin keeps a fallback
+of its own that needs no banner, such as loading a map only when the visitor
+presses Load. The categories are `analytics`, `media` and `marketing`.
+`requestConsentSettings()` asks the manager to open its preferences, and
+`grantConsent(category)` records a visitor's explicit "always allow".
+
 Optional `network` entries declare exact HTTPS origins for `script-src`,
 `connect-src`, `frame-src`, `img-src` or `media-src`. The core unions only enabled
 declarations into the existing CSP. Wildcards, arbitrary CSP text and non-HTTPS

@@ -442,6 +442,63 @@ test("a plugin budget is whole gzip bytes of JS and CSS for a slot entry", async
   }
 });
 
+test("a capability is provided by one enabled plugin and every plugin learns whether it is there", async (t) => {
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "plugin-provides-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  await fs.cp(
+    path.join(root, "src/templates/classic"),
+    path.join(sandbox, "src/templates/classic"),
+    { recursive: true },
+  );
+  const write = async (id, extra) => {
+    const directory = path.join(sandbox, "src/plugins", id);
+    await fs.mkdir(directory, { recursive: true });
+    await fs.writeFile(path.join(directory, "widget.tsx"), "export default 0;");
+    await fs.writeFile(
+      path.join(directory, "manifest.json"),
+      JSON.stringify({
+        id,
+        name: id,
+        version: "1.0.0",
+        apiVersion: 1,
+        entry: "widget.tsx",
+        slots: ["site.floating"],
+        optionsSchema: { type: "object", additionalProperties: false },
+        ...extra,
+      }),
+    );
+  };
+  await write("first", { provides: ["consent"] });
+  await write("second", {});
+  const capabilities = (plugins) =>
+    extensionOutputs(
+      resolveExtensions({ ...demo, plugins }, loadCatalog(sandbox)),
+    ).find((item) => item.target.endsWith("plugin-capabilities.generated.ts"))
+      .contents;
+  assert.match(capabilities({}), /\{"consent":false\}/);
+  assert.match(
+    capabilities({ first: { enabled: true }, second: { enabled: true } }),
+    /\{"consent":true\}/,
+  );
+  assert.match(
+    capabilities({ first: { enabled: false }, second: { enabled: true } }),
+    /\{"consent":false\}/,
+  );
+  await write("second", { provides: ["consent"] });
+  assert.throws(
+    () =>
+      resolveExtensions(
+        { ...demo, plugins: { first: { enabled: true }, second: { enabled: true } } },
+        loadCatalog(sandbox),
+      ),
+    /already provided by first/,
+  );
+  for (const provides of [[], ["telepathy"], ["consent", "consent"], "consent"]) {
+    await write("second", { provides });
+    assert.throws(() => loadCatalog(sandbox), /provides/, JSON.stringify(provides));
+  }
+});
+
 test("audio follows the same authored and published resource boundary", async () => {
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "audio-"));
   try {

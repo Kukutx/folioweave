@@ -7,7 +7,7 @@ import {
   type BottegaCopy,
   type BottegaOptions,
 } from "./copy";
-import { DAYS, dayName, type Day } from "./hours";
+import { DAYS, dayName, type Day } from "@/lib/opening-hours/days";
 
 export type Location = StoreView["locations"][number];
 export type NavItem = { href: string; label: string };
