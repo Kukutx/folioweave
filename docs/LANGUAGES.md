@@ -134,6 +134,10 @@ version.
   menu and ships no code for it.
 - An address that matches no page shows the default language's "page not
   found".
+- Links in a translated page stay in its language: links from the profile and
+  the ones templates write in code alike. A link to a page the language does
+  not have (the blog, a registered page) leads to the default language's
+  version.
 
 ## Interface wording
 

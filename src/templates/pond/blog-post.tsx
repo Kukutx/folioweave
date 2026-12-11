@@ -8,6 +8,7 @@ import { dateOf } from "./blog";
 import { Shell } from "./shell";
 import s from "./pond.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) => {
   const labels = pondLabels(context);
@@ -28,7 +29,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
               {post.tags.map((tag, i) => (
                 <Fragment key={tag}>
                   {i > 0 && <span className={s.sep}> / </span>}
-                  <Link className={s.link} href={tagHref(tag)}>
+                  <Link className={s.link} href={localizeHref(tagHref(tag), context.language)}>
                     {tag}
                   </Link>
                 </Fragment>
@@ -42,7 +43,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
       </article>
       <div className={b.after}>{afterArticle}</div>
       <p className={s.back}>
-        <Link className={s.link} href="/blogs">
+        <Link className={s.link} href={localizeHref("/blogs", context.language)}>
           {labels.blog}
         </Link>
       </p>

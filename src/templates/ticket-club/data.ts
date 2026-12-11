@@ -4,6 +4,7 @@
 // original's words.
 
 import type { TemplateContext } from "@/core/contracts";
+import { localizeHref } from "@/i18n/site";
 
 export type IconName = "web" | "github" | "chat";
 
@@ -240,8 +241,8 @@ export function buildClub(context: TemplateContext) {
     labels,
     tickets,
     name: context.site.identity.name.toLocaleUpperCase(context.site.identity.locale),
-    edition: letter ? `/${editionPathOf(context)}` : null,
-    writing: context.capabilities.writing ? "/blogs" : null,
+    edition: letter ? localizeHref(`/${editionPathOf(context)}`, context.language) : null,
+    writing: context.capabilities.writing ? localizeHref("/blogs", context.language) : null,
   };
 }
 export type ClubData = ReturnType<typeof buildClub>;

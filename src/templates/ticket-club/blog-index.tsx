@@ -7,7 +7,7 @@ const BlogIndex: TemplateModule["BlogIndex"] = ({ posts, context }) => {
   return (
     <Shell context={context}>
       <Heading tagline={L.tagline} title={(context.writing.heading ?? context.writing.title).toLocaleUpperCase(context.site.identity.locale)} sub={context.writing.description} />
-      <Tags labels={tags} all={L.allPosts} />
+      <Tags labels={tags} all={L.allPosts} language={context.language} />
       <PostTickets posts={posts} context={context} labels={L} />
     </Shell>
   );

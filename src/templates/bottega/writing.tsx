@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { BlogPostSummary } from "@/blog/types";
-import { tagHref } from "@/blog/taxonomy.mjs";
 import { ArticleBody } from "@/components/blog/article-body";
 import type { TemplateContext, TemplateModule } from "@/core/contracts";
 import styles from "./bottega.module.css";
@@ -28,13 +27,13 @@ function Tags({
   if (!labels.length) return null;
   return (
     <nav className={styles.tags} aria-label={shop.copy.articleTopics}>
-      <Link href="/blogs" className={styles.tag} aria-current={active ? undefined : "page"}>
+      <Link href={shop.blog} className={styles.tag} aria-current={active ? undefined : "page"}>
         {shop.copy.allTopics}
       </Link>
       {labels.map((label) => (
         <Link
           key={label}
-          href={tagHref(label)}
+          href={shop.tag(label)}
           className={styles.tag}
           aria-current={active === label ? "page" : undefined}
         >
@@ -137,7 +136,7 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({ post, afterArticle, c
   return (
     <SubpageShell context={context}>
       <main id="content" className={styles.article}>
-        <Link href="/blogs" className={styles.homeLink}>
+        <Link href={shop.blog} className={styles.homeLink}>
           ← {copy.allArticles}
         </Link>
         <article>
@@ -160,7 +159,7 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({ post, afterArticle, c
             {post.tags.length > 0 && (
               <div className={styles.articleTags}>
                 {post.tags.map((tag) => (
-                  <Link key={tag} href={tagHref(tag)} className={styles.tag}>
+                  <Link key={tag} href={shop.tag(tag)} className={styles.tag}>
                     {tag}
                   </Link>
                 ))}
@@ -187,7 +186,7 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({ post, afterArticle, c
         </article>
         <div className={styles.after}>{afterArticle}</div>
         <div className={styles.articleEnd}>
-          <Link href="/blogs" className={styles.subFooterLink}>
+          <Link href={shop.blog} className={styles.subFooterLink}>
             ← {copy.allArticles}
           </Link>
           <a href="#content" className={styles.subFooterLink}>

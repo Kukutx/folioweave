@@ -9,6 +9,7 @@ import { tagHref } from "@/blog/taxonomy.mjs";
 import { pondLabels } from "./data";
 import s from "./pond.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 export const dateOf = (date: string, locale: string) =>
   new Intl.DateTimeFormat(locale, { day: "2-digit", month: "short", year: "numeric", timeZone: "UTC" }).format(
@@ -44,7 +45,7 @@ export function Topics({ labels, active, context }: { labels: readonly string[];
   const all = pondLabels(context).allTopics;
   return (
     <nav className={b.topics} aria-label="Topics">
-      {[{ label: all, href: "/blogs", current: !active }, ...labels.map((label) => ({ label, href: tagHref(label), current: active === label }))].map(
+      {[{ label: all, href: localizeHref("/blogs", context.language), current: !active }, ...labels.map((label) => ({ label, href: localizeHref(tagHref(label), context.language), current: active === label }))].map(
         (item, i) => (
           <Fragment key={item.href}>
             {i > 0 && <span className={s.sep}> / </span>}

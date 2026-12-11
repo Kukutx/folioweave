@@ -14,6 +14,7 @@ import { EditionView } from "./edition-view";
 import { paperFonts } from "./paper-fonts";
 import { mono } from "./fonts";
 import s from "./ticket-club.module.css";
+import { localizeHref } from "@/i18n/site";
 
 export function describe(context: TemplateContext) {
   const labels = clubLabels(context);
@@ -30,7 +31,7 @@ export default function Edition({ context }: { context: TemplateContext }) {
     <main id="main" className={`${s.page} ${mono.className} ${paperFonts}`}>
       <Backdrop />
       <EditionView
-        header={<PageHead brandTop={L.brandTop} brandBottom={L.brandBottom} edition={L.edition} editionHref="/" open closeLabel={L.close} home />}
+        header={<PageHead brandTop={L.brandTop} brandBottom={L.brandBottom} edition={L.edition} editionHref={localizeHref("/", context.language)} open closeLabel={L.close} home={localizeHref("/", context.language)} />}
         envelope={{
           to: L.envelopeTo, date: L.envelopeDate, hint: L.envelopeHint, opening: L.envelopeOpening, tag: L.envelopeTag,
           stampLabels: { city: L.stampCity, caption: L.stampCaption, rainy: L.stampRainy, post: L.stampPost, withLove: L.stampWithLove },

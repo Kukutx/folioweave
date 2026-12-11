@@ -40,14 +40,14 @@ export function SubpageShell({
       <header className={styles.subHeader}>
         <div className={`${styles.container} ${styles.subHeaderInner}`}>
           <Link
-            href="/"
+            href={shop.home}
             aria-label={`${shop.name} — ${copy.backToHomeLabel}`}
             className={styles.subBrand}
           >
             <Wordmark shop={shop} />
           </Link>
           <div className={styles.subActions}>
-            <Link href="/" className={styles.homeLink}>
+            <Link href={shop.home} className={styles.homeLink}>
               {copy.backHome}
             </Link>
             <HeaderCta shop={shop} />
@@ -74,7 +74,7 @@ export function SubpageShell({
             {hours && <p className={styles.footerLine}>{hours}</p>}
             <PhoneLine shop={shop} />
           </div>
-          <Link href="/" className={styles.subFooterLink}>
+          <Link href={shop.home} className={styles.subFooterLink}>
             {copy.backHomeFooter}
           </Link>
         </div>

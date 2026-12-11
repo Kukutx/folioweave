@@ -50,6 +50,13 @@ same notes as a GitHub release.
   the profile: the home page sends about 10 KB less JavaScript (gzip) and
   every other page about 4 KB less; the page itself carries the content it
   shows.
+- Templates link within the page's language: the home page, navigation, the
+  template's own pages, the blog, tag pages and 404 links in Bottega, Pond,
+  Stack, Ticket Club and Refract go through `localizeHref`, so `/it` leads to
+  `/it/...` instead of the default language. A translated profile carries the
+  page's locale in `site.identity.locale`, so dates and the wording templates
+  pick by locale follow the page. The core 404 page has English, Italian and
+  Chinese wording.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,

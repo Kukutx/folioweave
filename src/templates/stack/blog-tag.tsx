@@ -12,7 +12,7 @@ const BlogTag: TemplateModule["BlogTag"] = ({ tag, context }) => {
         <p className={s.label}>{labels.writing}</p>
         <h1 className={b.title}>{tag.label}</h1>
       </header>
-      <Tags labels={tag.labels} active={tag.label} all={labels.allWriting} />
+      <Tags labels={tag.labels} active={tag.label} all={labels.allWriting} language={context.language} />
       <section className={b.list}>
         <PostRows posts={tag.posts} context={context} />
       </section>

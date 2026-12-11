@@ -126,8 +126,13 @@ persistent template layout. Place the first two in its footer and floating
 layer, and the language menu where a visitor looks for it, usually the footer.
 The menu is empty on a site with one language. `context.language` is the
 page's language (its `locale`, address `path` and text direction `dir`), and
-`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)).
-Keep the template's own wording in a `messages.ts` beside it, one dictionary
+`context.site` already carries that language's text, its links and, in
+`identity.locale`, the page's locale for dates and numbers
+([LANGUAGES.md](LANGUAGES.md)). Links the template writes in code (the home
+page, its own pages, the blog, tag pages) go through
+`localizeHref(href, context.language)` from `@/i18n/site`, which adds the
+language's prefix where that language has the page and keeps the default
+address otherwise. Keep the template's own wording in a `messages.ts` beside it, one dictionary
 per language picked with `pickMessages` from `@/i18n/format`, and choose it on
 the server from `context.language.locale`. Client components receive what they
 show as props or through a provider built from `context` (Classic's

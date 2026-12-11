@@ -3,6 +3,7 @@
 // template options, defaulting to the original's own words.
 
 import type { TemplateContext } from "@/core/contracts";
+import { localizeHref } from "@/i18n/site";
 
 export type PondLabels = {
   home: string;
@@ -60,8 +61,8 @@ export const photographs = (context: TemplateContext) =>
 export function pagePaths(context: TemplateContext) {
   const options = context.options as PondOptions;
   return {
-    projects: `/${options.projectsPath ?? "projects"}`,
-    gallery: `/${options.galleryPath ?? "gallery"}`,
+    projects: localizeHref(`/${options.projectsPath ?? "projects"}`, context.language),
+    gallery: localizeHref(`/${options.galleryPath ?? "gallery"}`, context.language),
   };
 }
 
@@ -69,10 +70,10 @@ export function pagePaths(context: TemplateContext) {
 export function pondNav(context: TemplateContext): NavItem[] {
   const labels = pondLabels(context);
   const paths = pagePaths(context);
-  const items: NavItem[] = [{ key: "home", label: labels.home, href: "/" }];
+  const items: NavItem[] = [{ key: "home", label: labels.home, href: localizeHref("/", context.language) }];
   if (enabledProjects(context).length) items.push({ key: "projects", label: labels.projects, href: paths.projects });
   if (photographs(context).length) items.push({ key: "gallery", label: labels.gallery, href: paths.gallery });
-  if (context.capabilities.writing) items.push({ key: "blog", label: labels.blog, href: "/blogs" });
+  if (context.capabilities.writing) items.push({ key: "blog", label: labels.blog, href: localizeHref("/blogs", context.language) });
   return items;
 }
 
