@@ -6,7 +6,8 @@ import { createRouteMetadata } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import { blogContent } from "@/site";
 import BlogTag from "@/site/template-blog-tag.generated";
-import { templateContext } from "@/core/template-context";
+import { getTemplateContext } from "@/core/template-context";
+import { requireLanguageRoute } from "@/site/route-guard";
 
 export const dynamicParams = false;
 
@@ -50,11 +51,12 @@ export default async function BlogTagRoute({
 }) {
   const tag = findTag((await params).tag);
   if (!tag) notFound();
+  await requireLanguageRoute(tag.href);
 
   return (
     <BlogTag
       tag={{ ...tag, labels: getBlogTags().map((item) => item.label) }}
-      context={templateContext}
+      context={await getTemplateContext()}
     />
   );
 }

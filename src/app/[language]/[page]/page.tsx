@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { exportableParams } from "@/lib/static-params.mjs";
 import { createRouteMetadata } from "@/config/seo";
-import { siteConfig } from "@/config/site";
-import { templateContext } from "@/core/template-context";
+import { getTemplateContext } from "@/core/template-context";
 import { templatePages } from "@/site/template-pages.generated";
 
 // Only the selected template's pages exist; publication follows the template.
@@ -24,11 +23,13 @@ export async function generateMetadata({
   const { page: path } = await params;
   const page = templatePages.find((item) => item.path === path);
   if (!page) return {};
-  const { title, description } = page.describe(templateContext);
+  const context = await getTemplateContext();
+  const { title, description } = page.describe(context);
   return createRouteMetadata({
-    title: `${title} | ${siteConfig.identity.name}`,
+    title: `${title} | ${context.site.identity.name}`,
     description: description ?? title,
     path: page.href,
+    language: context.language,
   });
 }
 
@@ -41,5 +42,5 @@ export default async function TemplatePageRoute({
   const page = templatePages.find((item) => item.path === path);
   if (!page) notFound();
   const { Page } = page;
-  return <Page context={templateContext} />;
+  return <Page context={await getTemplateContext()} />;
 }

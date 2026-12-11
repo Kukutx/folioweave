@@ -36,8 +36,8 @@ for (const entry of ["src", "public", "tsconfig.json", "package.json", "next.con
   await fs.cp(path.join(root, entry), path.join(temporary, entry), { recursive: true });
 }
 await fs.symlink(path.join(root, "node_modules"), dependencyLink, process.platform === "win32" ? "junction" : "dir");
-if (!minimalHome) await fs.copyFile(path.join(root, "qa/fixtures/visual-page.tsx"), path.join(temporary, "src/app/page.tsx"));
-if (!minimalHome) await fs.copyFile(path.join(root, "qa/fixtures/carousel-states.tsx"), path.join(temporary, "src/app/carousel-states.tsx"));
+if (!minimalHome) await fs.copyFile(path.join(root, "qa/fixtures/visual-page.tsx"), path.join(temporary, "src/app/[language]/page.tsx"));
+if (!minimalHome) await fs.copyFile(path.join(root, "qa/fixtures/carousel-states.tsx"), path.join(temporary, "src/app/[language]/carousel-states.tsx"));
 const config = JSON.parse(await fs.readFile("site.json", "utf8"));
 if (minimalHome) {
   for (const name of Object.keys(config.features)) config.features[name] = false;

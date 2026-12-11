@@ -10,7 +10,8 @@
     "src/site/config.generated.ts",
     "src/site/redirects.generated.json",
     "src/site/media.generated.ts",
-    "src/site/languages.generated.ts",
+    "src/site/languages.generated.json",
+    "src/site/language-menu.generated.tsx",
     "src/site/translations.generated.ts",
     "src/blog/posts.generated.ts",
     "src/blog/custom-posts.generated.ts"
