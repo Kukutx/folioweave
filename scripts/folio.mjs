@@ -40,7 +40,66 @@ let options;
 let owner;
 let tag;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--sample] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- site create <directory> [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- site upgrade [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- setup [--defaults]\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave: choose a template and plugins for this site.
+
+  npm run folio -- templates                  List the templates; * marks the active one
+  npm run folio -- template use <id>          Switch template (--options file.json, --sample, --dry-run)
+  npm run folio -- template create <id>       Scaffold a template under src/templates/
+  npm run folio -- block create <key>         Scaffold a content block (--template <id> for one template's)
+  npm run folio -- plugins                    List the plugins; * marks the enabled ones
+  npm run folio -- plugin enable <id>         Enable a plugin (--options file.json, --dry-run)
+  npm run folio -- plugin disable <id>        Disable a plugin (--dry-run)
+  npm run folio -- languages                  List the site's languages and their translation status
+  npm run folio -- language add <locale>      Start a translation (--dry-run)
+  npm run folio -- language publish <locale>  Publish a finished translation (--dry-run)
+  npm run folio -- doctor                     Check configuration and publication without building
+  npm run folio -- upgrade                    Apply pending profile migrations, rebuild generated files (--dry-run)
+  npm run folio -- site create <directory>    Start a site repository from a release (--tag vX.Y.Z, --dry-run)
+  npm run folio -- site upgrade               Move this site to a newer release (--tag vX.Y.Z, --dry-run)
+  npm run folio -- setup                      The guided setup (npm run personalize; --defaults asks nothing)
+
+--json prints templates, plugins, languages and doctor as JSON. --dry-run validates a change
+and writes nothing. Template switching retains author content and settings. Stop
+the development server before changing extensions; restart it afterward.
+`;
+
+/** Close spellings of `input` among `names`, best first: a typo or a prefix. */
+function suggest(input, names) {
+  const distance = (a, b) => {
+    const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let previous = row[0];
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const current = row[j];
+        row[j] = Math.min(
+          row[j] + 1,
+          row[j - 1] + 1,
+          previous + (a[i - 1] === b[j - 1] ? 0 : 1),
+        );
+        previous = current;
+      }
+    }
+    return row[b.length];
+  };
+  const limit = Math.max(2, Math.floor(input.length / 3));
+  return names
+    .map((name) => ({
+      name,
+      score: name.startsWith(input) ? 0 : distance(input, name),
+    }))
+    .filter((item) => item.score <= limit)
+    .sort((a, b) => a.score - b.score)
+    .map((item) => item.name);
+}
+
+/** "Unknown template: x. Did you mean y?" with the ids to choose from. */
+function unknownId(kind, id, names) {
+  const close = suggest(id, names);
+  return new Error(
+    `Unknown ${kind}: ${id}.${close.length ? ` Did you mean ${close[0]}?` : ""} Available: ${names.join(", ")}.`,
+  );
+}
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -59,11 +118,58 @@ try {
       tag = args[++index];
     } else if (["--json", "--dry-run", "--sample", "--defaults"].includes(arg))
       continue;
+    else if (arg === "--help" || arg === "-h") positional.unshift("help");
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
     else positional.push(arg);
   }
   const [command, action, id] = positional;
-  if (positional.length > 3) throw new Error("Too many arguments");
+  if (command === "help") {
+    console.log(help);
+    process.exit(0);
+  }
+  if (positional.length > 3)
+    throw new Error(`Too many arguments: ${positional.slice(3).join(" ")}`);
+  const known = {
+    templates: [],
+    plugins: [],
+    doctor: [],
+    setup: [],
+    template: ["use", "create"],
+    plugin: ["enable", "disable"],
+    languages: [],
+    language: ["add", "publish"],
+    block: ["create"],
+    upgrade: [],
+    site: ["create", "upgrade"],
+  };
+  if (command && !Object.hasOwn(known, command)) {
+    const close = suggest(command, Object.keys(known));
+    throw new Error(
+      `Unknown command: ${command}.${close.length ? ` Did you mean ${close[0]}?` : ""}\n\n${help}`,
+    );
+  }
+  if (command && known[command].length) {
+    if (!known[command].includes(action))
+      throw new Error(
+        `${command} needs one of: ${known[command].join(", ")}, as in npm run folio -- ${command} ${known[command][0]} <${{ language: "locale", site: "directory", block: "key" }[command] ?? "id"}>.`,
+      );
+    if (command === "site" && action === "upgrade") {
+      if (id)
+        throw new Error(
+          "site upgrade takes no argument; pick a release with --tag vX.Y.Z.",
+        );
+    } else if (!id)
+      throw new Error(
+        command === "site"
+          ? "site create needs a directory, as in npm run folio -- site create ../my-site."
+          : command === "block"
+            ? "block create needs a block key, as in npm run folio -- block create menu. See docs/CONTENT-BLOCKS.md."
+            : `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
+      );
+  } else if (command && action)
+    throw new Error(
+      `${command} takes no ${action}. See npm run folio -- help.`,
+    );
   const edits =
     (command === "upgrade" && !action) ||
     (command === "site" && ["create", "upgrade"].includes(action)) ||
@@ -191,6 +297,9 @@ try {
         id: item.id,
         name: item.name,
         version: item.version,
+        ...(command === "templates"
+          ? { category: item.category ?? "personal" }
+          : {}),
         active:
           command === "templates"
             ? item.id === (profile.template?.id ?? "classic")
@@ -201,7 +310,7 @@ try {
       else
         entries.forEach((item) =>
           console.log(
-            `${item.active ? "*" : " "} ${item.id} (${item.version}) — ${item.description}`,
+            `${item.active ? "*" : " "} ${item.id} (${item.version}${item.category === "store" ? ", store" : ""}) — ${item.description}`,
           ),
         );
     } else if (command === "upgrade" && !action) {
@@ -244,7 +353,10 @@ try {
       console.log(
         json
           ? JSON.stringify(report, null, 2)
-          : `Configuration and publication are current. Template: ${report.template}; plugins: ${report.plugins.join(", ") || "none"}.\n${report.notes.join("\n")}`,
+          : [
+              `Configuration and publication are current: template ${report.template}; plugins ${report.plugins.join(", ") || "none"}; ${report.routes} routes and ${report.assets} published assets.`,
+              ...report.notes,
+            ].join("\n"),
       );
     } else if (
       ((command === "template" && action === "use") ||
@@ -259,7 +371,12 @@ try {
         (candidate) => {
           if (command === "template") {
             const template = catalog.templates.find((item) => item.id === id);
-            if (!template) throw new Error(`Unknown template: ${id}`);
+            if (!template)
+              throw unknownId(
+                "template",
+                id,
+                catalog.templates.map((item) => item.id),
+              );
             const sample = readTemplateSample(root, id);
             if (withSample) {
               if (!sample) throw new Error(`${template.name} has no sample.`);
@@ -280,7 +397,11 @@ try {
               !catalog.plugins.some((item) => item.id === id) &&
               !(action === "disable" && candidate.plugins?.[id])
             )
-              throw new Error(`Unknown plugin: ${id}`);
+              throw unknownId(
+                "plugin",
+                id,
+                catalog.plugins.map((item) => item.id),
+              );
             candidate.plugins ??= {};
             candidate.plugins[id] = {
               ...candidate.plugins[id],

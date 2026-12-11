@@ -155,17 +155,8 @@ export const JET_W = { belly: 0.35, wing: 0.5, body: 0.9, canopy: 1.1 };
 export const CYCLE = 1270; // frames (60 fps)
 export const LIFE = 2 * CYCLE;
 
-// readout: [deck, air, launch seconds] at frame f of the cycle, as the recording shows it
-export function readout(f: number): [number, number, number] {
-  const air = f < 13 || f >= 409 ? 1 : 0;
-  let launch: number;
-  if (f < 13) launch = 6;
-  else if (f < 313) launch = 5 - Math.floor((f - 13) / 60);
-  else if (f < 320) launch = 22;
-  else if (f < 381) launch = 21;
-  else launch = 20 - Math.floor((f - 381) / 60);
-  return [16 - air, air, launch];
-}
+// The readout of this cycle (readout() in content.ts) is kept with the page's words, so the page can show
+// it before this model has loaded.
 
 const ANGLE = Math.atan2(3.34, 22.58); // the angled deck, 8.4°
 const TOUCH: V3 = [-34.97, 5.0, HD + 0.6];

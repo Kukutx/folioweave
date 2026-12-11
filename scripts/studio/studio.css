@@ -17,7 +17,8 @@
   --edge: rgba(255, 255, 255, 0.06);
   --text: #ededed;
   --muted: #9a9a9f;
-  --faint: #66666c;
+  /* 4.5:1 on the cards, for the index numbers. */
+  --faint: #85858b;
   --accent: #ededed;
   --on-accent: #0d0d0f;
 }
@@ -259,6 +260,10 @@ button {
 }
 
 .status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
   position: fixed;
   left: 50%;
   bottom: 24px;
@@ -275,8 +280,10 @@ button {
   color: var(--text);
   font-weight: 600;
 }
+.status[hidden] {
+  display: none;
+}
 .status .stop {
-  margin-left: 12px;
   border: 0;
   background: none;
   color: var(--muted);

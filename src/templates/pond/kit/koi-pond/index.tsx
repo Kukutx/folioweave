@@ -59,7 +59,11 @@ export function KoiPond({
   const statsRef = useRef(onStats);
   const avoidRef = useRef(avoid);
   const dimRef = useRef(dim);
+  // the settings the pond starts with: the latest ones when it is made (later changes go through its setters)
   const init = useRef({ cell, fishCount, glyphs, pellets, palette });
+  useEffect(() => {
+    init.current = { cell, fishCount, glyphs, pellets, palette };
+  });
 
   useEffect(() => {
     statsRef.current = onStats;
@@ -72,7 +76,6 @@ export function KoiPond({
   useEffect(() => {
     const root = rootRef.current, canvas = canvasRef.current;
     if (!root || !canvas) return;
-    const o = init.current;
     // whole boxes (lines = false) or the line boxes of the text inside (lines = true)
     const range = document.createRange();
     const rects = (refs: Refs | undefined, lines: boolean) => {
@@ -93,20 +96,32 @@ export function KoiPond({
       }
       return out;
     };
-    const pond = new Pond(canvas, root, {
-      cell: o.cell,
-      fishCount: o.fishCount,
-      glyphs: o.glyphs,
-      pellets: o.pellets,
-      palette: o.palette,
-      onStats: (st) => statsRef.current?.(st),
-      getAvoid: () => rects(avoidRef.current, false),
-      getDim: () => rects(dimRef.current, true),
-    });
-    pondRef.current = pond;
+    // The pond is made once the page has painted and the browser is idle: its first steps and the first drawing
+    // of every cell image never hold up the page's first paint or hydration. It then fades in (koi-pond.module.css).
+    let pond: Pond | null = null;
+    const start = () => {
+      const o = init.current;
+      pond = new Pond(canvas, root, {
+        cell: o.cell,
+        fishCount: o.fishCount,
+        glyphs: o.glyphs,
+        pellets: o.pellets,
+        palette: o.palette,
+        onStats: (st) => statsRef.current?.(st),
+        getAvoid: () => rects(avoidRef.current, false),
+        getDim: () => rects(dimRef.current, true),
+      });
+      pondRef.current = pond;
+      root.setAttribute("data-ready", "");
+    };
+    const idle = typeof window.requestIdleCallback === "function";
+    const handle = idle ? window.requestIdleCallback(start, { timeout: 1200 }) : window.setTimeout(start, 250);
     return () => {
-      pond.destroy();
+      if (idle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+      pond?.destroy();
       pondRef.current = null;
+      root.removeAttribute("data-ready");
     };
   }, []);
 

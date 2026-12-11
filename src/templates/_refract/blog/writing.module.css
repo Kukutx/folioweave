@@ -222,6 +222,32 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+/* The section link after a heading: a quiet "#" set apart from the words,
+   shown when the heading is hovered or the link has focus, and always where
+   there is no hover. */
+.body :global(a.heading-anchor) {
+  margin-left: 0.35em;
+  padding-inline: 0.15em;
+  color: var(--writing-muted);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.body :is(h2, h3):hover > :global(a.heading-anchor),
+.body :global(a.heading-anchor:focus-visible) {
+  opacity: 1;
+}
+@media (hover: none) {
+  .body :global(a.heading-anchor) {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .body :global(a.heading-anchor) {
+    transition: none;
+  }
+}
 .body img {
   display: block;
   width: auto;

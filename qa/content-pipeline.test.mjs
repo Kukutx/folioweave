@@ -405,6 +405,32 @@ test("a moved address reads the same on every host", () => {
     assert.equal(moving(from), false, from);
 });
 
+test("a profile joins the HSTS preload list only on the list's terms", () => {
+  const validate = createRequire(import.meta.url)("../src/site/profile-validator.cjs");
+  const accepts = (hsts) => {
+    const config = structuredClone(demo);
+    config.deployment = { provider: "vercel", providers: { vercel: {} }, hsts };
+    return validate(config);
+  };
+  for (const hsts of [
+    {},
+    { maxAge: 0 },
+    { includeSubDomains: true },
+    { includeSubDomains: true, preload: true },
+    { includeSubDomains: true, preload: true, maxAge: 31536000 },
+    { preload: false },
+  ])
+    assert.equal(accepts(hsts), true, JSON.stringify(hsts));
+  for (const hsts of [
+    { preload: true },
+    { includeSubDomains: false, preload: true },
+    { includeSubDomains: true, preload: true, maxAge: 86400 },
+    { maxAge: -1 },
+    { maxAge: 1.5 },
+  ])
+    assert.equal(accepts(hsts), false, JSON.stringify(hsts));
+});
+
 test("a hero brand links only to an enabled project", () => {
   // The demo contract always has an enabled project; an author's may not.
   const config = structuredClone(demo);

@@ -10,7 +10,6 @@ import { CharReveal } from "@/components/motion-text";
 import { MediaCarousel } from "@/components/media/media-carousel";
 import { ScreenRow } from "@/components/media/screen-row";
 import { workProjects } from "@/content/work";
-import { useMobileViewport } from "@/hooks/use-media-query";
 import { useViewReveal } from "@/hooks/use-view-reveal";
 import type {
   SiteProject,
@@ -159,12 +158,10 @@ function BadgeContent({ badge }: { badge: SiteProjectBadge }) {
 
 function ProjectBadge({
   badge,
-  mobile,
   onPreview,
   onPreviewEnd,
 }: {
   badge: SiteProjectBadge;
-  mobile: boolean;
   onPreview: (
     event: React.MouseEvent<HTMLElement>,
     badge: SiteProjectBadge,
@@ -185,14 +182,7 @@ function ProjectBadge({
 
   if (badge.href) {
     return (
-      <div
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          gap: 8,
-          justifyContent: mobile ? "center" : "flex-start",
-        }}
-      >
+      <div className="work-badge-row">
         <a
           className={className}
           href={badge.href}
@@ -384,11 +374,9 @@ function ProjectMedia({ project }: { project: SiteProject }) {
 // memo every card, carousel included, would re-render on each mousemove.
 const ProjectCard = memo(function ProjectCard({
   project,
-  mobile,
   setPreview,
 }: {
   project: SiteProject;
-  mobile: boolean;
   setPreview: React.Dispatch<React.SetStateAction<Preview | null>>;
 }) {
   const previewFrame = useRef<number | null>(null);
@@ -495,7 +483,6 @@ const ProjectCard = memo(function ProjectCard({
             {project.badge && (
               <ProjectBadge
                 badge={project.badge}
-                mobile={mobile}
                 onPreview={onPreview}
                 onPreviewEnd={onPreviewEnd}
               />
@@ -521,7 +508,6 @@ const ProjectCard = memo(function ProjectCard({
 });
 
 export function WorkSection() {
-  const mobile = useMobileViewport();
   const [preview, setPreview] = useState<Preview | null>(null);
 
   const inner = useRef<HTMLDivElement>(null);
@@ -552,7 +538,6 @@ export function WorkSection() {
               <ProjectCard
                 key={project.id}
                 project={project}
-                mobile={mobile}
                 setPreview={setPreview}
               />
             ))}

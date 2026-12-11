@@ -35,7 +35,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Its secrets can live in this environment rather than the repository, and
-    # its deployment branch rule can admit `personal` only (docs/DEPLOYMENT.md).
+    # its deployment branch rule can admit only `personal` (manual runs) and the
+    # default branch, whose ref workflow_run runs carry (docs/DEPLOYMENT.md).
     environment: production
     steps:
       # Vercel publishes `personal` through its own Git integration; without a

@@ -55,6 +55,9 @@ Development and production builds invoke this pipeline automatically. `npm run d
 - `projects`: ordered project cards, actions and optional stories.
 - `photography`: intro and ordered image/alt pairs.
 - `blog`, `footerBook`, `seo`: editorial copy and metadata. `blog.heading` and `blog.intro` optionally provide an editorial visible heading/highlight treatment while `blog.title` remains the metadata title.
+- `deployment`: the host `npm run deploy` publishes to and each host's
+  settings, moved addresses (`redirects`) and how far HTTPS-only reaches
+  (`hsts`). See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 Feature switches affect navigation, content serialization and asset publication.
 They are not access controls for an independently deployed website.

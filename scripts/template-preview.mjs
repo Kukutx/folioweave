@@ -45,7 +45,8 @@ function sandboxOf(id) {
   return path.join(generated, `template-preview-${id}`);
 }
 
-const LOCK = "preview.lock";
+/** Names the process serving a sandbox; see `owner`. */
+export const LOCK = "preview.lock";
 
 function alive(pid) {
   try {
@@ -68,7 +69,7 @@ async function owner(directory) {
 /** Unlink every link first, so removal can never follow one into the repo.
  * A sandbox another live process is serving (Studio, another preview) is
  * never touched: its preview would break mid-use. */
-async function removeSandbox(directory) {
+export async function removeSandbox(directory) {
   if (path.dirname(directory) !== generated)
     throw new Error(`Refusing to remove ${directory}`);
   const pid = await owner(directory);
