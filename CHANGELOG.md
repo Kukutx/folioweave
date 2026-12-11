@@ -8,6 +8,8 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Deploy: `DEPLOY_PROVIDER=vercel` skips the GitHub deploy workflow like an
+  unset variable instead of failing it.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
