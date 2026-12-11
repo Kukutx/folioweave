@@ -697,6 +697,13 @@ test("template scaffold is discoverable, supports all page contracts and cannot 
     await fs.mkdir(path.join(sandbox, "src/templates"), { recursive: true });
     await fs.mkdir(path.join(sandbox, "src/plugins"), { recursive: true });
     await scaffoldTemplate(sandbox, "second");
+    // The layout renders every slot its manifest offers, and the language menu.
+    const layout = await fs.readFile(
+      path.join(sandbox, "src/templates/second/layout.tsx"),
+      "utf8",
+    );
+    for (const slot of ["top", "footer", "floating", "languages"])
+      assert.match(layout, new RegExp(`slots\\.${slot}\\b`));
     const catalog = loadCatalog(sandbox);
     const selected = resolveExtensions(
       {
@@ -750,4 +757,28 @@ test("invalid CLI edits leave the author's exact profile bytes intact", async ()
   } finally {
     await fs.rm(sandbox, { recursive: true, force: true });
   }
+});
+
+test("plugins and templates ask which page this is without the language prefix", async () => {
+  // A prerendered page sees its route (/it/menu) while the browser shows
+  // /menu, so a raw usePathname() compared with "/" or a link renders
+  // differently on the server and misses pages in other languages. Analytics
+  // reports the address the visitor sees and may read it as it is.
+  const allowed = new Set(["src/plugins/analytics/analytics.tsx"]);
+  const offenders = [];
+  for (const base of ["src/plugins", "src/templates"])
+    for (const entry of await fs.readdir(path.join(root, base), {
+      recursive: true,
+    })) {
+      if (!/\.tsx?$/.test(entry)) continue;
+      const file = `${base}/${entry.split(path.sep).join("/")}`;
+      const source = await fs.readFile(path.join(root, file), "utf8");
+      if (/\busePathname\(/.test(source) && !allowed.has(file))
+        offenders.push(file);
+    }
+  assert.deepEqual(
+    offenders,
+    [],
+    "use usePagePath() from @/hooks/use-page-path",
+  );
 });

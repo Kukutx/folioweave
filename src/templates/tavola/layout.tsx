@@ -108,6 +108,7 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
             }}
           />
         )}
+        {slots.top}
         <Header tavola={tavola} />
         {children}
         {slots.languages}
