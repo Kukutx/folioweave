@@ -23,6 +23,12 @@ same notes as a GitHub release.
 - Opening hours are shared: Bottega's hours and status logic moved to
   `src/lib/opening-hours/`, with a new `schedule` module for the dates and
   times a booking form can offer. Bottega's output is unchanged.
+- Languages: a profile can list more languages in `site.languages`, each
+  translated by `content/translations/<locale>.json`. Publication merges each
+  translation onto the profile, checks it like the profile itself and fails
+  on missing text, unknown keys or changed settings; drafts are checked but
+  not published. `npm run folio -- languages`, `language add` and
+  `language publish` manage them ([docs/LANGUAGES.md](docs/LANGUAGES.md)).
 - Studio edits content: a Content section lists the profile's blocks, edits
   one as JSON and saves it through the same validation and atomic publish as
   the rest of Studio; a save made against an older copy of the file is
