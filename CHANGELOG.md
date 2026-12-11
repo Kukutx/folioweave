@@ -14,6 +14,8 @@ same notes as a GitHub release.
   Pond, Stack (dark and automatic appearance), Refract Dark, Tavola's night
   palette and Atelier's ink palette no longer show a white address bar over
   a dark page. Pond's theme switch no longer leaves a second tag behind.
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
 - QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
   six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
