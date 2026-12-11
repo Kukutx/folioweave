@@ -3,6 +3,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import { composeProfileSchema } from "../src/core/blocks.mjs";
 import { loadCatalog } from "../src/core/extensions.mjs";
+import { uniqueByKeyword } from "../src/core/unique-by.mjs";
 
 /** A fresh snapshot per preparation; no module-level caches in the dev watcher. */
 export async function createProjectContext(root) {
@@ -23,7 +24,7 @@ export async function createProjectContext(root) {
     strict: false,
     validateFormats: false,
     code: { source: true },
-  });
+  }).addKeyword(uniqueByKeyword);
   return {
     root,
     schema,

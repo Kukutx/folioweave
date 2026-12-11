@@ -10,6 +10,19 @@ same notes as a GitHub release.
 
 - CI: installing browsers no longer fails when `packages.microsoft.com`
   refuses the runner; the jobs take every package from Ubuntu's archive.
+- Store block: `store.legal` (registered name, VAT number, registry details,
+  CIN and CIR) and `store.rooms` are the one place for a business's
+  registration details and rooms. Every store template's footer, Bottega's
+  included, shows the same legal line; Locanda's rooms page and the booking
+  form's room choice read the same rooms; plugins get them as
+  `context.site.rooms` (`PluginRoom` from `@/extension`). The schema rejects
+  two rooms with the same id. `npm run folio -- upgrade` moves the former
+  template and booking options there (`store-legal-and-rooms`), translated
+  room wording included, and the content build names it when an older
+  profile fails.
+- Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
+  longer name the site twice in their title, such as "Le camere · Casa
+  Gelso | Casa Gelso".
 - Stack: the contact form names each field above it instead of only to
   screen readers; the placeholders stay as examples.
 - Ticket Club: the edition page shows its envelope at the first paint

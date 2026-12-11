@@ -286,6 +286,61 @@
           "pattern": "^(https://|mailto:|tel:|/(?!/))[^\\s\\\\]*$"
         }
       }
+    },
+    "storeRoom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Also the room's anchor on a rooms page, such as /camere#fico, and what the booking form sends."
+        },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "summary": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "One or two sentences about the room."
+        },
+        "guests": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50,
+          "description": "How many guests it sleeps; the booking form offers no more when it is chosen."
+        },
+        "beds": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Such as “a double bed and a sofa bed”."
+        },
+        "size": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "description": "Floor area in square metres."
+        },
+        "features": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1, "maxLength": 60 },
+          "description": "Short facts, such as “Private bathroom” or “Garden view”."
+        },
+        "price": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "As guests should read it, such as “from €95 a night”."
+        },
+        "priceNote": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Such as “breakfast included, tourist tax excluded”."
+        },
+        "images": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/mediaAsset" },
+          "description": "Pictures under public/; the first is the room's main picture."
+        }
+      }
     }
   },
   "properties": {
@@ -846,7 +901,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["locations"],
-      "description": "A shop or small business: its locations, how to reach it, what it sells and its service prices. Optional; store templates require it and personal templates ignore it.",
+      "description": "A shop or small business: its locations, how to reach it, what it sells, its service prices, its rooms and its registration details. Optional; store templates require it and personal templates ignore it.",
       "properties": {
         "tagline": {
           "type": "string",
@@ -1077,6 +1132,49 @@
                   }
                 }
               }
+            }
+          }
+        },
+        "rooms": {
+          "type": "array",
+          "uniqueBy": "id",
+          "description": "Rooms, apartments or other units guests can stay in. A lodging template shows them, and the booking form offers them for stays.",
+          "items": { "$ref": "#/$defs/storeRoom" }
+        },
+        "legal": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The business's registration details, shown at the foot of every page. Italian businesses show their VAT number (P.IVA) on their website; Italian accommodation shows its national code (CIN, DL 145/2023 art. 13-ter) wherever it is advertised, and the regional code (CIR) where the region has one.",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 140,
+              "x-translate": false,
+              "description": "The registered business, such as Trattoria Rossi S.n.c. di Rossi Anna & C. The site name when omitted."
+            },
+            "vat": {
+              "type": "string",
+              "maxLength": 40,
+              "x-translate": false,
+              "description": "VAT number, such as 01234567890."
+            },
+            "registry": {
+              "type": "string",
+              "maxLength": 140,
+              "x-translate": false,
+              "description": "Further registration details, such as REA GE-123456."
+            },
+            "cin": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{6,20}$",
+              "x-translate": false,
+              "description": "Codice Identificativo Nazionale of Italian accommodation, such as IT012345C2ABCDEF12."
+            },
+            "cir": {
+              "type": "string",
+              "maxLength": 40,
+              "x-translate": false,
+              "description": "Codice Identificativo Regionale, in the form the region gives it."
             }
           }
         }

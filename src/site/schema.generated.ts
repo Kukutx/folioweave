@@ -328,7 +328,7 @@ export type SiteProfile = {
     images: MediaAsset[];
   };
   /**
-   * A shop or small business: its locations, how to reach it, what it sells and its service prices. Optional; store templates require it and personal templates ignore it.
+   * A shop or small business: its locations, how to reach it, what it sells, its service prices, its rooms and its registration details. Optional; store templates require it and personal templates ignore it.
    */
   store?: {
     /**
@@ -533,6 +533,35 @@ export type SiteProfile = {
           ];
         }[]
       ];
+    };
+    /**
+     * Rooms, apartments or other units guests can stay in. A lodging template shows them, and the booking form offers them for stays.
+     */
+    rooms?: StoreRoom[];
+    /**
+     * The business's registration details, shown at the foot of every page. Italian businesses show their VAT number (P.IVA) on their website; Italian accommodation shows its national code (CIN, DL 145/2023 art. 13-ter) wherever it is advertised, and the regional code (CIR) where the region has one.
+     */
+    legal?: {
+      /**
+       * The registered business, such as Trattoria Rossi S.n.c. di Rossi Anna & C. The site name when omitted.
+       */
+      name?: string;
+      /**
+       * VAT number, such as 01234567890.
+       */
+      vat?: string;
+      /**
+       * Further registration details, such as REA GE-123456.
+       */
+      registry?: string;
+      /**
+       * Codice Identificativo Nazionale of Italian accommodation, such as IT012345C2ABCDEF12.
+       */
+      cin?: string;
+      /**
+       * Codice Identificativo Regionale, in the form the region gives it.
+       */
+      cir?: string;
     };
   };
 };
@@ -785,6 +814,49 @@ export interface ProjectStory {
 export interface StoreLink {
   label: string;
   href: string;
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema
+ * via the `definition` "storeRoom".
+ */
+export interface StoreRoom {
+  /**
+   * Also the room's anchor on a rooms page, such as /camere#fico, and what the booking form sends.
+   */
+  id: string;
+  name: string;
+  /**
+   * One or two sentences about the room.
+   */
+  summary?: string;
+  /**
+   * How many guests it sleeps; the booking form offers no more when it is chosen.
+   */
+  guests?: number;
+  /**
+   * Such as “a double bed and a sofa bed”.
+   */
+  beds?: string;
+  /**
+   * Floor area in square metres.
+   */
+  size?: number;
+  /**
+   * Short facts, such as “Private bathroom” or “Garden view”.
+   */
+  features?: string[];
+  /**
+   * As guests should read it, such as “from €95 a night”.
+   */
+  price?: string;
+  /**
+   * Such as “breakfast included, tourist tax excluded”.
+   */
+  priceNote?: string;
+  /**
+   * Pictures under public/; the first is the room's main picture.
+   */
+  images?: MediaAsset[];
 }
 /**
  * This interface was referenced by `undefined`'s JSON-Schema

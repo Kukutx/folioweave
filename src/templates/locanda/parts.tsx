@@ -18,13 +18,14 @@ import {
   Wifi,
   type LucideIcon,
 } from "lucide-react";
+import { legalLine } from "@/lib/legal";
 import { fullAddress, hoursText, mapsUrl, weekOf } from "@/lib/places";
 import { MobileMenu } from "./mobile-menu";
 import styles from "./locanda.module.css";
 import {
   external,
   guestsLabel,
-  registrationCodes,
+  legalLabelsOf,
   sizeLabel,
   type Amenity,
   type Locanda,
@@ -102,12 +103,11 @@ const YEAR = String(new Date().getFullYear());
 export function Footer({ locanda }: { locanda: Locanda }) {
   const { copy, legal } = locanda;
   const address = locanda.primary ? fullAddress(locanda.primary) : "";
-  const legalLine = [
-    `${copy.copyright.replace("{year}", YEAR)} ${legal.name || locanda.name}`,
-    legal.vat && `${copy.vatLabel} ${legal.vat}`,
-    legal.registry,
-    ...registrationCodes(locanda).map(({ label, code }) => `${label} ${code}`),
-  ].filter((part): part is string => Boolean(part));
+  const legalParts = legalLine(legal, {
+    holder: locanda.name,
+    copyright: copy.copyright.replace("{year}", YEAR),
+    labels: legalLabelsOf(copy),
+  });
   return (
     <footer className={styles.footer}>
       <div className={`${styles.container} ${styles.footerGrid}`}>
@@ -157,7 +157,7 @@ export function Footer({ locanda }: { locanda: Locanda }) {
       </div>
       <div className={styles.container}>
         <p className={styles.legal}>
-          {legalLine.map((part) => (
+          {legalParts.map((part) => (
             <span key={part}>{part}</span>
           ))}
         </p>

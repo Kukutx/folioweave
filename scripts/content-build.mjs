@@ -77,21 +77,22 @@ async function describeAsset(asset, bytes) {
 
 /**
  * Reads and checks everything a build publishes. `candidate` replaces
- * `site.json`; `languages: false` leaves out the translation files and
- * posts in other languages, which belong to `site.json`'s languages (the
- * demo profile check uses it).
+ * `site.json`; `translations` replaces the translation files on disk, for a
+ * change that rewrites them together with the profile; `languages: false`
+ * leaves out the translation files and posts in other languages, which
+ * belong to `site.json`'s languages (the demo profile check uses it).
  */
 export async function prepareContent(
   root = projectRoot,
   candidate,
-  { languages: withLanguages = true } = {},
+  { languages: withLanguages = true, translations } = {},
 ) {
   root = path.resolve(root);
   const [profileSource, publicationSource, translationSources] =
     await Promise.all([
       readOptional(path.join(root, PROFILE_FILE)),
       readOptional(path.join(root, ".generated/publication.json")),
-      withLanguages ? readTranslationSources(root) : {},
+      translations ?? (withLanguages ? readTranslationSources(root) : {}),
     ]);
   if (profileSource === null && candidate === undefined) {
     const legacy = legacyProfileFiles(root)[0];
@@ -105,15 +106,27 @@ export async function prepareContent(
     JSON.parse(await fs.readFile(path.join(root, name), "utf8"));
   const config = candidate ?? JSON.parse(profileSource);
   const { validate } = context;
-  if (!validate(config)) {
+  // An older profile can fail the core schema or, when a release moved a
+  // template or plugin option elsewhere, its options: name the upgrade.
+  const olderFormat = (details) => {
     const pending = pendingMigrations(config);
-    throw new Error(
-      pending.length
-        ? `The profile uses an older format. Run npm run folio -- upgrade to apply: ${pending.map((item) => item.id).join(", ")}. Details: ${JSON.stringify(validate.errors)}`
-        : `Invalid site profile: ${JSON.stringify(validate.errors)}`,
+    return pending.length
+      ? new Error(
+          `The profile uses an older format. Run npm run folio -- upgrade to apply: ${pending.map((item) => item.id).join(", ")}. Details: ${details}`,
+        )
+      : undefined;
+  };
+  if (!validate(config))
+    throw (
+      olderFormat(JSON.stringify(validate.errors)) ??
+      new Error(`Invalid site profile: ${JSON.stringify(validate.errors)}`)
     );
+  let extensions;
+  try {
+    extensions = resolveExtensions(config, context.catalog);
+  } catch (error) {
+    throw olderFormat(error.message) ?? error;
   }
-  const extensions = resolveExtensions(config, context.catalog);
   requireProfileBlocks(config, extensions.template);
   const custom = normalizeCustomBlogPosts([
     ...(await read("src/blog/custom-posts.json")),

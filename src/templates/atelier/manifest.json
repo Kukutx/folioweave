@@ -245,25 +245,6 @@
           }
         }
       },
-      "legal": {
-        "type": "object",
-        "additionalProperties": false,
-        "description": "Company details for the footer. Italian businesses must show their VAT number (P.IVA) on their website.",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 140
-          },
-          "vat": {
-            "type": "string",
-            "maxLength": 40
-          },
-          "registry": {
-            "type": "string",
-            "maxLength": 140
-          }
-        }
-      },
       "labels": {
         "type": "object",
         "description": "Interface wording. {time} and {day} in the status lines and {year} in copyright are filled in.",

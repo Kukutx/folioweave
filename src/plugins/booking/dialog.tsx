@@ -82,7 +82,8 @@ export default function BookingDialog({
     settings.location,
     stay || Boolean(settings.hours?.length),
   );
-  const rooms = stay ? (settings.rooms ?? []) : [];
+  // Rooms come from the store block, the same list a lodging template shows.
+  const rooms = stay ? (site?.rooms ?? []) : [];
   const [values, setValues] = useState<Values>({
     location: locations.length === 1 ? locations[0].id : "",
     party:
@@ -122,6 +123,9 @@ export default function BookingDialog({
     min: Math.min(settings.party?.min ?? 1, room?.guests ?? partyMax),
     max: Math.min(partyMax, room?.guests ?? partyMax),
   };
+  // The chosen room, not the size of the group, sets the limit: a call
+  // would not fit more guests in it.
+  const roomFull = room?.guests !== undefined && room.guests < partyMax;
   const stayRules = {
     notice: settings.notice,
     horizon: settings.horizon,
@@ -422,9 +426,7 @@ export default function BookingDialog({
                 placeholder={text.anyRoom}
                 options={rooms.map((item) => ({
                   value: item.id,
-                  label: item.detail
-                    ? `${item.name} · ${item.detail}`
-                    : item.name,
+                  label: item.beds ? `${item.name} · ${item.beds}` : item.name,
                 }))}
                 value={values.room}
                 onChange={(event) => set("room", event.target.value)}
@@ -484,10 +486,15 @@ export default function BookingDialog({
               onChange={(value) => set("party", value)}
             />
             <p className={styles.more}>
-              {fill(stay ? text.guestsMore : text.partyMore, {
-                max: String(party.max),
-              })}
-              {site?.contact.phone && (
+              {fill(
+                roomFull
+                  ? text.roomGuests
+                  : stay
+                    ? text.guestsMore
+                    : text.partyMore,
+                { max: String(party.max) },
+              )}
+              {!roomFull && site?.contact.phone && (
                 <>
                   {" "}
                   <a href={`tel:${site.contact.phone}`}>

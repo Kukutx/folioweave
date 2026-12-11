@@ -21,7 +21,7 @@ export type Send = {
 
 export interface BookingOptions {
   /**
-   * table asks how many people and when; appointment asks which service and when; stay asks for arrival and departure days, how many guests and, with rooms, which room.
+   * table asks how many people and when; appointment asks which service and when; stay asks for arrival and departure days, how many guests and, when the store block lists rooms, which room.
    */
   kind?: "table" | "appointment" | "stay";
   /**
@@ -98,23 +98,6 @@ export interface BookingOptions {
      * Shown with the name, such as a price.
      */
     detail?: string;
-  }[];
-  /**
-   * For stays: the rooms or units a guest may ask for. Without them the form asks only for dates and guests.
-   *
-   * @maxItems 40
-   */
-  rooms?: {
-    id: string;
-    name: string;
-    /**
-     * Shown beside the name, such as “2 guests · garden view”.
-     */
-    detail?: string;
-    /**
-     * The most guests the room takes; fewer are offered when it is chosen.
-     */
-    guests?: number;
   }[];
   /**
    * For stays: the shortest and longest stay that can be asked for online.
