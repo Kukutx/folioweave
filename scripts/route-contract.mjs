@@ -87,9 +87,15 @@ export async function validateRouteContract(root, routes, customPosts) {
   const files = await fs.readdir(app, { recursive: true, withFileTypes: true });
   const pages = new Map();
   for (const entry of files.filter(
-    (item) => item.isFile() && /^page\.(tsx?|jsx?)$/.test(item.name),
+    (item) => item.isFile() && /^page\.(?:[jt]sx?|server\.ts)$/.test(item.name),
   )) {
     const absolute = path.join(entry.parentPath, entry.name);
+    // `.server.ts` marks live route handlers, which a static export leaves
+    // out (next.config.ts); a page there would exist on some hosts only.
+    if (entry.name === "page.server.ts")
+      throw new Error(
+        `A page cannot be a .server.ts file: ${path.relative(root, absolute)}`,
+      );
     const route = pageRoute(path.relative(app, absolute));
     if (route === null) continue;
     if (pages.has(route)) throw new Error(`Duplicate page route: ${route}`);

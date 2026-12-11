@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import net from "node:net";
 import { spawn, spawnSync } from "node:child_process";
-import { pathToFileURL } from "node:url";
+import { isEntry } from "../scripts/entry.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 export async function startCommentsPreview({ production = false } = {}) {
@@ -28,6 +28,12 @@ export async function startCommentsPreview({ production = false } = {}) {
       !path.basename(directory).startsWith("comments-preview-")
     )
       throw new Error("Unsafe preview cleanup");
+    // Unlink the links to src and node_modules first, so recursive cleanup can
+    // never follow a junction into the project's own files.
+    for (const link of ["src", "node_modules"])
+      await fs.unlink(path.join(directory, link)).catch((error) => {
+        if (error?.code !== "ENOENT") throw error;
+      });
     await fs.rm(directory, {
       recursive: true,
       force: true,
@@ -173,10 +179,7 @@ export async function startCommentsPreview({ production = false } = {}) {
   }
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+if (isEntry(import.meta)) {
   const preview = await startCommentsPreview();
   console.log(`COMMENTS_PREVIEW_URL=${preview.url}`);
   console.log(

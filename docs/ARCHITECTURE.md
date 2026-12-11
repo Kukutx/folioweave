@@ -305,7 +305,10 @@ Compare the author profile with both recorded versions; never overwrite later
 author edits. Reconcile the intended source, then remove the resolved profile
 journal and project lock and run the guarded content build. The generated-output
 transaction never writes author files. A live lock is not stale just because a
-second command wants to build.
+second command wants to build. A project lock whose writer has stopped (Ctrl+C
+or a closed terminal during a build) and that left neither a profile journal
+nor a content lock or transaction is taken over by the next command, with a
+warning; any of those keeps it held until recovery.
 
 Personalization creates content-addressed placeholder assets without overwriting
 existing author files. The same project lock covers these additions and profile

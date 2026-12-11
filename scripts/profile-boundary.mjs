@@ -58,6 +58,22 @@ export function sharedBaseCandidates({
   return [...new Set(candidates)];
 }
 
+/**
+ * The paths that differ from `base` (committed or not, HEAD when there is no
+ * base) plus untracked files. `git` runs a git
+ * command and returns its output. Renames count as a deletion and an
+ * addition: otherwise a shared file moved into a profile-owned folder would
+ * list only its new, profile-owned name and the boundary would miss it.
+ */
+export function changedPathsSince(git, base) {
+  const lines = (output) => output.split(/\r?\n/).filter(Boolean);
+  const untracked = lines(git("ls-files", "--others", "--exclude-standard"));
+  const tracked = lines(
+    git("diff", "--name-only", "--no-renames", base ?? "HEAD", "--"),
+  );
+  return [...new Set([...tracked, ...untracked])].sort();
+}
+
 export function evaluateProfileBoundary(
   root,
   portfolio,

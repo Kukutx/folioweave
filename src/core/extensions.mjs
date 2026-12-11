@@ -3,6 +3,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import points from "./extension-points.json" with { type: "json" };
 import { loadBlocks, requirableBlocks } from "./blocks.mjs";
+import { isHttpsOrigin, isHttpsUrl } from "../config/security-headers.mjs";
 
 export const API_VERSION = 1;
 export const SLOTS = Object.keys(points.slots);
@@ -19,22 +20,6 @@ export const implementationRoot = path.resolve(import.meta.dirname, "../..");
 const idPattern = /^[a-z][a-z0-9-]*$/;
 const entryPattern = /^[a-z][a-z0-9-]*\.tsx$/;
 const optionValidators = new WeakMap();
-
-function isHttpsUrl(value) {
-  try {
-    const url = new URL(value);
-    return (
-      typeof value === "string" &&
-      /^https:\/\//.test(value) &&
-      !/[\s\\]/.test(value) &&
-      url.protocol === "https:" &&
-      !url.username &&
-      !url.password
-    );
-  } catch {
-    return false;
-  }
-}
 
 function optionsValidator(schema) {
   return new Ajv2020({ allErrors: true, strict: false })
@@ -468,13 +453,11 @@ export function loadCatalog(root = implementationRoot) {
             !Array.isArray(origins)
           )
             throw new Error(`${manifest.id}: invalid network declaration`);
-          for (const origin of origins) {
-            const url = new URL(origin);
-            if (url.protocol !== "https:" || url.origin !== origin)
+          for (const origin of origins)
+            if (!isHttpsOrigin(origin) || new URL(origin).origin !== origin)
               throw new Error(
                 `${manifest.id}: network sources must be exact HTTPS origins`,
               );
-          }
         }
         return manifest;
       })

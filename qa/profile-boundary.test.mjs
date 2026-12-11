@@ -9,6 +9,7 @@ import { qaTempRoot } from "./temp-directory.mjs";
 import { assertProjectPublicationAllowed } from "../scripts/content-build.mjs";
 import {
   assertProfilePublicationAllowed,
+  changedPathsSince,
   evaluateProfileBoundary,
   loadBranchPolicy,
   profileOwnedFiles,
@@ -179,6 +180,38 @@ test("the personal tree is compared with main, also in a pull request into perso
     }),
     ["develop", "origin/develop", "main", "origin/main"],
   );
+});
+
+test("a shared file moved into a profile-owned folder still counts as a shared change", (t) => {
+  const repository = fs.mkdtempSync(path.join(qaTempRoot, "boundary-rename-"));
+  t.after(() => fs.rmSync(repository, { recursive: true, force: true }));
+  const git = (...args) => {
+    const result = spawnSync("git", args, { cwd: repository, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout;
+  };
+  git("init", "--quiet");
+  git("config", "user.email", "qa@example.com");
+  git("config", "user.name", "QA");
+  fs.mkdirSync(path.join(repository, "scripts"));
+  fs.writeFileSync(path.join(repository, "scripts/tool.mjs"), "export const tool = 1;\n");
+  git("add", ".");
+  git("commit", "--quiet", "-m", "base");
+  git("branch", "base");
+  fs.mkdirSync(path.join(repository, "content/blogs"), { recursive: true });
+  git("mv", "scripts/tool.mjs", "content/blogs/tool.mjs");
+  // Uncommitted, then committed: both must list the shared side.
+  assert.deepEqual(changedPathsSince(git, null), [
+    "content/blogs/tool.mjs",
+    "scripts/tool.mjs",
+  ]);
+  git("commit", "--quiet", "-m", "move");
+  fs.writeFileSync(path.join(repository, "new.txt"), "untracked\n");
+  assert.deepEqual(changedPathsSince(git, "base"), [
+    "content/blogs/tool.mjs",
+    "new.txt",
+    "scripts/tool.mjs",
+  ]);
 });
 
 test("content build blocks demo publication before generated output replacement", () => {
