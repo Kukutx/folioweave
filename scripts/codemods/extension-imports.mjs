@@ -16,6 +16,16 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
+/** The file's text, or null when it does not exist (one read, no separate existence check). */
+function readIfPresent(file) {
+  try {
+    return fs.readFileSync(file, "utf8");
+  } catch (error) {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  }
+}
+
 const SERVICES = "consent|analytics|floating-surfaces";
 
 /** Rewrites that apply to every file. */
@@ -52,8 +62,8 @@ export function moveExtensionImports(root, { dryRun = false } = {}) {
   for (const file of files) {
     if (!TEXT.test(file) || SKIP.test(file)) continue;
     const absolute = path.join(root, file);
-    if (!fs.existsSync(absolute)) continue;
-    const source = fs.readFileSync(absolute, "utf8");
+    const source = readIfPresent(absolute);
+    if (source === null) continue;
     if (source.includes("extension-imports: keep")) continue;
     const next = rewrite(source, file);
     if (next === source) continue;

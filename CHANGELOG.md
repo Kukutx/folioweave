@@ -8,6 +8,13 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
 - Refract, Stack, Pond and Ticket Club speak Italian and Chinese: their
   navigation, section labels, buttons, screen-reader names, chat lines,
   tickets and 404 pages come from English, Italian and Chinese dictionaries
@@ -307,6 +314,9 @@ affected.
   word; the form's wording loads with the form.
 - Plugin forms: fields side by side keep their own height when one shows a
   message.
+- Code scanning: Ticket Club's no-JavaScript ticket links use the authored
+  addresses, never a visitor's stored ones; the codemods and the extension API
+  record read a file once instead of checking for it first.
 
 ## 1.5.3 — 2026-12-11
 
