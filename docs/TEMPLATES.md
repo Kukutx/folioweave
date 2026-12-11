@@ -233,7 +233,8 @@ carries what a real shop's site needs: a location's photo with `imageAlt` and
 an `imageCredit` its source requires ("Foto: Google Maps"), a sentence per page
 in `notes.catalog` and `notes.services`, the catalog's and services' shorter
 `cardTitle` and `cardText` for the home page and an `imageLabel` on their
-pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
+pictures ("Immagine illustrativa"), a `summary` of what each services group
+covers, and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
 
