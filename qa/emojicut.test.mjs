@@ -12,6 +12,7 @@ import {
 import { crc32, createZip } from "../src/plugins/emojicut/lib/zip.ts";
 import { safeFileName, uniqueFileNames } from "../src/plugins/emojicut/lib/files.ts";
 import { copies } from "../src/plugins/emojicut/copy.ts";
+import { countText, formatRich, sheetPrompt } from "../src/plugins/emojicut/words.ts";
 import {
   assertSheetSize,
   MAX_SHEET_PIXELS,
@@ -264,4 +265,26 @@ test("every language's copy has the same keys and kinds", () => {
     assert.doesNotMatch(text, /[✨\u{1F511}\u{1F5B1}\u{1F4A1}]/u, `${lang} copy has no emoji`);
     assert.doesNotMatch(text, /NANO BANANA/i);
   }
+});
+
+test("the copy is plain data with the same placeholders in every language", () => {
+  // The server picks one language and passes it to the browser as props.
+  for (const lang of Object.keys(copies))
+    assert.deepEqual(JSON.parse(JSON.stringify(copies[lang])), copies[lang], lang);
+  const placeholders = (value, at = "") =>
+    typeof value === "string"
+      ? [`${at}: ${[...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(",")}`]
+      : Object.entries(value).flatMap(([key, item]) => placeholders(item, `${at}.${key}`));
+  for (const lang of ["it", "zh"])
+    assert.deepEqual(placeholders(copies[lang]), placeholders(copies.en), lang);
+});
+
+test("words fill placeholders once, so a visitor's style stays as typed", () => {
+  assert.equal(countText(copies.en, 1), "1 sticker");
+  assert.equal(countText(copies.en, 3), "3 stickers");
+  assert.equal(countText(copies.zh, 3), "3 张贴纸");
+  assert.match(sheetPrompt(copies.it, "  acquerello {n} "), /Stile grafico: acquerello \{n\}$/);
+  assert.ok(sheetPrompt(copies.en).endsWith(`Art style: ${copies.en.defaultStyle}`));
+  const [, link] = formatRich(copies.en.keyGet, { url: "https://example.com/key" });
+  assert.deepEqual(link, { link: "Get a key", href: "https://example.com/key" });
 });
