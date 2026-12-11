@@ -259,6 +259,11 @@ test("workflow actions are GitHub-owned and pinned to immutable SHAs", () => {
   for (const action of actionUses) {
     const match = action.match(/^([^/]+)\/([^@]+)@([0-9a-f]{40})$/);
     assert.ok(match, `action must be pinned to a 40-character SHA: ${action}`);
-    assert.equal(match[1], "actions", `action must be GitHub-owned: ${action}`);
+    // GitHub publishes its actions under two organisations: actions/ (checkout, setup-node, ...)
+    // and github/ (CodeQL, which also uploads the security workflow's SARIF results).
+    assert.ok(
+      ["actions", "github"].includes(match[1]),
+      `action must be GitHub-owned: ${action}`,
+    );
   }
 });

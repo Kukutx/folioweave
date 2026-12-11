@@ -8,6 +8,12 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- CI: a `security` workflow runs CodeQL, a gitleaks secret scan, dependency
+  review and a zizmor audit of the workflows on pull requests, on pushes to
+  `develop`, `main` and `personal`, and weekly; every checkout drops the token
+  after cloning, and Dependabot waits seven days after a release before
+  proposing it. `github/` actions (CodeQL) count as GitHub-owned in the
+  pinned-actions check.
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
