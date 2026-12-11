@@ -136,7 +136,14 @@ and floating layer, and the language menu where a visitor looks for it,
 usually the footer.
 The menu is empty on a site with one language. `context.language` is the
 page's language (its `locale`, address `path` and text direction `dir`), and
-`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)). Render `afterArticle`
+`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)).
+Keep the template's own wording in a `messages.ts` beside it, one dictionary
+per language picked with `pickMessages` from `@/i18n/format`, and choose it on
+the server from `context.language.locale`. Client components receive what they
+show as props or through a provider built from `context` (Classic's
+`content.ts` and `ClassicContentProvider`); they never import the profile
+(`@/site`, `@/config/site`), which would send the whole profile, in the
+default language, to every page. Render `afterArticle`
 exactly once in `BlogPost`. Include a slot
 in the manifest only when the template actually supports it. Per-article plugins
 receive a stable id, title and canonical site-relative href; a template must not
@@ -180,6 +187,17 @@ these contracts, including feature-aware work sections.
 A template may bring its own 404 page: add `"NotFound": "not-found.tsx"` to its
 `entries`. The view receives `{ context }` and renders inside the template's
 layout; templates without one use the core's page.
+
+The browser's own colour (`theme-color`, the address bar on phones) is the
+author's `site.themeColor`. A template that paints a dark page names its
+colours with a `browserColors(context)` export next to the Layout's default
+export, returning `{ light?, dark? }` CSS colours for each colour scheme; a
+scheme it leaves out keeps the author's colour. Pond returns both papers,
+Refract Dark its scene's background, and Stack, Tavola and Atelier their dark
+palette's background when that palette is chosen. `qa/extensions.test.mjs`
+checks that each colour appears in the template's own CSS. A theme switch that repaints the page at run time
+adds a `theme-color` tag of its own first in the head (see
+`src/templates/pond/theme.ts`) instead of changing the tags React renders.
 
 A template may also add pages of its own, served at `/<path>`:
 

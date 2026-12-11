@@ -199,7 +199,11 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
             enabled: true,
             options: {
               tracks: [
-                { id: "a", title: "A", src: "https://cdn.example.com;sandbox/a.mp3" },
+                {
+                  id: "a",
+                  title: "A",
+                  src: "https://cdn.example.com;sandbox/a.mp3",
+                },
               ],
             },
           },
@@ -213,7 +217,9 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
       music: {
         enabled: true,
         options: {
-          tracks: [{ id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" }],
+          tracks: [
+            { id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" },
+          ],
         },
       },
     },
@@ -226,7 +232,13 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
         music: {
           enabled: true,
           options: {
-            tracks: [{ id: "a", title: "A", src: "https://CDN.Example.com:8443/a.mp3" }],
+            tracks: [
+              {
+                id: "a",
+                title: "A",
+                src: "https://CDN.Example.com:8443/a.mp3",
+              },
+            ],
           },
         },
       },
@@ -268,6 +280,40 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
   }
   await declare({ "connect-src": ["https://api.example.com"] });
   assert.equal(loadCatalog(sandbox).plugins[0].id, "remote");
+});
+
+test("a template's layout entry names its browser colours, and they are colours it paints", async () => {
+  const layoutEntry = extensionOutputs(resolveExtensions(demo)).find((item) =>
+    item.target.endsWith("template-layout.generated.ts"),
+  ).contents;
+  assert.match(
+    layoutEntry,
+    /import View, \* as Entry from "@\/templates\/classic\/layout";[\s\S]*export const browserColors/,
+  );
+  // A colour written in a layout's browserColors must be one of the
+  // template's own paints, so the two cannot drift apart unnoticed.
+  for (const id of await fs.readdir(path.join(root, "src/templates"))) {
+    const directory = path.join(root, "src/templates", id);
+    const layout = await fs
+      .readFile(path.join(directory, "layout.tsx"), "utf8")
+      .catch(() => "");
+    const declared = layout.split("export const browserColors")[1];
+    if (!declared) continue;
+    const styles = (
+      await Promise.all(
+        (await fs.readdir(directory))
+          .filter((file) => file.endsWith(".css"))
+          .map((file) => fs.readFile(path.join(directory, file), "utf8")),
+      )
+    )
+      .join("\n")
+      .toLowerCase();
+    for (const color of declared.match(/#[0-9a-f]{6}\b/gi) ?? [])
+      assert.ok(
+        styles.includes(color.toLowerCase()),
+        `${id}: browser colour ${color} is not one of its CSS colours`,
+      );
+  }
 });
 
 test("plugin pages are generated only for enabled plugins and menus never import page code", () => {
@@ -598,10 +644,7 @@ test("a capability is provided by one enabled plugin and every plugin learns whe
 test("audio follows the same authored and published resource boundary", async () => {
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "audio-"));
   try {
-    for (const item of [
-      "site.schema.json",
-      "src/blog/custom-posts.json",
-    ]) {
+    for (const item of ["site.schema.json", "src/blog/custom-posts.json"]) {
       await fs.mkdir(path.dirname(path.join(sandbox, item)), {
         recursive: true,
       });

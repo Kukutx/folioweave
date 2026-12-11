@@ -1,3 +1,5 @@
+import { pickMessages } from "./format";
+
 /**
  * Wording the core itself shows (not the author's content, which comes from
  * the profile and its translations). One dictionary per language; a language
@@ -12,6 +14,13 @@ const en = {
   siteNamePersonal: "{name} Portfolio",
   notFoundTitle: "Page Not Found",
   notFoundDescription: "The requested page could not be found.",
+  /** The page shown when the root layout itself fails (global-error). */
+  errorPageTitle: "Something went wrong",
+  errorTitle: "The site needs another try.",
+  errorDescription:
+    "A top-level error interrupted the page. Retry to rebuild the app shell without losing the current URL.",
+  retry: "Try again",
+  backHome: "Back home",
 };
 
 export type CoreMessages = typeof en;
@@ -22,6 +31,12 @@ const it: CoreMessages = {
   siteNamePersonal: "Portfolio di {name}",
   notFoundTitle: "Pagina non trovata",
   notFoundDescription: "La pagina che cerchi non esiste o è stata spostata.",
+  errorPageTitle: "Si è verificato un errore",
+  errorTitle: "Il sito non si è caricato correttamente.",
+  errorDescription:
+    "Un errore ha interrotto il caricamento della pagina. Riprova: l'indirizzo resta lo stesso.",
+  retry: "Riprova",
+  backHome: "Torna alla home",
 };
 
 const zh: CoreMessages = {
@@ -30,26 +45,14 @@ const zh: CoreMessages = {
   siteNamePersonal: "{name}的作品集",
   notFoundTitle: "页面不存在",
   notFoundDescription: "你要找的页面不存在，或者已经换了地址。",
+  errorPageTitle: "出错了",
+  errorTitle: "网站没能正常加载。",
+  errorDescription: "页面加载时出了错。点重试会重新加载，当前地址不变。",
+  retry: "重试",
+  backHome: "返回首页",
 };
 
-/**
- * The dictionary for a locale from a set keyed by language code: the exact
- * tag first (`zh-TW`), then the language (`zh`), then `en`.
- */
-export function pickMessages<T>(
-  dictionaries: Readonly<Record<string, T>> & { en: T },
-  locale: string,
-): T {
-  const language = locale.split("-")[0].toLowerCase();
-  return dictionaries[locale] ?? dictionaries[language] ?? dictionaries.en;
-}
+export { format, pickMessages } from "./format";
 
 export const coreMessages = (locale: string) =>
   pickMessages<CoreMessages>({ en, it, zh }, locale);
-
-/** Fills `{name}` placeholders. */
-export function format(template: string, values: Record<string, string>) {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    Object.hasOwn(values, key) ? values[key] : match,
-  );
-}

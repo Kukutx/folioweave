@@ -10,8 +10,17 @@ export type PondTheme = "dark" | "light";
 /** Puts a theme on the site element and the browser's colour. Self-contained: the inline script runs its source. */
 export function applyTheme(site: Element, theme: PondTheme) {
   site.setAttribute("data-theme", theme);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", getComputedStyle(site).getPropertyValue("--paper").trim());
+  // A theme-color tag of its own, first in the head and for every colour scheme, so it wins over the per-scheme
+  // tags React renders. Those stay untouched: React matches them by their attributes while it hydrates, and adds
+  // another tag for one whose colour changed.
+  let meta = document.head.querySelector<HTMLMetaElement>("meta[data-pond-theme-color]");
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.setAttribute("data-pond-theme-color", "");
+    document.head.prepend(meta);
+  }
+  meta.content = getComputedStyle(site).getPropertyValue("--paper").trim();
 }
 
 /** The inline script's body (runs as its source, so it uses nothing from outside but its arguments). */

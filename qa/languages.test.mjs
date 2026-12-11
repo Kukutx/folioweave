@@ -19,6 +19,7 @@ import {
   translationSkeleton,
 } from "../src/i18n/translations.mjs";
 import { prepareLanguages } from "../scripts/languages.mjs";
+import { format, pickMessages } from "../src/i18n/format.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (name) =>
@@ -432,4 +433,23 @@ test("routing: links, prefixes and alternates follow the routes each language ha
     ],
   );
   assert.equal(routing.isMultilingual, true);
+});
+
+test("wording: a dictionary serves its language's regions, not another script", () => {
+  const dictionaries = { en: "en", it: "it", zh: "zh", "pt-BR": "pt-BR" };
+  assert.equal(pickMessages(dictionaries, "it-IT"), "it");
+  assert.equal(pickMessages(dictionaries, "it-CH"), "it");
+  assert.equal(pickMessages(dictionaries, "zh-CN"), "zh");
+  assert.equal(pickMessages(dictionaries, "zh-SG"), "zh");
+  assert.equal(pickMessages(dictionaries, "zh-TW"), "en");
+  assert.equal(pickMessages(dictionaries, "zh-Hant-HK"), "en");
+  assert.equal(
+    pickMessages({ ...dictionaries, "zh-Hant": "zh-Hant" }, "zh-HK"),
+    "zh-Hant",
+  );
+  assert.equal(pickMessages(dictionaries, "pt-BR"), "pt-BR");
+  assert.equal(pickMessages(dictionaries, "pt-PT"), "en");
+  assert.equal(pickMessages(dictionaries, "not a tag"), "en");
+  assert.equal(format("{n} of {total}", { n: 2, total: 5 }), "2 of 5");
+  assert.equal(format("{missing}", {}), "{missing}");
 });

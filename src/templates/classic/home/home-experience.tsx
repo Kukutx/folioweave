@@ -18,7 +18,7 @@ import {
   useMobileViewport,
   usePrefersReducedMotion,
 } from "@/hooks/use-media-query";
-import { siteConfig } from "@/config/site";
+import { useClassicContent } from "../content-provider";
 import styles from "./home-experience.module.css";
 import { HomeForeground } from "./theme-scope";
 import { useRasterWarmUp } from "./use-raster-warm-up";
@@ -37,6 +37,7 @@ function useSectionRef(id: string) {
 
 export function HomeExperience({ children }: { children: ReactNode }) {
   useLenis();
+  const { features, messages } = useClassicContent();
   const root = useRef<HTMLDivElement>(null);
   useSectionRendering(root);
   useRasterWarmUp(root);
@@ -45,7 +46,7 @@ export function HomeExperience({ children }: { children: ReactNode }) {
   const reducedMotion = usePrefersReducedMotion();
   const nightRef = useSectionRef("interlude");
   const photographyRef = useSectionRef(
-    siteConfig.features.photography ? "photography" : "contact",
+    features.photography ? "photography" : "contact",
   );
   const contactRef = useSectionRef("contact");
   type ScrollOptions = NonNullable<Parameters<typeof useScroll>[0]>;
@@ -73,7 +74,7 @@ export function HomeExperience({ children }: { children: ReactNode }) {
       const [night, photography, contact] = values as [number, number, number];
       const nightEnvelope =
         night < 0.3 ? night / 0.3 : night < 0.7 ? 1 : 1 - (night - 0.7) / 0.3;
-      const photographyReveal = siteConfig.features.photography
+      const photographyReveal = features.photography
         ? photography < 0.2
           ? photography / 0.2
           : 1
@@ -132,7 +133,7 @@ export function HomeExperience({ children }: { children: ReactNode }) {
         <OfflineScreen />
         {desktop && !reducedMotion && <DesignerCursors />}
         <a className="skip-link" href="#main-content">
-          Skip to content
+          {messages.skipToContent}
         </a>
         <MainNav themeProgress={themeProgress} />
         <FloatingHomeButton themeProgress={themeProgress} />
