@@ -291,4 +291,27 @@ test("the footer names the national and regional codes Italian lodging must show
     }),
     ["© 2026 Casa Gelso"],
   );
+  // A professional's certified email and register entry follow the codes.
+  assert.deepEqual(
+    legalLib.legalLine(
+      {
+        vat: "01234567890",
+        pec: "studio@pec.example.it",
+        details: [
+          { label: "Albo", value: "Ordine degli Avvocati di Milano n. 12345" },
+        ],
+      },
+      {
+        holder: "Studio Rinaldi",
+        copyright: "© 2026",
+        labels: legalLib.legalLabels("it-IT"),
+      },
+    ),
+    [
+      "© 2026 Studio Rinaldi",
+      "P.IVA 01234567890",
+      "PEC studio@pec.example.it",
+      "Albo: Ordine degli Avvocati di Milano n. 12345",
+    ],
+  );
 });

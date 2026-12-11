@@ -121,6 +121,59 @@
         "priceNote": "Colazione inclusa"
       }
     ],
+    "faqs": [
+      {
+        "question": "Come si prenota?",
+        "answer": "Scriveteci le date su WhatsApp, per email o con il modulo del sito: rispondiamo entro qualche ora con disponibilità e prezzo. Prenotando direttamente non paghi commissioni."
+      },
+      {
+        "question": "Serve l’auto?",
+        "answer": "È comoda per i dintorni, ma non indispensabile: il borgo è a dieci minuti a piedi e su richiesta veniamo a prendervi alla stazione di Colleverde."
+      },
+      {
+        "question": "Ci sono camere per famiglie?",
+        "answer": "Sì: la Camera Gelso ha un divano letto e la Suite Ulivo dorme fino a quattro persone. Culla e seggiolone sono gratuiti."
+      },
+      {
+        "question": "Si può pagare con carta?",
+        "answer": "Sì, accettiamo carte e bonifico. La tassa di soggiorno si paga all’arrivo."
+      }
+    ],
+    "reviews": [
+      {
+        "text": "Ci siamo sentiti ospiti di amici più che clienti. La colazione da sola vale il viaggio.",
+        "author": "Anna e Marco",
+        "source": "Ospiti a settembre"
+      },
+      {
+        "text": "Camera silenziosa e pulitissima, giardino bellissimo. Ottimi consigli su dove mangiare.",
+        "author": "Thomas K.",
+        "source": "Google",
+        "rating": 5,
+        "date": "2026-08-21"
+      },
+      {
+        "text": "Siamo tornati per il terzo anno con il cane: accolto come uno di casa.",
+        "author": "Laura P.",
+        "source": "Ospite"
+      }
+    ],
+    "ratings": [
+      {
+        "source": "Google",
+        "value": 4.8,
+        "count": 132,
+        "href": "https://example.com/recensioni",
+        "asOf": "2026-12-01"
+      },
+      {
+        "source": "Booking.com",
+        "value": 9.4,
+        "best": 10,
+        "count": 76,
+        "asOf": "2026-12-01"
+      }
+    ],
     "legal": {
       "name": "Casa Gelso di Gelsi Maria",
       "vat": "00000000000",
@@ -208,41 +261,6 @@
             "name": "Lago di Valchiara",
             "distance": "25 minuti in auto",
             "text": "Spiagge libere, noleggio di canoe e un lido attrezzato."
-          }
-        ],
-        "quotes": [
-          {
-            "text": "Ci siamo sentiti ospiti di amici più che clienti. La colazione da sola vale il viaggio.",
-            "author": "Anna e Marco",
-            "source": "Ospiti a settembre"
-          },
-          {
-            "text": "Camera silenziosa e pulitissima, giardino bellissimo. Ottimi consigli su dove mangiare.",
-            "author": "Thomas K.",
-            "source": "Ospite"
-          },
-          {
-            "text": "Siamo tornati per il terzo anno con il cane: accolto come uno di casa.",
-            "author": "Laura P.",
-            "source": "Ospite"
-          }
-        ],
-        "faqs": [
-          {
-            "question": "Come si prenota?",
-            "answer": "Scriveteci le date su WhatsApp, per email o con il modulo del sito: rispondiamo entro qualche ora con disponibilità e prezzo. Prenotando direttamente non paghi commissioni."
-          },
-          {
-            "question": "Serve l’auto?",
-            "answer": "È comoda per i dintorni, ma non indispensabile: il borgo è a dieci minuti a piedi e su richiesta veniamo a prendervi alla stazione di Colleverde."
-          },
-          {
-            "question": "Ci sono camere per famiglie?",
-            "answer": "Sì: la Camera Gelso ha un divano letto e la Suite Ulivo dorme fino a quattro persone. Culla e seggiolone sono gratuiti."
-          },
-          {
-            "question": "Si può pagare con carta?",
-            "answer": "Sì, accettiamo carte e bonifico. La tassa di soggiorno si paga all’arrivo."
           }
         ]
       }
