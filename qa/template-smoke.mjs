@@ -125,20 +125,29 @@ function run(command, commandArgs, cwd) {
       stdio: ["ignore", "pipe", "pipe"],
     });
     let output = "";
+    const warned = new Set();
     const collect = (chunk) => {
       output = (output + chunk).slice(-8000);
+      for (const line of output.match(/^.*Attempted import error.*$/gm) ?? [])
+        warned.add(line.trim());
     };
     child.stdout.on("data", collect);
     child.stderr.on("data", collect);
     child.once("error", reject);
     child.once("exit", (code) =>
-      code === 0
-        ? resolve(output)
-        : reject(
+      code === 0 && warned.size
+        ? reject(
             new Error(
-              `${path.basename(commandArgs[0])} ${commandArgs[1]} failed (${code}):\n${output.slice(-3000)}`,
+              `${path.basename(commandArgs[0])} ${commandArgs[1]} warned: a generated entry imports a name its extension does not export:\n${[...warned].join("\n")}`,
             ),
-          ),
+          )
+        : code === 0
+          ? resolve(output)
+          : reject(
+              new Error(
+                `${path.basename(commandArgs[0])} ${commandArgs[1]} failed (${code}):\n${output.slice(-3000)}`,
+              ),
+            ),
     );
   });
 }

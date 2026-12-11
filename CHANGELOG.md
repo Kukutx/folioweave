@@ -8,6 +8,10 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Extensions: the generated layout entry imports `browserColors` only from a
+  template layout that exports it, so a webpack build of a template without
+  it no longer warns "Attempted import error". The extension browser check
+  and the template smoke builds fail on that warning.
 - Stack: the contact form names each field above it instead of only to
   screen readers; the placeholders stay as examples.
 - Ticket Club: the edition page shows its envelope at the first paint
