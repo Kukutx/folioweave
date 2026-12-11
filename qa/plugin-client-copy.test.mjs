@@ -1,7 +1,8 @@
-// Plugins pick their wording on the server (docs/LANGUAGES.md, "Interface
-// wording"): a component that runs in the browser receives the page's
-// language only. This bundles each plugin's client components as the browser
-// gets them and fails when they carry wording from another language's
+// Plugins pick their wording on the server (docs/PLUGINS.md, "What a plugin
+// can read"): the components a page hydrates receive the page's language
+// only. This bundles each plugin's client components as the first paint gets
+// them, leaving out code that loads later on request (a dialog behind
+// lazy()), and fails when they carry wording from another language's
 // dictionary.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -15,13 +16,9 @@ const pluginsDir = path.join(root, "src/plugins");
 /** Wording shared by several plugins' forms and dialogs. */
 const sharedDir = path.join(root, "src/components/plugin-ui");
 
-/** Plugins whose client components still import every language. Each one
- * leaves this list when its wording moves to its server entry. */
-const PENDING = new Set([
-  "booking",
-  "comments",
-  "emojicut",
-]);
+/** Plugins whose first paint still carries every language. Each one leaves
+ * this list when its wording moves to its server entry. */
+const PENDING = new Set(["comments", "emojicut"]);
 
 const sourceFiles = (dir) =>
   fs
@@ -32,6 +29,42 @@ const sourceFiles = (dir) =>
 
 const isClient = (file) =>
   /^\s*["']use client["']/.test(fs.readFileSync(file, "utf8"));
+
+const STATIC_IMPORT =
+  /\b(?:import|export)\s+(type\s+)?(?:[^"';]*?\sfrom\s*)?["'](\.{1,2}\/[^"']+)["']/g;
+
+function resolveLocal(from, specifier) {
+  const base = path.resolve(path.dirname(from), specifier);
+  return ["", ".tsx", ".ts", ".mjs", "/index.tsx", "/index.ts"]
+    .map((suffix) => base + suffix)
+    .find((file) => fs.existsSync(file) && fs.statSync(file).isFile());
+}
+
+/** The client components a plugin entry puts on the page: the entry itself
+ * when it runs in the browser, otherwise the client modules its server code
+ * imports. */
+function firstPaintRoots(file, seen = new Set()) {
+  if (seen.has(file)) return [];
+  seen.add(file);
+  if (isClient(file)) return [file];
+  return [...fs.readFileSync(file, "utf8").matchAll(STATIC_IMPORT)].flatMap(
+    ([, typeOnly, specifier]) => {
+      if (typeOnly) return [];
+      const target = resolveLocal(file, specifier);
+      return target ? firstPaintRoots(target, seen) : [];
+    },
+  );
+}
+
+function entries(id) {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(pluginsDir, id, "manifest.json"), "utf8"),
+  );
+  return [manifest.entry, manifest.page?.entry, manifest.page?.icon]
+    .concat((manifest.pages ?? []).map((page) => page.entry))
+    .filter(Boolean)
+    .map((entry) => path.join(pluginsDir, id, entry));
+}
 
 /** Strings from the non-English entries of every `{ en, it, zh }`
  * dictionary in the files, written inline or as separate constants, minus any
@@ -89,9 +122,12 @@ function otherLanguageWording(files) {
         if (keys.includes("en") && keys.some((k) => k === "it" || k === "zh"))
           for (const entry of entries) {
             const dictionary = value(entry);
-            if (!dictionary || !ts.isObjectLiteralExpression(dictionary))
-              continue;
-            collect(dictionary, key(entry) === "en" ? english : others);
+            if (
+              dictionary &&
+              (ts.isObjectLiteralExpression(dictionary) ||
+                ts.isStringLiteral(dictionary))
+            )
+              collect(dictionary, key(entry) === "en" ? english : others);
           }
       }
       ts.forEachChild(node, visit);
@@ -124,6 +160,18 @@ async function clientBundle(entryPoints) {
       "server-only",
     ],
     logLevel: "silent",
+    plugins: [
+      {
+        name: "lazy-code-loads-later",
+        setup(build) {
+          build.onResolve({ filter: /.*/ }, (args) =>
+            args.kind === "dynamic-import"
+              ? { path: args.path, external: true }
+              : undefined,
+          );
+        },
+      },
+    ],
   });
   return result.outputFiles
     .filter((file) => file.path.endsWith(".js"))
@@ -140,7 +188,10 @@ const plugins = fs
 for (const id of plugins)
   test(`${id}: the browser receives one language's wording`, async () => {
     const files = sourceFiles(path.join(pluginsDir, id));
-    const client = files.filter(isClient);
+    const seen = new Set();
+    const client = [
+      ...new Set(entries(id).flatMap((entry) => firstPaintRoots(entry, seen))),
+    ];
     const wording = otherLanguageWording([...files, ...sourceFiles(sharedDir)]);
     if (!client.length || !wording.length) return;
     const bundle = await clientBundle(client);
