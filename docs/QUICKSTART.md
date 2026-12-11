@@ -51,7 +51,7 @@ Open `http://localhost:3000`.
 
 Development watches `site.json`, portfolio assets, Markdown posts, the custom-blog registry, the schema, and the route registry. Valid changes are rebuilt atomically while Next dev keeps running. If a content edit is invalid, FolioWeave prints the validation error and keeps serving the last valid generated output.
 
-Stop development before switching templates or enabling plugins, then restart it so generated imports and security headers agree. See [TEMPLATES.md](TEMPLATES.md) for selection options and [PLUGINS.md](PLUGINS.md) for music and comments.
+Stop development before switching templates or enabling plugins, then restart it so generated imports and security headers agree. See [TEMPLATES.md](TEMPLATES.md) for selection options and [PLUGINS.md](PLUGINS.md) for the plugins and their settings.
 
 ## 4. Replace the starter content
 

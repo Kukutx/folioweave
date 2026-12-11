@@ -4,12 +4,20 @@ import type { MarkdownBlogPost } from "@/blog/types";
 import { mediaDimensions } from "@/site/media";
 import { rehypeHeadingIds } from "./heading-ids";
 
+/** An element's props without the syntax-tree `node` react-markdown adds;
+ * spread onto the DOM it would render as node="[object Object]". */
+function domProps<T extends { node?: unknown }>(props: T): Omit<T, "node"> {
+  const rest = { ...props };
+  delete rest.node;
+  return rest;
+}
+
 const semanticComponents: Components = {
   a({ href, children, ...props }) {
     const external = typeof href === "string" && /^https?:\/\//.test(href);
     return (
       <a
-        {...props}
+        {...domProps(props)}
         href={href}
         {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
@@ -21,7 +29,7 @@ const semanticComponents: Components = {
     if (typeof src !== "string") return null;
     return (
       <img
-        {...props}
+        {...domProps(props)}
         src={src}
         {...mediaDimensions(src)}
         alt={alt ?? ""}

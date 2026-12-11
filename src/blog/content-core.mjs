@@ -8,9 +8,9 @@ import { unified } from "unified";
 import remarkParse from "remark-parse";
 import remarkGfm from "remark-gfm";
 
-export const BLOG_FILENAME = /^[a-z0-9][a-z0-9-]*\.md$/;
-export const BLOG_SLUG = /^[a-z0-9][a-z0-9-]*$/;
-export const BLOG_FRONTMATTER_FIELDS = new Set([
+const BLOG_FILENAME = /^[a-z0-9][a-z0-9-]*\.md$/;
+const BLOG_SLUG = /^[a-z0-9][a-z0-9-]*$/;
+const BLOG_FRONTMATTER_FIELDS = new Set([
   "id",
   "title",
   "subtitle",
@@ -20,7 +20,7 @@ export const BLOG_FRONTMATTER_FIELDS = new Set([
   "tags",
   "draft",
 ]);
-export const CUSTOM_BLOG_FIELDS = new Set([
+const CUSTOM_BLOG_FIELDS = new Set([
   "slug",
   "title",
   "subtitle",
