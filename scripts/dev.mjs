@@ -5,6 +5,7 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { prepareContent, publishContent } from "./content-build.mjs";
 import { RESUME_SOURCE } from "./resume-core.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const nextBin = path.join(root, "node_modules", "next", "dist", "bin", "next");
@@ -35,7 +36,7 @@ const watchedInputs = [
   {
     relativePath: ".",
     recursive: false,
-    accepts: (name) => name === "site.json",
+    accepts: (name) => name === PROFILE_FILE,
   },
   { relativePath: "content/blogs", recursive: true },
   { relativePath: "content/assets/portfolio", recursive: true },

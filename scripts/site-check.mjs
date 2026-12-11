@@ -3,12 +3,13 @@ import path from "node:path";
 import { prepareContent, checkGeneratedContent } from "./content-build.mjs";
 import { checkResume } from "./resume-core.mjs";
 import { validateRouteContract } from "./route-contract.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const prepared = await prepareContent(root);
 await checkGeneratedContent(prepared, root);
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 await prepareContent(root, demo);
 const custom = JSON.parse(

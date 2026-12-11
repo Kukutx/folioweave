@@ -2,6 +2,7 @@ import { resolveChromePath } from "./chrome.mjs";
 import { chromium } from "playwright-core";
 import fs from "node:fs/promises";
 import { publicationRoutes } from "./blog-routes.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const base = process.env.BASE_URL || "http://127.0.0.1:4181";
 const chrome = resolveChromePath();
@@ -30,7 +31,7 @@ if (allowances.length)
 const routes = await publicationRoutes();
 
 async function pluginAllowances() {
-  const profile = JSON.parse(await fs.readFile("site.json", "utf8"));
+  const profile = JSON.parse(await fs.readFile(PROFILE_FILE, "utf8"));
   const enabled = Object.entries(profile.plugins ?? {}).filter(
     ([, entry]) => entry?.enabled,
   );

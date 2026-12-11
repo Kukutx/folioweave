@@ -22,6 +22,7 @@ import { securityHeaders } from "../src/config/security-headers.mjs";
 import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
 import { isEntry } from "./entry.mjs";
 import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** The hosts the profile schema accepts, read from the schema itself. */
@@ -322,7 +323,7 @@ if (isEntry(import.meta)) {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
   const requested = args.find((arg) => !arg.startsWith("--"));
-  const profile = JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8"));
+  const profile = JSON.parse(fs.readFileSync(path.join(root, PROFILE_FILE), "utf8"));
   const chosen = target(profile, requested);
   console.log(`Deploying to ${chosen.provider} as ${chosen.origin}${apply ? "" : " (build only)"}.`);
   steps[chosen.provider](chosen, apply);

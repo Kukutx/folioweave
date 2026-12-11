@@ -12,9 +12,10 @@ import {
   readTranslationSources,
   TRANSLATIONS_DIRECTORY,
 } from "./languages.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 async function readProfile(root) {
-  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
+  return JSON.parse(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
 }
 
 /**

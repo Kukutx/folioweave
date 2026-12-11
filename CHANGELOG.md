@@ -8,6 +8,14 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Internals: the profile's file name, the example profile's path and the
+  files generated from the profile are defined once, in
+  `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
+  and `governance/branch-policy.json` drops `profileConfig`, `demoProfile`
+  and `profileSpecificFiles` (a policy from an older release that still has
+  them keeps working). The demo deploy uses the same profile-owned test as
+  the boundary check. Scripts and QA call the profile `profile`, not
+  `portfolio`, and an unused blog helper is gone.
 - Extension API: templates and plugins import the contract types from
   `@/extension` and the consent, analytics and floating-surface services from
   `@/extension/<module>`; lint refuses imports from `src/core/`. Move

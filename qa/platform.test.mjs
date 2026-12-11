@@ -24,10 +24,11 @@ import {
 import points from "../src/core/extension-points.json" with { type: "json" };
 import { extensionImportViolations } from "../scripts/extension-boundary.mjs";
 import { withPlaceholderAssets } from "../scripts/placeholder-assets.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 
 async function fixture(t) {
@@ -61,7 +62,7 @@ async function fixture(t) {
     await fs.writeFile(path.join(target, relative), "[]");
   }
   await fs.mkdir(path.join(target, "content/blogs"), { recursive: true });
-  await fs.writeFile(path.join(target, "site.json"), JSON.stringify(profile));
+  await fs.writeFile(path.join(target, PROFILE_FILE), JSON.stringify(profile));
   return { target, profile };
 }
 
@@ -174,7 +175,7 @@ test("profile writers serialize, reject changed sources and preserve later autho
     release.resolve();
   }
   await first;
-  const source = path.join(target, "site.json");
+  const source = path.join(target, PROFILE_FILE);
   const before = await fs.readFile(source, "utf8");
   await assert.rejects(
     updateProfile(target, async (profile) => {
@@ -208,7 +209,7 @@ test("publication checks source again after staging, and alternate roots keep br
     ) {
       injected = true;
       await write(
-        path.join(target, "site.json"),
+        path.join(target, PROFILE_FILE),
         prepared.profileSource + "\n",
       );
     }
@@ -220,7 +221,7 @@ test("publication checks source again after staging, and alternate roots keep br
   );
   assert.ok(injected);
   assert.equal(
-    await fs.readFile(path.join(target, "site.json"), "utf8"),
+    await fs.readFile(path.join(target, PROFILE_FILE), "utf8"),
     prepared.profileSource + "\n",
   );
   await assert.rejects(

@@ -12,12 +12,11 @@ import {
   fillFromSample,
   readTemplateSample,
 } from "../scripts/template-sample.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const demo = () =>
-  JSON.parse(
-    fs.readFileSync(path.join(root, "governance/demo-site.json"), "utf8"),
-  );
+  JSON.parse(fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"));
 
 function piped(text, options) {
   const input = new PassThrough();

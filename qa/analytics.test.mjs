@@ -10,6 +10,7 @@ import {
   extensionSources,
 } from "../src/core/extensions.mjs";
 import fs from "node:fs/promises";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const bundled = await esbuild.build({
@@ -25,7 +26,7 @@ const transport = await import(
   `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`
 );
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 const view = {
   name: "pageview",

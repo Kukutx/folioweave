@@ -24,6 +24,7 @@ import { watch as fsWatch } from "node:fs";
 import { prepareContent, publishContent } from "./content-build.mjs";
 import { isEntry } from "./entry.mjs";
 import { fillFromSample } from "./template-sample.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generated = path.join(root, ".generated");
@@ -186,9 +187,9 @@ export async function prepareSandbox({
 
   const source =
     profile === "author"
-      ? path.join(root, "site.json")
+      ? path.join(root, PROFILE_FILE)
       : profile === "demo"
-        ? path.join(root, "governance/demo-site.json")
+        ? path.join(root, DEMO_PROFILE)
         : path.resolve(profile);
   let config = await readJson(source);
   for (const file of merges)
@@ -207,7 +208,7 @@ export async function prepareSandbox({
     );
   // Only enabled plugins whose slots the template offers can come along.
   await fs.writeFile(
-    path.join(directory, "site.json"),
+    path.join(directory, PROFILE_FILE),
     JSON.stringify(config, null, 2) + "\n",
   );
   const prepared = await prepareContent(directory);
