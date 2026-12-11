@@ -1,4 +1,4 @@
-import type { StoreView, TemplateContext } from "@/core/contracts";
+import type { StoreView, TemplateContext } from "@/extension";
 import manifest from "./manifest.json";
 import {
   bottegaCopy,

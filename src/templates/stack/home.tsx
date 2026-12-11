@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { getBlogIndexPosts } from "@/blog";
 import { buildStack, type StackData } from "./data";
 import { Chat } from "./chat";

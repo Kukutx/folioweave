@@ -22,17 +22,17 @@ carries different kinds of site:
 
 What is in place and working:
 
-| Area       | State                                                                                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                  |
-| Templates  | Nine, selected through the CLI: Classic, Refract Light and Dark, Stack, Pond, Ticket Club (personal), Bottega (shop), Tavola (restaurant), Atelier (appointments)      |
-| Plugins    | Ten: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge; for businesses cookie consent, analytics, contact form, booking and map            |
-| Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries |
-| Content    | `site.json` checked against `site.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks       |
-| Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                       |
-| Quality    | 137 unit tests, runtime and bundle budgets, visual regression, Chromium/Firefox/WebKit, sandboxed profile fixtures, branch-boundary checks                             |
-| Deployment | Vercel, Cloudflare (OpenNext Workers) and Firebase (static export) from one `deployment` block; GitHub Actions deploy on `personal`                                    |
-| Repository | `develop` → `main` (release, tagged) → `personal` (the author's production site), protected by `validate` and `visual-regression`                                      |
+| Area       | State                                                                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                           |
+| Templates  | Ten, selected through the CLI: Classic, Refract Light and Dark, Stack, Pond, Ticket Club (personal), Bottega (shop), Tavola (restaurant), Atelier (appointments), Locanda (B&B) |
+| Plugins    | Eleven: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge; for businesses cookie consent, analytics, contact form, booking, map and notice bar      |
+| Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries          |
+| Content    | `site.json` checked against `site.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks                |
+| Tooling    | `folio` CLI (templates, plugins, doctor, scaffolding), `personalize`, `studio` (local web UI), template previews                                                                |
+| Quality    | 137 unit tests, runtime and bundle budgets, visual regression, Chromium/Firefox/WebKit, sandboxed profile fixtures, branch-boundary checks                                      |
+| Deployment | Vercel, Cloudflare (OpenNext Workers) and Firebase (static export) from one `deployment` block; GitHub Actions deploy on `personal`                                             |
+| Repository | `develop` → `main` (release, tagged) → `personal` (the author's production site), protected by `validate` and `visual-regression`                                               |
 
 ## Gaps against the purpose
 
@@ -55,9 +55,9 @@ What is in place and working:
    The branded example routes, their privacy policies and the photographs
    inherited from the original portfolio are gone; the example profile uses
    generated artwork only.
-6. **Small-business needs are thin.** Bottega, Tavola and Atelier are the
-   business templates; contact and booking forms, a map, analytics and cookie consent
-   are plugins. There is no multilingual content yet: templates switch only
+6. **Small-business needs are thin.** Bottega, Tavola, Atelier and Locanda
+   are the business templates; contact and booking forms, a map, analytics, cookie consent
+   and a notice bar are plugins. There is no multilingual content yet: templates switch only
    their interface wording with the site's language.
 7. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
    `studio` now edits the profile block by block as validated JSON, which
@@ -101,10 +101,12 @@ These change the profile schema. Each change that does ships a migration that
 
 ### P2: serve small businesses
 
-- More business templates: Tavola (restaurant or café) and Atelier (salon or
-  studio by appointment) are in (December 2026); next, perhaps a hotel or B&B.
-- Plugins: contact form, booking requests, map, privacy-friendly analytics
-  and cookie consent are in (December 2026); reviews are still to do.
+- More business templates: Tavola (restaurant or café), Atelier (salon or
+  studio by appointment) and Locanda (B&B, guesthouse or small hotel, with
+  booking requests for stays) are in (December 2026).
+- Plugins: contact form, booking requests, map, privacy-friendly analytics,
+  cookie consent and a notice bar for closures and special hours are in
+  (December 2026); reviews are still to do.
 - Multilingual content (Italian, English, Chinese) with localized routes and
   `hreflang`, not only interface wording.
 

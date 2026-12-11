@@ -9,7 +9,8 @@ import { createPortal } from "react-dom";
 import { CharReveal } from "@/components/motion-text";
 import { MediaCarousel } from "@/components/media/media-carousel";
 import { ScreenRow } from "@/components/media/screen-row";
-import { workProjects } from "@/content/work";
+import { format } from "@/i18n/format";
+import { useClassicContent } from "../content-provider";
 import { useViewReveal } from "@/hooks/use-view-reveal";
 import type {
   SiteProject,
@@ -355,17 +356,19 @@ function StoryBlock({
 }
 
 function ProjectMedia({ project }: { project: SiteProject }) {
+  const { messages, media } = useClassicContent();
   if (project.media.kind === "screens") {
     return (
       <ScreenRow
         screens={project.media.screens}
         frame={project.media.frame}
-        label={`${project.name} screens`}
+        label={format(messages.projectScreens, { name: project.name })}
+        messages={media}
       />
     );
   }
   if (project.media.kind === "carousel") {
-    return <MediaCarousel images={project.media.images} />;
+    return <MediaCarousel images={project.media.images} messages={media} />;
   }
   return <WorkImage image={project.media.image} projectName={project.name} />;
 }
@@ -508,12 +511,13 @@ const ProjectCard = memo(function ProjectCard({
 });
 
 export function WorkSection() {
+  const { projects, messages } = useClassicContent();
   const [preview, setPreview] = useState<Preview | null>(null);
 
   const inner = useRef<HTMLDivElement>(null);
   const reveal = useViewReveal(inner);
 
-  if (!workProjects.length) return null;
+  if (!projects.length) return null;
 
   return (
     <div className="container">
@@ -530,11 +534,11 @@ export function WorkSection() {
             style={{ marginBottom: "4rem" }}
           >
             <h2 className="section-label">
-              <CharReveal>Work</CharReveal>
+              <CharReveal>{messages.work}</CharReveal>
             </h2>
           </motion.div>
           <div className="work-list">
-            {workProjects.map((project) => (
+            {projects.map((project) => (
               <ProjectCard
                 key={project.id}
                 project={project}
@@ -566,7 +570,7 @@ export function WorkSection() {
           >
             <img
               src={preview.src}
-              alt="Zoomed preview"
+              alt={messages.zoomedPreview}
               style={{
                 maxWidth: preview.maxWidth ?? "70vw",
                 width: "auto",

@@ -1,4 +1,4 @@
-import type { ConsentCategory } from "@/core/consent";
+import type { ConsentCategory } from "@/extension/consent";
 import { listOf, siteLanguage } from "@/lib/site-language";
 import type { ConsentOptions } from "./options.generated";
 

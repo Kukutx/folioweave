@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { PluginDialog } from "@/components/plugin-ui/dialog";
-import type { ConsentCategory, ConsentChoices } from "@/core/consent";
+import type { ConsentCategory, ConsentChoices } from "@/extension/consent";
 import { categoryText, categoryTitle, type ConsentCopy } from "./copy";
 import styles from "./consent.module.css";
 

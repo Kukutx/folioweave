@@ -57,7 +57,7 @@ export type PluginSite = {
 /** What enabled plugins provide to each other, decided at build time. */
 export type PluginCapabilities = {
   /** A consent manager is enabled: plugins that need a visitor's consent ask
-   * it (src/core/consent.ts) rather than deciding on their own. */
+   * it (src/extension/consent.ts) rather than deciding on their own. */
   consent: boolean;
 };
 export type PluginContext = {
@@ -121,12 +121,24 @@ export type BlogTagView = {
   posts: BlogPostSummary[];
   labels: string[];
 };
+/** The browser's own colour (theme-color) in each colour scheme, as a CSS
+ * colour. A template's Layout entry may export `browserColors(context)`
+ * returning the colours of the schemes it paints dark; a scheme it leaves
+ * out uses the author's `site.themeColor`. */
+export type BrowserColors = { light?: string; dark?: string };
 export type TemplateModule = {
   Layout: ComponentType<{
     children: ReactNode;
     context: TemplateContext;
-    /** `languages` is the language menu, or nothing on a one-language site. */
-    slots: { footer: ReactNode; floating: ReactNode; languages: ReactNode };
+    /** `languages` is the language menu, or nothing on a one-language site.
+     * `top` goes above the header, in the page's flow, for templates that
+     * list `site.top` among their slots. */
+    slots: {
+      top: ReactNode;
+      footer: ReactNode;
+      floating: ReactNode;
+      languages: ReactNode;
+    };
   }>;
   Home: ComponentType<{ context: TemplateContext }>;
   BlogIndex: ComponentType<{
@@ -141,6 +153,8 @@ export type TemplateModule = {
   BlogTag: ComponentType<{ tag: BlogTagView; context: TemplateContext }>;
   /** Optional; the core's own 404 page is used when a template has none. */
   NotFound?: ComponentType<{ context: TemplateContext }>;
+  /** Optional, a named export of the Layout entry (see BrowserColors). */
+  browserColors?: (context: TemplateContext) => BrowserColors;
 };
 /** A page module a template adds under `pages` in its manifest. */
 export type TemplatePageModule = {
