@@ -8,6 +8,37 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Store block: `store.legal` (registered name, VAT number, registry details,
+  CIN and CIR) and `store.rooms` are the one place for a business's
+  registration details and rooms. Every store template's footer, Bottega's
+  included, shows the same legal line; Locanda's rooms page and the booking
+  form's room choice read the same rooms; plugins get them as
+  `context.site.rooms` (`PluginRoom` from `@/extension`). The schema rejects
+  two rooms with the same id. `npm run folio -- upgrade` moves the former
+  template and booking options there (`store-legal-and-rooms`), translated
+  room wording included, and the content build names it when an older
+  profile fails.
+- Store block: `store.faqs`, `store.reviews`, `store.ratings` and
+  `store.team` replace the templates' own questions, quotes and Atelier's team
+  (`store-faqs-reviews-and-team` moves them); team members may list their
+  credentials. `store.legal` adds the certified email (`pec`) and labelled
+  `details` such as a professional register entry, shown in every store
+  template's footer. Bottega and Tavola gain questions and reviews sections.
+  Reviews may carry stars, the site and the date; a rating shows its scale,
+  count and the day it was read, with a link to the reviews, and is not
+  marked up as review data. Bottega, Tavola, Atelier and Locanda publish
+  their locations through one schema.org builder, now with `legalName` and
+  `vatID`, and share one reviews section.
+- Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
+  longer name the site twice in their title, such as "Le camere · Casa
+  Gelso | Casa Gelso".
+
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
+
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
@@ -28,6 +59,8 @@ same notes as a GitHub release.
   `folio plugins` warn about deprecated use. The public surface is recorded in
   `qa/extension-api.json` and checked by lint (`npm run api:record` after an
   intended change). See `docs/EXTENSION-API.md`.
+- Deploy: `DEPLOY_PROVIDER=vercel` skips the GitHub deploy workflow like an
+  unset variable instead of failing it.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
@@ -48,29 +81,6 @@ same notes as a GitHub release.
 - QA: the check for author names in shared code matches the site's names as
   written, so a site named after a common word (a bakery called Forno) no
   longer matches the word in a template's sample menu.
-- Store block: `store.legal` (registered name, VAT number, registry details,
-  CIN and CIR) and `store.rooms` are the one place for a business's
-  registration details and rooms. Every store template's footer, Bottega's
-  included, shows the same legal line; Locanda's rooms page and the booking
-  form's room choice read the same rooms; plugins get them as
-  `context.site.rooms` (`PluginRoom` from `@/extension`). The schema rejects
-  two rooms with the same id. `npm run folio -- upgrade` moves the former template and
-  booking options there (`store-legal-and-rooms`), translated room wording
-  included, and the content build names it when an older profile fails.
-- Store block: `store.faqs`, `store.reviews`, `store.ratings` and
-  `store.team` replace the templates' own questions, quotes and Atelier's team
-  (`store-faqs-reviews-and-team` moves them); team members may list their
-  credentials. `store.legal` adds the certified email (`pec`) and labelled
-  `details` such as a professional register entry, shown in every store
-  template's footer. Bottega and Tavola gain questions and reviews sections.
-  Reviews may carry stars, the site and the date; a rating shows its scale,
-  count and the day it was read, with a link to the reviews, and is not
-  marked up as review data. Bottega, Tavola, Atelier and Locanda publish
-  their locations through one schema.org builder, now with `legalName` and
-  `vatID`, and share one reviews section.
-- Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
-  longer name the site twice in their title, such as "Le camere · Casa
-  Gelso | Casa Gelso".
 - QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
   six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
@@ -118,10 +128,45 @@ same notes as a GitHub release.
   the profile: the home page sends about 10 KB less JavaScript (gzip) and
   every other page about 4 KB less; the page itself carries the content it
   shows.
+- Refract, Stack, Pond and Ticket Club speak Italian and Chinese: their
+  navigation, section labels, buttons, screen-reader names, chat lines,
+  tickets and 404 pages come from English, Italian and Chinese dictionaries
+  picked by the page's language, as Classic's and the shop templates' do; a
+  `labels` option still replaces an entry in every language. Stack's
+  `showPhotos`, `hidePhotos` and `shotWith` may place the name or camera with
+  `{name}` or `{camera}`; Stack (`topics`, `signature`, `closeHint`) and Pond
+  (`topics`) gain labels for wording that was fixed in English. Ticket Club's
+  letter goes back to the line in the page's language on × and Escape.
+- Templates link within the page's language: the home page, navigation, the
+  template's own pages, the blog, tag pages and 404 links in Bottega, Tavola,
+  Atelier, Pond, Stack, Ticket Club and Refract go through `localizeHref`, so
+  `/it` leads to `/it/...` instead of the default language. A translated
+  profile carries the page's locale in `site.identity.locale`, so dates and
+  the wording templates pick by locale follow the page. The core 404 page has
+  English, Italian and Chinese wording.
+- Posts in every language: an additional language writes its posts in
+  `content/blogs/<locale>/`. A file named like a default-language post is its
+  translation (`hreflang`, language menu); a new name is a post in that
+  language alone. A language with posts gets its own blog, tag pages and
+  sitemap entries, and links in its posts stay in it; one without posts keeps
+  linking to the default language's; `folio languages` counts the posts each
+  language translates and lists the rest with `--json`. The shared blog
+  components (article, cards, tag pages, search, back-to-top, copy button)
+  take their wording from English, Italian and Chinese dictionaries; the
+  search no longer guesses Chinese from the locale on its own. Articles carry
+  their language in Open Graph and JSON-LD on a multilingual site, and
+  `x-default` is left out where the default language has no version.
+- Plugins speak Italian: the badge, tools menu, comments (Waline and the
+  Giscus panel, which had English only), music player and EmojiCut gain
+  Italian wording next to English and Chinese. Every plugin and template
+  dictionary picks its language by one rule (`messageLanguage` in
+  `src/i18n/format.ts`), so Traditional Chinese sites get English everywhere
+  instead of Simplified Chinese in some places, and `it_IT` reads like
+  `it-IT`.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,
-  so their addresses stay in `portfolio.json` alone.
+  so their addresses stay in `site.json` alone.
 - Business plugins, each off until a site enables it
   ([docs/PLUGINS.md](docs/PLUGINS.md#business-plugins)): `consent`, a cookie
   banner that follows the Italian Garante's rules (the X keeps only technical
@@ -138,8 +183,8 @@ same notes as a GitHub release.
   asterisk, printable and published as schema.org `Menu`; whether the
   restaurant is open now; hours and directions per location; a booking button
   that opens the booking plugin, WhatsApp or a call; the company and VAT
-  details Italian sites must show (`store.legal`); three palettes and
-  Italian, English and Chinese wording.
+  details Italian sites must show; three palettes and Italian, English and
+  Chinese wording.
 - Atelier, a template for businesses that work by appointment, such as hair
   and beauty salons, barbers or therapy studios: services and prices from
   `store.services` with a full price-list page, how an appointment goes, the
@@ -269,14 +314,13 @@ same notes as a GitHub release.
   with icons; arrival and departure times and house notes; places nearby,
   guests' words and questions (also as schema.org `FAQPage`). Search engines
   get the chosen lodging type with its check-in and check-out times,
-  amenities and rooms. The rooms are `store.rooms`; the footer shows the VAT
-  number and the national and regional codes (CIN, CIR) Italian
-  accommodation must display, from `store.legal`. Three palettes and
-  Italian, English and Chinese wording.
+  amenities and rooms. The footer shows the VAT number and the national and
+  regional codes (CIN, CIR) Italian accommodation must display. Three
+  palettes and Italian, English and Chinese wording.
 - Booking requests for stays (`kind: "stay"`): arrival and departure days,
-  guests and, when `store.rooms` lists rooms, the room, with the shortest
-  and longest stay and closed nights checked before sending. Pages load
-  only the booking button's word; the form's wording loads with the form.
+  guests and, optionally, the room, with the shortest and longest stay and
+  closed nights checked before sending. Pages load only the booking button's
+  word; the form's wording loads with the form.
 - Plugin forms: fields side by side keep their own height when one shows a
   message.
 

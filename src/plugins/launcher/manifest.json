@@ -6,6 +6,10 @@
     "zh": {
       "name": "工具入口",
       "description": "悬浮的墨水滴，点开后扇形展开插件页面和你添加的链接。"
+    },
+    "it": {
+      "name": "Scorciatoie",
+      "description": "Una goccia d'inchiostro animata, sempre in primo piano, che apre a ventaglio le scorciatoie verso le pagine dei plugin e i link che aggiungi."
     }
   },
   "setupHelp": "Pages of enabled plugins appear automatically; add other destinations under items (see docs/PLUGINS.md).",

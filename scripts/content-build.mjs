@@ -30,12 +30,13 @@ import { siteLanguages } from "../src/i18n/locales.mjs";
 import { prepareContract } from "./generate-profile-contract.mjs";
 import {
   describeLanguages,
+  loadLanguagePosts,
   prepareLanguages,
   readTranslationSources,
   TRANSLATIONS_DIRECTORY,
 } from "./languages.mjs";
-import { commitGeneratedOutputs } from "./atomic-output.mjs";
 import { PROFILE_FILE, PROFILE_OUTPUTS } from "../src/core/profile-files.mjs";
+import { commitGeneratedOutputs } from "./atomic-output.mjs";
 import { assertProfilePublicationAllowed } from "./profile-boundary.mjs";
 import { createProjectContext } from "./project-context.mjs";
 import {
@@ -74,19 +75,24 @@ async function describeAsset(asset, bytes) {
   return entry;
 }
 
-/** `translations` replaces the translation files on disk, for a change that
- * rewrites them together with the profile. */
+/**
+ * Reads and checks everything a build publishes. `candidate` replaces
+ * `site.json`; `translations` replaces the translation files on disk, for a
+ * change that rewrites them together with the profile; `languages: false`
+ * leaves out the translation files and posts in other languages, which
+ * belong to `site.json`'s languages (the demo profile check uses it).
+ */
 export async function prepareContent(
   root = projectRoot,
   candidate,
-  { translations } = {},
+  { languages: withLanguages = true, translations } = {},
 ) {
   root = path.resolve(root);
   const [profileSource, publicationSource, translationSources] =
     await Promise.all([
       readOptional(path.join(root, PROFILE_FILE)),
       readOptional(path.join(root, ".generated/publication.json")),
-      translations ?? readTranslationSources(root),
+      translations ?? (withLanguages ? readTranslationSources(root) : {}),
     ]);
   if (profileSource === null && candidate === undefined) {
     const legacy = legacyProfileFiles(root)[0];
@@ -203,6 +209,47 @@ export async function prepareContent(
     ],
   });
   for (const warning of languages.warnings) console.warn(warning);
+  // Each additional language's own posts (content/blogs/<locale>/): checked
+  // like the default language's, published with the language, and listed in
+  // the language manifest so links, hreflang and the sitemap find them.
+  const languagePosts = withLanguages
+    ? await loadLanguagePosts({
+        root,
+        languages,
+        reservedSlugs: custom.map((post) => post.slug),
+      })
+    : {};
+  const translatedPosts = {};
+  const languageBlogRoutes = {};
+  for (const [locale, entry] of Object.entries(languagePosts)) {
+    const live = entry.posts.filter((post) => !post.draft);
+    const own = live.length
+      ? [
+          "/blogs",
+          ...live.map((post) => `/blogs/${post.slug}`),
+          ...taxonomyRoutes(live),
+        ]
+      : [];
+    const ownRoutes = [...localizedRoutes(routes, extensions), ...own];
+    // A post may link to the default language's pages or to its own
+    // language's, written with or without the language's prefix.
+    validateContentLinks(
+      live.flatMap((post) => post.bodyLinks),
+      [
+        ...routes,
+        ...ownRoutes,
+        ...ownRoutes.map(
+          (route) => `/${entry.language.path}${route === "/" ? "" : route}`,
+        ),
+      ],
+    );
+    if (entry.language.draft) continue;
+    translatedPosts[locale] = publishedMarkdownBlogPosts(entry.posts);
+    languageBlogRoutes[locale] = own;
+  }
+  const allLanguagePosts = Object.values(languagePosts).flatMap(
+    (entry) => entry.posts,
+  );
   const translatedPublications = Object.values(languages.translations).map(
     (localized) =>
       publishedProfile(
@@ -229,12 +276,18 @@ export async function prepareContent(
     translatedPublications,
     blogAssets(posts),
     blogAssets(custom),
+    blogAssets(allLanguagePosts),
   ]);
   const published = collectAssets([
     publication,
     translatedPublications,
     blogAssets(livePosts),
     blogAssets(liveCustom),
+    blogAssets(
+      Object.values(languagePosts)
+        .filter((entry) => !entry.language.draft)
+        .flatMap((entry) => entry.posts.filter((post) => !post.draft)),
+    ),
   ]);
   const media = {};
   const assets = {};
@@ -300,22 +353,44 @@ export async function prepareContent(
     media,
     assets,
     posts: publishedMarkdownBlogPosts(posts),
+    translatedPosts,
+    languageBlogRoutes,
     customPosts: liveCustom,
     routes,
   };
 }
 
-/**
- * The published languages and, for each additional one, the routes it has: the
- * home page and the template's and plugins' pages. Hand-authored pages and the
- * blog stay in the default language. Small enough for client code.
- */
-export function languageManifest(languages, routes, extensions) {
-  const localized = [
+/** The default-language routes every additional language also has. */
+function localizedRoutes(routes, extensions) {
+  return [
     "/",
     ...templatePages(extensions).map((page) => page.href),
     ...pluginPageRoutes(extensions),
   ].filter((route) => routes.includes(route));
+}
+
+/**
+ * The published languages and, for each additional one, the routes it has:
+ * the home page, the template's and plugins' pages and its own posts.
+ * `exclusive` lists the routes only additional languages have (a post written
+ * in one language alone), which the default language lacks. Hand-authored
+ * pages stay in the default language. Small enough for client code.
+ */
+export function languageManifest(
+  languages,
+  routes,
+  extensions,
+  blogRoutes = {},
+) {
+  const localized = localizedRoutes(routes, extensions);
+  const own = (locale) => [...localized, ...(blogRoutes[locale] ?? [])];
+  const exclusive = [
+    ...new Set(
+      Object.values(blogRoutes)
+        .flat()
+        .filter((route) => !routes.includes(route)),
+    ),
+  ].sort();
   return {
     defaultLocale: languages.defaultLocale,
     languages: languages.languages.map(({ locale, path, label, dir }) => ({
@@ -327,8 +402,9 @@ export function languageManifest(languages, routes, extensions) {
     routes: Object.fromEntries(
       languages.languages
         .filter((language) => !language.default)
-        .map((language) => [language.locale, localized]),
+        .map((language) => [language.locale, own(language.locale)]),
     ),
+    ...(exclusive.length ? { exclusive } : {}),
   };
 }
 
@@ -366,6 +442,7 @@ export function generatedOutputs(prepared, root = projectRoot) {
           prepared.languages ?? siteLanguages(prepared.config),
           prepared.routes,
           prepared.extensions,
+          prepared.languageBlogRoutes,
         ),
         null,
         2,
@@ -385,7 +462,7 @@ export function generatedOutputs(prepared, root = projectRoot) {
     },
     {
       target: PROFILE_OUTPUTS.posts,
-      contents: `// Generated by content:build. Published content only.\nimport type { MarkdownBlogPost } from './types';\nexport const markdownPosts = ${JSON.stringify(prepared.posts, null, 2)} satisfies MarkdownBlogPost[];\n`,
+      contents: `// Generated by content:build. Published content only.\nimport type { MarkdownBlogPost } from './types';\nexport const markdownPosts = ${JSON.stringify(prepared.posts, null, 2)} satisfies MarkdownBlogPost[];\n\n// Each additional language's own posts (content/blogs/<locale>/), by locale.\nexport const translatedPosts: Partial<Record<string, MarkdownBlogPost[]>> = ${JSON.stringify(prepared.translatedPosts ?? {}, null, 2)} satisfies Partial<Record<string, MarkdownBlogPost[]>>;\n`,
     },
     {
       target: PROFILE_OUTPUTS.customPosts,
@@ -402,6 +479,7 @@ export function generatedOutputs(prepared, root = projectRoot) {
                 prepared.translatedPublications ?? {},
                 prepared.extensions,
                 prepared.posts,
+                prepared.translatedPosts ?? {},
                 prepared.customPosts,
                 prepared.routes,
                 prepared.media,

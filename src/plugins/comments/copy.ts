@@ -1,3 +1,5 @@
+import { messageLanguage } from "../../i18n/format.ts";
+
 const en = {
   heading: "Comments",
   load: "Show comments",
@@ -40,7 +42,73 @@ const en = {
   loginUnavailable:
     "Sign-in needs session storage. You can still comment as a guest.",
   comments: "comments",
+  commentOne: "comment",
   likesFailed: "Could not update the like. Please try again.",
+  // GitHub Discussions (Giscus)
+  discussion: "Discussion",
+  giscusIntro:
+    "Comments are hosted on GitHub. Load the discussion to read or reply.",
+  giscusFailed:
+    "Comments could not load. You can retry or open the discussions on GitHub.",
+  loadComments: "Load comments",
+  retryComments: "Retry comments",
+  loadingDiscussion: "Loading discussion…",
+  githubDiscussions: "Discussions on GitHub",
+};
+const it: typeof en = {
+  heading: "Commenti",
+  load: "Mostra i commenti",
+  loading: "Caricamento dei commenti…",
+  retry: "Riprova",
+  refresh: "Aggiorna i commenti",
+  unavailable: "I commenti non sono disponibili al momento. Riprova.",
+  name: "Nome",
+  email: "Email",
+  optional: "facoltativa",
+  placeholder: "Scrivi un commento…",
+  send: "Pubblica",
+  sending: "Pubblicazione…",
+  login: "Accedi",
+  logout: "Esci",
+  reply: "Rispondi",
+  replyTo: "In risposta a",
+  cancel: "Annulla la risposta",
+  like: "Mi piace",
+  unlike: "Non mi piace più",
+  latest: "Più recenti",
+  oldest: "Meno recenti",
+  hottest: "Più apprezzati",
+  sort: "Ordina i commenti",
+  empty: "Ancora nessun commento.",
+  more: "Mostra altri",
+  author: "Autore",
+  pinned: "In evidenza",
+  pending: "In attesa di moderazione",
+  sent: "Pubblicato.",
+  review: "Il tuo commento è stato inviato e comparirà dopo la moderazione.",
+  failed:
+    "Non è stato possibile pubblicare il commento. Il testo è stato conservato.",
+  unknown:
+    "La richiesta è scaduta. Aggiorna i commenti prima di riprovare: potrebbe essere già arrivata.",
+  required: "Inserisci il tuo nome e un commento.",
+  invalidEmail: "Inserisci un'email valida o lascia vuoto il campo.",
+  tooLong: "Il commento supera la lunghezza massima.",
+  loginFailed:
+    "Non è stato possibile completare l'accesso. Puoi comunque commentare come ospite.",
+  loginUnavailable:
+    "L'accesso richiede la memoria di sessione del browser. Puoi comunque commentare come ospite.",
+  comments: "commenti",
+  commentOne: "commento",
+  likesFailed: "Non è stato possibile aggiornare il «Mi piace». Riprova.",
+  discussion: "Discussione",
+  giscusIntro:
+    "I commenti sono ospitati su GitHub. Carica la discussione per leggerla o rispondere.",
+  giscusFailed:
+    "Non è stato possibile caricare i commenti. Puoi riprovare o aprire le discussioni su GitHub.",
+  loadComments: "Carica i commenti",
+  retryComments: "Ricarica i commenti",
+  loadingDiscussion: "Caricamento della discussione…",
+  githubDiscussions: "Discussioni su GitHub",
 };
 const zh: typeof en = {
   heading: "评论",
@@ -81,9 +149,25 @@ const zh: typeof en = {
   loginFailed: "登录未完成，你仍可直接以访客身份留言。",
   loginUnavailable: "登录需要浏览器会话存储，你仍可直接以访客身份留言。",
   comments: "条评论",
+  commentOne: "条评论",
   likesFailed: "点赞未成功，请重试。",
+  discussion: "讨论",
+  giscusIntro: "评论托管在 GitHub 上。加载讨论后即可阅读或回复。",
+  giscusFailed: "评论无法加载。可以重试，或到 GitHub 上打开讨论。",
+  loadComments: "加载评论",
+  retryComments: "重新加载评论",
+  loadingDiscussion: "正在加载讨论…",
+  githubDiscussions: "GitHub 上的讨论",
 };
+const copies = { en, it, zh };
+
+/** Which wording serves the comments' language (a site locale or a provider
+ * language such as `zh-TW`), chosen like every other dictionary. */
+export function commentLanguage(lang: string): keyof typeof copies {
+  return messageLanguage(lang, ["en", "it", "zh"] as const);
+}
+
 export function commentCopy(lang: string): typeof en {
-  return lang.toLowerCase().startsWith("zh") ? zh : en;
+  return copies[commentLanguage(lang)];
 }
 export type CommentCopy = typeof en;

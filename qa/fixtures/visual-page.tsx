@@ -86,6 +86,7 @@ export default function VisualFixtures() {
           ],
           content: `## Responsive content\n\n![Portrait test artwork](${portrait})\n\n### Wide tables\n\n| Column | Value |\n| --- | --- |\n| Image | Portrait |\n\n## Long code lines\n\n\`\`\`ts\nconst example = 'A deliberately long line to exercise code block horizontal scrolling without overflowing the page';\n\`\`\``,
         }}
+        context={templateContext}
       />
     </main>
   );

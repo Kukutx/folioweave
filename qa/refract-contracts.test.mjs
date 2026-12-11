@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
-import ts from "typescript";
+import * as esbuild from "esbuild";
 import {
   loadCatalog,
   requireProfileBlocks,
@@ -17,41 +17,42 @@ import {
 } from "../src/site/content-policy.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
-/** The real dictionary module, importable beside a transpiled consumer. */
-async function copyModule() {
-  const source = await fs.readFile(
-    path.join(root, "src/templates/_refract/copy.ts"),
-    "utf8",
-  );
-  const code = ts.transpileModule(source, {
-    compilerOptions: {
-      target: ts.ScriptTarget.ES2022,
-      module: ts.ModuleKind.ESNext,
+/**
+ * Bundles a Refract module with the project's path aliases. Media sizes are
+ * stubbed so the adapter runs without published media.
+ */
+async function bundle(file) {
+  const stubMedia = {
+    name: "stub-media",
+    setup(build) {
+      build.onResolve({ filter: /^@\/site\/media$/ }, () => ({
+        path: "media",
+        namespace: "stub",
+      }));
+      build.onLoad({ filter: /.*/, namespace: "stub" }, () => ({
+        contents:
+          "export const mediaDimensions = () => ({ width: 1200, height: 800 });",
+        loader: "js",
+      }));
     },
-  }).outputText;
-  return `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
+  };
+  const bundled = await esbuild.build({
+    absWorkingDir: root,
+    entryPoints: [path.join(root, file)],
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "node",
+    logLevel: "silent",
+    plugins: [stubMedia],
+  });
+  return import(
+    `data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString("base64")}`
+  );
 }
 
 test("Refract adapter handles empty options, disabled sections and variable project counts", async () => {
-  const source = await fs.readFile(
-    path.join(root, "src/templates/_refract/data.ts"),
-    "utf8",
-  );
-  const code = ts
-    .transpileModule(source, {
-      compilerOptions: {
-        target: ts.ScriptTarget.ES2022,
-        module: ts.ModuleKind.ESNext,
-      },
-    })
-    .outputText.replace(
-      /import\s*\{\s*mediaDimensions\s*\}\s*from\s*["']@\/site\/media["'];?/,
-      "const mediaDimensions = () => ({ width: 1200, height: 800 });",
-    )
-    .replace(/from\s*["']\.\/copy["']/, `from "${await copyModule()}"`);
-  const { createRefractData } = await import(
-    `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`
-  );
+  const { createRefractData } = await bundle("src/templates/_refract/data.ts");
   const config = await refractDemoProfile("light");
   const contextFor = (input) => {
     const config = publishedProfile(input);
@@ -65,6 +66,12 @@ test("Refract adapter handles empty options, disabled sections and variable proj
       features: config.features,
       options: {},
       capabilities: { writing: false },
+      language: {
+        locale: config.site.identity.locale,
+        path: "en",
+        label: "English",
+        default: true,
+      },
     };
   };
   const ordinary = createRefractData(contextFor(config));
@@ -167,10 +174,14 @@ test("public Refract examples use neutral identity and original local demo artwo
 });
 
 test("Refract wording follows the profile language and accepts per-label overrides", async () => {
-  const { refractCopy, refractCopyKeys } = await import(await copyModule());
+  const { refractCopy, refractCopyKeys } = await bundle(
+    "src/templates/_refract/copy.ts",
+  );
   const english = refractCopy("en-US");
+  const italian = refractCopy("it-IT");
   const chinese = refractCopy("zh-CN");
   assert.equal(english.contact, "Contact");
+  assert.equal(italian.contact, "Contatti");
   assert.equal(chinese.contact, "联系");
   assert.deepEqual(
     refractCopy("fr-FR"),
@@ -180,6 +191,10 @@ test("Refract wording follows the profile language and accepts per-label overrid
   for (const key of refractCopyKeys) {
     assert.ok(chinese[key], `Chinese wording is missing ${key}`);
     assert.notEqual(chinese[key], english[key], `${key} was left untranslated`);
+    assert.ok(italian[key], `Italian wording is missing ${key}`);
+    // Italian uses these two words as they are.
+    if (!["cv", "home"].includes(key))
+      assert.notEqual(italian[key], english[key], `${key} has no Italian`);
   }
   assert.equal(refractCopy("zh-CN", { contact: "聊聊" }).contact, "聊聊");
   const catalog = loadCatalog(root);
