@@ -8,6 +8,7 @@ import {
   languageRewrites,
 } from "./src/config/language-routes.mjs";
 import extensionNetwork from "./src/site/security.generated.json";
+import siteHeaders from "./src/site/headers.generated.json";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 
@@ -22,6 +23,7 @@ const buildWorkers = Number.isFinite(parsedBuildWorkers)
 const securityHeaders = sharedSecurityHeaders({
   development: isDevelopment,
   network: extensionNetwork as Record<string, string[]>,
+  hsts: siteHeaders.hsts,
 });
 
 /** Static hosts (npm run deploy -- firebase) get the site as files; their

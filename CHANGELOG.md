@@ -14,6 +14,11 @@ same notes as a GitHub release.
   content and publication checks share one list of safe link protocols.
 - Security headers: `form-action` allows `mailto:`, so Stack's mail form
   works without JavaScript.
+- HSTS covers the site's own host by default (`max-age=63072000`, no
+  `includeSubDomains` or `preload`), so a site whose other subdomains still
+  use HTTP keeps them reachable. `deployment.hsts` opts in to subdomains,
+  the preload list and another `maxAge`; a preloaded domain must opt in
+  before upgrading ([UPGRADING.md](docs/UPGRADING.md)).
 - Copy buttons (Stack, Ticket Club, the Emojicut help) fall back to a text
   selection when the clipboard API is unavailable, and confirm only when the
   copy worked.

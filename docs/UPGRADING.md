@@ -57,9 +57,23 @@ hand-authored pages moves them:
   page's language from `await getTemplateContext()` (`context.language`).
   Plugin slots and pages get it as `context.locale` with no change.
 
-`npm run content:build` writes `src/portfolio/languages.generated.json` and
-`src/portfolio/language-menu.generated.tsx` with the other profile-derived
+`npm run content:build` writes `src/site/languages.generated.json` and
+`src/site/language-menu.generated.tsx` with the other profile-derived
 files.
+
+## HSTS: subdomains and preload are opt-in
+
+`Strict-Transport-Security` used to carry `includeSubDomains; preload` on every
+site. It now covers only the site's own host, for the same two years, unless
+the profile says otherwise. A site that relied on the old value, above all one
+whose domain is on the browsers' preload list, keeps it with:
+
+```json
+"deployment": { "hsts": { "includeSubDomains": true, "preload": true } }
+```
+
+A preloaded domain whose header drops `preload` can be removed from the list.
+See [DEPLOYMENT.md](DEPLOYMENT.md#https-only-hsts).
 
 ## Same repository: update `personal` from `main`
 
@@ -165,7 +179,7 @@ Do not hand-merge:
 ```text
 src/site/*.generated.ts
 src/site/*.generated.tsx
-src/site/security.generated.json
+src/site/*.generated.json
 src/blog/*.generated.ts
 public/portfolio/
 ```
