@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { exportableParams } from "@/lib/static-params.mjs";
 import { createRouteMetadata } from "@/config/seo";
-import { siteConfig } from "@/config/site";
+import { getTemplateContext } from "@/core/template-context";
+import { pluginOptions } from "@/i18n/server";
 import { PluginBoundary } from "@/core/plugin-boundary";
 import { pluginContext } from "@/core/plugin-context";
 import { pluginPages } from "@/portfolio/plugin-pages.generated";
@@ -25,10 +26,12 @@ export async function generateMetadata({
   const { tool } = await params;
   const page = pluginPages.find((item) => item.path === tool);
   if (!page) return {};
+  const context = await getTemplateContext();
   return createRouteMetadata({
-    title: `${page.title} | ${siteConfig.identity.name}`,
+    title: `${page.title} | ${context.site.identity.name}`,
     description: page.description ?? page.title,
     path: page.href,
+    language: context.language,
   });
 }
 
@@ -41,9 +44,13 @@ export default async function PluginPageRoute({
   const page = pluginPages.find((item) => item.path === tool);
   if (!page) notFound();
   const { Page } = page;
+  const { language } = await getTemplateContext();
   return (
     <PluginBoundary key={page.id} name={page.name}>
-      <Page options={page.options} context={pluginContext()} />
+      <Page
+        options={pluginOptions(page.id, language.locale, page.options)}
+        context={pluginContext(language)}
+      />
     </PluginBoundary>
   );
 }

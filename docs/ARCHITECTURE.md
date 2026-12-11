@@ -101,14 +101,14 @@ both the lock and recovery files and rejects subsequent writers.
 ## One route policy
 
 `src/portfolio/routes.json` registers hand-authored pages. Add a route there and
-call `requirePublishedRoute("/your-path")` as the unconditional first statement
-of its default-exported page function. The TypeScript AST check validates the
-import, call and exact path; comments and conditional/dead calls do not qualify.
-The checker scans pages in both directions: unregistered pages, missing pages,
-duplicate URLs and unregistered custom blogs fail the build. Route groups are
-normalized and private folders excluded. Unsupported public routing conventions
-must acquire an explicit policy before use. A registration has only a `path`;
-a custom article is published while its page is registered.
+call `await requirePublishedRoute("/your-path")` as the unconditional first
+statement of its default-exported page function. The TypeScript AST check
+validates the import, call and exact path; comments and conditional/dead calls
+do not qualify. The checker scans pages in both directions: unregistered pages,
+missing pages, duplicate URLs and unregistered custom blogs fail the build.
+Route groups are normalized and private folders excluded. Unsupported public
+routing conventions must acquire an explicit policy before use. A registration
+has only a `path`; a custom article is published while its page is registered.
 
 The same policy feeds navigation filtering, link checks, sitemap, custom article
 publication and browser test targets. Markdown routes are derived from published
@@ -116,6 +116,16 @@ posts, so they do not need manual registration. Plugin pages under
 `/tools/<path>` are derived from enabled plugins the same way (see
 [PLUGINS.md](PLUGINS.md#plugin-pages)). Optional sections stay in source
 navigation and become visible when their feature is enabled.
+
+Every page lives under `src/app/[language]/`, whose segment is the page's
+language. The default language's pages keep unprefixed addresses: `next.config.ts`
+rewrites `/x` to `/<default>/x` and redirects `/<default>/x` to `/x`, and a
+static export moves the default language's files to the root
+(`promoteDefaultLanguage` in `scripts/deploy.mjs`). `content:build` writes
+`src/portfolio/languages.generated.json`, the published languages and the
+addresses each additional language has; a page outside that list, such as a
+registered page in another language, is a 404, and a static export drops it
+(`removeUnpublished`). The language rules are in [LANGUAGES.md](LANGUAGES.md).
 
 ### Example profile
 

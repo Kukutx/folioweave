@@ -7,6 +7,7 @@ import "./host.css";
 const Layout: TemplateModule["Layout"] = ({ children, slots }) => (
   <div className={`${b.root} ${mono.variable} ${cond.variable} ${inter.variable}`}>
     {children}
+    {slots.languages}
     {slots.footer}
     {slots.floating}
   </div>

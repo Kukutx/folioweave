@@ -97,9 +97,11 @@ The file is matched to the profile this way:
   some fields change (`"0": { "label": "关于我" }`), or whole. Write rich
   text, keywords and greetings whole: another language often needs a
   different word order, as in the role line above, where the studio's name
-  moves to the front. If a list written whole
-  has different links or images from the profile's, the build warns, because
-  the profile's list has probably changed since.
+  moves to the front. The starting file that `language add` writes follows
+  this: flowing text whole, links and images by position with only their
+  text. If a list written whole has different links or images from the
+  profile's, the build warns, because the profile's list has probably changed
+  since.
 - **Only text changes.** Addresses, ids, colours, numbers, switches and option
   values belong to the profile. Changing one in a translation is an error.
 
@@ -109,6 +111,29 @@ label. Which strings count as text comes from the schemas: a string with a
 fixed list of values, a format or a pattern is a setting. An extension can
 decide explicitly with `"x-translate": true` or `false` on a field of its
 `optionsSchema`.
+
+## Addresses and the language menu
+
+The default language keeps its addresses. Another language's pages live under
+its path: `/it` for the home page, `/it/products` for a template page,
+`/it/tools/music` for a plugin page. Blog posts and registered pages (the
+hand-authored routes in `src/portfolio/routes.json`) are published in the
+default language only; a translated page that links to them leads to that
+version.
+
+- The default language's prefix redirects to the plain address: `/en/blogs`
+  goes to `/blogs`.
+- Every page lists its versions in the other languages with
+  `<link rel="alternate" hreflang>`, plus `x-default` for the default
+  language, and the sitemap lists the same alternates.
+- `<html lang>` is the page's language, and `dir="rtl"` is set for languages
+  written right to left.
+- With more than one published language, the template shows a language menu.
+  Each entry links the current page in that language, or that language's home
+  page when the page has no version there. A site with one language has no
+  menu and ships no code for it.
+- An address that matches no page shows the default language's "page not
+  found".
 
 ## What the build checks
 

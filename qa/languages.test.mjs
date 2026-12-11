@@ -263,6 +263,13 @@ test("translations: a starting file round-trips with nothing missing", () => {
   assert.equal(skeleton.features, undefined);
   assert.equal(typeof skeleton.projects, "object");
   assert.ok(!Array.isArray(skeleton.projects));
+  // Links and images are keyed by position and carry only their text;
+  // flowing text is copied whole.
+  assert.deepEqual(skeleton.site.socialLinks["0"], {
+    label: demo.site.socialLinks[0].label,
+  });
+  assert.ok(Array.isArray(skeleton.hero.summary));
+  assert.ok(Array.isArray(skeleton.seo.keywords));
   const result = applyTranslation(demo, skeleton, lookup);
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.missing, []);
@@ -369,4 +376,60 @@ test("publication: missing text, stray files and taken paths fail with every pro
       ),
     /it-IT\.json: Link points to an unpublished route/,
   );
+});
+
+test("routing: links, prefixes and alternates follow the routes each language has", async () => {
+  const { createLanguageRouting } = await import("../src/i18n/routing.mjs");
+  const it = { locale: "it-IT", path: "it", label: "Italiano", dir: "ltr" };
+  const zh = { locale: "zh-CN", path: "zh", label: "中文", dir: "ltr" };
+  const routing = createLanguageRouting({
+    defaultLocale: "it-IT",
+    languages: [it, zh],
+    routes: { "zh-CN": ["/", "/prodotti"] },
+  });
+  const { localizeHref, splitPathname, languageAlternates } = routing;
+  assert.equal(localizeHref("/", zh), "/zh");
+  assert.equal(localizeHref("/#servizi", zh), "/zh#servizi");
+  assert.equal(localizeHref("/prodotti?x=1", zh), "/zh/prodotti?x=1");
+  // Pages the language does not have, files and other addresses stay as they are.
+  for (const href of [
+    "/blogs",
+    "/district",
+    "/portfolio/a.webp",
+    "/api/weather",
+    "#work",
+    "https://example.com/",
+    "//example.com",
+  ])
+    assert.equal(localizeHref(href, zh), href);
+  assert.equal(localizeHref("/prodotti", it), "/prodotti");
+  assert.deepEqual(splitPathname("/zh/prodotti"), {
+    language: zh,
+    pathname: "/prodotti",
+  });
+  assert.deepEqual(splitPathname("/zh"), { language: zh, pathname: "/" });
+  // A prerendered default page sees its own prefix; the browser does not.
+  assert.deepEqual(splitPathname("/it/prodotti"), {
+    language: it,
+    pathname: "/prodotti",
+  });
+  assert.deepEqual(splitPathname("/prodotti"), {
+    language: it,
+    pathname: "/prodotti",
+  });
+  assert.deepEqual(
+    languageAlternates("/prodotti").map((entry) => entry.href),
+    ["/prodotti", "/zh/prodotti"],
+  );
+  assert.deepEqual(
+    languageAlternates("/blogs", { fallbackToHome: true }).map((entry) => [
+      entry.href,
+      entry.exact,
+    ]),
+    [
+      ["/blogs", true],
+      ["/zh", false],
+    ],
+  );
+  assert.equal(routing.isMultilingual, true);
 });
