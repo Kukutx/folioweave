@@ -355,7 +355,6 @@ test("the content build publishes an embedded cover, and a cover it cannot use n
         "utf8",
       ),
     );
-    config.features.demoRoutes = false;
     config.features.work = false;
     config.projects = [];
     for (const asset of collectAssets(config)) {
@@ -375,7 +374,7 @@ test("the content build publishes an embedded cover, and a cover it cannot use n
       path.join(root, "portfolio.schema.json"),
       path.join(temporary, "portfolio.schema.json"),
     );
-    for (const directory of ["src/blog", "src/demo"]) {
+    for (const directory of ["src/blog"]) {
       await fs.mkdir(path.join(temporary, directory), { recursive: true });
       await fs.writeFile(
         path.join(temporary, directory, "custom-posts.json"),

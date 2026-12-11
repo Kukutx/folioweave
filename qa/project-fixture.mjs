@@ -30,6 +30,8 @@ export async function seedProjectDefinitions(target) {
   for (const relative of [
     "src/templates",
     "src/plugins",
+    "src/blocks",
+    "src/core/profile.schema.json",
     "src/portfolio/routes.json",
     "governance",
   ]) {
@@ -40,4 +42,14 @@ export async function seedProjectDefinitions(target) {
       recursive: true,
     });
   }
+}
+
+/** One template in a sandbox, with the shared content blocks templates may
+ * require; copying the template directory alone leaves its requires dangling. */
+export async function seedTemplate(target, id) {
+  const root = path.resolve(import.meta.dirname, "..");
+  for (const relative of [`src/templates/${id}`, "src/blocks"])
+    await fs.cp(path.join(root, relative), path.join(target, relative), {
+      recursive: true,
+    });
 }

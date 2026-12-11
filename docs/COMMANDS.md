@@ -42,7 +42,8 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run audit:prod`                              | `npm audit` for production dependencies.                                                                                                                                                                                                 |
 | `npm run demo:deploy -- <classic\|light\|dark>`   | Uploads one public demo by hand. They also redeploy themselves on every push to `main`.                                                                                                                                                  |
 | `npm run folio -- template create <id>`           | Scaffolds a new template under `src/templates/`.                                                                                                                                                                                         |
-| `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest.                                                                                                                                                                         |
+| `npm run folio -- block create <key>`             | Scaffolds a shared content block; add `--template <id>` for one that template owns ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).                                                                                                             |
+| `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest, and composes `portfolio.schema.json` after editing the core schema or a content block.                                                                                  |
 
 Pass flags after `--`, for example `npm run qa:runtime -- --diagnostic --viewport=mobile`.
 

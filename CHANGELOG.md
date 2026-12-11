@@ -19,8 +19,6 @@ same notes as a GitHub release.
   copy worked.
 - Redirects: a `from` path may not contain the characters Next.js or Firebase
   read as patterns, so every host moves the same address.
-- Podcast summaries cache each feed on its own: a failing feed no longer
-  hides the others, and a partial result is never cached.
 - Emojicut refuses an image too large to cut safely and says so; saved file
   names drop control and bidi characters and Windows reserved names.
 - Deploy: the workflow accepts a Firebase service account key
@@ -95,12 +93,36 @@ same notes as a GitHub release.
   `_` holds code shared by the styles of one design; only templates named
   after it may import it, and `npm run lint` checks that boundary. Sites do
   not change.
+- Content blocks: profile fields that only some sites need are blocks with
+  their own schema and empty value, instead of part of the core schema.
+  `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;
+  Classic owns `interlude`. A template can bring its own block
+  (`npm run folio -- block create <key> --template <id>`) and reads every
+  block from `context.blocks`. The core schema moves to
+  `src/core/profile.schema.json`; `portfolio.schema.json` is now composed from
+  it and the blocks by `npm run plugins:generate`. Profiles do not change
+  ([docs/CONTENT-BLOCKS.md](docs/CONTENT-BLOCKS.md)).
+- Neutral example: the starter no longer ships the branded example routes
+  (case studies, privacy policies, the podcast API) or the photographs and
+  screenshots inherited from the original portfolio. The example profile shows
+  six fictional projects, twelve landscapes and an interlude ridge drawn from
+  shapes by `scripts/demo-art.mjs`, and `qa/demo-boundary.test.mjs` keeps it
+  that way. The landscapes are published as WebP so that the image optimizer
+  and the gallery treat them as photographs. `features.demoRoutes`,
+  `site.navigation[].demoOnly` and `seo.caseStudiesDescription` are gone;
+  `npm run folio -- upgrade` removes them from an existing profile, and the
+  content build names that command when a profile still has them.
+  `qa/assets-manifest.json` now lists every public file outside
+  `public/templates/`, and `qa:assets` fails on an unlisted one.
+- QA: the raster warm-up check no longer counts an image as fetched early when
+  the page had already loaded the same address for another element.
 - Templates, first paint: Classic's hero, Refract's intro and Stack's text
   paint with the first frame instead of after hydration; openings animate
-  movement only. Mobile Lighthouse LCP on the demo profile: Classic 9.5 s →
-  about 3.5 s, Refract about 10 s → 2–3 s, Stack 20 s → 2.4 s, ticket-club
-  4.5 s → 3.5 s. Classic's reviewed baselines keep their images: only the
-  navigation's time-zone label is a darker grey, within the pixel budget.
+  movement only. Mobile Lighthouse LCP on the 1.5.3 demo profile: Classic
+  9.5 s → about 3.5 s, Refract about 10 s → 2–3 s, Stack 20 s → 2.4 s,
+  ticket-club 4.5 s → 3.5 s. Classic's reviewed baselines keep their images:
+  only the navigation's time-zone label is a darker grey, within the pixel
+  budget.
 - Templates, weight: pictures are served at their drawn size and load when
   near (Stack 4.4 MB → 0.4 MB, Refract 1.8 MB → 0.4 MB, Bottega 0.67 MB →
   0.37 MB, Pond 1.0 MB → 0.38 MB). Refract's globe and 404 scenes, Pond's koi

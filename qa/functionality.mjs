@@ -10,7 +10,6 @@ const chrome = resolveChromePath();
 const results = [];
 const portfolio = loadQaProfile();
 const template = qaTemplate(portfolio);
-const demoRoutesEnabled = portfolio.features?.demoRoutes !== false;
 const timelineFirstTitle = portfolio.about?.timeline?.[0]?.title;
 const expectedPhotoCount = portfolio.features.photography ? portfolio.photography.images.length : 0;
 const enabledProjects = (portfolio.projects ?? []).filter(
@@ -505,22 +504,6 @@ async function runHomeCore() {
       return { label: actual };
     });
 
-    await test("podcast API respects demoRoutes", async () => {
-      const response = await context.request.get(`${base}/api/podcasts`);
-      if (!demoRoutesEnabled) {
-        assert(response.status() === 404, `status ${response.status()}`);
-        return { enabled: false, status: response.status() };
-      }
-      assert(response.ok(), `status ${response.status()}`);
-      const data = await response.json();
-      assert(Array.isArray(data) && data.length === 8, `feed count ${data?.length}`);
-      return {
-        enabled: true,
-        count: data.length,
-        artwork: data.filter((item) => item.artwork).length,
-      };
-    });
-
     await test("no same-origin 4xx/5xx during core homepage interactions", async () => {
       assert(localBad.length === 0, JSON.stringify(localBad));
       return true;
@@ -753,137 +736,6 @@ async function runCamera() {
   }
 }
 
-async function runCasePages() {
-  const browser = await launch();
-  try {
-
-    await test("demo blog index preserves reference presentation", async () => {
-      const context = await browser.newContext({
-        viewport: { width: 1440, height: 1000 },
-      });
-      try {
-        const page = await context.newPage();
-        const response = await page.goto(`${base}/blogs`, {
-          waitUntil: "domcontentloaded",
-        });
-        if (!demoRoutesEnabled) {
-          assert(response?.status() === 404 || response?.ok(), `status ${response?.status()}`);
-          return { enabled: false, status: response?.status() };
-        }
-        assert(
-          (await page.locator(".writing-title").innerText()).trim() === "Blogs",
-          "demo blog title drifted from the reference presentation",
-        );
-        const highlights = await page
-          .locator(".writing-header .highlight-yellow")
-          .allTextContents();
-        assert(
-          JSON.stringify(highlights.map((value) => value.trim())) ===
-            JSON.stringify([
-              "design engineering",
-              "product philosophy",
-              "obsession with detail",
-            ]),
-          `demo blog highlights drifted: ${JSON.stringify(highlights)}`,
-        );
-        assert(
-          (await page.locator(".blog-date").first().innerText()).includes("Jan 26, 2026"),
-          "demo blog date drifted from Jan 26, 2026",
-        );
-        return { title: "Blogs", highlights: highlights.length, date: "Jan 26, 2026" };
-      } finally {
-        await context.close();
-      }
-    });
-
-    await test("Clipt blog switches all 3 perspectives", async () => {
-      const context = await browser.newContext({
-        viewport: { width: 1440, height: 1000 },
-      });
-      try {
-        const page = await context.newPage();
-        const response = await page.goto(`${base}/blogs/clipt`, {
-          waitUntil: "domcontentloaded",
-        });
-        if (!demoRoutesEnabled) {
-          assert(response?.status() === 404, `status ${response?.status()}`);
-          return { enabled: false, status: response.status() };
-        }
-        assert(
-          (await page.locator(".blog-post-meta .blog-date").innerText()).includes("Jan 26, 2026"),
-          "Clipt article date drifted from Jan 26, 2026",
-        );
-        await waitForHydratedElement(page, ".perspective-tag");
-        await page
-          .locator(".perspective-tag")
-          .filter({ hasText: "For Designers" })
-          .click();
-        await page.getByText("Designing for Trust").waitFor({
-          state: "visible",
-          timeout: 5000,
-        });
-        await page
-          .locator(".perspective-tag")
-          .filter({ hasText: "Explain Like I'm Five" })
-          .click();
-        await page.getByText("How It Works (Simply Put)").waitFor({
-          state: "visible",
-          timeout: 5000,
-        });
-        await page
-          .locator(".perspective-tag")
-          .filter({ hasText: "The Story" })
-          .click();
-        await page.getByText("My Tech Stack").waitFor({
-          state: "visible",
-          timeout: 5000,
-        });
-        return true;
-      } finally {
-        await context.close();
-      }
-    });
-
-    await test("District count-up reaches 22% and 18%", async () => {
-      const context = await browser.newContext({
-        viewport: { width: 1440, height: 1000 },
-      });
-      try {
-        const page = await context.newPage();
-        const response = await page.goto(`${base}/district`, {
-          waitUntil: "domcontentloaded",
-        });
-        if (!demoRoutesEnabled) {
-          assert(response?.status() === 404, `status ${response?.status()}`);
-          return { enabled: false, status: response.status() };
-        }
-        const metrics = page
-          .locator(".case-study-main-content")
-          .getByText(/increase|discoverability/i);
-        for (let index = 0; index < (await metrics.count()); index++) {
-          await metrics.nth(index).scrollIntoViewIfNeeded();
-        }
-        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-        await page.waitForFunction(
-          () => {
-            const text =
-              document.querySelector(".case-study-main-content")?.textContent ||
-              "";
-            return text.includes("22%") && text.includes("18%");
-          },
-          undefined,
-          { timeout: 6000 },
-        );
-        return true;
-      } finally {
-        await context.close();
-      }
-    });
-  } finally {
-    await browser.close().catch(() => {});
-  }
-}
-
 async function runMobile() {
   const browser = await launch();
   try {
@@ -972,7 +824,6 @@ if (template.store) {
   await runHomeCore();
   await runHomeMedia();
   await runCamera();
-  await runCasePages();
   await runMobile();
   await writeReport();
 }

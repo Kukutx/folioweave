@@ -13,8 +13,8 @@ Shared paths: `src/`, `scripts/`, `qa/` (except `qa/baselines/personal/`),
 ## Flow
 
 1. Branch from `develop` (`git switch -c <type>/<topic> origin/develop`).
-2. Make the change reusable: no personal names, media or copy, and no
-   dependency on `src/demo/`.
+2. Make the change reusable: no personal names, media or copy, and no real
+   product, brand or person in the example profile.
 3. `npm run check`, then the suites the change touches (docs/COMMANDS.md), for
    example `npm run qa:all`, `npm run qa:visual-fixtures`, `npm run qa:profiles`.
    A motion change is also checked in a browser with motion on (AGENTS.md).

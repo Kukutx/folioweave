@@ -14,7 +14,8 @@ import {
   loadBranchPolicy,
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
-import { scaffoldTemplate } from "./template-scaffold.mjs";
+import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
+import { migrateProfile, pendingMigrations } from "../src/core/migrations.mjs";
 import {
   addLanguage,
   languageStatus,
@@ -26,12 +27,14 @@ const args = process.argv.slice(2);
 const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
 let options;
+let owner;
 const positional = [];
 const help = `FolioWeave: choose a template and plugins for this site.
 
   npm run folio -- templates                  List the templates; * marks the active one
   npm run folio -- template use <id>          Switch template (--options file.json, --dry-run)
   npm run folio -- template create <id>       Scaffold a template under src/templates/
+  npm run folio -- block create <key>         Scaffold a content block (--template <id> for one template's)
   npm run folio -- plugins                    List the plugins; * marks the enabled ones
   npm run folio -- plugin enable <id>         Enable a plugin (--options file.json, --dry-run)
   npm run folio -- plugin disable <id>        Disable a plugin (--dry-run)
@@ -39,6 +42,7 @@ const help = `FolioWeave: choose a template and plugins for this site.
   npm run folio -- language add <locale>      Start a translation (--dry-run)
   npm run folio -- language publish <locale>  Publish a finished translation (--dry-run)
   npm run folio -- doctor                     Check configuration and publication without building
+  npm run folio -- upgrade                    Apply the profile's pending migrations (--dry-run)
   npm run folio -- setup                      The guided setup (npm run personalize)
 
 --json prints templates, plugins, languages and doctor as JSON. --dry-run validates a change
@@ -91,6 +95,10 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--options needs a JSON filename");
       options = args[++index];
+    } else if (arg === "--template") {
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--template needs a template id");
+      owner = args[++index];
     } else if (["--json", "--dry-run"].includes(arg)) continue;
     else if (arg === "--help" || arg === "-h") positional.unshift("help");
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
@@ -112,6 +120,8 @@ try {
     plugin: ["enable", "disable"],
     languages: [],
     language: ["add", "publish"],
+    block: ["create"],
+    upgrade: [],
   };
   if (command && !Object.hasOwn(known, command)) {
     const close = suggest(command, Object.keys(known));
@@ -126,19 +136,22 @@ try {
       );
     if (!id)
       throw new Error(
-        `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
+        command === "block"
+          ? "block create needs a block key, as in npm run folio -- block create menu. See docs/CONTENT-BLOCKS.md."
+          : `${command} ${action} needs ${{ template: "a template id", plugin: "a plugin id", language: "a locale, such as it-IT" }[command]}. List them with npm run folio -- ${command}s.`,
       );
   } else if (command && action)
     throw new Error(
       `${command} takes no ${action}. See npm run folio -- help.`,
     );
   const edits =
+    (command === "upgrade" && !action) ||
     (command === "template" && action === "use") ||
     (command === "plugin" && ["enable", "disable"].includes(action)) ||
     (command === "language" && ["add", "publish"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for template use, plugin enable/disable and language add/publish",
+      "--dry-run is only supported for upgrade, template use, plugin enable/disable and language add/publish",
     );
   if (
     options &&
@@ -150,6 +163,8 @@ try {
     throw new Error(
       "--options is only supported for template use and plugin enable",
     );
+  if (owner !== undefined && !(command === "block" && action === "create"))
+    throw new Error("--template is only supported for block create");
   if (
     json &&
     !["templates", "plugins", "languages", "doctor"].includes(command)
@@ -165,16 +180,26 @@ try {
       { cwd: root, stdio: "inherit" },
     );
     process.exitCode = child.status ?? 1;
-  } else if (command === "template" && action === "create" && id) {
-    if (dryRun) throw new Error("template create does not support --dry-run");
+  } else if (
+    ["template", "block"].includes(command) &&
+    action === "create" &&
+    id
+  ) {
     if (resolveBoundaryTarget(root) === loadBranchPolicy(root).personalBranch)
       throw new Error(
-        "Template source is shared implementation. Create it on a feature branch from develop, then promote through main before personal.",
+        `${command === "block" ? "Block" : "Template"} source is shared implementation. Create it on a feature branch from develop, then promote through main before personal.`,
       );
-    await scaffoldTemplate(root, id);
-    console.log(
-      `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
-    );
+    if (command === "template") {
+      await scaffoldTemplate(root, id);
+      console.log(
+        `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
+      );
+    } else {
+      const created = await scaffoldBlock(root, id, owner);
+      console.log(
+        `Created ${created}/block.json. Describe the content, then run npm run plugins:generate and npm run content:build. See docs/CONTENT-BLOCKS.md.`,
+      );
+    }
   } else if (command === "languages" && !action) {
     const status = await languageStatus(root);
     if (json) console.log(JSON.stringify(status, null, 2));
@@ -227,6 +252,21 @@ try {
             `${item.active ? "*" : " "} ${item.id} (${item.version}${item.category === "store" ? ", store" : ""}) — ${item.description}`,
           ),
         );
+    } else if (command === "upgrade" && !action) {
+      const pending = pendingMigrations(profile);
+      if (!pending.length) console.log("The profile is already current.");
+      else {
+        await updateProfile(
+          root,
+          (candidate) => migrateProfile(candidate).profile,
+          {
+            dryRun,
+          },
+        );
+        console.log(
+          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
+        );
+      }
     } else if (command === "doctor" && !action) {
       const resolved = resolveExtensions(profile, catalog);
       assertProfilePublicationAllowed(root, profile);

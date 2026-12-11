@@ -138,7 +138,6 @@ test("public Refract examples use neutral identity and original local demo artwo
     assert.equal(config.site.contact.email, "hello@example.com");
     assert.equal(config.features.photography, false);
     assert.equal(config.features.resume, false);
-    assert.equal(config.features.demoRoutes, false);
     assert.equal(config.projects.length, 4);
     assert.equal(new Set(config.projects.map((item) => item.id)).size, 4);
     assert.doesNotMatch(

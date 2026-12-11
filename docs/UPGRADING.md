@@ -2,6 +2,18 @@
 
 Treat upgrades as code integration, not as replacement of author content.
 
+## Content blocks
+
+Profiles need no change. The schema is now composed: the core fields are in
+`src/core/profile.schema.json`, and `store`, `photography`, `footerBook` and
+`interlude` are content blocks in `src/blocks/` and
+`src/templates/classic/blocks/` ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).
+`portfolio.schema.json` is generated from them by `npm run plugins:generate`,
+and `npm run plugins:check` fails while it is stale, so a fork that edited it
+moves the change to the core schema or to a block. Templates read blocks from
+`context.blocks`; `context.store`, `context.photography` and
+`context.closingQuote` still work.
+
 ## Template and plugin API 1
 
 No author migration is required: a missing `template` selects Classic, and missing `plugins` enables none. Rebuild after integrating shared code to generate `template.generated.ts`, the per-view `template-*.generated.ts` and per-slot `plugins-*.generated.tsx` entries, and `security.generated.json` together with content. These files are profile-derived outputs, never hand-edited. CLI template switching retains each template's settings and all author content. Before renaming a commented Markdown file, pin its frontmatter `id` to its old slug.
@@ -157,12 +169,30 @@ public/portfolio/
 
 Resolve the author inputs first, then run `npm run content:build`.
 
-## Demo changes
+## Profile format changes
 
-The reusable starter may update `governance/demo-portfolio.json` and `src/demo/`.
-The `personal` branch can take those shared implementation changes while keeping
-`features.demoRoutes: false`; the publication pipeline removes demo-only custom
-posts/routes from the personal runtime.
+A release that changes what a profile may contain ships a migration in
+`src/core/migrations.mjs`. After merging such a release, run:
+
+```bash
+npm run folio -- upgrade --dry-run
+npm run folio -- upgrade
+```
+
+It applies the pending migrations to `portfolio.json`, validates the result and
+regenerates the publication. Review the profile diff and commit it with the
+generated files. Until then `npm run content:build` fails and names the
+migrations it needs.
+
+`retire-example-routes` removes `features.demoRoutes`,
+`site.navigation[].demoOnly` and `seo.caseStudiesDescription`, which the
+retired example case-study pages used.
+
+## Example profile changes
+
+The reusable starter may update `governance/demo-portfolio.json` and the
+generated artwork in `public/assets/showcase/`. A personal profile never
+references either, so `personal` takes those changes without conflicts.
 
 See [REPOSITORY-MODEL.md](REPOSITORY-MODEL.md) for branch ownership and the
 shared-change workflow.

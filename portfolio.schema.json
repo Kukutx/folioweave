@@ -1,7 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "FolioWeave Portfolio Configuration",
-  "description": "Single-source content and personalization configuration for FolioWeave.",
+  "$comment": "Generated from src/core/profile.schema.json and the content blocks by npm run plugins:generate. Edit those files, not this one.",
+  "title": "FolioWeave site profile",
+  "description": "Everything a FolioWeave site publishes: the core fields every site has and one optional field per content block.",
   "type": "object",
   "additionalProperties": false,
   "allOf": [
@@ -16,20 +17,10 @@
           }
         }
       },
-      "then": {
-        "properties": { "site": { "required": ["resume"] } }
-      }
+      "then": { "properties": { "site": { "required": ["resume"] } } }
     }
   ],
-  "required": [
-    "site",
-    "features",
-    "hero",
-    "about",
-    "projects",
-    "blog",
-    "seo"
-  ],
+  "required": ["site", "features", "hero", "about", "projects", "blog", "seo"],
   "$defs": {
     "hostingOrigin": {
       "type": "string",
@@ -41,25 +32,14 @@
       "type": "string",
       "pattern": "^/(?!/)(?!.*//)[^\\\\\\s?#%:]*$"
     },
-    "hexColor": {
-      "type": "string",
-      "pattern": "^#[0-9A-Fa-f]{3,8}$"
-    },
+    "hexColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{3,8}$" },
     "mediaAsset": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "src",
-        "alt"
-      ],
+      "required": ["src", "alt"],
       "properties": {
-        "src": {
-          "$ref": "#/$defs/localImage"
-        },
-        "alt": {
-          "type": "string",
-          "minLength": 1
-        }
+        "src": { "$ref": "#/$defs/localImage" },
+        "alt": { "type": "string", "minLength": 1 }
       }
     },
     "richTextSegment": {
@@ -67,37 +47,21 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "text"
-          ],
-          "properties": {
-            "text": {
-              "type": "string"
-            }
-          }
+          "required": ["text"],
+          "properties": { "text": { "type": "string" } }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "brand"
-          ],
+          "required": ["brand"],
           "properties": {
             "brand": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "name",
-                "icon"
-              ],
+              "required": ["name", "icon"],
               "properties": {
-                "name": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "icon": {
-                  "$ref": "#/$defs/localImage"
-                },
+                "name": { "type": "string", "minLength": 1 },
+                "icon": { "$ref": "#/$defs/localImage" },
                 "project": {
                   "type": "string",
                   "minLength": 1,
@@ -109,12 +73,7 @@
                   "description": "Optional address outside the site, such as an employer's page. The brand becomes a link that opens it in a new tab. Use project or href, not both."
                 }
               },
-              "not": {
-                "required": [
-                  "project",
-                  "href"
-                ]
-              }
+              "not": { "required": ["project", "href"] }
             }
           }
         }
@@ -123,10 +82,7 @@
     "projectImage": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "src",
-        "alt"
-      ],
+      "required": ["src", "alt"],
       "properties": {
         "src": {
           "$ref": "#/$defs/localImage",
@@ -136,18 +92,13 @@
           "$ref": "#/$defs/localImage",
           "description": "Optional mobile-specific override. Omit it to reuse src."
         },
-        "alt": {
-          "type": "string"
-        }
+        "alt": { "type": "string" }
       }
     },
     "projectCarouselImage": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "src",
-        "alt"
-      ],
+      "required": ["src", "alt"],
       "properties": {
         "src": {
           "$ref": "#/$defs/localImage",
@@ -157,10 +108,7 @@
           "$ref": "#/$defs/localImage",
           "description": "Optional mobile-specific override for this same slide."
         },
-        "alt": {
-          "type": "string",
-          "minLength": 1
-        }
+        "alt": { "type": "string", "minLength": 1 }
       }
     },
     "projectMedia": {
@@ -168,64 +116,40 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "kind",
-            "image"
-          ],
+          "required": ["kind", "image"],
           "properties": {
-            "kind": {
-              "const": "image"
-            },
-            "image": {
-              "$ref": "#/$defs/projectImage"
-            }
+            "kind": { "const": "image" },
+            "image": { "$ref": "#/$defs/projectImage" }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "kind",
-            "images"
-          ],
+          "required": ["kind", "images"],
           "properties": {
-            "kind": {
-              "const": "carousel"
-            },
+            "kind": { "const": "carousel" },
             "images": {
               "type": "array",
               "minItems": 1,
-              "items": {
-                "$ref": "#/$defs/projectCarouselImage"
-              }
+              "items": { "$ref": "#/$defs/projectCarouselImage" }
             }
           }
         },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "kind",
-            "screens"
-          ],
+          "required": ["kind", "screens"],
           "properties": {
-            "kind": {
-              "const": "screens"
-            },
+            "kind": { "const": "screens" },
             "screens": {
               "type": "array",
               "minItems": 1,
               "maxItems": 6,
-              "items": {
-                "$ref": "#/$defs/mediaAsset"
-              },
+              "items": { "$ref": "#/$defs/mediaAsset" },
               "description": "App screenshots in display order, one image per screen. Every width shows the same screens in the same order: three side by side where there is room, two in a narrow column, and any further screens scroll in sideways."
             },
             "frame": {
-              "enum": [
-                "phone",
-                "none"
-              ],
+              "enum": ["phone", "none"],
               "default": "phone",
               "description": "Frame drawn around each screenshot: a phone bezel, or none for screenshots that already include their device or window."
             }
@@ -236,31 +160,17 @@
     "projectAction": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "label",
-        "href"
-      ],
+      "required": ["label", "href"],
       "properties": {
-        "label": {
-          "type": "string",
-          "minLength": 1
-        },
+        "label": { "type": "string", "minLength": 1 },
         "href": {
           "type": "string",
           "minLength": 1,
           "description": "Internal path beginning with / or an absolute http(s) URL."
         },
-        "icon": {
-          "enum": [
-            "arrow",
-            "book"
-          ]
-        },
+        "icon": { "enum": ["arrow", "book"] },
         "tone": {
-          "enum": [
-            "default",
-            "accent"
-          ],
+          "enum": ["default", "accent"],
           "description": "Use accent for secondary/editorial links; default for normal links."
         },
         "newTab": {
@@ -272,57 +182,30 @@
     "projectBadge": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "text",
-        "tone"
-      ],
+      "required": ["text", "tone"],
       "properties": {
-        "text": {
-          "type": "string",
-          "minLength": 1
-        },
+        "text": { "type": "string", "minLength": 1 },
         "tone": {
-          "enum": [
-            "gold",
-            "blue"
-          ],
+          "enum": ["gold", "blue"],
           "description": "Visual badge style."
         },
-        "href": {
-          "type": "string"
-        },
+        "href": { "type": "string" },
         "previewImage": {
           "$ref": "#/$defs/localImage",
           "description": "Optional local image shown as a hover preview."
         },
-        "previewMaxWidth": {
-          "type": "number",
-          "minimum": 1
-        }
+        "previewMaxWidth": { "type": "number", "minimum": 1 }
       }
     },
     "projectStory": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "title",
-        "image",
-        "imageAlt",
-        "body"
-      ],
+      "required": ["title", "image", "imageAlt", "body"],
       "properties": {
-        "title": {
-          "type": "string"
-        },
-        "image": {
-          "$ref": "#/$defs/localImage"
-        },
-        "imageAlt": {
-          "type": "string"
-        },
-        "body": {
-          "type": "string"
-        }
+        "title": { "type": "string" },
+        "image": { "$ref": "#/$defs/localImage" },
+        "imageAlt": { "type": "string" },
+        "body": { "type": "string" }
       }
     },
     "project": {
@@ -348,25 +231,13 @@
           "description": "Whether this project appears in the Work section."
         },
         "mobileTreatment": {
-          "enum": [
-            "standard",
-            "featured"
-          ],
+          "enum": ["standard", "featured"],
           "description": "Controls only the mobile card treatment; media kind and editorial story are modeled independently."
         },
-        "name": {
-          "type": "string",
-          "minLength": 1
-        },
-        "date": {
-          "type": "string"
-        },
-        "description": {
-          "type": "string"
-        },
-        "icon": {
-          "$ref": "#/$defs/localImage"
-        },
+        "name": { "type": "string", "minLength": 1 },
+        "date": { "type": "string" },
+        "description": { "type": "string" },
+        "icon": { "$ref": "#/$defs/localImage" },
         "media": {
           "$ref": "#/$defs/projectMedia",
           "description": "Discriminated image, carousel or screens media. Legacy image/carouselImages fields are intentionally unsupported."
@@ -377,9 +248,7 @@
         },
         "actions": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/projectAction"
-          },
+          "items": { "$ref": "#/$defs/projectAction" },
           "description": "Project links such as case studies, store pages, stories, or external sites."
         },
         "story": {
@@ -390,56 +259,28 @@
     },
     "localImage": {
       "allOf": [
-        {
-          "$ref": "#/$defs/localPath"
-        },
-        {
-          "pattern": "\\.(avif|gif|jpe?g|png|webp|svg)$"
-        }
+        { "$ref": "#/$defs/localPath" },
+        { "pattern": "\\.(avif|gif|jpe?g|png|webp|svg)$" }
       ]
     },
     "localPdf": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/localPath"
-        },
-        {
-          "pattern": "\\.pdf$"
-        }
-      ]
+      "allOf": [{ "$ref": "#/$defs/localPath" }, { "pattern": "\\.pdf$" }]
     },
     "localDocx": {
-      "allOf": [
-        {
-          "$ref": "#/$defs/localPath"
-        },
-        {
-          "pattern": "\\.docx$"
-        }
-      ]
+      "allOf": [{ "$ref": "#/$defs/localPath" }, { "pattern": "\\.docx$" }]
     },
     "localIcon": {
       "allOf": [
-        {
-          "$ref": "#/$defs/localPath"
-        },
-        {
-          "pattern": "\\.(avif|gif|jpe?g|png|webp|svg|ico)$"
-        }
+        { "$ref": "#/$defs/localPath" },
+        { "pattern": "\\.(avif|gif|jpe?g|png|webp|svg|ico)$" }
       ]
     },
     "storeLink": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "label",
-        "href"
-      ],
+      "required": ["label", "href"],
       "properties": {
-        "label": {
-          "type": "string",
-          "minLength": 1
-        },
+        "label": { "type": "string", "minLength": 1 },
         "href": {
           "type": "string",
           "pattern": "^(https://|mailto:|tel:|/(?!/))[^\\s\\\\]*$"
@@ -448,9 +289,7 @@
     }
   },
   "properties": {
-    "$schema": {
-      "type": "string"
-    },
+    "$schema": { "type": "string" },
     "site": {
       "type": "object",
       "additionalProperties": false,
@@ -477,23 +316,10 @@
             "locale"
           ],
           "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1
-            },
-            "firstName": {
-              "type": "string",
-              "minLength": 1
-            },
-            "initials": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 8
-            },
-            "role": {
-              "type": "string",
-              "minLength": 1
-            },
+            "name": { "type": "string", "minLength": 1 },
+            "firstName": { "type": "string", "minLength": 1 },
+            "initials": { "type": "string", "minLength": 1, "maxLength": 8 },
+            "role": { "type": "string", "minLength": 1 },
             "company": {
               "type": "string",
               "description": "Optional company or studio name. Leave empty for independent/freelance portfolios."
@@ -512,9 +338,7 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "locale"
-            ],
+            "required": ["locale"],
             "properties": {
               "locale": {
                 "type": "string",
@@ -546,9 +370,7 @@
           "pattern": "^https?://",
           "description": "Canonical production URL, for example https://example.com."
         },
-        "themeColor": {
-          "$ref": "#/$defs/hexColor"
-        },
+        "themeColor": { "$ref": "#/$defs/hexColor" },
         "copyrightYear": {
           "type": "integer",
           "minimum": 2000,
@@ -558,22 +380,11 @@
           "type": "object",
           "description": "An email address for templates that show one; they list site.contact under requires. A shop with no email leaves it out.",
           "additionalProperties": false,
-          "required": [
-            "email",
-            "helloSubject",
-            "hiSubject"
-          ],
+          "required": ["email", "helloSubject", "hiSubject"],
           "properties": {
-            "email": {
-              "type": "string",
-              "format": "email"
-            },
-            "helloSubject": {
-              "type": "string"
-            },
-            "hiSubject": {
-              "type": "string"
-            }
+            "email": { "type": "string", "format": "email" },
+            "helloSubject": { "type": "string" },
+            "hiSubject": { "type": "string" }
           }
         },
         "socialLinks": {
@@ -581,17 +392,9 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "label",
-              "icon",
-              "href",
-              "brand"
-            ],
+            "required": ["label", "icon", "href", "brand"],
             "properties": {
-              "label": {
-                "type": "string",
-                "minLength": 1
-              },
+              "label": { "type": "string", "minLength": 1 },
               "icon": {
                 "enum": [
                   "twitter",
@@ -602,13 +405,8 @@
                   "website"
                 ]
               },
-              "href": {
-                "type": "string",
-                "minLength": 1
-              },
-              "brand": {
-                "$ref": "#/$defs/hexColor"
-              }
+              "href": { "type": "string", "minLength": 1 },
+              "brand": { "$ref": "#/$defs/hexColor" }
             }
           },
           "description": "Footer/profile social links. Remove entries you do not use."
@@ -618,31 +416,12 @@
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "label",
-              "href",
-              "sectionId"
-            ],
+            "required": ["label", "href", "sectionId"],
             "properties": {
-              "label": {
-                "type": "string"
-              },
-              "href": {
-                "type": "string"
-              },
-              "sectionId": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "newTab": {
-                "type": "boolean"
-              },
-              "demoOnly": {
-                "type": "boolean",
-                "description": "Hide this navigation item when features.demoRoutes is false."
-              }
+              "label": { "type": "string" },
+              "href": { "type": "string" },
+              "sectionId": { "type": ["string", "null"] },
+              "newTab": { "type": "boolean" }
             }
           },
           "description": "Navigation definitions. Section links are automatically hidden when their feature is disabled."
@@ -659,53 +438,22 @@
             "longitude"
           ],
           "properties": {
-            "city": {
-              "type": "string",
-              "minLength": 1
-            },
-            "country": {
-              "type": "string",
-              "minLength": 1
-            },
-            "timeZone": {
-              "type": "string",
-              "minLength": 1
-            },
-            "timeZoneLabel": {
-              "type": "string",
-              "minLength": 1
-            },
-            "latitude": {
-              "type": "number",
-              "minimum": -90,
-              "maximum": 90
-            },
-            "longitude": {
-              "type": "number",
-              "minimum": -180,
-              "maximum": 180
-            }
+            "city": { "type": "string", "minLength": 1 },
+            "country": { "type": "string", "minLength": 1 },
+            "timeZone": { "type": "string", "minLength": 1 },
+            "timeZoneLabel": { "type": "string", "minLength": 1 },
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 }
           }
         },
         "resume": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "image",
-            "pdf",
-            "downloadName"
-          ],
+          "required": ["image", "pdf", "downloadName"],
           "properties": {
-            "image": {
-              "$ref": "#/$defs/localImage"
-            },
-            "pdf": {
-              "$ref": "#/$defs/localPdf"
-            },
-            "downloadName": {
-              "type": "string",
-              "pattern": "\\.pdf$"
-            },
+            "image": { "$ref": "#/$defs/localImage" },
+            "pdf": { "$ref": "#/$defs/localPdf" },
+            "downloadName": { "type": "string", "pattern": "\\.pdf$" },
             "docx": {
               "$ref": "#/$defs/localDocx",
               "description": "Optional Word copy of the same resume, offered next to the PDF in the preview and saved under downloadName with a .docx extension."
@@ -716,11 +464,7 @@
         "assets": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "socialPreview",
-            "icon",
-            "appleTouchIcon"
-          ],
+          "required": ["socialPreview", "icon", "appleTouchIcon"],
           "properties": {
             "socialPreview": {
               "$ref": "#/$defs/localImage",
@@ -741,14 +485,7 @@
     "features": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "weather",
-        "about",
-        "work",
-        "photography",
-        "resume",
-        "demoRoutes"
-      ],
+      "required": ["weather", "about", "work", "photography", "resume"],
       "properties": {
         "weather": {
           "type": "boolean",
@@ -769,52 +506,34 @@
         "resume": {
           "type": "boolean",
           "description": "Enable the interactive resume printer and require configured resume files."
-        },
-        "demoRoutes": {
-          "type": "boolean",
-          "description": "Expose bundled example detail/blog/privacy routes and the demo-only podcast API."
         }
       },
-      "description": "Feature switches for optional homepage sections and bundled example routes."
+      "description": "Feature switches for optional homepage sections."
     },
     "hero": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "greetings",
-        "portraits",
-        "roleLine",
-        "summary"
-      ],
+      "required": ["greetings", "portraits", "roleLine", "summary"],
       "properties": {
         "greetings": {
           "type": "array",
           "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1
-          }
+          "items": { "type": "string", "minLength": 1 }
         },
         "portraits": {
           "type": "array",
           "minItems": 1,
-          "items": {
-            "$ref": "#/$defs/localImage"
-          },
+          "items": { "$ref": "#/$defs/localImage" },
           "description": "One or more local portrait images. Clicking the hero card rotates through them."
         },
         "roleLine": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/richTextSegment"
-          },
+          "items": { "$ref": "#/$defs/richTextSegment" },
           "description": "Rich inline hero role line. Segments can be plain text or a brand with icon."
         },
         "summary": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/richTextSegment"
-          },
+          "items": { "$ref": "#/$defs/richTextSegment" },
           "description": "Rich inline hero summary. Segments can be plain text or a brand with icon."
         }
       }
@@ -822,32 +541,18 @@
     "about": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "timeline",
-        "story",
-        "galleryImages"
-      ],
+      "required": ["timeline", "story", "galleryImages"],
       "properties": {
         "timeline": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "year",
-              "title",
-              "desc"
-            ],
+            "required": ["year", "title", "desc"],
             "properties": {
-              "year": {
-                "type": "string"
-              },
-              "title": {
-                "type": "string"
-              },
-              "desc": {
-                "type": "string"
-              },
+              "year": { "type": "string" },
+              "title": { "type": "string" },
+              "desc": { "type": "string" },
               "current": {
                 "type": "boolean",
                 "description": "Explicit current role; independent of the calendar year."
@@ -862,66 +567,29 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "tone",
-                "text"
-              ],
+              "required": ["tone", "text"],
               "properties": {
-                "tone": {
-                  "enum": [
-                    "muted",
-                    "strong",
-                    "highlight"
-                  ]
-                },
-                "text": {
-                  "type": "string"
-                }
+                "tone": { "enum": ["muted", "strong", "highlight"] },
+                "text": { "type": "string" }
               }
             }
           }
         },
         "galleryImages": {
           "type": "array",
-          "items": {
-            "$ref": "#/$defs/mediaAsset"
-          }
+          "items": { "$ref": "#/$defs/mediaAsset" }
         }
       }
     },
     "projects": {
       "type": "array",
-      "items": {
-        "$ref": "#/$defs/project"
-      },
+      "items": { "$ref": "#/$defs/project" },
       "description": "Ordered project list. Add, remove, reorder, or disable projects without editing React components."
-    },
-    "photography": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "intro",
-        "images"
-      ],
-      "properties": {
-        "intro": {
-          "type": "string"
-        },
-        "images": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/mediaAsset"
-          }
-        }
-      }
     },
     "blog": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "title",
-        "description"
-      ],
+      "required": ["title", "description"],
       "properties": {
         "title": {
           "type": "string",
@@ -933,62 +601,26 @@
           "minLength": 1,
           "description": "Optional visible heading when the editorial heading differs from the metadata title."
         },
-        "description": {
-          "type": "string",
-          "minLength": 1
-        },
+        "description": { "type": "string", "minLength": 1 },
         "intro": {
           "type": "array",
           "description": "Optional rich intro. When omitted, description is rendered as plain text.",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "text"
-            ],
+            "required": ["text"],
             "properties": {
-              "text": {
-                "type": "string"
-              },
-              "tone": {
-                "enum": [
-                  "highlight"
-                ]
-              }
+              "text": { "type": "string" },
+              "tone": { "enum": ["highlight"] }
             }
           }
-        }
-      }
-    },
-    "footerBook": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "title",
-        "quote",
-        "author"
-      ],
-      "properties": {
-        "title": {
-          "type": "string"
-        },
-        "quote": {
-          "type": "string"
-        },
-        "author": {
-          "type": "string"
         }
       }
     },
     "seo": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "description",
-        "keywords",
-        "knowsAbout",
-        "caseStudiesDescription"
-      ],
+      "required": ["description", "keywords", "knowsAbout"],
       "properties": {
         "title": {
           "type": "string",
@@ -1003,417 +635,27 @@
         },
         "keywords": {
           "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
+          "items": { "type": "string", "minLength": 1 },
           "description": "Search keywords for the root portfolio page."
         },
         "knowsAbout": {
           "type": "array",
-          "items": {
-            "type": "string",
-            "minLength": 1
-          },
+          "items": { "type": "string", "minLength": 1 },
           "description": "Topics included in Person structured data."
         },
         "award": {
           "type": "string",
           "description": "Optional personal/site award. Remove when not applicable."
-        },
-        "caseStudiesDescription": {
-          "type": "string"
         }
       },
       "description": "Root metadata and structured-data content derived into Next.js SEO outputs."
     },
-    "interlude": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "title",
-        "description",
-        "returnTitle",
-        "handwrittenTitle",
-        "returnDescription",
-        "image"
-      ],
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 1
-        },
-        "description": {
-          "type": "string",
-          "minLength": 1
-        },
-        "returnTitle": {
-          "type": "string",
-          "minLength": 1
-        },
-        "handwrittenTitle": {
-          "type": "string",
-          "minLength": 1
-        },
-        "returnDescription": {
-          "type": "string",
-          "minLength": 1
-        },
-        "image": {
-          "$ref": "#/$defs/localImage"
-        }
-      }
-    },
-    "store": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "locations"
-      ],
-      "description": "A shop or small business: its locations, how to reach it, what it sells and its service prices. Optional; store templates require it and personal templates ignore it.",
-      "properties": {
-        "tagline": {
-          "type": "string",
-          "description": "One line under the brand name, such as what the shop is."
-        },
-        "hoursSummary": {
-          "type": "string",
-          "minLength": 1,
-          "description": "The hours on one line for the footer when every location keeps the same ones, such as Lun–sab 09:00–13:00 e 14:30–19:30, domenica chiuso. Built from the hours when omitted."
-        },
-        "contact": {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "phone": {
-              "type": "string",
-              "pattern": "^\\+[1-9][0-9]{6,14}$",
-              "description": "Main phone for calls."
-            },
-            "displayPhone": {
-              "type": "string",
-              "description": "The phone as visitors read it, such as 300 123 4567."
-            },
-            "whatsapp": {
-              "type": "string",
-              "pattern": "^\\+[1-9][0-9]{6,14}$",
-              "description": "WhatsApp number; visitors open a chat with it, optionally with a message already written."
-            },
-            "email": {
-              "type": "string",
-              "format": "email"
-            },
-            "links": {
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/storeLink"
-              },
-              "description": "Other channels such as TikTok, Instagram or a map."
-            }
-          }
-        },
-        "locations": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "id",
-              "name",
-              "city"
-            ],
-            "properties": {
-              "id": {
-                "type": "string",
-                "pattern": "^[a-z0-9][a-z0-9-]*$"
-              },
-              "name": {
-                "type": "string",
-                "minLength": 1
-              },
-              "tagline": {
-                "type": "string"
-              },
-              "note": {
-                "type": "string",
-                "description": "One sentence about this location for pages that list every location, such as the catalog."
-              },
-              "notes": {
-                "type": "object",
-                "additionalProperties": false,
-                "description": "A sentence for one page alone, in place of note there: what this location offers for the catalog, or for the services.",
-                "properties": {
-                  "catalog": { "type": "string", "minLength": 1 },
-                  "services": { "type": "string", "minLength": 1 }
-                }
-              },
-              "street": {
-                "type": "string",
-                "description": "Street and number. Leave empty while unknown: pages then invite visitors to ask, and no map link is made."
-              },
-              "postalCode": {
-                "type": "string"
-              },
-              "city": {
-                "type": "string",
-                "minLength": 1
-              },
-              "region": {
-                "type": "string",
-                "description": "Province, state or region code."
-              },
-              "country": {
-                "type": "string",
-                "pattern": "^[A-Z]{2}$",
-                "description": "ISO 3166-1 alpha-2 code, such as IT."
-              },
-              "hours": {
-                "type": "string",
-                "description": "Opening hours as visitors read them."
-              },
-              "openingHours": {
-                "type": "array",
-                "description": "Opening hours in a form machines can read: lets a template say whether the shop is open now and publish them in structured data. Times use the site time zone (site.location.timeZone); several entries per day describe a lunch break.",
-                "items": {
-                  "type": "object",
-                  "additionalProperties": false,
-                  "required": [
-                    "days",
-                    "opens",
-                    "closes"
-                  ],
-                  "properties": {
-                    "days": {
-                      "type": "array",
-                      "minItems": 1,
-                      "uniqueItems": true,
-                      "items": {
-                        "enum": [
-                          "mo",
-                          "tu",
-                          "we",
-                          "th",
-                          "fr",
-                          "sa",
-                          "su"
-                        ]
-                      }
-                    },
-                    "opens": {
-                      "type": "string",
-                      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
-                    },
-                    "closes": {
-                      "type": "string",
-                      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
-                    }
-                  }
-                }
-              },
-              "phone": {
-                "type": "string",
-                "pattern": "^\\+[1-9][0-9]{6,14}$",
-                "description": "This location's own phone, if it publishes one."
-              },
-              "primary": {
-                "type": "boolean",
-                "description": "The location visitors contact first."
-              },
-              "highlights": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "description": "What a visitor finds here, in plain words."
-              },
-              "image": {
-                "$ref": "#/$defs/localImage"
-              },
-              "imageAlt": {
-                "type": "string",
-                "description": "What the photo shows, for screen readers."
-              },
-              "imageCredit": {
-                "type": "string",
-                "description": "Credit shown on the photo when its source requires one, such as Foto: Google Maps."
-              },
-              "links": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/storeLink"
-                }
-              },
-              "mapName": {
-                "type": "string",
-                "description": "The name this location goes by on maps, when it differs from its name here."
-              }
-            }
-          }
-        },
-        "catalog": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "title",
-            "categories"
-          ],
-          "description": "Kinds of products, without prices or stock. A store template may give it its own page.",
-          "properties": {
-            "title": {
-              "type": "string",
-              "minLength": 1
-            },
-            "intro": {
-              "type": "string"
-            },
-            "image": {
-              "$ref": "#/$defs/localImage"
-            },
-            "imageAlt": {
-              "type": "string"
-            },
-            "cardTitle": {
-              "type": "string",
-              "description": "Shorter title for this page's card on the home page; the title when omitted."
-            },
-            "cardText": {
-              "type": "string",
-              "description": "Shorter text for this page's card on the home page; the intro when omitted."
-            },
-            "imageLabel": {
-              "type": "string",
-              "description": "A short label shown on the picture, such as that it is illustrative."
-            },
-            "note": {
-              "type": "string"
-            },
-            "categories": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "name"
-                ],
-                "properties": {
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "description": {
-                    "type": "string"
-                  },
-                  "image": {
-                    "$ref": "#/$defs/localImage"
-                  }
-                }
-              }
-            }
-          }
-        },
-        "services": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": [
-            "title",
-            "groups"
-          ],
-          "description": "Services with reference prices, such as a tailoring price list. A store template may give it its own page.",
-          "properties": {
-            "title": {
-              "type": "string",
-              "minLength": 1
-            },
-            "intro": {
-              "type": "string"
-            },
-            "image": {
-              "$ref": "#/$defs/localImage"
-            },
-            "imageAlt": {
-              "type": "string"
-            },
-            "cardTitle": {
-              "type": "string",
-              "description": "Shorter title for this page's card on the home page; the title when omitted."
-            },
-            "cardText": {
-              "type": "string",
-              "description": "Shorter text for this page's card on the home page; the intro when omitted."
-            },
-            "imageLabel": {
-              "type": "string",
-              "description": "A short label shown on the picture, such as that it is illustrative."
-            },
-            "note": {
-              "type": "string",
-              "description": "Shown with the prices, such as that they are indicative."
-            },
-            "groups": {
-              "type": "array",
-              "minItems": 1,
-              "items": {
-                "type": "object",
-                "additionalProperties": false,
-                "required": [
-                  "id",
-                  "name",
-                  "items"
-                ],
-                "properties": {
-                  "id": {
-                    "type": "string",
-                    "pattern": "^[a-z0-9][a-z0-9-]*$"
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 1
-                  },
-                  "items": {
-                    "type": "array",
-                    "minItems": 1,
-                    "items": {
-                      "type": "object",
-                      "additionalProperties": false,
-                      "required": [
-                        "name",
-                        "price"
-                      ],
-                      "properties": {
-                        "name": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "price": {
-                          "type": "string",
-                          "minLength": 1
-                        },
-                        "note": {
-                          "type": "string"
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "template": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "id"
-      ],
+      "required": ["id"],
       "properties": {
-        "id": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9-]*$"
-        },
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
         "settings": {
           "type": "object",
           "additionalProperties": {
@@ -1429,9 +671,7 @@
       "description": "Where the site is hosted. `provider` is the default target of `npm run deploy`; each provider keeps its own settings side by side, so switching is one word. See docs/DEPLOYMENT.md.",
       "required": ["provider", "providers"],
       "properties": {
-        "provider": {
-          "enum": ["vercel", "cloudflare", "firebase"]
-        },
+        "provider": { "enum": ["vercel", "cloudflare", "firebase"] },
         "providers": {
           "type": "object",
           "additionalProperties": false,
@@ -1445,9 +685,7 @@
                   "type": "string",
                   "pattern": "^[a-z0-9][a-z0-9._-]*$"
                 },
-                "origin": {
-                  "$ref": "#/$defs/hostingOrigin"
-                }
+                "origin": { "$ref": "#/$defs/hostingOrigin" }
               }
             },
             "cloudflare": {
@@ -1455,18 +693,13 @@
               "additionalProperties": false,
               "required": ["accountId", "worker"],
               "properties": {
-                "accountId": {
-                  "type": "string",
-                  "pattern": "^[0-9a-f]{32}$"
-                },
+                "accountId": { "type": "string", "pattern": "^[0-9a-f]{32}$" },
                 "worker": {
                   "type": "string",
                   "pattern": "^[a-z0-9][a-z0-9-]{0,62}$",
                   "description": "The Worker's name; it serves at https://<worker>.<account subdomain>.workers.dev."
                 },
-                "origin": {
-                  "$ref": "#/$defs/hostingOrigin"
-                }
+                "origin": { "$ref": "#/$defs/hostingOrigin" }
               }
             },
             "firebase": {
@@ -1483,9 +716,7 @@
                   "pattern": "^[a-z0-9][a-z0-9-]*$",
                   "description": "Hosting site; the project's default site when omitted."
                 },
-                "origin": {
-                  "$ref": "#/$defs/hostingOrigin"
-                }
+                "origin": { "$ref": "#/$defs/hostingOrigin" }
               }
             }
           }
@@ -1519,29 +750,296 @@
     },
     "plugins": {
       "type": "object",
-      "propertyNames": {
-        "pattern": "^[a-z][a-z0-9-]*$"
-      },
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$" },
       "additionalProperties": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "enabled"
-        ],
+        "required": ["enabled"],
         "properties": {
-          "enabled": {
-            "type": "boolean"
-          },
-          "slot": {
-            "enum": [
-              "site.floating",
-              "site.footer",
-              "article.after"
-            ]
-          },
-          "options": {
+          "enabled": { "type": "boolean" },
+          "slot": { "enum": ["site.floating", "site.footer", "article.after"] },
+          "options": { "type": "object", "additionalProperties": true }
+        }
+      }
+    },
+    "footerBook": {
+      "type": "object",
+      "description": "A closing quote with the title of its source and its author, shown near the footer by the templates that use it.",
+      "additionalProperties": false,
+      "required": ["title", "quote", "author"],
+      "properties": {
+        "title": { "type": "string" },
+        "quote": { "type": "string" },
+        "author": { "type": "string" }
+      }
+    },
+    "interlude": {
+      "type": "object",
+      "description": "Classic's interlude between About and Work: a title and text, a handwritten return note and an image.",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description",
+        "returnTitle",
+        "handwrittenTitle",
+        "returnDescription",
+        "image"
+      ],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "returnTitle": { "type": "string", "minLength": 1 },
+        "handwrittenTitle": { "type": "string", "minLength": 1 },
+        "returnDescription": { "type": "string", "minLength": 1 },
+        "image": { "$ref": "#/$defs/localImage" }
+      }
+    },
+    "photography": {
+      "type": "object",
+      "description": "A photography section: a short introduction and a set of photos. Published only while features.photography is on.",
+      "additionalProperties": false,
+      "required": ["intro", "images"],
+      "properties": {
+        "intro": { "type": "string" },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/mediaAsset" } }
+      }
+    },
+    "store": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["locations"],
+      "description": "A shop or small business: its locations, how to reach it, what it sells and its service prices. Optional; store templates require it and personal templates ignore it.",
+      "properties": {
+        "tagline": {
+          "type": "string",
+          "description": "One line under the brand name, such as what the shop is."
+        },
+        "hoursSummary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The hours on one line for the footer when every location keeps the same ones, such as Lun–sab 09:00–13:00 e 14:30–19:30, domenica chiuso. Built from the hours when omitted."
+        },
+        "contact": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "phone": {
+              "type": "string",
+              "pattern": "^\\+[1-9][0-9]{6,14}$",
+              "description": "Main phone for calls."
+            },
+            "displayPhone": {
+              "type": "string",
+              "description": "The phone as visitors read it, such as 300 123 4567."
+            },
+            "whatsapp": {
+              "type": "string",
+              "pattern": "^\\+[1-9][0-9]{6,14}$",
+              "description": "WhatsApp number; visitors open a chat with it, optionally with a message already written."
+            },
+            "email": { "type": "string", "format": "email" },
+            "links": {
+              "type": "array",
+              "items": { "$ref": "#/$defs/storeLink" },
+              "description": "Other channels such as TikTok, Instagram or a map."
+            }
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": false,
+            "required": ["id", "name", "city"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+              "name": { "type": "string", "minLength": 1 },
+              "tagline": { "type": "string" },
+              "note": {
+                "type": "string",
+                "description": "One sentence about this location for pages that list every location, such as the catalog."
+              },
+              "notes": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "A sentence for one page alone, in place of note there: what this location offers for the catalog, or for the services.",
+                "properties": {
+                  "catalog": { "type": "string", "minLength": 1 },
+                  "services": { "type": "string", "minLength": 1 }
+                }
+              },
+              "street": {
+                "type": "string",
+                "description": "Street and number. Leave empty while unknown: pages then invite visitors to ask, and no map link is made."
+              },
+              "postalCode": { "type": "string" },
+              "city": { "type": "string", "minLength": 1 },
+              "region": {
+                "type": "string",
+                "description": "Province, state or region code."
+              },
+              "country": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}$",
+                "description": "ISO 3166-1 alpha-2 code, such as IT."
+              },
+              "hours": {
+                "type": "string",
+                "description": "Opening hours as visitors read them."
+              },
+              "openingHours": {
+                "type": "array",
+                "description": "Opening hours in a form machines can read: lets a template say whether the shop is open now and publish them in structured data. Times use the site time zone (site.location.timeZone); several entries per day describe a lunch break.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["days", "opens", "closes"],
+                  "properties": {
+                    "days": {
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": ["mo", "tu", "we", "th", "fr", "sa", "su"]
+                      }
+                    },
+                    "opens": {
+                      "type": "string",
+                      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                    },
+                    "closes": {
+                      "type": "string",
+                      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                    }
+                  }
+                }
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^\\+[1-9][0-9]{6,14}$",
+                "description": "This location's own phone, if it publishes one."
+              },
+              "primary": {
+                "type": "boolean",
+                "description": "The location visitors contact first."
+              },
+              "highlights": {
+                "type": "array",
+                "items": { "type": "string", "minLength": 1 },
+                "description": "What a visitor finds here, in plain words."
+              },
+              "image": { "$ref": "#/$defs/localImage" },
+              "imageAlt": {
+                "type": "string",
+                "description": "What the photo shows, for screen readers."
+              },
+              "imageCredit": {
+                "type": "string",
+                "description": "Credit shown on the photo when its source requires one, such as Foto: Google Maps."
+              },
+              "links": {
+                "type": "array",
+                "items": { "$ref": "#/$defs/storeLink" }
+              },
+              "mapName": {
+                "type": "string",
+                "description": "The name this location goes by on maps, when it differs from its name here."
+              }
+            }
+          }
+        },
+        "catalog": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "categories"],
+          "description": "Kinds of products, without prices or stock. A store template may give it its own page.",
+          "properties": {
+            "title": { "type": "string", "minLength": 1 },
+            "intro": { "type": "string" },
+            "image": { "$ref": "#/$defs/localImage" },
+            "imageAlt": { "type": "string" },
+            "cardTitle": {
+              "type": "string",
+              "description": "Shorter title for this page's card on the home page; the title when omitted."
+            },
+            "cardText": {
+              "type": "string",
+              "description": "Shorter text for this page's card on the home page; the intro when omitted."
+            },
+            "imageLabel": {
+              "type": "string",
+              "description": "A short label shown on the picture, such as that it is illustrative."
+            },
+            "note": { "type": "string" },
+            "categories": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name"],
+                "properties": {
+                  "name": { "type": "string", "minLength": 1 },
+                  "description": { "type": "string" },
+                  "image": { "$ref": "#/$defs/localImage" }
+                }
+              }
+            }
+          }
+        },
+        "services": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "groups"],
+          "description": "Services with reference prices, such as a tailoring price list. A store template may give it its own page.",
+          "properties": {
+            "title": { "type": "string", "minLength": 1 },
+            "intro": { "type": "string" },
+            "image": { "$ref": "#/$defs/localImage" },
+            "imageAlt": { "type": "string" },
+            "cardTitle": {
+              "type": "string",
+              "description": "Shorter title for this page's card on the home page; the title when omitted."
+            },
+            "cardText": {
+              "type": "string",
+              "description": "Shorter text for this page's card on the home page; the intro when omitted."
+            },
+            "imageLabel": {
+              "type": "string",
+              "description": "A short label shown on the picture, such as that it is illustrative."
+            },
+            "note": {
+              "type": "string",
+              "description": "Shown with the prices, such as that they are indicative."
+            },
+            "groups": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "name", "items"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+                  "name": { "type": "string", "minLength": 1 },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": ["name", "price"],
+                      "properties": {
+                        "name": { "type": "string", "minLength": 1 },
+                        "price": { "type": "string", "minLength": 1 },
+                        "note": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       }
