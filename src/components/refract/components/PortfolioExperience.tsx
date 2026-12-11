@@ -2,7 +2,11 @@
 
 import { useRefractData } from "../data-context";
 
-import type { StylePreset } from "@/components/refract/lib/scene-theme";
+import {
+  sceneForeground,
+  sceneLight,
+  type StylePreset,
+} from "@/components/refract/lib/scene-theme";
 import { NorthEastIcon, PlaybackIcon } from "./Icons";
 import { SiteHeader } from "./SiteHeader";
 import { HeroText } from "./HeroText";
@@ -11,6 +15,7 @@ import { SceneTimeline } from "./SceneTimeline";
 import { ResearchFigure } from "./ResearchFigure";
 import { SceneFallback } from "./SceneFallback";
 import { usePortfolioScene } from "./usePortfolioScene";
+import { useOpening } from "@/hooks/use-opening";
 
 export function PortfolioExperience({
   stylePreset = "dark",
@@ -35,7 +40,6 @@ export function PortfolioExperience({
     chapter,
     paused,
     loaded,
-    introText,
     reduced,
     setPaused,
     learnMore,
@@ -45,12 +49,24 @@ export function PortfolioExperience({
     projectHeading,
     figures,
   } = usePortfolioScene(stylePreset);
+  // The copy and controls open with CSS from the first paint (intro.css), so
+  // they never wait for this code or the scene's; the globe has its own clock.
+  const [opening] = useOpening(root, "refract-intro");
 
   return (
     <div
       className={`portfolio-experience ${paused ? "motion-paused" : ""}`}
       data-intro="pending"
+      data-opening={opening || undefined}
       data-nav-visible="false"
+      // The copy is on screen from the first paint, so it starts in the colour
+      // the scene gives it at the top of the page rather than changing at
+      // hydration. The scene owns this property from then on.
+      style={
+        {
+          "--scene-foreground": sceneForeground(sceneLight(0, stylePreset)),
+        } as import("react").CSSProperties
+      }
       ref={root}
     >
       <div className="reference-stage" aria-hidden="true">
@@ -67,7 +83,7 @@ export function PortfolioExperience({
       <section id="home" className="intro-chapter" data-scene-chapter="intro">
         <SiteHeader />
         <div className="intro-page page-width">
-          <HeroText paused={paused} reduced={reduced} entrance={introText} />
+          <HeroText paused={paused} reduced={reduced} opening={opening} />
           <div className="intro-footer">
             <div className="intro-links">
               <a href={siteConfig.hero.contactHref}>
