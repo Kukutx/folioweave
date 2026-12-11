@@ -1,0 +1,137 @@
+// Plugins pick their wording on the server (docs/LANGUAGES.md, "Interface
+// wording"): a component that runs in the browser receives the page's
+// language only. This bundles each plugin's client components as the browser
+// gets them and fails when they carry wording from another language's
+// dictionary.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import test from "node:test";
+import * as esbuild from "esbuild";
+import ts from "typescript";
+
+const root = path.resolve(import.meta.dirname, "..");
+const pluginsDir = path.join(root, "src/plugins");
+
+/** Plugins whose client components still import every language. Each one
+ * leaves this list when its wording moves to its server entry. */
+const PENDING = new Set([
+  "badge",
+  "booking",
+  "comments",
+  "consent",
+  "contact-form",
+  "launcher",
+  "map",
+]);
+
+const sourceFiles = (dir) =>
+  fs
+    .readdirSync(dir, { recursive: true })
+    .map(String)
+    .filter((file) => /\.(?:ts|tsx|mjs)$/.test(file) && !file.endsWith(".d.ts"))
+    .map((file) => path.join(dir, file));
+
+const isClient = (file) =>
+  /^\s*["']use client["']/.test(fs.readFileSync(file, "utf8"));
+
+/** Strings from the non-English entries of every `{ en: {...}, it: {...} }`
+ * dictionary in a plugin, minus any that English uses too. */
+function otherLanguageWording(files) {
+  const english = new Set();
+  const others = new Set();
+  const collect = (node, into) => {
+    if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node))
+      into.add(node.text);
+    ts.forEachChild(node, (child) => collect(child, into));
+  };
+  const key = (property) =>
+    property.name &&
+    (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
+      ? property.name.text
+      : null;
+  for (const file of files) {
+    const source = ts.createSourceFile(
+      file,
+      fs.readFileSync(file, "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const visit = (node) => {
+      if (ts.isObjectLiteralExpression(node)) {
+        const entries = node.properties.filter(ts.isPropertyAssignment);
+        const keys = entries.map(key);
+        if (keys.includes("en") && keys.some((k) => k === "it" || k === "zh"))
+          for (const entry of entries) {
+            if (!ts.isObjectLiteralExpression(entry.initializer)) continue;
+            collect(entry.initializer, key(entry) === "en" ? english : others);
+          }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  return [...others].filter((text) => text.length >= 4 && !english.has(text));
+}
+
+async function clientBundle(entryPoints) {
+  const result = await esbuild.build({
+    absWorkingDir: root,
+    entryPoints,
+    bundle: true,
+    write: false,
+    format: "esm",
+    platform: "browser",
+    charset: "utf8",
+    outdir: path.join(root, ".generated", "plugin-client-copy"),
+    jsx: "automatic",
+    loader: { ".css": "local-css" },
+    alias: { "@": path.join(root, "src") },
+    external: [
+      "react",
+      "react-dom",
+      "react/*",
+      "react-dom/*",
+      "next",
+      "next/*",
+      "server-only",
+    ],
+    logLevel: "silent",
+  });
+  return result.outputFiles
+    .filter((file) => file.path.endsWith(".js"))
+    .map((file) => file.text)
+    .join("\n");
+}
+
+const plugins = fs
+  .readdirSync(pluginsDir, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => entry.name)
+  .filter((id) => fs.existsSync(path.join(pluginsDir, id, "manifest.json")));
+
+for (const id of plugins)
+  test(`${id}: the browser receives one language's wording`, async () => {
+    const files = sourceFiles(path.join(pluginsDir, id));
+    const client = files.filter(isClient);
+    const wording = otherLanguageWording(files);
+    if (!client.length || !wording.length) return;
+    const bundle = await clientBundle(client);
+    const leaked = wording.filter((text) => bundle.includes(text));
+    if (PENDING.has(id)) {
+      assert.ok(
+        leaked.length,
+        `${id} no longer sends other languages to the browser; remove it from PENDING`,
+      );
+      return;
+    }
+    assert.deepEqual(
+      leaked,
+      [],
+      `${id}'s client components carry other languages' wording; pick it in the plugin's server entry and pass the page's wording down`,
+    );
+  });
+
+test("every pending plugin exists", () => {
+  for (const id of PENDING) assert.ok(plugins.includes(id), id);
+});

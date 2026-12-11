@@ -845,6 +845,15 @@ themselves. Opening hours come with a shared library,
 `src/lib/opening-hours/`: weekday names, the open-now status, public holidays
 and the dates and times a booking form can offer.
 
+A plugin's own wording lives in a dictionary beside it (`copy.ts`), in
+English, Italian and Chinese. The entry renders on the server, picks the
+page's wording with `pickMessages(dictionaries, context.locale)` from
+`@/i18n/format` and passes it to its client components as a prop, so the
+browser receives one language; a `"use client"` file imports the dictionary's
+types only. The notice bar and the music player work this way, and
+`qa/plugin-client-copy.test.mjs` bundles each plugin's client components and
+fails when another language's wording is inside.
+
 ### Capabilities and consent
 
 A plugin can provide a service to the others by naming it under `provides`.
