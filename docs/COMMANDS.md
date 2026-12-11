@@ -14,6 +14,9 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run folio -- plugins`            | Lists the plugins and marks the enabled ones.                                                                                                                        |
 | `npm run folio -- plugin enable <id>` | Enables a plugin (`--options file.json`); `plugin disable <id>` turns it off.                                                                                        |
 | `npm run folio -- doctor`             | Checks the selected template, plugins and published content without building. `--json` (also on `templates` and `plugins`) prints machine-readable output.           |
+| `npm run folio -- upgrade`            | Brings an older profile to the current format (renames, retired fields) after a FolioWeave update; `--dry-run` lists the steps ([UPGRADING.md](UPGRADING.md)).       |
+| `npm run folio -- site create <dir>`  | Starts a new site repository from the latest release (`--tag vX.Y.Z` for another): `main` at the tag, `personal` for the site ([SITES.md](SITES.md)).                |
+| `npm run folio -- site upgrade`       | In a site repository: moves `main` to the newest release (or `--tag`) and merges it into `personal`; `--dry-run` only reports.                                       |
 | `npm run content:build`               | Publishes content and regenerates the profile-derived files after a manual edit; `dev` and `build` do this themselves.                                               |
 | `npm run content:check`               | Validates content and generated output; faster than a build.                                                                                                         |
 | `npm run resume:build`                | Renders the resume PDF and preview from `content/resume/resume.json`. `-- --adopt` takes over hand-made files once; `-- --force` renders again when nothing changed. |

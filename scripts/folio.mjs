@@ -15,6 +15,7 @@ import {
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
 import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
+import { createSite, upgradeSite } from "./site-repo.mjs";
 import {
   legacyProfileFiles,
   migrateProfile,
@@ -28,8 +29,9 @@ const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
 let options;
 let owner;
+let tag;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- site create <directory> [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- site upgrade [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -42,6 +44,10 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--template needs a template id");
       owner = args[++index];
+    } else if (arg === "--tag") {
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--tag needs a release tag, such as v1.5.3");
+      tag = args[++index];
     } else if (["--json", "--dry-run"].includes(arg)) continue;
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
     else positional.push(arg);
@@ -50,11 +56,12 @@ try {
   if (positional.length > 3) throw new Error("Too many arguments");
   const edits =
     (command === "upgrade" && !action) ||
+    (command === "site" && ["create", "upgrade"].includes(action)) ||
     (command === "template" && action === "use") ||
     (command === "plugin" && ["enable", "disable"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for upgrade, template use and plugin enable/disable",
+      "--dry-run is only supported for upgrade, site create/upgrade, template use and plugin enable/disable",
     );
   if (
     options &&
@@ -68,12 +75,28 @@ try {
     );
   if (owner !== undefined && !(command === "block" && action === "create"))
     throw new Error("--template is only supported for block create");
+  if (tag !== undefined && command !== "site")
+    throw new Error("--tag is only supported for site create and site upgrade");
   if (json && !["templates", "plugins", "doctor"].includes(command))
     throw new Error(
       "--json is only supported for templates, plugins and doctor",
     );
   if (!command || command === "help") console.log(help);
-  else if (command === "setup" && !action) {
+  else if (command === "site" && action === "create" && id) {
+    const plan = createSite(root, id, { tag, dryRun });
+    console.log(
+      `${dryRun ? "Would create" : "Created"} ${plan.directory} from FolioWeave ${plan.tag}: main at the tag, ${plan.branches[1]} for the site, upstream ${plan.upstream}.${dryRun ? "" : `\nNext: cd ${plan.directory}, npm ci, npm run folio -- setup, then add the site's own (private) origin and push main and ${plan.branches[1]}. See docs/SITES.md.`}`,
+    );
+  } else if (command === "site" && action === "upgrade" && !id) {
+    const result = upgradeSite(root, { tag, dryRun });
+    console.log(
+      result.from === result.tag
+        ? `Already on FolioWeave ${result.tag}.`
+        : dryRun
+          ? `Would upgrade from ${result.from ?? "an untagged main"} to ${result.tag}.`
+          : `Upgraded main to ${result.tag} and merged it into ${result.branch}.\nNext: npm ci, npm run folio -- upgrade, npm run check, then the visual comparison (docs/SITES.md).`,
+    );
+  } else if (command === "setup" && !action) {
     const child = spawnSync(
       process.execPath,
       [path.join(root, "scripts/personalize.mjs")],

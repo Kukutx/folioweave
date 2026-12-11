@@ -85,8 +85,9 @@ them with the sync.
 
 ## Fork or downstream repository
 
-If your portfolio is a fork/clone of FolioWeave, add the canonical project as an
-upstream remote if needed:
+A site made with `npm run folio -- site create` upgrades with
+`npm run folio -- site upgrade` ([SITES.md](SITES.md)). For a fork made by
+hand, add the canonical project as an upstream remote if needed:
 
 ```bash
 git remote add upstream https://github.com/OWNER/folioweave.git

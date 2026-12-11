@@ -163,13 +163,14 @@ If a future use case genuinely requires confidential author content, use a real
 access boundary such as a private repository or private storage for that content.
 That is optional and is not part of the current FolioWeave topology.
 
-## Forks and downstream portfolios
+## Sites in their own repositories
 
-Other users can fork or clone `main`, create a `personal` branch, and run
-`npm run personalize` there. The core branches accept only the canonical demo
-profile. Pulling
-upstream changes remains a normal Git integration task; preserve author-owned
-inputs when resolving schema/content conflicts and regenerate outputs afterward.
+Every delivered site, a client's included, lives in a repository of its own
+with the same layout: `main` at a framework release and `personal` for the
+site, with the framework as a fetch-only `upstream`.
+`npm run folio -- site create` starts one and `npm run folio -- site upgrade`
+moves it to a newer release. See [SITES.md](SITES.md). A fork made by hand
+works the same way once it has those two branches.
 
 ## Example profile and licensing
 

@@ -8,6 +8,11 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Sites in their own repositories: `npm run folio -- site create <dir>`
+  starts a site repository from a release tag (`main` at the tag,
+  `personal` for the site, the framework as a fetch-only `upstream`), and
+  `npm run folio -- site upgrade` moves it to a newer release
+  ([docs/SITES.md](docs/SITES.md)).
 - Neutral names: the profile is `site.json` (was `portfolio.json`), its
   schema `site.schema.json`, the example `governance/demo-site.json`, the
   module `src/site/` (`@/site`) with `SiteProfile` and `Site*` types and the
