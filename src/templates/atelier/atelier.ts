@@ -16,7 +16,6 @@ export type AtelierOptions = {
   heroImage?: Image;
   servicesPreview?: number;
   steps?: { title: string; detail?: string }[];
-  team?: { name: string; role?: string; bio?: string; image?: Image }[];
   gallery?: (Image & { caption?: string })[];
   labels?: Partial<AtelierCopy>;
 };
@@ -65,7 +64,7 @@ export function atelierOf(context: TemplateContext) {
     whatsapp(copy.bookMessage) ||
     (phone ? `tel:${phone}` : undefined);
 
-  const team = options.team ?? [];
+  const team = store.team ?? [];
   const gallery = options.gallery ?? [];
   const nav: NavItem[] = [
     ...(pricesHref ? [{ href: pricesHref, label: copy.navPrices }] : []),

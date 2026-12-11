@@ -342,6 +342,26 @@
         }
       }
     },
+    "storeMember": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Such as Senior stylist or Avvocata."
+        },
+        "credentials": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Qualifications and register entries, such as Iscritta all'Ordine degli Avvocati di Milano dal 2009."
+        },
+        "bio": { "type": "string", "maxLength": 600 },
+        "image": { "$ref": "#/$defs/mediaAsset" }
+      }
+    },
     "storeReview": {
       "type": "object",
       "additionalProperties": false,
@@ -1218,6 +1238,11 @@
           "description": "Rooms, apartments or other units guests can stay in. A lodging template shows them, and the booking form offers them for stays.",
           "items": { "$ref": "#/$defs/storeRoom" }
         },
+        "team": {
+          "type": "array",
+          "description": "The people clients meet, such as stylists, lawyers or doctors, with their role and credentials. Without a picture, their initials stand in.",
+          "items": { "$ref": "#/$defs/storeMember" }
+        },
         "faqs": {
           "type": "array",
           "description": "Questions clients ask, each with its answer. Templates that have a questions section show them and publish them as schema.org FAQPage data.",
@@ -1280,6 +1305,37 @@
               "maxLength": 40,
               "x-translate": false,
               "description": "Codice Identificativo Regionale, in the form the region gives it."
+            },
+            "pec": {
+              "type": "string",
+              "format": "email",
+              "maxLength": 254,
+              "x-translate": false,
+              "description": "Certified email address (PEC) of an Italian business or professional."
+            },
+            "details": {
+              "type": "array",
+              "description": "Further facts a profession's rules ask the site to show, each with its label, such as the professional register and number, a health authorisation or a clinic's medical director.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["label", "value"],
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "Such as Albo or Direttore sanitario."
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "x-translate": false,
+                    "description": "Such as Ordine degli Avvocati di Milano n. 12345."
+                  }
+                }
+              }
             }
           }
         }

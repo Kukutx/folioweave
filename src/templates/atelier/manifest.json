@@ -127,49 +127,6 @@
           }
         }
       },
-      "team": {
-        "type": "array",
-        "maxItems": 12,
-        "description": "The people clients meet. Without a picture, their initials stand in.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["name"],
-          "properties": {
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            },
-            "role": {
-              "type": "string",
-              "maxLength": 80
-            },
-            "bio": {
-              "type": "string",
-              "maxLength": 400
-            },
-            "image": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": ["src", "alt"],
-              "properties": {
-                "src": {
-                  "type": "string",
-                  "pattern": "^/[^/]",
-                  "maxLength": 300,
-                  "description": "A picture under public/, such as /assets/studio/room.jpg."
-                },
-                "alt": {
-                  "type": "string",
-                  "maxLength": 300,
-                  "description": "What the picture shows, for readers who cannot see it."
-                }
-              }
-            }
-          }
-        }
-      },
       "gallery": {
         "type": "array",
         "maxItems": 12,

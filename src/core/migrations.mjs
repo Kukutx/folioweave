@@ -73,12 +73,24 @@ const legalOwners = (profile) =>
   holders(profile, LEGAL_TEMPLATES, "legal", isObject);
 /** Template options that became store lists: option → store field, and the
  * templates that had the option. */
+/** A picture beside a name needs words for readers who cannot see it; a
+ * team picture without them is described by the person's name. */
+const describedPortrait = (person) =>
+  isObject(person?.image) && !person.image.alt
+    ? { ...person, image: { ...person.image, alt: person.name } }
+    : person;
 const STORE_LISTS = [
   { option: "faqs", field: "faqs", templates: ["atelier", "locanda"] },
   {
     option: "quotes",
     field: "reviews",
     templates: ["tavola", "atelier", "locanda"],
+  },
+  {
+    option: "team",
+    field: "team",
+    templates: ["atelier"],
+    item: describedPortrait,
   },
 ];
 const listOwners = (profile, { option, templates }) =>
@@ -115,7 +127,12 @@ function moveStoreLists(profile, target = profile) {
     if (value !== undefined) {
       if (target === profile) target.store ??= { locations: [] };
       else target.store ??= {};
-      target.store[list.field] = value;
+      // Only the profile's own list is reshaped; a translation's entries
+      // carry wording alone.
+      target.store[list.field] =
+        list.item && target === profile && Array.isArray(value)
+          ? value.map(list.item)
+          : value;
     }
   }
   return target;
@@ -204,9 +221,9 @@ export const PROFILE_MIGRATIONS = [
     },
   },
   {
-    id: "store-faqs-and-reviews",
+    id: "store-faqs-reviews-and-team",
     description:
-      "Move the questions (template.settings.<template>.faqs) and client quotes (template.settings.<template>.quotes) of Tavola, Atelier and Locanda into the store block as store.faqs and store.reviews.",
+      "Move the questions (template.settings.<template>.faqs) and client quotes (template.settings.<template>.quotes) of Tavola, Atelier and Locanda, and Atelier's team (template.settings.atelier.team), into the store block as store.faqs, store.reviews and store.team.",
     applies: (profile) =>
       STORE_LISTS.some((list) =>
         list.templates.some(
@@ -214,7 +231,8 @@ export const PROFILE_MIGRATIONS = [
         ),
       ),
     apply: (profile) => moveStoreLists(profile),
-    // Translated questions and quotes move with the list the profile keeps.
+    // Translated questions, quotes and people move with the list the
+    // profile keeps.
     translate: (translation, profile) => moveStoreLists(profile, translation),
   },
 ];

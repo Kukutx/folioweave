@@ -227,10 +227,12 @@ already has its own keeps them. A booking room's `detail` becomes the room's
 `content/translations/<locale>.json`; registration numbers are the same in
 every language, so their translations are dropped.
 
-`store-faqs-and-reviews` moves the questions (`template.settings.<template>.faqs`,
-Atelier and Locanda) to `store.faqs` and the client quotes
-(`template.settings.<template>.quotes`, Tavola, Atelier and Locanda) to
-`store.reviews`, the active template's first, with their translations.
+`store-faqs-reviews-and-team` moves the questions
+(`template.settings.<template>.faqs`, Atelier and Locanda) to `store.faqs`, the
+client quotes (`template.settings.<template>.quotes`, Tavola, Atelier and
+Locanda) to `store.reviews` and Atelier's team (`template.settings.atelier.team`)
+to `store.team`, the active template's first, with their translations. A team
+portrait without alternative text is described by the person's name.
 
 ## Site names
 

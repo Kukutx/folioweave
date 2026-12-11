@@ -57,8 +57,12 @@ same notes as a GitHub release.
   two rooms with the same id. `npm run folio -- upgrade` moves the former template and
   booking options there (`store-legal-and-rooms`), translated room wording
   included, and the content build names it when an older profile fails.
-- Store block: `store.faqs`, `store.reviews` and `store.ratings` replace the
-  templates' own questions and quotes (`store-faqs-and-reviews` moves them).
+- Store block: `store.faqs`, `store.reviews`, `store.ratings` and
+  `store.team` replace the templates' own questions, quotes and Atelier's team
+  (`store-faqs-reviews-and-team` moves them); team members may list their
+  credentials. `store.legal` adds the certified email (`pec`) and labelled
+  `details` such as a professional register entry, shown in every store
+  template's footer. Bottega and Tavola gain questions and reviews sections.
   Reviews may carry stars, the site and the date; a rating shows its scale,
   count and the day it was read, with a link to the reviews, and is not
   marked up as review data. Bottega, Tavola, Atelier and Locanda publish

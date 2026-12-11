@@ -238,11 +238,14 @@ title.
 
 The block is also the one place for what several store templates show, so
 switching template keeps it: `rooms` (Locanda, and the booking form's room
-choice), `faqs`, `reviews` (clients' words, optionally with stars, the site
-and the date), `ratings` (the overall rating on Google, Tripadvisor or
-Booking.com, copied by hand with the day it was read, `asOf`, and a link to
-the reviews) and `legal` (registered name, VAT number, registry details, and
-the CIN and CIR Italian accommodation must show). Every store template
+choice), `team` (the people clients meet, with role, credentials, a short
+bio and a portrait), `faqs`, `reviews` (clients' words, optionally with stars,
+the site and the date), `ratings` (the overall rating on Google, Tripadvisor
+or Booking.com, copied by hand with the day it was read, `asOf`, and a link to
+the reviews) and `legal` (registered name, VAT number, registry details, the
+CIN and CIR Italian accommodation must show, a certified email address, `pec`,
+and `details`, labelled facts a profession's rules ask for, such as the
+professional register or a clinic's medical director). Every store template
 publishes its locations with the same schema.org data
 (`src/lib/business-data.ts`: address, hours, contacts, profiles, `legalName`,
 `vatID`) and adds its own type and facts. Ratings and reviews are not marked

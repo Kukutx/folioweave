@@ -42,6 +42,44 @@ test("an older profile is migrated to the current format once, without touching 
   assert.deepEqual(migrateProfile(profile).applied, []);
 });
 
+test("Atelier's team moves into the store block, every portrait described", () => {
+  const older = structuredClone(demo);
+  older.store = { locations: [] };
+  older.template = {
+    id: "atelier",
+    settings: {
+      atelier: {
+        palette: "sage",
+        team: [
+          {
+            name: "Elena Fabbri",
+            role: "Colore",
+            image: { src: "/assets/elena.jpg", alt: "" },
+          },
+          { name: "Sara Neri", image: { src: "/assets/sara.jpg", alt: "Sara" } },
+        ],
+      },
+    },
+  };
+  const { profile, translations } = migrateProfile(older, undefined, {
+    "en-GB.json": JSON.stringify({
+      template: { settings: { atelier: { team: { 0: { role: "Colour" } } } } },
+    }),
+  });
+  assert.deepEqual(profile.store.team, [
+    {
+      name: "Elena Fabbri",
+      role: "Colore",
+      image: { src: "/assets/elena.jpg", alt: "Elena Fabbri" },
+    },
+    { name: "Sara Neri", image: { src: "/assets/sara.jpg", alt: "Sara" } },
+  ]);
+  assert.deepEqual(profile.template.settings, { atelier: { palette: "sage" } });
+  assert.deepEqual(JSON.parse(translations["en-GB.json"]), {
+    store: { team: { 0: { role: "Colour" } } },
+  });
+});
+
 test("the content build names the upgrade when an older profile no longer validates", async () => {
   await assert.rejects(
     prepareContent(process.cwd(), olderProfile()),
@@ -256,7 +294,7 @@ test("questions and client quotes move into the store block, the active template
       },
     }),
   });
-  assert.deepEqual(applied, ["store-faqs-and-reviews"]);
+  assert.deepEqual(applied, ["store-faqs-reviews-and-team"]);
   assert.deepEqual(profile.store.faqs, [
     { question: "Colazione?", answer: "Dalle 8." },
   ]);

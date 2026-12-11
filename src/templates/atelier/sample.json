@@ -137,18 +137,42 @@
         "country": "IT",
         "openingHours": [
           {
-            "days": ["tu", "we", "th", "fr"],
+            "days": [
+              "tu",
+              "we",
+              "th",
+              "fr"
+            ],
             "opens": "09:00",
             "closes": "19:00"
           },
           {
-            "days": ["sa"],
+            "days": [
+              "sa"
+            ],
             "opens": "08:30",
             "closes": "17:00"
           }
         ],
         "primary": true,
         "note": "C’è un ascensore e, a cento metri, il parcheggio di piazza Mercato."
+      }
+    ],
+    "team": [
+      {
+        "name": "Elena Fabbri",
+        "role": "Fondatrice · colore",
+        "bio": "Vent’anni tra Milano e Valfiorita; ama i colori naturali e i tagli che crescono bene."
+      },
+      {
+        "name": "Marta Ricci",
+        "role": "Taglio e acconciature",
+        "bio": "Cura le acconciature da cerimonia e i tagli corti, anche per i più piccoli."
+      },
+      {
+        "name": "Sara Conti",
+        "role": "Estetista",
+        "bio": "Trattamenti viso, mani e ciglia nella cabina al piano."
       }
     ],
     "faqs": [
@@ -225,23 +249,6 @@
           {
             "title": "Il tuo momento",
             "detail": "Un caffè, nessuna fretta e qualche consiglio per mantenere il risultato a casa."
-          }
-        ],
-        "team": [
-          {
-            "name": "Elena Fabbri",
-            "role": "Fondatrice · colore",
-            "bio": "Vent’anni tra Milano e Valfiorita; ama i colori naturali e i tagli che crescono bene."
-          },
-          {
-            "name": "Marta Ricci",
-            "role": "Taglio e acconciature",
-            "bio": "Cura le acconciature da cerimonia e i tagli corti, anche per i più piccoli."
-          },
-          {
-            "name": "Sara Conti",
-            "role": "Estetista",
-            "bio": "Trattamenti viso, mani e ciglia nella cabina al piano."
           }
         ]
       }

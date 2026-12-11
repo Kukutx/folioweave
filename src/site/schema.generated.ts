@@ -539,6 +539,10 @@ export type SiteProfile = {
      */
     rooms?: StoreRoom[];
     /**
+     * The people clients meet, such as stylists, lawyers or doctors, with their role and credentials. Without a picture, their initials stand in.
+     */
+    team?: StoreMember[];
+    /**
      * Questions clients ask, each with its answer. Templates that have a questions section show them and publish them as schema.org FAQPage data.
      */
     faqs?: {
@@ -577,6 +581,23 @@ export type SiteProfile = {
        * Codice Identificativo Regionale, in the form the region gives it.
        */
       cir?: string;
+      /**
+       * Certified email address (PEC) of an Italian business or professional.
+       */
+      pec?: string;
+      /**
+       * Further facts a profession's rules ask the site to show, each with its label, such as the professional register and number, a health authorisation or a clinic's medical director.
+       */
+      details?: {
+        /**
+         * Such as Albo or Direttore sanitario.
+         */
+        label: string;
+        /**
+         * Such as Ordine degli Avvocati di Milano n. 12345.
+         */
+        value: string;
+      }[];
     };
   };
 };
@@ -872,6 +893,23 @@ export interface StoreRoom {
    * Pictures under public/; the first is the room's main picture.
    */
   images?: MediaAsset[];
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema
+ * via the `definition` "storeMember".
+ */
+export interface StoreMember {
+  name: string;
+  /**
+   * Such as Senior stylist or Avvocata.
+   */
+  role?: string;
+  /**
+   * Qualifications and register entries, such as Iscritta all'Ordine degli Avvocati di Milano dal 2009.
+   */
+  credentials?: string;
+  bio?: string;
+  image?: MediaAsset;
 }
 /**
  * This interface was referenced by `undefined`'s JSON-Schema

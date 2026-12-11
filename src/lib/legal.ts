@@ -4,7 +4,12 @@ import { siteLanguage } from "@/lib/site-language";
 /** The business's registration details from the store block. */
 export type Legal = NonNullable<StoreView["legal"]>;
 
-export type LegalLabels = { vat: string; cin: string; cir: string };
+export type LegalLabels = {
+  vat: string;
+  cin: string;
+  cir: string;
+  pec: string;
+};
 
 /** How each language names the registration numbers. A template that lets
  * authors rename them passes its own words instead. */
@@ -12,9 +17,9 @@ export const LEGAL_LABELS: Record<
   ReturnType<typeof siteLanguage>,
   LegalLabels
 > = {
-  it: { vat: "P.IVA", cin: "CIN", cir: "CIR" },
-  en: { vat: "VAT no.", cin: "CIN", cir: "CIR" },
-  zh: { vat: "增值税号", cin: "CIN 编码", cir: "CIR 编码" },
+  it: { vat: "P.IVA", cin: "CIN", cir: "CIR", pec: "PEC" },
+  en: { vat: "VAT no.", cin: "CIN", cir: "CIR", pec: "PEC" },
+  zh: { vat: "增值税号", cin: "CIN 编码", cir: "CIR 编码", pec: "PEC 邮箱" },
 };
 
 export const legalLabels = (locale: string) =>
@@ -34,7 +39,8 @@ export function registrationCodes(
 
 /** The line at the foot of every page, one part per fact: the copyright
  * with the registered name (the site name without one), the VAT number,
- * further registration details and the accommodation codes. */
+ * further registration details, the accommodation codes, the certified
+ * email and the facts a profession's rules ask for. */
 export function legalLine(
   legal: Legal | undefined,
   {
@@ -50,5 +56,7 @@ export function legalLine(
     ...registrationCodes(legal, labels).map(
       ({ label, code }) => `${label} ${code}`,
     ),
+    legal?.pec && `${labels.pec} ${legal.pec}`,
+    ...(legal?.details ?? []).map(({ label, value }) => `${label}: ${value}`),
   ].filter((part): part is string => Boolean(part));
 }

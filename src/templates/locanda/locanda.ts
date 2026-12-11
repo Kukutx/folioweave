@@ -1,7 +1,7 @@
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
 import { tagHref } from "@/blog/taxonomy.mjs";
-import { registrationCodes as storeCodes } from "@/lib/legal";
+import { legalLabels, registrationCodes as storeCodes } from "@/lib/legal";
 import manifest from "./manifest.json";
 import { locandaCopy, type LocandaCopy } from "./copy";
 
@@ -197,11 +197,12 @@ export function plainText(segments: readonly Segment[]) {
 /** The registration codes Italian accommodation must show wherever it is
  * advertised (CIN, and CIR where the region has one), labelled. */
 export const registrationCodes = (locanda: Locanda) =>
-  storeCodes(locanda.legal, legalLabelsOf(locanda.copy));
+  storeCodes(locanda.legal, legalLabelsOf(locanda.copy, locanda.locale));
 
 /** Locanda's own words for the registration numbers, which authors may
  * rename through its labels. */
-export const legalLabelsOf = (copy: LocandaCopy) => ({
+export const legalLabelsOf = (copy: LocandaCopy, locale: string) => ({
+  ...legalLabels(locale),
   vat: copy.vatLabel,
   cin: copy.cinLabel,
   cir: copy.cirLabel,
