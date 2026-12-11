@@ -1,7 +1,7 @@
 # Languages
 
 A site has one default language and can publish more. The default language is
-`site.identity.locale` in `portfolio.json`; its pages keep their addresses
+`site.identity.locale` in `site.json`; its pages keep their addresses
 (`/`, `/blogs`, `/products`). Each additional language is listed in
 `site.languages` and gets its text from a translation file.
 
@@ -58,7 +58,7 @@ already uses: a registered page, a template page, a folder of `public/`,
 
 ## Translation files
 
-`content/translations/<locale>.json` repeats the parts of `portfolio.json`
+`content/translations/<locale>.json` repeats the parts of `site.json`
 whose wording changes. Anything it leaves out is taken from the profile, so
 links, images, switches and settings are written once and shared by every
 language.
@@ -117,7 +117,7 @@ decide explicitly with `"x-translate": true` or `false` on a field of its
 The default language keeps its addresses. Another language's pages live under
 its path: `/it` for the home page, `/it/products` for a template page,
 `/it/tools/music` for a plugin page. Blog posts and registered pages (the
-hand-authored routes in `src/portfolio/routes.json`) are published in the
+hand-authored routes in `src/site/routes.json`) are published in the
 default language only; a translated page that links to them leads to that
 version.
 

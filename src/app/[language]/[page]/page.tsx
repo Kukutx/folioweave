@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { exportableParams } from "@/lib/static-params.mjs";
 import { createRouteMetadata } from "@/config/seo";
 import { getTemplateContext } from "@/core/template-context";
-import { templatePages } from "@/portfolio/template-pages.generated";
+import { templatePages } from "@/site/template-pages.generated";
 
 // Only the selected template's pages exist; publication follows the template.
 export const dynamicParams = false;

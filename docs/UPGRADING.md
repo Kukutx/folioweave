@@ -43,8 +43,8 @@ hand-authored pages moves them:
   page's language from `await getTemplateContext()` (`context.language`).
   Plugin slots and pages get it as `context.locale` with no change.
 
-`npm run content:build` writes `src/portfolio/languages.generated.json` and
-`src/portfolio/language-menu.generated.tsx` with the other profile-derived
+`npm run content:build` writes `src/site/languages.generated.json` and
+`src/site/language-menu.generated.tsx` with the other profile-derived
 files.
 
 ## Same repository: update `personal` from `main`
@@ -54,7 +54,7 @@ and the public personal site lives on `personal`. The personal branch owns these
 author paths:
 
 ```text
-portfolio.json
+site.json
 content/assets/portfolio/
 content/blogs/
 content/resume/
@@ -77,8 +77,8 @@ git merge origin/main
 `validate` and `visual-regression` pass.
 
 Keep a normal backup branch before a large integration. Preserve the intent of
-the author-owned files when conflicts occur. If `portfolio.schema.json` changed,
-do not blindly choose either side of `portfolio.json`; adapt the personal profile
+the author-owned files when conflicts occur. If `site.schema.json` changed,
+do not blindly choose either side of `site.json`; adapt the personal profile
 to the new schema deliberately, then regenerate:
 
 ```bash
@@ -148,9 +148,9 @@ Never refresh the entire baseline set merely because an upgrade changed renderin
 Do not hand-merge:
 
 ```text
-src/portfolio/*.generated.ts
-src/portfolio/*.generated.tsx
-src/portfolio/security.generated.json
+src/site/*.generated.ts
+src/site/*.generated.tsx
+src/site/security.generated.json
 src/blog/*.generated.ts
 public/portfolio/
 ```
@@ -159,7 +159,7 @@ Resolve the author inputs first, then run `npm run content:build`.
 
 ## Demo changes
 
-The reusable starter may update `governance/demo-portfolio.json` and `src/demo/`.
+The reusable starter may update `governance/demo-site.json` and `src/demo/`.
 The `personal` branch can take those shared implementation changes while keeping
 `features.demoRoutes: false`; the publication pipeline removes demo-only custom
 posts/routes from the personal runtime.

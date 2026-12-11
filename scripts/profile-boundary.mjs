@@ -80,10 +80,10 @@ export function evaluateProfileBoundary(
   { targetBranch = resolveBoundaryTarget(root) } = {},
 ) {
   const policy = loadBranchPolicy(root);
-  const demoPortfolio = readJson(path.join(root, policy.demoProfile));
+  const demoProfile = readJson(path.join(root, policy.demoProfile));
   const hasGitMetadata = fs.existsSync(path.join(root, ".git"));
   const canonicalSnapshot =
-    !hasGitMetadata && isDeepStrictEqual(portfolio, demoPortfolio);
+    !hasGitMetadata && isDeepStrictEqual(portfolio, demoProfile);
   const core =
     policy.coreBranches.includes(targetBranch) ||
     (targetBranch === "snapshot" && canonicalSnapshot);
@@ -96,7 +96,7 @@ export function evaluateProfileBoundary(
         `${targetBranch} requires features.demoRoutes=true in ${policy.profileConfig}.`,
       );
     }
-    if (!isDeepStrictEqual(portfolio, demoPortfolio)) {
+    if (!isDeepStrictEqual(portfolio, demoProfile)) {
       errors.push(
         `${targetBranch} requires ${policy.profileConfig} to match ${policy.demoProfile}.`,
       );
@@ -107,7 +107,7 @@ export function evaluateProfileBoundary(
         `${policy.personalBranch} requires features.demoRoutes=false; refusing to publish the demo profile over the personal site.`,
       );
     }
-    if (isDeepStrictEqual(portfolio, demoPortfolio)) {
+    if (isDeepStrictEqual(portfolio, demoProfile)) {
       errors.push(
         `${policy.personalBranch} cannot publish the canonical demo profile from ${policy.demoProfile}.`,
       );
@@ -116,7 +116,7 @@ export function evaluateProfileBoundary(
 
   return {
     policy,
-    demoPortfolio,
+    demoProfile,
     targetBranch,
     core,
     personal,

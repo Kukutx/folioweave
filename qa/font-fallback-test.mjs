@@ -6,7 +6,7 @@ const FONT_SENTINEL_ROUTES = Object.freeze(["/district", "/clipt"]);
 
 const base = process.env.BASE_URL || "http://127.0.0.1:4181";
 const portfolio = JSON.parse(
-  await fs.readFile(new URL("../portfolio.json", import.meta.url), "utf8"),
+  await fs.readFile(new URL("../site.json", import.meta.url), "utf8"),
 );
 const demoRoutesEnabled = portfolio.features?.demoRoutes !== false;
 const template = qaTemplate();

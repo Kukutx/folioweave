@@ -8,7 +8,7 @@ import { format as formatMessage } from "@/i18n/format";
 import { useManagedTimeouts } from "@/hooks/use-managed-timeouts";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import type { MediaMessages } from "./messages";
 import styles from "./resume-preview.module.css";
 

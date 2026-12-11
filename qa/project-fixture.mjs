@@ -30,7 +30,7 @@ export async function seedProjectDefinitions(target) {
   for (const relative of [
     "src/templates",
     "src/plugins",
-    "src/portfolio/routes.json",
+    "src/site/routes.json",
     "governance",
   ]) {
     await fs.mkdir(path.dirname(path.join(target, relative)), {

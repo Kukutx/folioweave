@@ -13,8 +13,8 @@ import { createProjectContext } from "../scripts/project-context.mjs";
 import { refractDemoProfile } from "./refract-fixture.mjs";
 import {
   collectAssets,
-  publishedPortfolio,
-} from "../src/portfolio/content-policy.mjs";
+  publishedProfile,
+} from "../src/site/content-policy.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 /** The real dictionary module, importable beside a transpiled consumer. */
@@ -45,7 +45,7 @@ test("Refract adapter handles empty options, disabled sections and variable proj
       },
     })
     .outputText.replace(
-      /import\s*\{\s*mediaDimensions\s*\}\s*from\s*["']@\/portfolio\/media["'];?/,
+      /import\s*\{\s*mediaDimensions\s*\}\s*from\s*["']@\/site\/media["'];?/,
       "const mediaDimensions = () => ({ width: 1200, height: 800 });",
     )
     .replace(/from\s*["']\.\/copy["']/, `from "${await copyModule()}"`);
@@ -54,7 +54,7 @@ test("Refract adapter handles empty options, disabled sections and variable proj
   );
   const config = await refractDemoProfile("light");
   const contextFor = (input) => {
-    const config = publishedPortfolio(input);
+    const config = publishedProfile(input);
     return {
       site: config.site,
       introduction: config.hero,
@@ -220,7 +220,7 @@ test("a profile may omit the blocks only Classic renders, and Classic insists on
       `The Refract demo still carries ${block}`,
     );
   const selected = resolveExtensions(lean, catalog);
-  const published = publishedPortfolio(lean, selected.template.sections);
+  const published = publishedProfile(lean, selected.template.sections);
   assert.deepEqual(published.photography, { intro: "", images: [] });
   assert.deepEqual(published.footerBook, { title: "", quote: "", author: "" });
   assert.equal(published.interlude.image, "");
@@ -231,13 +231,13 @@ test("a profile may omit the blocks only Classic renders, and Classic insists on
   assert.equal(resolveExtensions(switched, catalog).template.id, "classic");
   assert.throws(
     () => requireProfileBlocks(switched, classic),
-    /classic needs "photography", "footerBook", "interlude" in portfolio\.json/,
+    /classic needs "photography", "footerBook", "interlude" in site\.json/,
   );
   switched.photography = { intro: "", images: [] };
   switched.footerBook = { title: "Notes", quote: "Hello.", author: "A" };
   assert.throws(
     () => requireProfileBlocks(switched, classic),
-    /classic needs "interlude" in portfolio\.json\. Add that block/,
+    /classic needs "interlude" in site\.json\. Add that block/,
   );
   requireProfileBlocks(lean, selected.template);
   // A profile without an email address is fine until a template shows one.
@@ -245,7 +245,7 @@ test("a profile may omit the blocks only Classic renders, and Classic insists on
   delete noEmail.site.contact;
   assert.throws(
     () => requireProfileBlocks(noEmail, selected.template),
-    /needs "site\.contact" in portfolio\.json/,
+    /needs "site\.contact" in site\.json/,
   );
 });
 

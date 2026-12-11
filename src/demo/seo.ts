@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { createRouteMetadata } from "@/config/seo";
-import { portfolioSeo } from "@/portfolio";
+import { siteSeo } from "@/site";
 import { products } from "./products";
 
 export const demoRouteMetadata = {
@@ -17,7 +17,7 @@ export const demoRouteMetadata = {
   }),
   caseStudies: createRouteMetadata({
     title: "Case Studies | FolioWeave Demo",
-    description: portfolioSeo.caseStudiesDescription,
+    description: siteSeo.caseStudiesDescription,
     path: "/case-studies",
   }),
   clipt: createRouteMetadata({

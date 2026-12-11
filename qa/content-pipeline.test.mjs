@@ -9,9 +9,9 @@ import { createHash } from "node:crypto";
 import {
   collectAssets,
   localAssetPath,
-  publishedPortfolio,
+  publishedProfile,
   validatePublicationLinks,
-} from "../src/portfolio/content-policy.mjs";
+} from "../src/site/content-policy.mjs";
 import {
   prepareContent,
   generatedOutputs,
@@ -21,10 +21,10 @@ import { resolveExtensions } from "../src/core/extensions.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const personal = JSON.parse(
-  await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "site.json"), "utf8"),
 );
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 
 test("published asset bytes are the validated snapshot, not deferred source reads", async () => {
@@ -52,8 +52,8 @@ test("published asset bytes are the validated snapshot, not deferred source read
       );
     }
     await fs.copyFile(
-      path.join(root, "portfolio.schema.json"),
-      path.join(temporary, "portfolio.schema.json"),
+      path.join(root, "site.schema.json"),
+      path.join(temporary, "site.schema.json"),
     );
     await fs.mkdir(path.join(temporary, "src/blog"), { recursive: true });
     await fs.mkdir(path.join(temporary, "src/demo"), { recursive: true });
@@ -131,8 +131,8 @@ test("Markdown-only downloads are published; draft downloads stay in source", as
       );
     }
     await fs.copyFile(
-      path.join(root, "portfolio.schema.json"),
-      path.join(temporary, "portfolio.schema.json"),
+      path.join(root, "site.schema.json"),
+      path.join(temporary, "site.schema.json"),
     );
     await fs.mkdir(path.join(temporary, "src/blog"), { recursive: true });
     await fs.mkdir(path.join(temporary, "src/demo"), { recursive: true });
@@ -298,7 +298,7 @@ test("disabled content is retained in source but stripped from payload and publi
     resume: false,
   });
   const plan = await prepareContent(root, config);
-  const payload = publishedPortfolio(config);
+  const payload = publishedProfile(config);
   assert.deepEqual(payload.projects, []);
   assert.deepEqual(payload.about.story, []);
   assert.deepEqual(payload.photography.images, []);
@@ -332,7 +332,7 @@ test("unsafe paths and unpublished links fail before writing", async () => {
   });
   assert.throws(() => validatePublicationLinks(config), /unpublished/);
   config.features.work = "yes";
-  await assert.rejects(prepareContent(root, config), /Invalid portfolio/);
+  await assert.rejects(prepareContent(root, config), /Invalid site profile/);
 });
 
 test("the site origin and contact email are canonical before they are published", () => {
@@ -387,7 +387,7 @@ test("the site origin and contact email are canonical before they are published"
 });
 
 test("a hero brand links to a project or to an https page, not both", () => {
-  const validate = createRequire(import.meta.url)("../src/portfolio/portfolio-validator.cjs");
+  const validate = createRequire(import.meta.url)("../src/site/profile-validator.cjs");
   const withBrand = (brand) => {
     const config = structuredClone(demo);
     config.hero.roleLine = [{ text: "Developer at " }, { brand: { name: "Company", icon: "/media/icon.png", ...brand } }];
@@ -403,7 +403,7 @@ test("a hero brand links to a project or to an https page, not both", () => {
 test("a moved address reads the same on every host", () => {
   // Next reads ( ) { } + ! as path patterns and Firebase reads [ ] { } ! as
   // globs, so such a `from` would move different addresses on each host.
-  const validate = createRequire(import.meta.url)("../src/portfolio/portfolio-validator.cjs");
+  const validate = createRequire(import.meta.url)("../src/site/profile-validator.cjs");
   const moving = (from) => {
     const config = structuredClone(demo);
     config.deployment = {
@@ -478,7 +478,7 @@ test("profile image fields reject non-images and ambiguous path aliases", async 
     config.hero.portraits = [image];
     await assert.rejects(
       prepareContent(root, config),
-      /Invalid portfolio/,
+      /Invalid site profile/,
       image,
     );
   }

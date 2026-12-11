@@ -2,7 +2,7 @@ import { AboutSection } from "@/templates/classic/about-section";
 import { MediaCarousel } from "@/components/media/media-carousel";
 import { ScreenRow } from "@/components/media/screen-row";
 import { MarkdownBlogPostPage } from "@/components/blog/markdown-blog-post";
-import { portfolio } from "@/portfolio";
+import { profile } from "@/site";
 import { mediaMessages } from "@/components/media/messages";
 import { templateContext } from "@/core/template-context";
 import { classicContent } from "@/templates/classic/content";
@@ -11,7 +11,7 @@ import "@/templates/classic/styles.css";
 import "@/styles/blogs.css";
 import { CarouselStates } from "./carousel-states";
 
-const portrait = portfolio.hero.portraits[0];
+const portrait = profile.hero.portraits[0];
 const images = [
   { src: portrait, alt: "Portrait test artwork" },
   { src: "/media/brink-work-desktop.jpg", alt: "Landscape test artwork" },

@@ -1,8 +1,8 @@
 import "server-only";
 import type { TemplateContext } from "@/core/contracts";
 import { profileFor } from "@/i18n/server";
-import { contactOf } from "@/portfolio/contact";
-import { resolveNavigation } from "@/portfolio/publication-policy.mjs";
+import { contactOf } from "@/site/contact";
+import { resolveNavigation } from "@/site/publication-policy.mjs";
 import { mediaMessages } from "@/components/media/messages";
 import { classicMessages } from "./messages";
 

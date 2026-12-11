@@ -17,11 +17,11 @@ if (!Object.hasOwn(demoProjects, name))
   fail(
     `FOLIO_DEMO must be one of ${Object.keys(demoProjects).join(", ")}; got ${name}.`,
   );
-// It rewrites portfolio.json, so it is honoured only in a host's disposable
+// It rewrites site.json, so it is honoured only in a host's disposable
 // checkout and never in a working tree someone edits.
 if (process.env.VERCEL !== "1")
   fail(
-    "FOLIO_DEMO replaces portfolio.json and is honoured only inside a Vercel build. Use npm run demo:deploy to publish a demo from a working tree.",
+    "FOLIO_DEMO replaces site.json and is honoured only inside a Vercel build. Use npm run demo:deploy to publish a demo from a working tree.",
   );
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -34,7 +34,7 @@ if (name === "classic") {
     await fs.readFile(path.join(root, policy.demoProfile), "utf8"),
   );
   profile.site.origin = origin;
-  profile.$schema = "./portfolio.schema.json";
+  profile.$schema = "./site.schema.json";
   await fs.writeFile(
     path.join(root, policy.profileConfig),
     JSON.stringify(profile, null, 2) + "\n",

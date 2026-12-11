@@ -11,9 +11,9 @@ import {
 } from "./project-fixture.mjs";
 import {
   collectAssets,
-  publishedPortfolio,
+  publishedProfile,
   validatePublicationLinks,
-} from "../src/portfolio/content-policy.mjs";
+} from "../src/site/content-policy.mjs";
 import { prepareContent } from "../scripts/content-build.mjs";
 import { scaffoldTemplate } from "../scripts/template-scaffold.mjs";
 import { commitGeneratedOutputs } from "../scripts/atomic-output.mjs";
@@ -27,7 +27,7 @@ import { withPlaceholderAssets } from "../scripts/placeholder-assets.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 
 async function fixture(t) {
@@ -38,8 +38,8 @@ async function fixture(t) {
   });
   await seedProjectDefinitions(target);
   await fs.copyFile(
-    path.join(root, "portfolio.schema.json"),
-    path.join(target, "portfolio.schema.json"),
+    path.join(root, "site.schema.json"),
+    path.join(target, "site.schema.json"),
   );
   const profile = structuredClone(demo);
   profile.features.demoRoutes = false;
@@ -65,10 +65,7 @@ async function fixture(t) {
     await fs.writeFile(path.join(target, relative), "[]");
   }
   await fs.mkdir(path.join(target, "content/blogs"), { recursive: true });
-  await fs.writeFile(
-    path.join(target, "portfolio.json"),
-    JSON.stringify(profile),
-  );
+  await fs.writeFile(path.join(target, "site.json"), JSON.stringify(profile));
   return { target, profile };
 }
 
@@ -94,7 +91,7 @@ test("target catalog and changed route definitions are read from the target on e
   const { target, profile } = await fixture(t);
   await scaffoldTemplate(target, "other");
   profile.template = { id: "other" };
-  const routes = path.join(target, "src/portfolio/routes.json");
+  const routes = path.join(target, "src/site/routes.json");
   await fs.writeFile(
     routes,
     JSON.stringify([{ path: "/target-only", demoOnly: false }]),
@@ -129,12 +126,12 @@ test("template-specific navigation can be retained across a round trip", () => {
     validatePublicationLinks(profile, ["/blogs/example"]),
   );
   assert.ok(
-    !publishedPortfolio(profile).site.navigation.some(
+    !publishedProfile(profile).site.navigation.some(
       (item) => item.sectionId === "services",
     ),
   );
   assert.ok(
-    publishedPortfolio(profile, [
+    publishedProfile(profile, [
       "home",
       "services",
       "contact",
@@ -187,7 +184,7 @@ test("profile writers serialize, reject changed sources and preserve later autho
     release.resolve();
   }
   await first;
-  const source = path.join(target, "portfolio.json");
+  const source = path.join(target, "site.json");
   const before = await fs.readFile(source, "utf8");
   await assert.rejects(
     updateProfile(target, async (profile) => {
@@ -221,7 +218,7 @@ test("publication checks source again after staging, and alternate roots keep br
     ) {
       injected = true;
       await write(
-        path.join(target, "portfolio.json"),
+        path.join(target, "site.json"),
         prepared.profileSource + "\n",
       );
     }
@@ -233,7 +230,7 @@ test("publication checks source again after staging, and alternate roots keep br
   );
   assert.ok(injected);
   assert.equal(
-    await fs.readFile(path.join(target, "portfolio.json"), "utf8"),
+    await fs.readFile(path.join(target, "site.json"), "utf8"),
     prepared.profileSource + "\n",
   );
   await assert.rejects(
@@ -244,11 +241,11 @@ test("publication checks source again after staging, and alternate roots keep br
 
 test("unchanged generated text retains its timestamp", async (t) => {
   const { target } = await fixture(t);
-  const filename = path.join(target, "src/portfolio/template.generated.ts");
+  const filename = path.join(target, "src/site/template.generated.ts");
   await fs.writeFile(filename, "same");
   await fs.utimes(filename, 1000, 1000);
   await commitGeneratedOutputs(target, [
-    { target: "src/portfolio/template.generated.ts", contents: "same" },
+    { target: "src/site/template.generated.ts", contents: "same" },
   ]);
   assert.equal((await fs.stat(filename)).mtimeMs, 1000000);
 });
@@ -265,7 +262,7 @@ test("generated view and slot graphs stay independent and schema slot names agre
   assert.match(layout.contents, /classic\/layout/);
   assert.doesNotMatch(layout.contents, /home|blog/);
   const schema = JSON.parse(
-    await fs.readFile(path.join(root, "portfolio.schema.json"), "utf8"),
+    await fs.readFile(path.join(root, "site.schema.json"), "utf8"),
   );
   assert.deepEqual(
     schema.properties.plugins.additionalProperties.properties.slot.enum.toSorted(),
@@ -360,8 +357,8 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
     'import x from "@/templates/classic/home";',
     'export { default } from "../../templates/classic/home";',
     'const x = import("../../templates/classic/home");',
-    'import x from "../../portfolio/config.generated";',
-    'import x from "@/portfolio";',
+    'import x from "../../site/config.generated";',
+    'import x from "@/site";',
     'import x from "../../blog";',
     'import x from "@/demo";',
   ])

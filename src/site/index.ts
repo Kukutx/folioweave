@@ -1,12 +1,12 @@
-import generatedPortfolio from "./config.generated";
+import generatedProfile from "./config.generated";
 import type {
-  PortfolioConfig,
-  PortfolioProject,
+  SiteProfile,
+  SiteProject,
 } from "./schema";
 
-export const portfolio: PortfolioConfig = generatedPortfolio;
+export const profile: SiteProfile = generatedProfile;
 
-const sourceSite = portfolio.site;
+const sourceSite = profile.site;
 
 function twitterHandleFromSocialLinks() {
   const href = sourceSite.socialLinks.find((item) => item.icon === "twitter")?.href;
@@ -33,10 +33,10 @@ export const siteConfig = {
   // The schema requires the resume's files whenever the resume is shown.
   resume: {
     ...(sourceSite.resume as NonNullable<typeof sourceSite.resume>),
-    enabled: portfolio.features.resume,
+    enabled: profile.features.resume,
   },
   assets: sourceSite.assets,
-  features: portfolio.features,
+  features: profile.features,
 };
 
 export const siteCopyright = `© ${siteConfig.copyrightYear} ${siteConfig.identity.name}. All rights reserved.`;
@@ -46,27 +46,27 @@ export { contactOf } from "./contact";
 export { mailto } from "@/lib/mailto";
 
 export const homeContent = {
-  greetings: portfolio.hero.greetings,
-  footerBook: portfolio.footerBook,
+  greetings: profile.hero.greetings,
+  footerBook: profile.footerBook,
   hero: {
-    roleLine: portfolio.hero.roleLine,
-    summary: portfolio.hero.summary,
+    roleLine: profile.hero.roleLine,
+    summary: profile.hero.summary,
   },
-  photographyIntro: portfolio.photography.intro,
+  photographyIntro: profile.photography.intro,
 };
 
-export const aboutTimeline = portfolio.about.timeline;
-export const aboutStory = portfolio.about.story;
+export const aboutTimeline = profile.about.timeline;
+export const aboutStory = profile.about.story;
 
-export const portraitImages = portfolio.hero.portraits;
-export const storyGalleryImages = portfolio.about.galleryImages;
-export const photographyImages = portfolio.photography.images;
+export const portraitImages = profile.hero.portraits;
+export const storyGalleryImages = profile.about.galleryImages;
+export const photographyImages = profile.photography.images;
 
-export const workProjects = portfolio.projects.filter(
-  (project): project is PortfolioProject => project.enabled,
+export const workProjects = profile.projects.filter(
+  (project): project is SiteProject => project.enabled,
 );
 
-export const portfolioSeo = portfolio.seo;
-export const blogContent = portfolio.blog;
+export const siteSeo = profile.seo;
+export const blogContent = profile.blog;
 
-export type { PortfolioProject, PortfolioRichTextSegment } from "./schema";
+export type { SiteProject, SiteRichTextSegment } from "./schema";

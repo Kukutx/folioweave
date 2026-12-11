@@ -1,4 +1,4 @@
-import { requirePublishedRoute } from "@/portfolio/route-guard";
+import { requirePublishedRoute } from "@/site/route-guard";
 import { products } from "@/demo/products";
 import { demoRouteMetadata } from "@/demo/seo";
 import { AnalyticsPrivacy } from "@/demo/components/analytics-privacy";

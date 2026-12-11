@@ -9,7 +9,7 @@ const text = zh
       plugins: "插件",
       content: "内容",
       contentIntro:
-        "一次改 portfolio.json 的一部分。保存时会用和构建一样的规则检查并发布；检查不过就什么都不写。",
+        "一次改 site.json 的一部分。保存时会用和构建一样的规则检查并发布；检查不过就什么都不写。",
       discard: "放弃修改",
       save: "保存并发布",
       editing: (k) => `${blockName(k)}（${k}），JSON 格式`,
@@ -30,7 +30,7 @@ const text = zh
       failed: "没有成功：",
       confirmUse: (n) => `把网站换成 ${n}？内容和其他模板的设置都会保留。`,
       confirmSample: (n) =>
-        `${n} 需要店铺资料。先把示例资料填进你的 portfolio.json，之后再改成你自己的？`,
+        `${n} 需要店铺资料。先把示例资料填进你的 site.json，之后再改成你自己的？`,
     }
   : {
       title: "FolioWeave Studio",
@@ -41,7 +41,7 @@ const text = zh
       plugins: "Plugins",
       content: "Content",
       contentIntro:
-        "Edit one part of portfolio.json at a time. Saving checks it with the same validation as a build and publishes it; nothing is written if it fails.",
+        "Edit one part of site.json at a time. Saving checks it with the same validation as a build and publishes it; nothing is written if it fails.",
       discard: "Discard changes",
       save: "Save and publish",
       editing: (k) => `${blockName(k)} (${k}), as JSON`,
@@ -65,7 +65,7 @@ const text = zh
       confirmUse: (n) =>
         `Switch the site to ${n}? Your content and other templates' settings are kept.`,
       confirmSample: (n) =>
-        `${n} needs shop details. Add the sample details to your portfolio.json now, to replace with your own later?`,
+        `${n} needs shop details. Add the sample details to your site.json now, to replace with your own later?`,
     };
 function name(block) {
   const names = zh ? { store: "店铺资料", photography: "摄影", footerBook: "页脚书摘", interlude: "插曲" } : { store: "shop details", photography: "photography", footerBook: "a footer book", interlude: "an interlude" };

@@ -30,7 +30,7 @@ if (allowances.length)
 const routes = await publicationRoutes();
 
 async function pluginAllowances() {
-  const profile = JSON.parse(await fs.readFile("portfolio.json", "utf8"));
+  const profile = JSON.parse(await fs.readFile("site.json", "utf8"));
   const enabled = Object.entries(profile.plugins ?? {}).filter(
     ([, entry]) => entry?.enabled,
   );

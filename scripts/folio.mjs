@@ -114,7 +114,7 @@ try {
   } else {
     const catalog = loadCatalog(root);
     const profile = JSON.parse(
-      await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
+      await fs.readFile(path.join(root, "site.json"), "utf8"),
     );
     if (["templates", "plugins"].includes(command) && !action) {
       const entries = catalog[command].map((item) => ({

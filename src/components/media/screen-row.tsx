@@ -5,8 +5,8 @@ import { motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useViewReveal } from "@/hooks/use-view-reveal";
-import { mediaDimensions } from "@/portfolio/media";
-import type { PortfolioMediaAsset } from "@/portfolio/schema";
+import { mediaDimensions } from "@/site/media";
+import type { SiteMediaAsset } from "@/site/schema";
 import { format } from "@/i18n/format";
 import type { MediaMessages } from "./messages";
 import "./screen-row.css";
@@ -94,7 +94,7 @@ export function ScreenRow({
   messages,
   sizes = "(max-width: 767px) 48vw, (max-width: 1200px) 25vw, 300px",
 }: {
-  screens: readonly PortfolioMediaAsset[];
+  screens: readonly SiteMediaAsset[];
   frame?: ScreenFrame;
   label: string;
   messages: Pick<MediaMessages, "showScreen">;

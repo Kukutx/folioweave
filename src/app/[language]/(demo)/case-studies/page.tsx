@@ -1,4 +1,4 @@
-import { requirePublishedRoute } from "@/portfolio/route-guard";
+import { requirePublishedRoute } from "@/site/route-guard";
 import { demoRouteMetadata } from "@/demo/seo";
 import { CaseStudiesPage } from "@/demo/components/case-studies-page";
 import "@/demo/styles/case-studies.css";

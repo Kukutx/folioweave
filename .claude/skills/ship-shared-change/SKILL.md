@@ -6,8 +6,8 @@ description: Ship a reusable FolioWeave change (src, scripts, qa, docs, schema) 
 # Ship a shared change
 
 Shared paths: `src/`, `scripts/`, `qa/` (except `qa/baselines/personal/`),
-`docs/`, `portfolio.schema.json`, `resume.schema.json`,
-`governance/demo-portfolio.json`. Profile paths stay on `personal`
+`docs/`, `site.schema.json`, `resume.schema.json`,
+`governance/demo-site.json`. Profile paths stay on `personal`
 (docs/REPOSITORY-MODEL.md).
 
 ## Flow

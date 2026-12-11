@@ -9,8 +9,8 @@ export async function createProjectContext(root) {
   const read = async (name) =>
     JSON.parse(await fs.readFile(path.join(root, name), "utf8"));
   const [schema, routes] = await Promise.all([
-    read("portfolio.schema.json"),
-    read("src/portfolio/routes.json"),
+    read("site.schema.json"),
+    read("src/site/routes.json"),
   ]);
   const ajv = new Ajv2020({
     allErrors: true,

@@ -15,8 +15,8 @@ import {
   useMobileViewport,
   usePrefersReducedMotion,
 } from "@/hooks/use-media-query";
-import { mediaDimensions } from "@/portfolio/media";
-import type { PortfolioProjectCarouselImage } from "@/portfolio/schema";
+import { mediaDimensions } from "@/site/media";
+import type { SiteProjectCarouselImage } from "@/site/schema";
 import { format } from "@/i18n/format";
 import type { MediaMessages } from "./messages";
 import "./media-carousel.css";
@@ -40,7 +40,7 @@ function slideRatio(src: string): string | undefined {
 }
 
 type CarouselProps = {
-  images: readonly PortfolioProjectCarouselImage[];
+  images: readonly SiteProjectCarouselImage[];
   messages: Pick<MediaMessages, "previousImage" | "nextImage" | "goToSlide">;
 };
 

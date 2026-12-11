@@ -129,7 +129,7 @@ per language picked with `pickMessages` from `@/i18n/format`, and choose it on
 the server from `context.language.locale`. Client components receive what they
 show as props or through a provider built from `context` (Classic's
 `content.ts` and `ClassicContentProvider`); they never import the profile
-(`@/portfolio`, `@/config/site`), which would send the whole profile, in the
+(`@/site`, `@/config/site`), which would send the whole profile, in the
 default language, to every page. Render `afterArticle`
 exactly once in `BlogPost`. Include a slot
 in the manifest only when the template actually supports it. Per-article plugins
@@ -192,7 +192,7 @@ reserved. Only the selected template's pages exist; they join the sitemap.
 
 `store` is an optional profile block for a shop or small business: its locations
 and opening hours, contact channels (phone, WhatsApp, email, other links), a
-catalog of product kinds and a services price list (see `portfolio.schema.json`).
+catalog of product kinds and a services price list (see `site.schema.json`).
 A store template lists `"requires": ["store"]`; other templates receive an empty
 block (`{ "locations": [] }`) and may ignore it. Beyond the essentials the block
 carries what a real shop's site needs: a location's photo with `imageAlt` and
@@ -237,12 +237,12 @@ gallery card, previews any of them with the author's own content, switches the
 template and turns plugins on and off through the same validated profile update
 as the CLI. Restart `npm run dev` after a template or plugin change.
 
-Its Content section edits `portfolio.json` one top-level block at a time (site,
+Its Content section edits `site.json` one top-level block at a time (site,
 hero, projects, store and the rest; `template` and `plugins` stay with the
 gallery and the switches). Saving runs the same schema, asset and route checks
 as a build and publishes the result, so a running `npm run dev` updates without
 a restart; when a check fails nothing is written and the problems are listed one
-per line. The page refuses to save over a `portfolio.json` that changed since it
+per line. The page refuses to save over a `site.json` that changed since it
 was loaded.
 
 `preview:template` serves one template from a disposable sandbox in

@@ -10,8 +10,8 @@
 //
 // A sandbox under .generated/template-preview-<id>/ links the real source
 // (templates, plugins, components, styles…) so edits show up live, and owns a
-// private copy of everything a content build writes: src/portfolio, src/blog,
-// public/portfolio, .generated and portfolio.json. It then runs the normal
+// private copy of everything a content build writes: src/site, src/blog,
+// public/portfolio, .generated and site.json. It then runs the normal
 // content build there and a development server. Nothing is written to the
 // repository's own profile or generated files.
 import { spawn, spawnSync } from "node:child_process";
@@ -32,7 +32,7 @@ const COPIED_FILES = [
   "package.json",
   "tsconfig.json",
   "next.config.ts",
-  "portfolio.schema.json",
+  "site.schema.json",
 ];
 const LINKED_DIRECTORIES = ["node_modules", "content", "governance"];
 
@@ -184,9 +184,9 @@ export async function prepareSandbox({
 
   const source =
     profile === "author"
-      ? path.join(root, "portfolio.json")
+      ? path.join(root, "site.json")
       : profile === "demo"
-        ? path.join(root, "governance/demo-portfolio.json")
+        ? path.join(root, "governance/demo-site.json")
         : path.resolve(profile);
   let config = await readJson(source);
   for (const file of merges)
@@ -208,7 +208,7 @@ export async function prepareSandbox({
   }
   // Only enabled plugins whose slots the template offers can come along.
   await fs.writeFile(
-    path.join(directory, "portfolio.json"),
+    path.join(directory, "site.json"),
     JSON.stringify(config, null, 2) + "\n",
   );
   const prepared = await prepareContent(directory);

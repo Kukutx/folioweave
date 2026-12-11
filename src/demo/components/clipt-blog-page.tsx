@@ -15,15 +15,15 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
-  PortfolioBabyIcon,
-  PortfolioCalendarIcon,
-  PortfolioClockIcon,
-  PortfolioCpuIcon,
-  PortfolioLayersIcon,
-  PortfolioPaletteIcon,
-  PortfolioSparklesIcon,
-  PortfolioZapIcon,
-} from "@/components/portfolio-icons";
+  SiteBabyIcon,
+  SiteCalendarIcon,
+  SiteClockIcon,
+  SiteCpuIcon,
+  SiteLayersIcon,
+  SitePaletteIcon,
+  SiteSparklesIcon,
+  SiteZapIcon,
+} from "@/components/site-icons";
 import { siteCopyright } from "@/config/site";
 import type { CustomBlogPost } from "@/blog/types";
 
@@ -57,7 +57,7 @@ function StandardContent() {
   return (
     <>
       <h2>
-        <PortfolioCpuIcon className="content-icon" /> My Tech Stack
+        <SiteCpuIcon className="content-icon" /> My Tech Stack
       </h2>
       <p>
         I chose tools that allowed for the highest level of performance and the
@@ -126,7 +126,7 @@ function StandardContent() {
         models into a shared source file that both targets must use.
       </p>
       <h2>
-        <PortfolioZapIcon className="content-icon" /> The Technical Heart: Locker, Megaphone,
+        <SiteZapIcon className="content-icon" /> The Technical Heart: Locker, Megaphone,
         and Immortal Sync
       </h2>
       <p>
@@ -297,7 +297,7 @@ private func startClipboardMonitoring() {
         is closed.
       </p>
       <h2>
-        <PortfolioSparklesIcon className="content-icon" /> The Right Moves I Made
+        <SiteSparklesIcon className="content-icon" /> The Right Moves I Made
       </h2>
       <h3>Haptics as a Language</h3>
       <p>
@@ -321,7 +321,7 @@ private func startClipboardMonitoring() {
         app, including folder selection and pinned items.
       </p>
       <h2>
-        <PortfolioLayersIcon className="content-icon" /> The Evolution: Key Changes
+        <SiteLayersIcon className="content-icon" /> The Evolution: Key Changes
       </h2>
       <ul>
         <li>
@@ -595,7 +595,7 @@ function DesignerContent() {
         </div>
       </div>
       <h3>
-        <PortfolioPaletteIcon size={20} className="content-icon" /> The &quot;iOS 26&quot;
+        <SitePaletteIcon size={20} className="content-icon" /> The &quot;iOS 26&quot;
         Aesthetic
       </h3>
       <p>I leaned heavily into the future of iOS design:</p>
@@ -617,7 +617,7 @@ function DesignerContent() {
         </li>
       </ul>
       <h3>
-        <PortfolioZapIcon size={20} className="content-icon" /> Haptics as Feedback
+        <SiteZapIcon size={20} className="content-icon" /> Haptics as Feedback
       </h3>
       <p>I designed a &quot;Haptic Language&quot; for the app.</p>
       <div
@@ -698,10 +698,10 @@ export function CliptBlogPage({ post }: { post: CustomBlogPost }) {
         <header className="blog-post-header">
           <div className="blog-post-meta">
             <span className="blog-date">
-              <PortfolioCalendarIcon size={14} /> Jan 26, 2026
+              <SiteCalendarIcon size={14} /> Jan 26, 2026
             </span>
             <span className="blog-read-time">
-              <PortfolioClockIcon size={14} /> {post.readingMinutes} min read
+              <SiteClockIcon size={14} /> {post.readingMinutes} min read
             </span>
           </div>
           <h1 className="blog-post-title">
@@ -736,8 +736,8 @@ export function CliptBlogPage({ post }: { post: CustomBlogPost }) {
                     className={`perspective-tag ${perspective === item.id ? "active" : ""}`}
                     onClick={() => setPerspective(item.id)}
                   >
-                    {item.id === "designer" && <PortfolioPaletteIcon size={16} />}{" "}
-                    {item.id === "eli5" && <PortfolioBabyIcon size={16} />} {item.label}
+                    {item.id === "designer" && <SitePaletteIcon size={16} />}{" "}
+                    {item.id === "eli5" && <SiteBabyIcon size={16} />} {item.label}
                   </button>
                 ),
               )}

@@ -92,11 +92,11 @@ export async function commitGeneratedOutputs(
       const allowed =
         relative === "public/portfolio" ||
         relative === ".generated/publication.json" ||
-        relative === "src/portfolio/security.generated.json" ||
-        relative === "src/portfolio/redirects.generated.json" ||
-        relative === "src/portfolio/languages.generated.json" ||
+        relative === "src/site/security.generated.json" ||
+        relative === "src/site/redirects.generated.json" ||
+        relative === "src/site/languages.generated.json" ||
         /^src\/blog\/[\w-]+\.generated\.ts$/.test(relative) ||
-        /^src\/portfolio\/(?:[\w-]+\.generated\.tsx?|portfolio-validator\.(?:cjs|d\.cts))$/.test(
+        /^src\/site\/(?:[\w-]+\.generated\.tsx?|profile-validator\.(?:cjs|d\.cts))$/.test(
           relative,
         );
       if (!target.startsWith(`${root}${path.sep}`) || !allowed)

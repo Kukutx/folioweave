@@ -2,18 +2,18 @@ import { Code2, Globe } from "lucide-react";
 import { type ComponentType, type CSSProperties } from "react";
 import type { SocialIconName } from "@/config/schema";
 import {
-  PortfolioEnvelopeIcon,
-  PortfolioInstagramIcon,
-  PortfolioLinkedInIcon,
-  PortfolioTwitterIcon,
-} from "@/components/portfolio-icons";
+  SiteEnvelopeIcon,
+  SiteInstagramIcon,
+  SiteLinkedInIcon,
+  SiteTwitterIcon,
+} from "@/components/site-icons";
 import type { ClassicContent } from "../content";
 
 const iconMap = {
-  twitter: PortfolioTwitterIcon,
-  linkedin: PortfolioLinkedInIcon,
-  instagram: PortfolioInstagramIcon,
-  email: PortfolioEnvelopeIcon,
+  twitter: SiteTwitterIcon,
+  linkedin: SiteLinkedInIcon,
+  instagram: SiteInstagramIcon,
+  email: SiteEnvelopeIcon,
   github: Code2,
   website: Globe,
 } satisfies Record<

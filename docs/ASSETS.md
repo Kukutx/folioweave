@@ -15,7 +15,7 @@ content/assets/portfolio/
   blogs/
 ```
 
-Reference them from `portfolio.json` or Markdown with browser paths beginning `/portfolio/...`.
+Reference them from `site.json` or Markdown with browser paths beginning `/portfolio/...`.
 
 `npm run content:build` validates the references and atomically publishes only the required files to `public/portfolio/`. **Do not author files directly in `public/portfolio/`; it is generated output.**
 

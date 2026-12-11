@@ -4,7 +4,7 @@ import {
   DEMO_ONLY_ROUTES,
   resolveDisabledDemoRoutes,
   resolvePublishedRoutes,
-} from "../src/portfolio/publication-policy.mjs";
+} from "../src/site/publication-policy.mjs";
 
 test("demo routes and blog routes are published once", () => {
   const routes = resolvePublishedRoutes({

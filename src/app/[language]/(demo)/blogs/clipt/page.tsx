@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { requirePublishedRoute } from "@/portfolio/route-guard";
+import { requirePublishedRoute } from "@/site/route-guard";
 import { notFound } from "next/navigation";
 import { getCustomBlogPost } from "@/blog";
 import { createBlogMetadata } from "@/blog/metadata";

@@ -99,7 +99,7 @@ export const isEmailAddress = (value) =>
   typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 /** Source content is retained; only this view is eligible for publication. */
-export function publishedPortfolio(config, sections = HOME_SECTIONS) {
+export function publishedProfile(config, sections = HOME_SECTIONS) {
   return {
     ...config,
     ...(config.template
@@ -243,5 +243,5 @@ export function validatePublicationLinks(
     }
     Object.values(value).forEach(inspect);
   };
-  inspect(publishedPortfolio(config, sections));
+  inspect(publishedProfile(config, sections));
 }

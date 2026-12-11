@@ -11,7 +11,7 @@ import {
 import {
   resolveDisabledDemoRoutes,
   resolvePublishedRoutes,
-} from "../src/portfolio/publication-policy.mjs";
+} from "../src/site/publication-policy.mjs";
 import { taxonomyRoutes } from "../src/blog/taxonomy.mjs";
 import { qaTemplate } from "./template.mjs";
 

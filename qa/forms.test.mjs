@@ -30,7 +30,7 @@ async function load(file) {
 const delivery = await load("src/lib/forms/delivery.ts");
 const validate = await load("src/lib/forms/validate.ts");
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 
 const submission = {

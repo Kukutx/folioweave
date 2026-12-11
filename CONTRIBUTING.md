@@ -18,13 +18,13 @@ it skipped, review the package first, then `npm install-scripts approve
 Normal author content lives in:
 
 ```text
-portfolio.json
+site.json
 content/assets/portfolio/
 content/blogs/
 content/resume/
 ```
 
-Do not hand-edit `public/portfolio/`, `src/portfolio/*.generated.ts`, or `src/blog/posts.generated.ts`; the content pipeline owns them.
+Do not hand-edit `public/portfolio/`, `src/site/*.generated.ts`, or `src/blog/posts.generated.ts`; the content pipeline owns them.
 
 Reusable implementation belongs in the normal `src/` modules. Branded/example implementation belongs under `src/demo/`; their thin filesystem route entry points live in the `src/app/[language]/(demo)/` route group.
 

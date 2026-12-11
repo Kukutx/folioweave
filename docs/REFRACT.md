@@ -41,7 +41,7 @@ See [TEMPLATES.md](TEMPLATES.md) for the CLI and publication contract.
 
 Refract consumes FolioWeave's published profile through `TemplateContext`.
 Identity, introduction, biography, projects, contact links and writing settings
-remain in `portfolio.json`; media remains in `content/assets/portfolio/` and
+remain in `site.json`; media remains in `content/assets/portfolio/` and
 articles remain in `content/blogs/`. You do not maintain a second personal-data
 module copied from the original project.
 
@@ -60,7 +60,7 @@ module copied from the original project.
 The homepage adapts those fields to Refract's scene and editorial sections.
 Classic-only objects are not required to appear in Refract, and a Refract
 profile may leave `photography`, `footerBook` and `interlude` out of
-`portfolio.json` altogether. The same core owns
+`site.json` altogether. The same core owns
 `/blogs`, article routes and tag routes for every template, and Refract supplies
 matching blog views. Metadata, sitemap generation, Markdown rendering and stable
 article identity continue to use the common publication pipeline.
@@ -76,7 +76,7 @@ data remains available when switching back to Classic.
 
 ## Template settings
 
-Refract-specific settings live in `portfolio.json > template.settings` under the
+Refract-specific settings live in `site.json > template.settings` under the
 selected id. Both styles accept the same option schema. For example, save this as
 `refract-options.json`:
 
@@ -283,7 +283,7 @@ This runs the template and scene contract tests, then builds and checks both
 styles in isolated demo fixtures under `.generated/`. It validates template
 selection, blog routes, responsive layouts, article navigation, worker and
 main-thread drawing, timeline seeking, pause controls, mobile-menu dismissal and
-live reduced-motion changes. It does so without rewriting the real `portfolio.json`
+live reduced-motion changes. It does so without rewriting the real `site.json`
 or copying private author media. By default, the browser suite cleans up the
 fixture it creates.
 

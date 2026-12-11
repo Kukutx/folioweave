@@ -1,4 +1,4 @@
-import { requirePublishedRoute } from "@/portfolio/route-guard";
+import { requirePublishedRoute } from "@/site/route-guard";
 import { demoRouteMetadata } from "@/demo/seo";
 import { CliptPrivacyPage } from "@/demo/components/clipt-privacy-page";
 import "@/demo/styles/privacy.css";

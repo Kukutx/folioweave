@@ -12,11 +12,11 @@ import {
 import {
   canonicalOrigin,
   isEmailAddress,
-} from "../src/portfolio/content-policy.mjs";
+} from "../src/site/content-policy.mjs";
 import { configureExtensions } from "./extension-wizard.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const configPath = path.join(root, "portfolio.json");
+const configPath = path.join(root, "site.json");
 const previousConfig = fs.readFileSync(configPath, "utf8");
 const portfolio = JSON.parse(previousConfig);
 const useDefaults = process.argv.includes("--defaults");
@@ -130,12 +130,12 @@ const defaultCleanStart = portfolio.features?.demoRoutes !== false;
 const mustStartClean = defaultCleanStart && branch === policy.personalBranch;
 if (mustStartClean)
   console.log(
-    `The bundled demo content stays on ${policy.coreBranches.join(" and ")}; ${branch} starts from a clean portfolio.\n`,
+    `The bundled demo content stays on ${policy.coreBranches.join(" and ")}; ${branch} starts from a clean profile.\n`,
   );
 const cleanStart =
   mustStartClean ||
   (await yes(
-    "Start from a clean portfolio (remove bundled demo content)?",
+    "Start from a clean profile (remove bundled demo content)?",
     defaultCleanStart,
   ));
 
@@ -394,7 +394,7 @@ try {
   rl?.close();
 }
 
-console.log("\n✓ portfolio.json updated");
+console.log("\n✓ site.json updated");
 console.log(
   "✓ content/assets/portfolio/{profile,photography,projects,resume} is ready",
 );
@@ -402,9 +402,7 @@ console.log("\nNext:");
 console.log(
   "  1. Put source files under content/assets/portfolio/ (never edit generated public/portfolio/)",
 );
-console.log(
-  "  2. Edit portfolio.json to add projects/photos and enable sections",
-);
+console.log("  2. Edit site.json to add projects/photos and enable sections");
 console.log(
   "  3. Optional: generate the resume from one source (see content/resume/README.md)",
 );

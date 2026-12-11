@@ -1,4 +1,4 @@
-import { requirePublishedRoute } from "@/portfolio/route-guard";
+import { requirePublishedRoute } from "@/site/route-guard";
 import { demoRouteMetadata, districtJsonLd } from "@/demo/seo";
 import { DistrictPage } from "@/demo/components/district-page";
 import { serializeJsonLd } from "@/lib/json-ld";

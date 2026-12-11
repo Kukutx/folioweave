@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "@/config/site";
-import { portfolioSeo } from "@/portfolio";
+import { siteSeo } from "@/site";
 
 /** Built once from the profile, so static hosts can serve it as a file. */
 export const dynamic = "force-static";
@@ -28,7 +28,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: `${identity.name} Portfolio`,
     short_name: identity.name,
-    description: portfolioSeo.description,
+    description: siteSeo.description,
     start_url: "/",
     display: "standalone",
     background_color: themeColor,

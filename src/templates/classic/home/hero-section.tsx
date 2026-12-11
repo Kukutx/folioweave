@@ -20,8 +20,8 @@ import { scrollToElement } from "@/lib/scroll";
 import { mailto } from "@/lib/mailto";
 import { format } from "@/i18n/format";
 import { useMobileViewport } from "@/hooks/use-media-query";
-import { mediaDimensions } from "@/portfolio/media";
-import type { PortfolioRichTextSegment } from "@/portfolio/schema";
+import { mediaDimensions } from "@/site/media";
+import type { SiteRichTextSegment } from "@/site/schema";
 import { useClassicContent } from "../content-provider";
 import type { ClassicContent } from "../content";
 
@@ -186,7 +186,7 @@ function goToProject(event: React.MouseEvent<HTMLAnchorElement>, anchor: string)
 function RichText({
   segments,
 }: {
-  segments: readonly PortfolioRichTextSegment[];
+  segments: readonly SiteRichTextSegment[];
 }) {
   const classic = useClassicContent();
   return segments.map((segment, index) => {

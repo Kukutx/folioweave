@@ -62,9 +62,7 @@ async function stopPreview() {
 }
 
 async function readProfile() {
-  return JSON.parse(
-    await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
-  );
+  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
 }
 
 async function readSample(id) {
@@ -145,7 +143,7 @@ async function useTemplate(id, { withSample }) {
     const missing = missingBlocks(template, profile);
     if (missing.length)
       throw new Error(
-        `${template.name} needs ${missing.join(", ")} in portfolio.json.`,
+        `${template.name} needs ${missing.join(", ")} in site.json.`,
       );
     return profile;
   });
@@ -166,7 +164,7 @@ const digest = (source) => createHash("sha256").update(source).digest("hex");
 
 /** The editable blocks with the version of the file they were read from. */
 async function content() {
-  const source = await fs.readFile(path.join(root, "portfolio.json"), "utf8");
+  const source = await fs.readFile(path.join(root, "site.json"), "utf8");
   const profile = JSON.parse(source);
   return {
     version: digest(source),
@@ -179,10 +177,10 @@ async function content() {
 
 /** Save one block only if the file is still the one the editor loaded. */
 async function saveBlock(key, { value, remove = false, version }) {
-  const source = await fs.readFile(path.join(root, "portfolio.json"), "utf8");
+  const source = await fs.readFile(path.join(root, "site.json"), "utf8");
   if (version !== digest(source))
     throw new Error(
-      "portfolio.json changed since this page loaded it. Reload to edit the current file.",
+      "site.json changed since this page loaded it. Reload to edit the current file.",
     );
   try {
     await updateProfile(

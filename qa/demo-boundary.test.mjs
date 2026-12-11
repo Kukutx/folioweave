@@ -121,10 +121,7 @@ test("canonical demo placeholders stay minimal and isolated", () => {
   }
 
   const demo = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "governance", "demo-portfolio.json"),
-      "utf8",
-    ),
+    fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
   );
   assert.equal(demo.site.identity.name, "Your Name");
   assert.equal(demo.site.contact.email, "hello@example.com");

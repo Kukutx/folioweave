@@ -54,13 +54,13 @@ For the guided five-minute path, read [docs/QUICKSTART.md](docs/QUICKSTART.md).
 Normal personalization uses three places, plus an optional resume source:
 
 ```text
-portfolio.json
+site.json
 content/assets/portfolio/
 content/blogs/
 content/resume/            optional
 ```
 
-`portfolio.json` owns identity, location, links, Hero/About copy, projects, photography order, resume, Blog presentation, SEO, and feature switches.
+`site.json` owns identity, location, links, Hero/About copy, projects, photography order, resume, Blog presentation, SEO, and feature switches.
 
 `content/assets/portfolio/` owns original author media. Browser URLs remain `/portfolio/...`.
 
@@ -68,7 +68,7 @@ content/resume/            optional
 
 `content/resume/resume.json`, when present, is the single source for the resume PDF and the printer preview; `npm run resume:build` renders both.
 
-Do **not** edit `public/portfolio/`, `src/portfolio/*.generated.*`, or `src/blog/posts.generated.ts`. They are validated publication output and are replaced by the content pipeline.
+Do **not** edit `public/portfolio/`, `src/site/*.generated.*`, or `src/blog/posts.generated.ts`. They are validated publication output and are replaced by the content pipeline.
 
 While `npm run dev` is running, valid changes to profile content, assets, Markdown, schema, custom-blog metadata, and the route registry are rebuilt automatically. Invalid content leaves the last valid generated output in place and prints the validation error.
 
@@ -100,11 +100,11 @@ Put source artwork under:
 content/assets/portfolio/projects/my-app/
 ```
 
-then add the project to `portfolio.json > projects`. Image dimensions are measured automatically. Projects support single images, carousels, mobile art direction, actions, badges, and an optional editorial story.
+then add the project to `site.json > projects`. Image dimensions are measured automatically. Projects support single images, carousels, mobile art direction, actions, badges, and an optional editorial story.
 
 ### Photography
 
-Add originals under `content/assets/portfolio/photography/` and reference them in `portfolio.json > photography.images`.
+Add originals under `content/assets/portfolio/photography/` and reference them in `site.json > photography.images`.
 
 ### Blog
 
@@ -129,7 +129,7 @@ It becomes `/blogs/my-post`. The Blog index appears automatically when at least 
 
 ### Resume
 
-Point `portfolio.json > site.resume` at two files under `/portfolio/resume/`, copy `content/resume/resume.example.json` to `content/resume/resume.json`, edit it, and run:
+Point `site.json > site.resume` at two files under `/portfolio/resume/`, copy `content/resume/resume.example.json` to `content/resume/resume.json`, edit it, and run:
 
 ```bash
 npm run resume:build
@@ -153,7 +153,7 @@ Reusable core
   src/content/
   src/hooks/
   src/lib/
-  src/portfolio/
+  src/site/
   src/styles/
 
 Demo / examples
@@ -161,14 +161,14 @@ Demo / examples
   thin filesystem route entries under src/app/[language]/(demo)/
 
 Author inputs
-  portfolio.json
+  site.json
   content/assets/portfolio/
   content/blogs/
   content/resume/
 
 Generated publication
   public/portfolio/
-  src/portfolio/*.generated.ts
+  src/site/*.generated.ts
   src/blog/posts.generated.ts
 ```
 
@@ -221,7 +221,7 @@ npm run qa:refract
 
 FolioWeave uses standard Next.js deployment conventions. The profile's `deployment` block lists Vercel, Cloudflare (OpenNext Workers) and Firebase (static export) side by side; `npm run deploy -- <provider>` builds for one of them with its own address, and `--apply` publishes. `deployment.redirects` keeps a replaced site's old addresses working on every host.
 
-Set `site.origin` in `portfolio.json` to the canonical production URL before release, and validate the production build.
+Set `site.origin` in `site.json` to the canonical production URL before release, and validate the production build.
 
 On Vercel, import the repository and set **Settings → Environments → Production → Branch Tracking** to `personal`. A new project tracks `main` by default, which publishes the bundled demo profile instead of yours. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

@@ -8,7 +8,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const prepared = await prepareContent(root);
 await checkGeneratedContent(prepared, root);
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-portfolio.json"), "utf8"),
+  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 await prepareContent(root, demo);
 const custom = [
@@ -20,7 +20,7 @@ const custom = [
   ),
 ];
 const routes = JSON.parse(
-  await fs.readFile(path.join(root, "src/portfolio/routes.json"), "utf8"),
+  await fs.readFile(path.join(root, "src/site/routes.json"), "utf8"),
 );
 await validateRouteContract(root, routes, custom);
 const resume = await checkResume(root, prepared.config);

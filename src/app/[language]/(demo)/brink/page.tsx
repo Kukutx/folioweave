@@ -1,4 +1,4 @@
-import { requirePublishedRoute } from "@/portfolio/route-guard";
+import { requirePublishedRoute } from "@/site/route-guard";
 import { demoRouteMetadata } from "@/demo/seo";
 import { BrinkPage } from "@/demo/components/brink-page";
 import "@/demo/styles/brink.css";

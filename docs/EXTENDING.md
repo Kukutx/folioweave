@@ -1,23 +1,23 @@
 # Extending FolioWeave
 
-Normal editing belongs in `portfolio.json`, `content/blogs/` and
+Normal editing belongs in `site.json`, `content/blogs/` and
 `content/assets/portfolio/`. See [PERSONALIZATION.md](PERSONALIZATION.md). Branded/example implementation belongs in `src/demo/`; reusable config/components must not depend on that layer.
 
 ## Content contracts
 
-Extend `portfolio.schema.json`, update both the personal and demo author profiles,
+Extend `site.schema.json`, update both the personal and demo author profiles,
 and add a pipeline test. Run `npm run content:build` to generate the TypeScript
 contract, validator, sanitized configuration, published article index and media
 manifest. `content:check` rejects source errors and stale or extra outputs.
 
-Cross-field rules belong in `src/portfolio/content-policy.mjs`; filesystem and
+Cross-field rules belong in `src/site/content-policy.mjs`; filesystem and
 image checks belong in `scripts/content-build.mjs`. Do not duplicate schema
 validation in each UI component. Breaking schema changes are intentional; there
 is no legacy runtime adapter.
 
 ## Pages and sections
 
-Register hand-authored routes in `src/portfolio/routes.json`, implement their
+Register hand-authored routes in `src/site/routes.json`, implement their
 App Router page under `src/app/[language]/` and begin it with
 `await requirePublishedRoute("/your-route")`. The registry
 feeds publication, internal-link validation, sitemap and QA. Markdown routes are

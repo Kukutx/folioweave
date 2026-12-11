@@ -64,7 +64,7 @@ for (const template of templates) {
       root,
       ".generated",
       `template-preview-${template.id}`,
-      "portfolio.json",
+      "site.json",
     );
     console.log(`\nTemplate sample ${template.id}: ${base}`);
     for (const script of ["functionality.mjs", "quality.mjs"])

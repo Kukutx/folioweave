@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { BlogPostSummary, MarkdownBlogPost } from "@/blog/types";
-import type { PortfolioConfig } from "@/portfolio/schema";
+import type { SiteProfile } from "@/site/schema";
 import type { SiteLanguage } from "@/i18n/site";
 import type points from "./extension-points.json";
 import type { Day } from "@/lib/opening-hours/days";
@@ -84,21 +84,21 @@ export type PluginPageEntry = Omit<PluginPageLink, "icon" | "kind"> & {
 };
 
 /** The store block as templates read it; without one, there are no locations. */
-export type StoreView = NonNullable<PortfolioConfig["store"]>;
+export type StoreView = NonNullable<SiteProfile["store"]>;
 
 /** Content is independent of a template's DOM, navigation geometry and effects. */
 export type TemplateContext = {
-  site: PortfolioConfig["site"];
-  introduction: PortfolioConfig["hero"];
-  biography: PortfolioConfig["about"];
-  projects: PortfolioConfig["projects"];
-  photography: PortfolioConfig["photography"];
-  writing: PortfolioConfig["blog"];
-  features: PortfolioConfig["features"];
+  site: SiteProfile["site"];
+  introduction: SiteProfile["hero"];
+  biography: SiteProfile["about"];
+  projects: SiteProfile["projects"];
+  photography: SiteProfile["photography"];
+  writing: SiteProfile["blog"];
+  features: SiteProfile["features"];
   /** Shop data; templates that render it require it, others see no locations. */
   store: StoreView;
   /** A closing quote; empty strings when the author has none. */
-  closingQuote: PortfolioConfig["footerBook"];
+  closingQuote: SiteProfile["footerBook"];
   /** Pages and actions of the enabled plugins, as menus list them. An action
    * link (`kind: "action"`, `href: "#<hash>"`) opens what the plugin offers,
    * such as a booking form, from anywhere on the site. */

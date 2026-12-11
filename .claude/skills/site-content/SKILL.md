@@ -1,5 +1,5 @@
 ---
-name: portfolio-content
+name: site-content
 description: Change what a FolioWeave profile shows (projects, actions, badges, about, timeline, photography, SEO, plugins) on a `personal` branch, then rebuild, check and recapture the affected visual baselines.
 ---
 
@@ -10,15 +10,15 @@ For author content only; shared code, schema, QA or docs follow
 
 ## Where things live
 
-- `portfolio.json`: the profile. `portfolio.schema.json` documents every field.
+- `site.json`: the profile. `site.schema.json` documents every field.
 - `content/assets/portfolio/`: author media, referenced as `/portfolio/...`.
 - `content/blogs/`: posts. `content/resume/`: the resume.
-- Generated, never hand-edited: `src/portfolio/*.generated.*`, `public/portfolio/`.
+- Generated, never hand-edited: `src/site/*.generated.*`, `public/portfolio/`.
 
 ## Steps
 
 1. Branch from `personal` (`git switch -c content/<topic> origin/personal`).
-2. Edit `portfolio.json` and add media under `content/assets/portfolio/`.
+2. Edit `site.json` and add media under `content/assets/portfolio/`.
 3. `npm run content:build`: regenerates the profile files and validates references.
 4. `npm run check`: lint, branch boundary, content tests and the production build.
 5. Look at the page at 360, 390, 768, 820 and 1440 px with motion on: wait on

@@ -24,7 +24,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const demo = JSON.parse(
-  fs.readFileSync(path.join(root, "governance", "demo-portfolio.json"), "utf8"),
+  fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
 );
 
 test("Git-free canonical snapshots cannot override an explicit personal deployment", () => {
@@ -112,7 +112,7 @@ test("the guarded branch is the deployed one, not the checkout's local name", ()
 });
 
 test("the personalization wizard refuses a core branch before it asks or writes anything", () => {
-  const before = fs.readFileSync(path.join(root, "portfolio.json"), "utf8");
+  const before = fs.readFileSync(path.join(root, "site.json"), "utf8");
   const wizard = spawnSync(
     process.execPath,
     [path.join(root, "scripts/personalize.mjs"), "--defaults"],
@@ -127,7 +127,7 @@ test("the personalization wizard refuses a core branch before it asks or writes 
   assert.match(wizard.stderr, /git switch -c personal/);
   assert.equal(wizard.stdout, "");
   assert.equal(
-    fs.readFileSync(path.join(root, "portfolio.json"), "utf8"),
+    fs.readFileSync(path.join(root, "site.json"), "utf8"),
     before,
   );
 });
@@ -216,7 +216,7 @@ test("a shared file moved into a profile-owned folder still counts as a shared c
 });
 
 test("content build blocks demo publication before generated output replacement", () => {
-  const generated = path.join(root, "src", "portfolio", "config.generated.ts");
+  const generated = path.join(root, "src", "site", "config.generated.ts");
   const before = fs.readFileSync(generated, "utf8");
 
   assert.throws(
