@@ -5,7 +5,7 @@ import type { TemplateModule, TemplateContext } from "@/core/contracts";
 import { ArticleBody } from "@/components/blog/article-body";
 import { formatBlogDate } from "@/blog/format";
 import { tagHref } from "@/blog/taxonomy.mjs";
-import { refractCopy, type RefractCopy } from "@/components/refract/copy";
+import { refractCopy, type RefractCopy } from "@/templates/_refract/copy";
 import styles from "./writing.module.css";
 
 type Style = "light" | "dark";

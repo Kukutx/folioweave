@@ -18,7 +18,9 @@ const copy = {
     phone: "Phone",
     email: "Email",
     notes: "Requests",
-    notesHint: "Allergies, a high chair, a table outside…",
+    notesHintTable: "Allergies, a high chair, a table outside…",
+    notesHintAppointment:
+      "Who you would like to see, allergies, anything we should know…",
     submit: "Send booking request",
     subject: "Booking request",
     people: "{count} people",
@@ -44,7 +46,8 @@ const copy = {
     phone: "Telefono",
     email: "Email",
     notes: "Richieste",
-    notesHint: "Allergie, seggiolone, tavolo all'aperto…",
+    notesHintTable: "Allergie, seggiolone, tavolo all’aperto…",
+    notesHintAppointment: "Con chi preferisci, allergie, cose utili da sapere…",
     submit: "Invia la richiesta",
     subject: "Richiesta di prenotazione",
     people: "{count} persone",
@@ -69,7 +72,8 @@ const copy = {
     phone: "电话",
     email: "邮箱",
     notes: "备注",
-    notesHint: "过敏、儿童座椅、户外座位……",
+    notesHintTable: "过敏、儿童座椅、户外座位……",
+    notesHintAppointment: "想找哪位服务人员、过敏情况或其他需要我们知道的事……",
     submit: "发送预约请求",
     subject: "预约请求",
     people: "{count} 人",
@@ -83,6 +87,7 @@ export type BookingCopy = {
   -readonly [Key in keyof typeof copy.en]: string;
 } & {
   title: string;
+  notesHint: string;
 };
 
 export function bookingCopy(
@@ -94,6 +99,8 @@ export function bookingCopy(
   return {
     ...base,
     title: kind === "table" ? base.titleTable : base.titleAppointment,
+    notesHint:
+      kind === "table" ? base.notesHintTable : base.notesHintAppointment,
     ...overrides,
   };
 }
