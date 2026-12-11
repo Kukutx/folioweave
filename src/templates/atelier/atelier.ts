@@ -1,5 +1,6 @@
 import type { StoreView, TemplateContext } from "@/core/contracts";
 import { localizeHref } from "@/i18n/site";
+import { tagHref } from "@/blog/taxonomy.mjs";
 import manifest from "./manifest.json";
 import { atelierCopy, type AtelierCopy } from "./copy";
 
@@ -79,7 +80,7 @@ export function atelierOf(context: TemplateContext) {
       : []),
     { href: local("/#contact"), label: copy.navContact },
     ...(context.capabilities.writing
-      ? [{ href: "/blogs", label: copy.navWriting }]
+      ? [{ href: local("/blogs"), label: copy.navWriting }]
       : []),
   ];
 
@@ -100,6 +101,9 @@ export function atelierOf(context: TemplateContext) {
     email: contact.email,
     links: contact.links ?? [],
     home: local("/"),
+    /** The blog and a tag's page, in the page's language where it has them. */
+    blog: local("/blogs"),
+    tag: (label: string) => local(tagHref(label)),
     pricesHref,
     servicesPreview: options.servicesPreview ?? 4,
     steps: options.steps ?? [],
