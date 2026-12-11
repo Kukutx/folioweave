@@ -19,7 +19,7 @@ function Bio({ d }: { d: StackData }) {
         const inner = (
           <>
             {part.brand.name}
-            <img className={s.inlineLogo} src={part.brand.icon} alt="" width={16} height={16} />
+            <img className={s.inlineLogo} {...part.brand.icon} alt="" width={16} height={16} />
           </>
         );
         return part.brand.href ? (
@@ -75,7 +75,7 @@ function Tools({ d }: { d: StackData }) {
       <ul className={s.tools} data-few={d.tools.length < 8}>
         {d.tools.map((t) => (
           <li key={t.name} tabIndex={0} aria-label={t.name}>
-            <img src={t.icon} alt="" className={s.toolLogo} width={38} height={38} />
+            <img {...t.icon} alt="" className={s.toolLogo} width={38} height={38} loading="lazy" />
             <span className={s.tip} aria-hidden="true">
               {t.name}
             </span>
@@ -96,7 +96,7 @@ function Ventures({ d, id }: { d: StackData; id?: string }) {
           const inner = (
             <>
               {v.icon ? (
-                <img className={s.ventureLogo} src={v.icon} alt="" width={38} height={38} />
+                <img className={s.ventureLogo} {...v.icon} alt="" width={38} height={38} loading="lazy" />
               ) : (
                 <span className={`${s.ventureLogo} ${s.initial}`} aria-hidden="true">
                   {Array.from(v.name)[0]}
@@ -160,7 +160,7 @@ function Personal({ d }: { d: StackData }) {
       {song && (
         <a className={s.spotify} href={song.href} target="_blank" rel="noreferrer">
           <span className={s.track}>
-            {song.cover && <img className={s.cover} src={song.cover} alt="" />}
+            {song.cover && <img className={s.cover} {...song.cover} alt="" width={46} height={46} loading="lazy" />}
             <span>
               <b>{song.title}</b>
               {song.artist && <small>{song.artist}</small>}
@@ -251,7 +251,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
 
         <footer className={s.foot}>
           <span>
-            {d.footer.avatar && <img src={d.footer.avatar} alt="" width={24} height={24} />}
+            {d.footer.avatar && <img {...d.footer.avatar} alt="" width={24} height={24} loading="lazy" />}
             {d.footer.name}
           </span>
           <span>

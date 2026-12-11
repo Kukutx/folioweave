@@ -1,10 +1,13 @@
 "use client";
 
 // Small client islands of the page: the in-page navigation, the prints, the artwork (mounted when it
-// comes near the viewport), the shuffle stack, the signature and the footer clock.
+// comes near the viewport), the shuffle stack, the signature and the footer clock. The shuffle stack and
+// the artwork are loaded only when they are about to be seen: their code is most of the page's script.
 
 import {
+  lazy,
   startTransition,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -12,11 +15,10 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from "react";
-import { CardStack, type ImageCard } from "./kit/card-stack";
-import { Pocket } from "./kit/pocket";
-import { STAGE as POCKET_STAGE } from "./kit/pocket/content";
-import { Stamps } from "./kit/stamps";
-import { STAGE as STAMPS_STAGE } from "./kit/stamps/content";
+import type { ImageCard } from "./kit/card-stack";
+import { STAGE as POCKET_STAGE } from "./kit/pocket/stage";
+import { STAGE as STAMPS_STAGE } from "./kit/stamps/stage";
+import type { Pic } from "./images";
 import { useFit } from "./work";
 import s from "./stack.module.css";
 
@@ -112,18 +114,24 @@ export function Signature({ viewBox, strokes, label }: {
   );
 }
 
-/** Mounts its children once they come near the viewport; until then holds their space (w:h, max height). */
+const CardStack = lazy(() => import("./kit/card-stack"));
+const Pocket = lazy(() => import("./kit/pocket"));
+const Stamps = lazy(() => import("./kit/stamps"));
+
+/** Mounts its children once they come near the viewport (loading their code then); until they are
+ *  ready it holds their space (w:h, max height). */
 function Lazy({ ratio, max, className, children }: { ratio: number; max: number; className?: string; children: ReactNode }) {
   const [ref, on] = useInView<HTMLDivElement>("700px 0px");
+  const hold = <div className={s.hold} style={{ aspectRatio: ratio, maxHeight: max }} aria-hidden />;
   return (
     <div ref={ref} className={className}>
-      {on ? children : <div className={s.hold} style={{ aspectRatio: ratio, maxHeight: max }} aria-hidden />}
+      {on ? <Suspense fallback={hold}>{children}</Suspense> : hold}
     </div>
   );
 }
 
 /** The prints: a little wider than the column; on narrow screens the strip shrinks to fit, centred. */
-export function Prints({ photos }: { photos: { src: string; alt: string }[] }) {
+export function Prints({ photos }: { photos: (Pic & { alt: string })[] }) {
   const k = useFit(650, 4);
   const strip = useRef<HTMLDivElement>(null);
   const [colW, setColW] = useState(580);
@@ -149,7 +157,7 @@ export function Prints({ photos }: { photos: { src: string; alt: string }[] }) {
                 zIndex: i + 1,
               }}
             >
-              <img src={p.src} alt={p.alt} decoding="async" />
+              <img src={p.src} srcSet={p.srcSet} sizes={p.sizes} alt={p.alt} loading="lazy" decoding="async" />
             </figure>
           );
         })}

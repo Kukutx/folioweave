@@ -115,7 +115,15 @@ function Fan({
                 data-upright={card.upright}
                 style={{ transform: MATRICES[slots[i]], width: TILE[0], height: TILE[1] }}
               >
-                <img src={card.src} alt={card.alt} decoding="async" draggable={false} />
+                <img
+                  src={card.src}
+                  srcSet={card.srcSet}
+                  sizes={card.sizes}
+                  alt={card.alt}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                />
               </div>
             </div>
           ))}
