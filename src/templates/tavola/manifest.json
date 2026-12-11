@@ -32,7 +32,15 @@
     }
   ],
   "slots": ["site.top", "site.floating", "site.footer", "article.after"],
-  "sections": ["home", "featured", "story", "quotes", "stores", "contact"],
+  "sections": [
+    "home",
+    "featured",
+    "story",
+    "quotes",
+    "faq",
+    "stores",
+    "contact"
+  ],
   "optionsSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -124,32 +132,6 @@
                 "maxLength": 300,
                 "description": "What the picture shows, for readers who cannot see it. Empty for a purely decorative picture."
               }
-            }
-          }
-        }
-      },
-      "quotes": {
-        "type": "array",
-        "maxItems": 6,
-        "description": "Short words from guests or the press. An empty list hides the section.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["text", "author"],
-          "properties": {
-            "text": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 400
-            },
-            "author": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            },
-            "source": {
-              "type": "string",
-              "maxLength": 80
             }
           }
         }
@@ -348,6 +330,7 @@
             "featuredTitle",
             "storyEyebrow",
             "quotesEyebrow",
+            "faqEyebrow",
             "visitEyebrow",
             "visitTitle",
             "hours",
