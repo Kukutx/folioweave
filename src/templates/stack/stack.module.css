@@ -87,6 +87,13 @@
 .navLinks a {
   transition: color 0.2s;
 }
+/* small links reach a 24 px hit area without moving their text */
+.navLinks a,
+.nav > a,
+.page .photoFoot a {
+  padding-block: 4px;
+  margin-block: -4px;
+}
 .navLinks a:hover {
   color: var(--st-ink);
 }
@@ -1062,8 +1069,9 @@
   padding-right: 8px;
 }
 @media (max-width: 640px) {
+  /* a title that wraps keeps air above and below, so two rows never touch */
   .post .postTitle {
-    padding-block: 0;
+    padding-block: 8px;
   }
   /* a short stack line keeps the desktop spacing instead of spreading across the phone */
   .tools[data-few="true"] {
