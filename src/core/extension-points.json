@@ -1,5 +1,6 @@
 {
   "slots": {
+    "site.top": "site-top",
     "site.floating": "site-floating",
     "site.footer": "site-footer",
     "article.after": "article-after"

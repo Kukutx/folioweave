@@ -31,7 +31,7 @@
       "requires": "template.settings.tavola.menu.sections"
     }
   ],
-  "slots": ["site.floating", "site.footer", "article.after"],
+  "slots": ["site.top", "site.floating", "site.footer", "article.after"],
   "sections": ["home", "featured", "story", "quotes", "stores", "contact"],
   "optionsSchema": {
     "type": "object",

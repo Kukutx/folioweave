@@ -1534,6 +1534,7 @@
           },
           "slot": {
             "enum": [
+              "site.top",
               "site.floating",
               "site.footer",
               "article.after"

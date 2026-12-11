@@ -105,19 +105,24 @@ export async function prepareContent(root = projectRoot, candidate) {
     ...[...livePosts, ...liveCustom].map((post) => post.href),
     ...taxonomyRoutes([...livePosts, ...liveCustom]),
   ];
-  validatePublicationLinks(
-    config,
-    blogRoutes,
-    extensions.template.sections,
-    context.routes,
-  );
+  const pluginRoutes = [
+    ...pluginPageRoutes(extensions),
+    ...templatePages(extensions).map((page) => page.href),
+  ];
+  // Profile and plugin links may point to the template's and plugins' pages,
+  // and to what an enabled plugin opens in place (#book, #cookies).
+  const linkRoutes = [...blogRoutes, ...pluginRoutes];
+  const linkSections = [
+    ...extensions.template.sections,
+    ...extensions.plugins.flatMap((plugin) =>
+      plugin.manifest.action ? [plugin.manifest.action.hash] : [],
+    ),
+  ];
+  validatePublicationLinks(config, linkRoutes, linkSections, context.routes);
   const routes = resolvePublishedRoutes({
     demoRoutesEnabled: config.features.demoRoutes,
     blogRoutes,
-    pluginRoutes: [
-      ...pluginPageRoutes(extensions),
-      ...templatePages(extensions).map((page) => page.href),
-    ],
+    pluginRoutes,
     definitions: context.routes,
   });
   // A registered page wins over a template page at the same address.
@@ -148,8 +153,8 @@ export async function prepareContent(root = projectRoot, candidate) {
       );
       validatePublicationLinks(
         localized,
-        blogRoutes,
-        extensions.template.sections,
+        linkRoutes,
+        linkSections,
         context.routes,
       );
     },

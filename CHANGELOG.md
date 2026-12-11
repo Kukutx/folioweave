@@ -92,6 +92,14 @@ same notes as a GitHub release.
   its `/it` route rather than the address the browser shows. The launcher's
   home and page links stay in the page's language and mark the current page
   in any language.
+- Notice bar plugin (`notice`): a line above the header for news with dates,
+  such as holiday closures or special opening hours. Each notice shows from
+  its first to its last day in the site's time zone, checked again in the
+  browser so it needs no rebuild; visitors can close it. It uses the new
+  `site.top` slot, which Tavola and Atelier offer.
+- Links in the profile and in plugin options may point to the template's and
+  plugins' pages and to what an enabled plugin opens in place (`#book`,
+  `#contact-form`, `#cookies`); the content build rejected them before.
 
 ## 1.5.3 — 2026-12-11
 

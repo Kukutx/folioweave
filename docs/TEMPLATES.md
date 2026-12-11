@@ -101,9 +101,13 @@ project's `app/layout.tsx`, `next.config`, lockfile or content build over these.
 Declare additional routes in the existing route registry and use the publication
 guard. Template selection alone does not register new filesystem routes.
 
-The root supplies `slots.footer`, `slots.floating` and `slots.languages` to the
-persistent template layout. Place the first two in its footer and floating
-layer, and the language menu where a visitor looks for it, usually the footer.
+The root supplies `slots.top`, `slots.footer`, `slots.floating` and
+`slots.languages` to the persistent template layout. Place `slots.top` first
+in the page's flow, before the header and after the skip link (a notice bar
+goes there; a fixed header would cover it, so offer `site.top` only with a
+header that is static or sticky), the footer and floating slots in the footer
+and floating layer, and the language menu where a visitor looks for it,
+usually the footer.
 The menu is empty on a site with one language. `context.language` is the
 page's language (its `locale`, address `path` and text direction `dir`), and
 `context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)). Render `afterArticle`

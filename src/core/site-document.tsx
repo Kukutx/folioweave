@@ -4,6 +4,7 @@ import { createPersonJsonLd } from "@/config/seo";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { templateCategory, templateId } from "@/portfolio/template.generated";
 import TemplateLayout from "@/portfolio/template-layout.generated";
+import TopPlugins from "@/portfolio/plugins-site-top.generated";
 import FooterPlugins from "@/portfolio/plugins-site-footer.generated";
 import FloatingPlugins from "@/portfolio/plugins-site-floating.generated";
 import LanguageMenu from "@/portfolio/language-menu.generated";
@@ -37,6 +38,7 @@ export function SiteDocument({
         <TemplateLayout
           context={context}
           slots={{
+            top: <TopPlugins context={pluginContext(context.language)} />,
             footer: <FooterPlugins context={pluginContext(context.language)} />,
             floating: (
               <FloatingPlugins

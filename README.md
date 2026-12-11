@@ -74,8 +74,8 @@ While `npm run dev` is running, valid changes to profile content, assets, Markdo
 
 ## Highlights
 
-- Seven CLI-selectable templates sharing one profile schema and publication pipeline; a template may bring its own pages and 404 view, published only when their data exists
-- Independent plugins configured through the CLI: music, comments, the EmojiCut sticker page, a tool launcher and a 3D work badge; a plugin may add a page under `/tools`
+- Nine CLI-selectable templates sharing one profile schema and publication pipeline; a template may bring its own pages and 404 view, published only when their data exists
+- Independent plugins configured through the CLI: music, comments, the EmojiCut sticker page, a tool launcher and a 3D work badge; for businesses, cookie consent, privacy-friendly analytics, a contact form, booking requests, a map and a notice bar; a plugin may add a page under `/tools`
 - Responsive portfolio for desktop, tablet, and mobile
 - Data-driven projects, photography, About content, resume, links, and feature switches
 - One-source resume: a JSON file rendered to the printer preview and a tagged PDF whose text extracts in reading order, with an optional Word copy to download

@@ -680,6 +680,13 @@ test("template scaffold is discoverable, supports all page contracts and cannot 
     await fs.mkdir(path.join(sandbox, "src/templates"), { recursive: true });
     await fs.mkdir(path.join(sandbox, "src/plugins"), { recursive: true });
     await scaffoldTemplate(sandbox, "second");
+    // The layout renders every slot its manifest offers, and the language menu.
+    const layout = await fs.readFile(
+      path.join(sandbox, "src/templates/second/layout.tsx"),
+      "utf8",
+    );
+    for (const slot of ["top", "footer", "floating", "languages"])
+      assert.match(layout, new RegExp(`slots\\.${slot}\\b`));
     const catalog = loadCatalog(sandbox);
     const selected = resolveExtensions(
       {
