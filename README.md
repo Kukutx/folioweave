@@ -4,7 +4,7 @@
 
 A **Next.js 16 website framework for individuals and small businesses**: selectable templates, shared plugins, a validated content pipeline and deployment.
 
-FolioWeave brings several site designs into one application: the Classic and Refract portfolios, the one-page Stack, Pond and Ticket Club, Bottega for a small shop, Tavola for a restaurant, Atelier for a studio that works by appointment and Locanda for a B&B or guesthouse. A design is a template, a feature is a plugin a site turns on, and content stays apart from code; new kinds of site and new features are added as extensions. [docs/ROADMAP.md](docs/ROADMAP.md) has the current state and what comes next. Choose a template through the CLI, keep your profile and Markdown articles, and enable plugins such as music, comments or the work badge independently. Layout, motion, content publication, and extension contracts live in the reusable code; personal information and media stay in the authoring layer.
+FolioWeave brings several site designs into one application: the Classic and Refract portfolios, the one-page Stack, Pond and Ticket Club, Bottega for a small shop, Tavola for a restaurant, Atelier for a studio that works by appointment, Locanda for a B&B or guesthouse and Scrittoio for a professional practice. A design is a template, a feature is a plugin a site turns on, and content stays apart from code; new kinds of site and new features are added as extensions. [docs/ROADMAP.md](docs/ROADMAP.md) has the current state and what comes next. Choose a template through the CLI, keep your profile and Markdown articles, and enable plugins such as music, comments or the work badge independently. Layout, motion, content publication, and extension contracts live in the reusable code; personal information and media stay in the authoring layer.
 
 ## Templates
 
@@ -20,6 +20,7 @@ FolioWeave brings several site designs into one application: the Classic and Ref
 | Tavola        | `tavola`        | A restaurant or café: the menu with prices and EU allergens, open-now status, hours and booking    | `npm run preview:template -- tavola`                     |
 | Atelier       | `atelier`       | A salon or studio by appointment: services and prices, the team, questions, hours and booking      | `npm run preview:template -- atelier`                    |
 | Locanda       | `locanda`       | A B&B, guesthouse or small hotel: rooms with prices, amenities, arrival times, nearby places, CIN  | `npm run preview:template -- locanda`                    |
+| Scrittoio     | `scrittoio`     | A law firm, accountant, notary or clinic: areas and fees, professionals with credentials, PEC      | `npm run preview:template -- scrittoio`                  |
 
 **In production:** [kukutx.vercel.app](https://kukutx.vercel.app) is the author's own portfolio, built with Classic from this repository's `personal` branch. The demos above use placeholder content; that site shows the template carrying real work.
 

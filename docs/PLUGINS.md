@@ -794,8 +794,8 @@ remembers it under `fw-notice-closed`, a preference the visitor set, until
 the notice's text or dates change. `pages: "home"` limits the bar to the
 home page.
 
-The bar sits in the `site.top` slot, which Tavola, Atelier and Locanda offer
-([TEMPLATES.md](TEMPLATES.md)).
+The bar sits in the `site.top` slot, which Tavola, Atelier, Locanda and
+Scrittoio offer ([TEMPLATES.md](TEMPLATES.md)).
 
 ## Create another plugin
 
