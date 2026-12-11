@@ -54,7 +54,11 @@ export type StackChat = {
   goodbye: string;
 };
 
+/** Light, dark, or the visitor's system setting. */
+export type StackAppearance = "light" | "dark" | "auto";
+
 export type StackOptions = {
+  appearance?: StackAppearance;
   established?: string;
   labels?: Partial<StackLabels>;
   chat?: Partial<StackChat>;
@@ -178,6 +182,14 @@ function earliestYear(timeline: TemplateContext["biography"]["timeline"]) {
     .map((item) => Number(item.year.match(/\d{4}/)?.[0]))
     .filter((year) => Number.isFinite(year) && year > 0);
   return years.length ? String(Math.min(...years)) : null;
+}
+
+// Light unless the author asks: the profile's logos and icons are drawn for a white page, and a
+// transparent dark mark would vanish on the dark one.
+export const DEFAULT_APPEARANCE: StackAppearance = "light";
+
+export function appearanceOf(context: TemplateContext): StackAppearance {
+  return (context.options as StackOptions).appearance ?? DEFAULT_APPEARANCE;
 }
 
 export function stackLabels(context: TemplateContext): StackLabels {

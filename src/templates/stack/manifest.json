@@ -23,6 +23,11 @@
     "type": "object",
     "additionalProperties": false,
     "properties": {
+      "appearance": {
+        "enum": ["light", "dark", "auto"],
+        "default": "light",
+        "description": "The page's colours: light, dark, or auto to follow the visitor's system setting. Default: light; check that the profile's logos and icons read on the dark page before choosing dark or auto."
+      },
       "established": {
         "type": "string",
         "minLength": 1,

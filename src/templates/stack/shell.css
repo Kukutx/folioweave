@@ -1,6 +1,12 @@
-/* Stack's palette, declared once: each colour as light-dark(light, dark); the page is light for now.
-   Lightning CSS compiles light-dark() for browsers that predate it. */
-:root[data-template="stack"] {
+/* Stack's palette, declared once: each colour as light-dark(light, dark). The scheme in force picks
+   one, so the page, the canvas past the ends of the scroll, the plugins' tokens and the browser's own
+   controls and scrollbars all follow the template's `appearance` option (see layout.tsx):
+   light, dark, or the visitor's system setting (auto), in CSS alone, so nothing flashes before
+   hydration. Lightning CSS compiles light-dark() for browsers that predate it, into variables that
+   resolve where they are declared: hence the tokens are declared on the root (the canvas, plugins
+   outside the shell) and again on the shell, whose own scheme then holds without :has(). */
+:root[data-template="stack"],
+[data-stack-appearance] {
   /* the page */
   --st-bg: light-dark(#ffffff, #111111);
   /* names, highlighted words, titles */
@@ -54,6 +60,21 @@
 
 :root[data-template="stack"] {
   color-scheme: light;
+}
+
+/* The scheme: on the shell itself, and on the root (for the canvas and the scrollbar) where :has()
+   is supported. Separate rules, so a browser without :has() still applies the shell's. */
+[data-stack-appearance="dark"] {
+  color-scheme: dark;
+}
+[data-stack-appearance="auto"] {
+  color-scheme: light dark;
+}
+:root[data-template="stack"]:has([data-stack-appearance="dark"]) {
+  color-scheme: dark;
+}
+:root[data-template="stack"]:has([data-stack-appearance="auto"]) {
+  color-scheme: light dark;
 }
 
 /* The page sits on its colour edge to edge, also past the ends of the scroll. */
