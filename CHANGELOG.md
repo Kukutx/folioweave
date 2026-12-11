@@ -88,6 +88,13 @@ same notes as a GitHub release.
   beside it ([docs/ASSETS.md](docs/ASSETS.md)).
 - Content: text that starts with a slash, such as a price note `/ hg`, no
   longer stops publication as an unsafe asset path.
+- Template families: Refract's shared code moves from
+  `src/components/refract/` and `src/components/refract-blog/` into
+  `src/templates/_refract/`, next to the `refract-light` and `refract-dark`
+  templates that use it. A directory under `src/templates/` that starts with
+  `_` holds code shared by the styles of one design; only templates named
+  after it may import it, and `npm run lint` checks that boundary. Sites do
+  not change.
 - Plugins ask which page they are on without the language prefix
   (`usePagePath()`): a map or badge set to the home page shows on every
   language's home page, and in the prerendered HTML too, where the page sees

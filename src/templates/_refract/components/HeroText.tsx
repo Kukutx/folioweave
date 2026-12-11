@@ -2,7 +2,7 @@
 
 import { useRefractData } from "../data-context";
 
-import { sceneLayout } from "@/components/refract/lib/scene-progress";
+import { sceneLayout } from "@/templates/_refract/lib/scene-progress";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { animate, createTimeline, splitText, stagger, utils } from "animejs";
