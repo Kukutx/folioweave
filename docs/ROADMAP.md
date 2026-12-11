@@ -62,7 +62,8 @@ What is in place and working:
    multilingual content: Bottega switches only its interface wording between
    Italian and English.
 7. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
-   `studio` switches templates and plugins but does not edit content.
+   `studio` now edits the profile block by block as validated JSON, which
+   suits a developer or a careful owner, not yet a shop owner.
 
 ## Priorities
 
@@ -111,6 +112,9 @@ These change the profile schema. Each change that does ships a migration that
 
 ### P3: let site owners edit
 
-- Content editing in `studio`, or a Git-based CMS on top of the same
-  validation and publication pipeline, so an owner's edit goes through the
-  same checks and a pull request.
+- Done: `studio` edits `portfolio.json` one block at a time, validated and
+  published by the same pipeline as a build.
+- Next: forms generated from the schema for the common blocks (identity,
+  contacts, opening hours, products and services), image upload into
+  `content/assets/`, and a Git-based CMS or a hosted Studio so an owner's
+  edit becomes a pull request that runs the same checks.

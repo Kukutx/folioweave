@@ -66,3 +66,51 @@ export async function updateProfile(
   };
   return lease ? update(lease) : withProjectWriteLock(root, update);
 }
+
+/** Top-level profile keys that Studio edits elsewhere or never edits. */
+export const RESERVED_BLOCKS = ["$schema", "template", "plugins"];
+
+/** The content blocks an author can edit on their own, in profile order. */
+export function editableBlocks(profile) {
+  return Object.keys(profile).filter((key) => !RESERVED_BLOCKS.includes(key));
+}
+
+/**
+ * Replace (or, with `remove`, delete) one top-level block. Validation of the
+ * result belongs to the content pipeline; this only guards the key itself.
+ */
+export function replaceBlock(profile, key, value, { remove = false } = {}) {
+  if (typeof key !== "string" || !/^[A-Za-z][A-Za-z0-9]*$/.test(key))
+    throw new Error(`Not a profile block: ${key}`);
+  if (RESERVED_BLOCKS.includes(key))
+    throw new Error(`${key} is changed through templates and plugins.`);
+  const next = structuredClone(profile);
+  if (remove) delete next[key];
+  else {
+    if (value === undefined) throw new Error(`No value for ${key}.`);
+    next[key] = structuredClone(value);
+  }
+  return next;
+}
+
+/** Schema errors arrive as a JSON list; give the author one line per problem. */
+export function readableError(message) {
+  const list = message.match(/^Invalid site profile: (\[.*\])$/s)?.[1];
+  if (!list) return message;
+  try {
+    return JSON.parse(list)
+      .map((item) => {
+        const where =
+          item.instancePath.slice(1).replaceAll("/", " › ") || "profile";
+        const extra = item.params?.additionalProperty
+          ? ` (${item.params.additionalProperty})`
+          : item.params?.allowedValues
+            ? ` (${item.params.allowedValues.join(", ")})`
+            : "";
+        return `${where}: ${item.message}${extra}`;
+      })
+      .join("\n");
+  } catch {
+    return message;
+  }
+}

@@ -203,7 +203,15 @@ npm run preview:template -- <template-id> [--profile author|demo|file.json] [--f
 `studio` opens a local page (127.0.0.1 only) that shows every template as a
 gallery card, previews any of them with the author's own content, switches the
 template and turns plugins on and off through the same validated profile update
-as the CLI. Restart `npm run dev` after a change.
+as the CLI. Restart `npm run dev` after a template or plugin change.
+
+Its Content section edits `site.json` one top-level block at a time (site,
+hero, projects, store and the rest; `template` and `plugins` stay with the
+gallery and the switches). Saving runs the same schema, asset and route checks
+as a build and publishes the result, so a running `npm run dev` updates without
+a restart; when a check fails nothing is written and the problems are listed one
+per line. The page refuses to save over a `site.json` that changed since it
+was loaded.
 
 `preview:template` serves one template from a disposable sandbox in
 `.generated/template-preview-<id>/`. The sandbox copies the source and keeps it in
