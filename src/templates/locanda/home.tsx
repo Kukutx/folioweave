@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { serializeJsonLd } from "@/lib/json-ld";
 import {
   Address,

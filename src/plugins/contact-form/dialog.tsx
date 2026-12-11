@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PluginDialog } from "@/components/plugin-ui/dialog";
 import { formCopy } from "@/components/plugin-ui/form-copy";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import ContactForm from "./form";
 import type { ContactFormOptions } from "./options.generated";
 

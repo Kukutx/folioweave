@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { PluginFont } from "@/components/system/plugin-font";
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { serializeJsonLd } from "@/lib/json-ld";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
 import { contactLinks, Footer, Header } from "./parts";

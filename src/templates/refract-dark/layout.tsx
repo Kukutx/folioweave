@@ -1,4 +1,4 @@
-import type { TemplateModule } from "@/core/contracts";
+import type { TemplateModule } from "@/extension";
 import { RefractLayout } from "@/templates/_refract/layout";
 import { openingBackground } from "@/templates/_refract/lib/scene-theme";
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { trackEvent } from "@/core/analytics";
+import { trackEvent } from "@/extension/analytics";
 import type { PluginSite } from "@/core/contracts";
 import {
   composeMessage,

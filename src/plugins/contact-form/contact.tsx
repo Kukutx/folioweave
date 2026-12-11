@@ -2,7 +2,7 @@
 
 import { lazy, Suspense, useState } from "react";
 import { createPortal } from "react-dom";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
 import { clearActionHash, useActionHash } from "@/hooks/use-action-hash";
 import { contactCopy } from "./copy";
 import type { ContactFormOptions } from "./options.generated";

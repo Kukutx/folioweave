@@ -2,9 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useEffectEvent, useRef } from "react";
-import type { PluginProps } from "@/core/contracts";
-import { TRACK_EVENT, type TrackDetail } from "@/core/analytics";
-import { useConsent } from "@/core/consent";
+import type { PluginProps } from "@/extension";
+import { TRACK_EVENT, type TrackDetail } from "@/extension/analytics";
+import { useConsent } from "@/extension/consent";
 import {
   cleanReferrer,
   cleanUrl,
