@@ -98,6 +98,10 @@ export type TemplateContext = {
   store: StoreView;
   /** A closing quote; empty strings when the author has none. */
   closingQuote: PortfolioConfig["footerBook"];
+  /** Pages and actions of the enabled plugins, as menus list them. An action
+   * link (`kind: "action"`, `href: "#<hash>"`) opens what the plugin offers,
+   * such as a booking form, from anywhere on the site. */
+  pluginLinks: readonly PluginPageLink[];
   options: Readonly<Record<string, unknown>>;
   capabilities: { writing: boolean };
 };

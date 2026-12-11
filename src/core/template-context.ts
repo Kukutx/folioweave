@@ -1,6 +1,7 @@
 import "server-only";
 import { portfolio } from "@/portfolio";
 import { templateOptions } from "@/portfolio/template.generated";
+import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
 import type { TemplateContext } from "./contracts";
 import { getBlogIndexPosts } from "@/blog";
 
@@ -15,6 +16,7 @@ export const templateContext: TemplateContext = {
   // Publication fills an absent block; the fallback keeps the type honest.
   store: portfolio.store ?? { locations: [] },
   closingQuote: portfolio.footerBook ?? { title: "", quote: "", author: "" },
+  pluginLinks: pluginPageLinks,
   options: templateOptions,
   capabilities: { writing: getBlogIndexPosts().length > 0 },
 };
