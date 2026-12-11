@@ -86,6 +86,10 @@ test("plugins are optional even when their source directory has been removed", a
     path.join(target, "src/templates/classic"),
     { recursive: true },
   );
+  // Classic requires shared content blocks; plugins are what this omits.
+  await fs.cp(path.join(root, "src/blocks"), path.join(target, "src/blocks"), {
+    recursive: true,
+  });
   const catalog = loadCatalog(target);
   assert.deepEqual(catalog.plugins, []);
   const disabled = {
@@ -356,6 +360,9 @@ test("a plugin page must name an existing entry and a lowercase path, and paths 
     path.join(sandbox, "src/templates/classic"),
     { recursive: true },
   );
+  await fs.cp(path.join(root, "src/blocks"), path.join(sandbox, "src/blocks"), {
+    recursive: true,
+  });
   const plugin = async (id, page) => {
     const directory = path.join(sandbox, "src/plugins", id);
     await fs.mkdir(directory, { recursive: true });
@@ -411,6 +418,9 @@ test("a plugin budget is whole gzip bytes of JS and CSS for a slot entry", async
     path.join(sandbox, "src/templates/classic"),
     { recursive: true },
   );
+  await fs.cp(path.join(root, "src/blocks"), path.join(sandbox, "src/blocks"), {
+    recursive: true,
+  });
   const directory = path.join(sandbox, "src/plugins", "widget");
   await fs.mkdir(directory, { recursive: true });
   await fs.writeFile(path.join(directory, "widget.tsx"), "export default 0;");

@@ -30,6 +30,8 @@ export async function seedProjectDefinitions(target) {
   for (const relative of [
     "src/templates",
     "src/plugins",
+    "src/blocks",
+    "src/core/profile.schema.json",
     "src/portfolio/routes.json",
     "governance",
   ]) {

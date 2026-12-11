@@ -16,7 +16,6 @@ import process from "node:process";
 import {
   implementationRoot as root,
   loadCatalog,
-  OPTIONAL_BLOCKS,
   profileValue,
 } from "../src/core/extensions.mjs";
 import { updateProfile } from "./profile-edit.mjs";
@@ -50,11 +49,11 @@ async function readSample(id) {
   return JSON.parse(await fs.readFile(file, "utf8").catch(() => "null"));
 }
 
-/** Optional blocks a template needs that the profile does not have yet. */
+/** Blocks a template requires that the profile does not have yet. The
+ * catalog has already checked that each one is a block or optional field. */
 function missingBlocks(template, profile) {
   return (template.requires ?? []).filter(
-    (block) =>
-      OPTIONAL_BLOCKS.includes(block) && profileValue(profile, block) === undefined,
+    (block) => profileValue(profile, block) === undefined,
   );
 }
 

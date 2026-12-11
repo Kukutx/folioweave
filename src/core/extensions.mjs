@@ -2,21 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import points from "./extension-points.json" with { type: "json" };
+import { loadBlocks, requirableBlocks } from "./blocks.mjs";
 
 export const API_VERSION = 1;
 export const SLOTS = Object.keys(points.slots);
-/** Profile blocks the shared schema leaves optional (a dotted path for a
- * block inside another); a template that renders one names it under
- * "requires" and publication insists on it for that template. A shop needs
- * no email address, a portfolio does. */
-export const OPTIONAL_BLOCKS = Object.freeze([
-  "photography",
-  "footerBook",
-  "interlude",
-  "store",
-  "site.contact",
-]);
-
 /** The value at a dotted path in a profile, or undefined. */
 export function profileValue(profile, dotted) {
   return dotted
@@ -312,6 +301,7 @@ export function templatePages(resolved) {
 
 /** Catalogs contain trusted local source, never executable paths from a profile. */
 export function loadCatalog(root = implementationRoot) {
+  const blocks = loadBlocks(root);
   const read = (kind) => {
     const directory = path.join(root, "src", kind);
     let directories;
@@ -418,15 +408,17 @@ export function loadCatalog(root = implementationRoot) {
             manifest.sections.some((section) => !idPattern.test(section)))
         )
           throw new Error(`${manifest.id}: invalid section ids`);
-        if (
-          manifest.requires !== undefined &&
-          (kind !== "templates" ||
+        if (manifest.requires !== undefined) {
+          const requirable = requirableBlocks(blocks, manifest.id);
+          if (
+            kind !== "templates" ||
             !Array.isArray(manifest.requires) ||
-            manifest.requires.some((block) => !OPTIONAL_BLOCKS.includes(block)))
-        )
-          throw new Error(
-            `${manifest.id}: requires may only list ${OPTIONAL_BLOCKS.join(", ")}`,
-          );
+            manifest.requires.some((block) => !requirable.includes(block))
+          )
+            throw new Error(
+              `${manifest.id}: requires may only list ${requirable.join(", ")}`,
+            );
+        }
         if (!manifest.optionsSchema || manifest.optionsSchema.type !== "object")
           throw new Error(
             `${manifest.id}: optionsSchema must describe an object`,
@@ -467,7 +459,7 @@ export function loadCatalog(root = implementationRoot) {
       })
       .sort((a, b) => a.id.localeCompare(b.id));
   };
-  return { templates: read("templates"), plugins: read("plugins") };
+  return { templates: read("templates"), plugins: read("plugins"), blocks };
 }
 
 export function validateExtensionOptions(manifest, options) {

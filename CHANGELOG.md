@@ -6,6 +6,18 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## Unreleased
+
+- Content blocks: profile fields that only some sites need are blocks with
+  their own schema and empty value, instead of part of the core schema.
+  `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;
+  Classic owns `interlude`. A template can bring its own block
+  (`npm run folio -- block create <key> --template <id>`) and reads every
+  block from `context.blocks`. The core schema moves to
+  `src/core/profile.schema.json`; `portfolio.schema.json` is now composed from
+  it and the blocks by `npm run plugins:generate`. Profiles do not change
+  ([docs/CONTENT-BLOCKS.md](docs/CONTENT-BLOCKS.md)).
+
 ## 1.5.2 — 2026-12-07
 
 - Dependencies: glob 14, `@opennextjs/cloudflare` 1.20.19, wrangler 4.169.1,

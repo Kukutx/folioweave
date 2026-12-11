@@ -100,6 +100,7 @@ export async function prepareContent(root = projectRoot, candidate) {
     blogRoutes,
     extensions.template.sections,
     context.routes,
+    context.catalog.blocks,
   );
   const routes = resolvePublishedRoutes({
     demoRoutesEnabled: config.features.demoRoutes,
@@ -126,7 +127,11 @@ export async function prepareContent(root = projectRoot, candidate) {
       ...(post.bodyImages ?? []).map((image) => image.url),
       ...(post.bodyLinks ?? []),
     ]);
-  const publication = publishedPortfolio(config, extensions.template.sections);
+  const publication = publishedPortfolio(
+    config,
+    extensions.template.sections,
+    context.catalog.blocks,
+  );
   const authored = collectAssets([
     // Dormant extension settings are retained for switching, and validated only
     // when activated. Ordinary author content (including drafts) still validates.

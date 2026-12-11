@@ -83,17 +83,20 @@ the root layout: that also pulls page-specific client code into other routes.
 | `BlogTag`   | `tag`, `context`                  | Filtered articles and tag navigation                               |
 
 `context` supplies published site identity, introduction, biography, projects,
-photography, writing settings, feature switches, the shop block (`store`), the
-closing quote (`closingQuote`, from `footerBook`; empty strings when absent) and
-this template's options.
-It does not expose another template's options. The first API retains the existing
-author schema, with one exception: `photography`, `footerBook` and `interlude`
-are optional in a profile. A template that renders one lists it under
-`"requires"` in its manifest, and selecting that template for a profile without
-the block fails with the block's name. Classic requires all three; Refract none.
-Publication fills an omitted block with an inert value, so every template reads
-one complete shape. Existing `footerBook` and `interlude` data remain available to
-Classic without forcing another template to render those objects.
+writing settings, feature switches, every content block (`blocks`) and this
+template's options. It does not expose another template's options.
+
+Content that only some sites have is a content block with its own schema:
+`store`, `photography` and `footerBook` are shared blocks under `src/blocks/`,
+and Classic owns `interlude` in `src/templates/classic/blocks/`. A template can
+bring a block of its own the same way ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).
+A template that renders one lists it under `"requires"` in its manifest, and
+selecting that template for a profile without the block fails with the block's
+name. Classic requires `photography`, `footerBook` and `interlude`; Refract
+none. Publication fills an omitted block with the block's empty value, so
+every template reads one complete shape. `context.store`,
+`context.photography` and `context.closingQuote` remain as shorthands for
+`context.blocks.store`, `.photography` and `.footerBook`.
 
 The core retains filesystem routes, metadata, static article parameters, sitemap,
 content publication, validation and the root HTML document. Do not copy another
@@ -162,9 +165,10 @@ author can give the page an address in their language (`"prodotti"`). Paths are
 lowercase single segments; `api`, `blogs`, `tools` and registered routes are
 reserved. Only the selected template's pages exist; they join the sitemap.
 
-`store` is an optional profile block for a shop or small business: its locations
+`store` is a shared content block for a shop or small business: its locations
 and opening hours, contact channels (phone, WhatsApp, email, other links), a
-catalog of product kinds and a services price list (see `portfolio.schema.json`).
+catalog of product kinds and a services price list (see
+`src/blocks/store/block.json`).
 A store template lists `"requires": ["store"]`; other templates receive an empty
 block (`{ "locations": [] }`) and may ignore it. Beyond the essentials the block
 carries what a real shop's site needs: a location's photo with `imageAlt` and
@@ -175,8 +179,8 @@ pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
 
-`requires` may also name an inner block by its dotted path. Templates that show
-an email address list `"site.contact"`, so a shop's profile without one is
+`requires` may also name the optional core field `"site.contact"`. Templates
+that show an email address list it, so a shop's profile without one is
 accepted by templates that do not need it and refused, with the reason, by
 those that do.
 

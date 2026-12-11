@@ -14,15 +14,16 @@ import {
   loadBranchPolicy,
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
-import { scaffoldTemplate } from "./template-scaffold.mjs";
+import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
 
 const root = implementationRoot;
 const args = process.argv.slice(2);
 const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
 let options;
+let owner;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -31,6 +32,10 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--options needs a JSON filename");
       options = args[++index];
+    } else if (arg === "--template") {
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--template needs a template id");
+      owner = args[++index];
     } else if (["--json", "--dry-run"].includes(arg)) continue;
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
     else positional.push(arg);
@@ -54,6 +59,8 @@ try {
     throw new Error(
       "--options is only supported for template use and plugin enable",
     );
+  if (owner !== undefined && !(command === "block" && action === "create"))
+    throw new Error("--template is only supported for block create");
   if (json && !["templates", "plugins", "doctor"].includes(command))
     throw new Error(
       "--json is only supported for templates, plugins and doctor",
@@ -66,16 +73,26 @@ try {
       { cwd: root, stdio: "inherit" },
     );
     process.exitCode = child.status ?? 1;
-  } else if (command === "template" && action === "create" && id) {
-    if (dryRun) throw new Error("template create does not support --dry-run");
+  } else if (
+    ["template", "block"].includes(command) &&
+    action === "create" &&
+    id
+  ) {
     if (resolveBoundaryTarget(root) === loadBranchPolicy(root).personalBranch)
       throw new Error(
-        "Template source is shared implementation. Create it on a feature branch from develop, then promote through main before personal.",
+        `${command === "block" ? "Block" : "Template"} source is shared implementation. Create it on a feature branch from develop, then promote through main before personal.`,
       );
-    await scaffoldTemplate(root, id);
-    console.log(
-      `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
-    );
+    if (command === "template") {
+      await scaffoldTemplate(root, id);
+      console.log(
+        `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
+      );
+    } else {
+      const created = await scaffoldBlock(root, id, owner);
+      console.log(
+        `Created ${created}/block.json. Describe the content, then run npm run plugins:generate and npm run content:build. See docs/CONTENT-BLOCKS.md.`,
+      );
+    }
   } else {
     const catalog = loadCatalog(root);
     const profile = JSON.parse(

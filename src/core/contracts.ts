@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from "react";
 import type { BlogPostSummary, MarkdownBlogPost } from "@/blog/types";
-import type { PortfolioConfig } from "@/portfolio/schema";
+import type { ContentBlocks, PortfolioConfig } from "@/portfolio/schema";
 import type points from "./extension-points.json";
 
 export type PluginSlotName = keyof typeof points.slots;
@@ -35,7 +35,7 @@ export type PluginPageEntry = Omit<PluginPageLink, "icon" | "kind"> & {
 };
 
 /** The store block as templates read it; without one, there are no locations. */
-export type StoreView = NonNullable<PortfolioConfig["store"]>;
+export type StoreView = ContentBlocks["store"];
 
 /** Content is independent of a template's DOM, navigation geometry and effects. */
 export type TemplateContext = {
@@ -43,13 +43,19 @@ export type TemplateContext = {
   introduction: PortfolioConfig["hero"];
   biography: PortfolioConfig["about"];
   projects: PortfolioConfig["projects"];
-  photography: PortfolioConfig["photography"];
+  /** Shorthand for blocks.photography. */
+  photography: ContentBlocks["photography"];
   writing: PortfolioConfig["blog"];
   features: PortfolioConfig["features"];
-  /** Shop data; templates that render it require it, others see no locations. */
+  /** Every content block: the author's value, or the block's empty value
+   * when the profile has none. A template requires the blocks it cannot do
+   * without in its manifest. */
+  blocks: ContentBlocks;
+  /** Shorthand for blocks.store: templates that render it require it,
+   * others see no locations. */
   store: StoreView;
-  /** A closing quote; empty strings when the author has none. */
-  closingQuote: PortfolioConfig["footerBook"];
+  /** Shorthand for blocks.footerBook; empty strings when the author has none. */
+  closingQuote: ContentBlocks["footerBook"];
   options: Readonly<Record<string, unknown>>;
   capabilities: { writing: boolean };
 };
