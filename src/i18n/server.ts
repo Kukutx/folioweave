@@ -40,15 +40,26 @@ function localizeLinks<T>(value: T, language: SiteLanguage): T {
 
 const profiles = new Map<string, SiteProfile>();
 
-/** The published profile in a language: its translation merged in, its links localized. */
+/**
+ * The published profile in a language: its translation merged in, its links
+ * localized, and `site.identity.locale` set to the language, so dates and
+ * numbers a template formats with it follow the page.
+ */
 export function profileFor(language: SiteLanguage): SiteProfile {
   if (isDefaultLanguage(language)) return defaultProfile;
   let profile = profiles.get(language.locale);
   if (!profile) {
-    profile = localizeLinks(
+    const localized = localizeLinks(
       translations[language.locale] ?? defaultProfile,
       language,
     );
+    profile = {
+      ...localized,
+      site: {
+        ...localized.site,
+        identity: { ...localized.site.identity, locale: language.locale },
+      },
+    };
     profiles.set(language.locale, profile);
   }
   return profile;

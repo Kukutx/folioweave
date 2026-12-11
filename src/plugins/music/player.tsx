@@ -1,5 +1,6 @@
 "use client";
 
+import { pickMessages } from "@/i18n/format";
 import {
   useEffect,
   useId,
@@ -43,6 +44,26 @@ const messages = {
     unavailable:
       "This track is unavailable. Try another track or press play to retry.",
     seek: "This audio cannot seek yet. Try again shortly.",
+  },
+  it: {
+    label: "Lettore musicale",
+    expand: "Espandi il lettore",
+    collapse: "Riduci il lettore",
+    play: "Riproduci",
+    pause: "Pausa",
+    previous: "Brano precedente",
+    next: "Brano successivo",
+    queue: "Playlist",
+    volume: "Volume",
+    repeat: "Ripeti il brano",
+    notes: "Note colorate",
+    progress: "Avanzamento della riproduzione",
+    buffering: "Caricamento in corso, premi per mettere in pausa",
+    playback:
+      "Non è stato possibile avviare la riproduzione. Premi Riproduci per riprovare.",
+    unavailable:
+      "Questo brano non è disponibile. Scegline un altro o premi Riproduci per riprovare.",
+    seek: "Non è ancora possibile spostarsi in questo audio. Riprova tra poco.",
   },
   zh: {
     label: "音乐播放器",
@@ -141,7 +162,7 @@ function Cover({ src }: { src?: string }) {
 }
 
 function Player({ options, context }: PluginProps<MusicOptions>) {
-  const text = /^zh(?:-|$)/i.test(context.locale) ? messages.zh : messages.en;
+  const text = pickMessages<Text>(messages, context.locale);
   const [controller] = useState(() =>
     createMusicController(options.tracks, options.volume),
   );

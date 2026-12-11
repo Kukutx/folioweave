@@ -1,9 +1,12 @@
 import { siteConfig } from "@/config/site";
 import { serializeJsonLd } from "@/lib/json-ld";
 import type { BlogPostSummary } from "@/blog";
+import { isMultilingual, splitPathname } from "@/i18n/site";
 
 export function BlogPostingJsonLd({ post }: { post: BlogPostSummary }) {
   const url = `${siteConfig.origin}${post.href}`;
+  // A post's address carries its language.
+  const { language } = splitPathname(post.href);
   const image = post.cover ? `${siteConfig.origin}${post.cover}` : undefined;
   const data = {
     "@context": "https://schema.org",
@@ -20,6 +23,7 @@ export function BlogPostingJsonLd({ post }: { post: BlogPostSummary }) {
     url,
     ...(image ? { image } : {}),
     ...(post.tags.length ? { keywords: [...post.tags] } : {}),
+    ...(isMultilingual ? { inLanguage: language.locale } : {}),
   };
 
   return (

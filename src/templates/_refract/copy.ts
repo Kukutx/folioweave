@@ -1,3 +1,5 @@
+import { pickMessages } from "@/i18n/format";
+
 /** Interface wording for Refract's home and writing views. Content always comes
  * from the author's profile; these are only the labels around it. */
 const en = {
@@ -41,6 +43,46 @@ const en = {
 };
 export type RefractCopy = typeof en;
 
+const it: RefractCopy = {
+  about: "Chi sono",
+  news: "Novità",
+  cv: "CV",
+  contact: "Contatti",
+  writing: "Articoli",
+  home: "Home",
+  overview: "Panoramica",
+  projects: "Progetti",
+  tools: "Strumenti",
+  transition: "Transizione",
+  getInTouch: "Scrivimi",
+  learnMore: "Scopri di più",
+  viewProject: "Vedi il progetto",
+  viewFigure: "Vedi la figura intera",
+  position: "Ruolo",
+  group: "Gruppo",
+  focus: "Ambiti",
+  publications: "Pubblicazioni scelte",
+  basedIn: "Con base a",
+  skipToContent: "Vai al contenuto",
+  pauseAnimation: "Metti in pausa l'animazione",
+  resumeAnimation: "Riprendi l'animazione",
+  backToHome: "Torna alla home",
+  openNavigation: "Apri il menu",
+  closeNavigation: "Chiudi il menu",
+  mainNavigation: "Navigazione principale",
+  pageChapters: "Sezioni della pagina",
+  writingEyebrow: "Note e riflessioni",
+  allWriting: "Tutti gli articoli",
+  allTopics: "Tutti",
+  articleTopics: "Argomenti dell'articolo",
+  noArticles: "Ancora nessun articolo.",
+  minRead: "min di lettura",
+  onThisPage: "In questa pagina",
+  articleOutline: "Indice dell'articolo",
+  articleNavigation: "Navigazione tra gli articoli",
+  backToTop: "Torna su",
+};
+
 const zh: RefractCopy = {
   about: "关于",
   news: "动态",
@@ -81,15 +123,14 @@ const zh: RefractCopy = {
   backToTop: "回到顶部",
 };
 
-const dictionaries: Record<string, RefractCopy> = { en, zh };
+const dictionaries = { en, it, zh };
 export const refractCopyKeys = Object.keys(en) as (keyof RefractCopy)[];
 
-/** The profile's language picks the wording; the template's `labels` option
- * replaces individual entries, in any language. */
+/** The page's language picks the wording (see `pickMessages`); the
+ * template's `labels` option replaces individual entries, in any language. */
 export function refractCopy(
   locale: string,
   overrides: Partial<RefractCopy> = {},
 ): RefractCopy {
-  const language = locale.toLowerCase().split(/[-_]/)[0];
-  return { ...(dictionaries[language] ?? en), ...overrides };
+  return { ...pickMessages(dictionaries, locale), ...overrides };
 }

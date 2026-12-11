@@ -247,7 +247,7 @@ test("file names are safe and distinct", () => {
   ]);
 });
 
-test("Chinese and English copy have the same keys and kinds", () => {
+test("every language's copy has the same keys and kinds", () => {
   const shape = (value) =>
     typeof value === "function"
       ? "function"
@@ -256,8 +256,10 @@ test("Chinese and English copy have the same keys and kinds", () => {
         : value && typeof value === "object"
           ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, shape(value[key])]))
           : typeof value;
-  assert.deepEqual(shape(copies.zh), shape(copies.en));
-  for (const lang of ["zh", "en"]) {
+  assert.deepEqual(Object.keys(copies).sort(), ["en", "it", "zh"]);
+  for (const lang of ["it", "zh"])
+    assert.deepEqual(shape(copies[lang]), shape(copies.en), lang);
+  for (const lang of Object.keys(copies)) {
     const text = JSON.stringify(copies[lang]);
     assert.doesNotMatch(text, /[✨\u{1F511}\u{1F5B1}\u{1F4A1}]/u, `${lang} copy has no emoji`);
     assert.doesNotMatch(text, /NANO BANANA/i);
