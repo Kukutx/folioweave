@@ -1,0 +1,42 @@
+# The suites `npm run content:test` runs, one per line, in alphabetical order
+# (scripts/run-tests.mjs refuses another order, so additions from different
+# branches land on different lines and merge without conflicts).
+qa/analytics.test.mjs
+qa/atelier.test.mjs
+qa/audio-artwork.test.mjs
+qa/badge.test.mjs
+qa/blog-search.test.mjs
+qa/bottega-copy.test.mjs
+qa/bottega-hours.test.mjs
+qa/business-data.test.mjs
+qa/changelog.test.mjs
+qa/comments-service.test.mjs
+qa/consent.test.mjs
+qa/content-blocks.test.mjs
+qa/content-core.test.mjs
+qa/content-pipeline.test.mjs
+qa/deploy.test.mjs
+qa/emojicut.test.mjs
+qa/extensions.test.mjs
+qa/forms.test.mjs
+qa/languages.test.mjs
+qa/launch.test.mjs
+qa/locanda.test.mjs
+qa/migrations.test.mjs
+qa/notice.test.mjs
+qa/opening-hours.test.mjs
+qa/places.test.mjs
+qa/platform.test.mjs
+qa/plugin-budget.test.mjs
+qa/plugin-client-copy.test.mjs
+qa/publication-policy.test.mjs
+qa/resume-core.test.mjs
+qa/route-contract.test.mjs
+qa/setup-wizard.test.mjs
+qa/site-repo.test.mjs
+qa/studio.test.mjs
+qa/tavola.test.mjs
+qa/taxonomy.test.mjs
+qa/unbound-content.test.mjs
+qa/visual-contract.test.mjs
+qa/weather.test.mjs

@@ -1,0 +1,130 @@
+// Release notes wait in changelog.d/, one Markdown file per change, so
+// branches never edit the same lines of CHANGELOG.md (changelog.d/README.md).
+//
+//   npm run changelog                      what the next release will say
+//   npm run changelog -- check             refuses a malformed note
+//   npm run changelog -- release <x.y.z> [--date YYYY-MM-DD]
+//                                          writes those notes as that version's
+//                                          section of CHANGELOG.md and removes
+//                                          the files
+//
+// Entries still written under "## Unreleased" in CHANGELOG.md come first, then
+// the files in changelog.d/ in the order of their names.
+import fs from "node:fs";
+import path from "node:path";
+import { isEntry } from "./entry.mjs";
+
+const root = path.resolve(import.meta.dirname, "..");
+export const NOTES_DIRECTORY = "changelog.d";
+const UNRELEASED = "## Unreleased";
+
+/** The note files waiting in changelog.d/, by name, and what is wrong with them. */
+export function readNotes(project = root) {
+  const directory = path.join(project, NOTES_DIRECTORY);
+  const names = fs.existsSync(directory)
+    ? fs
+        .readdirSync(directory)
+        .filter((name) => name.endsWith(".md") && name !== "README.md")
+        .sort()
+    : [];
+  const problems = [];
+  const notes = names.map((name) => {
+    const text = fs.readFileSync(path.join(directory, name), "utf8").trim();
+    if (!text) problems.push(`${NOTES_DIRECTORY}/${name} is empty`);
+    else if (!text.startsWith("- "))
+      problems.push(
+        `${NOTES_DIRECTORY}/${name} must hold list entries that start with "- "`,
+      );
+    return { name, text };
+  });
+  return { notes, problems };
+}
+
+/** Where the Unreleased section's entries start and end in CHANGELOG.md. */
+function unreleasedSection(changelog) {
+  const heading = changelog.indexOf(`\n${UNRELEASED}\n`);
+  if (heading < 0) return null;
+  const start = heading + UNRELEASED.length + 2;
+  const next = changelog.indexOf("\n## ", start);
+  return { start, end: next < 0 ? changelog.length : next + 1 };
+}
+
+/** The notes of the next release: Unreleased entries, then changelog.d/. */
+export function pendingNotes(project = root) {
+  const changelog = fs.readFileSync(path.join(project, "CHANGELOG.md"), "utf8");
+  const section = unreleasedSection(changelog);
+  const unreleased = section
+    ? changelog.slice(section.start, section.end).trim()
+    : "";
+  const { notes, problems } = readNotes(project);
+  const text = [unreleased, ...notes.map((note) => note.text)]
+    .filter(Boolean)
+    .join("\n");
+  return { text, problems, files: notes.map((note) => note.name) };
+}
+
+/**
+ * Writes the pending notes as `version`'s section, right below an emptied
+ * Unreleased heading, and removes the note files.
+ */
+export function release(project, version, date) {
+  if (!/^\d+\.\d+\.\d+$/.test(version))
+    throw new Error(`"${version}" is not a version like 1.5.5.`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
+    throw new Error(`"${date}" is not a date like 2026-12-11.`);
+  const file = path.join(project, "CHANGELOG.md");
+  const changelog = fs.readFileSync(file, "utf8");
+  if (
+    new RegExp(`^## ${version.replaceAll(".", "\\.")}\\b`, "m").test(changelog)
+  )
+    throw new Error(`CHANGELOG.md already has a section for ${version}.`);
+  const { text, problems, files } = pendingNotes(project);
+  if (problems.length) throw new Error(problems.join("\n"));
+  if (!text) throw new Error("Nothing to release: no notes are waiting.");
+  const section = unreleasedSection(changelog);
+  if (!section)
+    throw new Error(
+      `CHANGELOG.md has no "${UNRELEASED}" heading to release from.`,
+    );
+  const entry = `\n## ${version} — ${date}\n\n${text}\n\n`;
+  fs.writeFileSync(
+    file,
+    changelog.slice(0, section.start) + entry + changelog.slice(section.end),
+  );
+  for (const name of files)
+    fs.rmSync(path.join(project, NOTES_DIRECTORY, name));
+  return { version, date, files };
+}
+
+if (isEntry(import.meta)) {
+  const [command, ...rest] = process.argv.slice(2);
+  try {
+    if (!command) {
+      const { text, problems } = pendingNotes();
+      if (problems.length) throw new Error(problems.join("\n"));
+      console.log(text || "No notes are waiting for the next release.");
+    } else if (command === "check") {
+      const { problems, notes } = readNotes();
+      if (problems.length) throw new Error(problems.join("\n"));
+      console.log(
+        `${notes.length} release note(s) in ${NOTES_DIRECTORY}/ are well formed.`,
+      );
+    } else if (command === "release") {
+      const [version] = rest;
+      const at = rest.indexOf("--date");
+      const date =
+        at >= 0 ? rest[at + 1] : new Date().toISOString().slice(0, 10);
+      const done = release(root, version ?? "", date ?? "");
+      console.log(
+        `CHANGELOG.md now has ${done.version} — ${done.date}; removed ${done.files.length} note(s) from ${NOTES_DIRECTORY}/. Bump "version" in package.json to match.`,
+      );
+    } else {
+      throw new Error(
+        `Unknown command "${command}". Use check or release <version>.`,
+      );
+    }
+  } catch (error) {
+    console.error(error.message);
+    process.exit(1);
+  }
+}
