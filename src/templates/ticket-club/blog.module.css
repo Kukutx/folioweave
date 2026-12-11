@@ -396,11 +396,6 @@
   place-items: center;
   padding-top: 24px;
 }
-.lostText {
-  margin-top: 36px;
-  font-size: 12px;
-  text-align: center;
-}
 
 @media (max-width: 759.98px), (max-aspect-ratio: 100/105) {
   .main {
