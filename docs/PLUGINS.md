@@ -569,7 +569,7 @@ options and placement; check the scene in a browser with motion on.
 
 ## Business plugins
 
-Five plugins serve small-business sites. All are off by default, read the
+Six plugins serve small-business sites. All are off by default, read the
 site's own contacts, places and opening hours from `context.site` (the
 profile's `store` block), ship Italian, English and Chinese wording that
 options can replace, and work without a server of their own, so a static
@@ -732,6 +732,41 @@ allowed external content (`media`) in the consent manager; with a manager,
 `https://www.openstreetmap.org` is added to `frame-src`. Directions open
 Google Maps and Apple Maps by default (`directions`), and the section shows
 on the home page only unless `show` is `all`.
+
+### Notice bar
+
+`notice` puts a line above the header for news with dates: closed for the
+holidays, special opening hours, an event.
+
+```json
+{
+  "notices": [
+    {
+      "text": "Chiusi per ferie dal 10 al 24 agosto. Riapriamo lunedì 25.",
+      "from": "2027-08-03",
+      "until": "2027-08-24",
+      "tone": "important",
+      "link": { "href": "#book", "label": "Prenota per settembre" }
+    }
+  ]
+}
+```
+
+A notice shows from its `from` day to its `until` day, both included, in
+the site's time zone; either end may be left open. The page is built with
+the notices of its build day, so they are there without JavaScript, and the
+browser checks the date again: a notice appears and ends on its days without
+a rebuild. Ended notices are left out of the page. `tone` is `info` (quiet,
+the default) or `important` (the template's accent colour). A `link` goes to
+a page of the site, an `https://` address or what an enabled plugin opens
+in place, such as `#book`; the content build rejects a link to a disabled
+one. Visitors can close a notice (`dismissible`, on by default); the browser
+remembers it under `fw-notice-closed`, a preference the visitor set, until
+the notice's text or dates change. `pages: "home"` limits the bar to the
+home page.
+
+The bar sits in the `site.top` slot, which Tavola and Atelier offer
+([TEMPLATES.md](TEMPLATES.md)).
 
 ## Create another plugin
 

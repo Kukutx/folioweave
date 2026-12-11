@@ -295,7 +295,7 @@ export type SiteProfile = {
   plugins?: {
     [k: string]: {
       enabled: boolean;
-      slot?: "site.floating" | "site.footer" | "article.after";
+      slot?: "site.top" | "site.floating" | "site.footer" | "article.after";
       options?: {
         [k: string]: unknown;
       };
