@@ -8,24 +8,6 @@ same notes as a GitHub release.
 
 ## Unreleased
 
-- Neutral names: the profile is `site.json` (was `portfolio.json`), its
-  schema `site.schema.json`, the example `governance/demo-site.json`, the
-  module `src/site/` (`@/site`) with `SiteProfile` and `Site*` types and the
-  `profile` export. Published `/portfolio/` URLs and `content/assets/portfolio/`
-  keep their names. `npm run folio -- upgrade` renames an existing
-  `portfolio.json` and updates its `$schema`; `scripts/codemods/site-names.mjs`
-  does the rest for a site with its own code
-  ([docs/UPGRADING.md](docs/UPGRADING.md#site-names)).
-- Neutral example: the starter no longer ships the branded example routes
-  (case studies, privacy policies, the podcast API) or the photographs and
-  screenshots inherited from the original portfolio. The example profile shows
-  six fictional projects, twelve landscapes and an interlude ridge drawn from
-  shapes by `scripts/demo-art.mjs`, and `qa/demo-boundary.test.mjs` keeps it
-  that way. `features.demoRoutes`, `site.navigation[].demoOnly` and
-  `seo.caseStudiesDescription` are gone; `npm run folio -- upgrade` removes
-  them from an existing profile, and the content build names that command when
-  a profile still has them. `qa/assets-manifest.json` now lists every public
-  file outside `public/templates/`, and `qa:assets` fails on an unlisted one.
 - Content blocks: profile fields that only some sites need are blocks with
   their own schema and empty value, instead of part of the core schema.
   `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;
@@ -35,6 +17,80 @@ same notes as a GitHub release.
   `src/core/profile.schema.json`; `portfolio.schema.json` is now composed from
   it and the blocks by `npm run plugins:generate`. Profiles do not change
   ([docs/CONTENT-BLOCKS.md](docs/CONTENT-BLOCKS.md)).
+- Neutral example: the starter no longer ships the branded example routes
+  (case studies, privacy policies, the podcast API) or the photographs and
+  screenshots inherited from the original portfolio. The example profile shows
+  six fictional projects, twelve landscapes and an interlude ridge drawn from
+  shapes by `scripts/demo-art.mjs`, and `qa/demo-boundary.test.mjs` keeps it
+  that way. The landscapes are published as WebP so that the image optimizer
+  and the gallery treat them as photographs. `features.demoRoutes`,
+  `site.navigation[].demoOnly` and `seo.caseStudiesDescription` are gone;
+  `npm run folio -- upgrade` removes them from an existing profile, and the
+  content build names that command when a profile still has them.
+  `qa/assets-manifest.json` now lists every public file outside
+  `public/templates/`, and `qa:assets` fails on an unlisted one.
+- QA: the raster warm-up check no longer counts an image as fetched early when
+  the page had already loaded the same address for another element.
+- Neutral names: the profile is `site.json` (was `portfolio.json`), its
+  schema `site.schema.json`, the example `governance/demo-site.json`, the
+  module `src/site/` (`@/site`) with `SiteProfile` and `Site*` types and the
+  `profile` export. Published `/portfolio/` URLs and `content/assets/portfolio/`
+  keep their names. `npm run folio -- upgrade` renames an existing
+  `portfolio.json` and updates its `$schema`; `scripts/codemods/site-names.mjs`
+  does the rest for a site with its own code
+  ([docs/UPGRADING.md](docs/UPGRADING.md#site-names)).
+
+## 1.5.3 — 2026-12-11
+
+- Plugins can read the site's facts: `PluginContext` gains `site` (name,
+  origin, locale, time zone, contacts and the store's locations with their
+  opening hours) and `capabilities`, built in one place,
+  `src/core/plugin-context.ts`, for the layout, plugin pages and articles
+  ([docs/PLUGINS.md](docs/PLUGINS.md)).
+- Plugin capabilities: a manifest may declare `provides`, such as
+  `["consent"]`; at most one enabled plugin provides each one, and the
+  generated `plugin-capabilities.generated.ts` tells every plugin whether it
+  is there.
+- Consent store: `src/core/consent.ts` keeps the visitor's choice for
+  `analytics`, `media` and `marketing` with a policy version and an expiry;
+  plugins read it with `useConsent`.
+- Opening hours are shared: Bottega's hours and status logic moved to
+  `src/lib/opening-hours/`, with a new `schedule` module for the dates and
+  times a booking form can offer. Bottega's output is unchanged.
+- Languages: a profile can list more languages in `site.languages`, each
+  translated by `content/translations/<locale>.json`. Publication merges each
+  translation onto the profile, checks it like the profile itself and fails
+  on missing text, unknown keys or changed settings; drafts are checked but
+  not published. `npm run folio -- languages`, `language add` and
+  `language publish` manage them ([docs/LANGUAGES.md](docs/LANGUAGES.md)).
+- Studio edits content: a Content section lists the profile's blocks, edits
+  one as JSON and saves it through the same validation and atomic publish as
+  the rest of Studio; a save made against an older copy of the file is
+  refused, and schema errors are shown per field (`npm run studio`).
+- Security headers: plugin CSP sources must be exact HTTPS origins, and
+  `securityHeaders()` refuses wildcards or separators as a last check.
+  Cloudflare's generated `_headers` gives static files the same CSP, HSTS,
+  nosniff and frame headers as pages.
+- Comments: the sign-in token Waline returns in the address (and Giscus's
+  session parameter) is removed as soon as the discussion starts.
+- CI and tooling: the personal boundary check sees files renamed into
+  profile-owned folders and runs for docs-only PRs into `personal`; scripts
+  run through a symlinked or `subst` path no longer exit 0 without running;
+  every `qa/*.test.mjs` must be in a script; deploys run in a `production`
+  environment; npm and npx run without a shell; stale project and resume
+  locks are taken over safely; local servers bind to loopback only.
+- Dependencies: Next.js 16.5.0 and `eslint-config-next` 16.5.0, ESLint 10.16,
+  js-yaml 4.3.3, lenis 1.3.30, `@opennextjs/cloudflare` 1.20.20, wrangler
+  4.171.0, prettier 3.10.2, cross-spawn 7.1.2 and `actions/setup-node` 7.2.0.
+  Three plugins bundled by `eslint-config-next` do not list ESLint 10 as a
+  peer yet; `overrides` point them at the project's ESLint.
+- QA: the base page bundle budget is 265 KB of JavaScript (was 260 KB).
+  Next.js 16.5's runtime adds about 2.5 KB gzip to every page; the site's
+  own chunks did not grow.
+- Docs: [docs/ROADMAP.md](docs/ROADMAP.md) records the current state, the
+  gaps against the project's purpose and the priorities. The README
+  describes FolioWeave as a website framework for individuals and small
+  businesses.
 
 ## 1.5.2 — 2026-12-07
 

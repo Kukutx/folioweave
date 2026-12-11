@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Every public file of the reusable app and its example profile, outside the template-owned public/templates/. Each must exist unchanged and nothing else may appear; regenerate the showcase entries after node scripts/demo-art.mjs.",
+  "description": "Every public file of the reusable app and its example profile, outside the template-owned public/templates/. Each must exist unchanged and nothing else may appear; node scripts/demo-art.mjs records the showcase entries.",
   "count": 52,
   "assets": [
     {
@@ -148,76 +148,76 @@
       "sha256": "bb27fc1248f3a5b8b849a614776081379920120f1ac180aa02e778391c10cc09"
     },
     {
-      "referencePath": "assets/showcase/scene-01.svg",
-      "publicPath": "assets/showcase/scene-01.svg",
-      "size": 1471,
-      "sha256": "661017cbb9bd9024300dc0e2ea2558eaccc9b77a73d9a847af94dc99523d051a"
+      "referencePath": "assets/showcase/scene-01.webp",
+      "publicPath": "assets/showcase/scene-01.webp",
+      "size": 12436,
+      "sha256": "e92da3b06be24b71ed0367514ba3d064fd74935da6f080d91690ff1bbd3e744c"
     },
     {
-      "referencePath": "assets/showcase/scene-02.svg",
-      "publicPath": "assets/showcase/scene-02.svg",
-      "size": 6539,
-      "sha256": "8e5d3743aaff378aa761f34cb66e6cd0815342677ed765ee3a2fa174ae276e85"
+      "referencePath": "assets/showcase/scene-02.webp",
+      "publicPath": "assets/showcase/scene-02.webp",
+      "size": 12950,
+      "sha256": "4f0bc083b9e51ea5051f79744c3a8792b20882410b6f94f28239d8ed8a8798e8"
     },
     {
-      "referencePath": "assets/showcase/scene-03.svg",
-      "publicPath": "assets/showcase/scene-03.svg",
-      "size": 2461,
-      "sha256": "e579ae9ccd713b0db2054d23284e1d25912edc03eda9d76c769a12d37b4ab579"
+      "referencePath": "assets/showcase/scene-03.webp",
+      "publicPath": "assets/showcase/scene-03.webp",
+      "size": 15532,
+      "sha256": "34316e5100f0cc642a4c149a32629fdfb6134ed787d2b5ce1cc9aa3a14f693d0"
     },
     {
-      "referencePath": "assets/showcase/scene-04.svg",
-      "publicPath": "assets/showcase/scene-04.svg",
-      "size": 2231,
-      "sha256": "729eb8bd59e22c17b776df98c1cb3221a998cf7c82b3d21b6a1e326c60b6ab1c"
+      "referencePath": "assets/showcase/scene-04.webp",
+      "publicPath": "assets/showcase/scene-04.webp",
+      "size": 11466,
+      "sha256": "494bc26c40ab4354ae609de60f8505694c77d1f0cb92801ab30f1a022851338f"
     },
     {
-      "referencePath": "assets/showcase/scene-05.svg",
-      "publicPath": "assets/showcase/scene-05.svg",
-      "size": 1471,
-      "sha256": "7939691c5fa532f08d0fc60b6b9f4b7afc1ef4ee5949b2bba921db7379122094"
+      "referencePath": "assets/showcase/scene-05.webp",
+      "publicPath": "assets/showcase/scene-05.webp",
+      "size": 11004,
+      "sha256": "32130b6f20bb61ece8ce87c2af64924e86078b4d8e5662af08092e5f2f2ca4b2"
     },
     {
-      "referencePath": "assets/showcase/scene-06.svg",
-      "publicPath": "assets/showcase/scene-06.svg",
-      "size": 2275,
-      "sha256": "fd2a5dd19bd6e871e07a7b65606bc443899d2531aad4ca075e864551c551f729"
+      "referencePath": "assets/showcase/scene-06.webp",
+      "publicPath": "assets/showcase/scene-06.webp",
+      "size": 12122,
+      "sha256": "464e14509f7130c4ed5ba92a8364a9902dee024da78f5fb3ba9394e828fc8137"
     },
     {
-      "referencePath": "assets/showcase/scene-07.svg",
-      "publicPath": "assets/showcase/scene-07.svg",
-      "size": 2273,
-      "sha256": "80276469da015fa712a965e5ab48dd6929d53c1a8d4c4025aa964fe5a18ea65f"
+      "referencePath": "assets/showcase/scene-07.webp",
+      "publicPath": "assets/showcase/scene-07.webp",
+      "size": 13336,
+      "sha256": "e048098580ca7e8f4854dfdca3605426292457bf5dae5154587ba47b94961b9d"
     },
     {
-      "referencePath": "assets/showcase/scene-08.svg",
-      "publicPath": "assets/showcase/scene-08.svg",
-      "size": 7282,
-      "sha256": "23a813e0663f93da27e99ffff72a8cc6ba47d331cf97d1a0a356a9c224de06f7"
+      "referencePath": "assets/showcase/scene-08.webp",
+      "publicPath": "assets/showcase/scene-08.webp",
+      "size": 14460,
+      "sha256": "7d663347faea0b8419d6c03ec871c2536b8f80f50f5cfae7eb8355db8b3377a0"
     },
     {
-      "referencePath": "assets/showcase/scene-09.svg",
-      "publicPath": "assets/showcase/scene-09.svg",
-      "size": 1465,
-      "sha256": "78db276d795f4f9836b4ffb5b37fa90e9772c3b79bfb4c5f4c5356579507306a"
+      "referencePath": "assets/showcase/scene-09.webp",
+      "publicPath": "assets/showcase/scene-09.webp",
+      "size": 10112,
+      "sha256": "ff8fe2393aaf1c9b710a9e5733c07718992c71b7adb4af3f7be12507953e02be"
     },
     {
-      "referencePath": "assets/showcase/scene-10.svg",
-      "publicPath": "assets/showcase/scene-10.svg",
-      "size": 2234,
-      "sha256": "02b4412daac195359f13bf5e7578b466a10eedcdd11661c84a24cb6e1df04ad5"
+      "referencePath": "assets/showcase/scene-10.webp",
+      "publicPath": "assets/showcase/scene-10.webp",
+      "size": 11338,
+      "sha256": "02c2519b7e60fdedd594323cd425aeb65061b980c213736b1b67fa45d26e1ee1"
     },
     {
-      "referencePath": "assets/showcase/scene-11.svg",
-      "publicPath": "assets/showcase/scene-11.svg",
-      "size": 1681,
-      "sha256": "fcafc44c281845a75ca20a009fce385d4387ebd3ac8d8f49481dc810df7f8ad3"
+      "referencePath": "assets/showcase/scene-11.webp",
+      "publicPath": "assets/showcase/scene-11.webp",
+      "size": 13824,
+      "sha256": "59d0335f001c7070c79190f19217ec125db69ed7d7e4055461e06f3d8817dc0a"
     },
     {
-      "referencePath": "assets/showcase/scene-12.svg",
-      "publicPath": "assets/showcase/scene-12.svg",
-      "size": 2469,
-      "sha256": "741f9aae43442d8d422fffdc8f5a7cdcfc4295b85e9ccaea5da3a90436a2808e"
+      "referencePath": "assets/showcase/scene-12.webp",
+      "publicPath": "assets/showcase/scene-12.webp",
+      "size": 17462,
+      "sha256": "6b65cbce2befad16c27fc3a34424da9ea2ac89706832dd667fb9a222bd6d2c05"
     },
     {
       "referencePath": "assets/showcase/studio-icon.svg",

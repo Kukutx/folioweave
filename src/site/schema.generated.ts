@@ -27,6 +27,27 @@ export type SiteProfile = {
       locale: string;
     };
     /**
+     * More languages to publish besides the default one (site.identity.locale). Each is served under its own path, such as /it or /zh, with its text from content/translations/<locale>.json. See docs/LANGUAGES.md.
+     */
+    languages?: {
+      /**
+       * BCP 47 tag such as it-IT, en-GB or zh-CN.
+       */
+      locale: string;
+      /**
+       * Address prefix of this language. Default: the language code, such as it, en or zh.
+       */
+      path?: string;
+      /**
+       * Name in the language menu. Default: the language's own name, such as Italiano, English or 中文.
+       */
+      label?: string;
+      /**
+       * Check the translation without publishing it; missing text is reported as a warning instead of an error.
+       */
+      draft?: boolean;
+    }[];
+    /**
      * Canonical production URL, for example https://example.com.
      */
     origin: string;

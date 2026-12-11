@@ -122,8 +122,12 @@ navigation and become visible when their feature is enabled.
 The starter ships an example profile, not example code. Its projects, photography
 and interlude artwork are drawn from shapes by `scripts/demo-art.mjs` into
 `public/assets/showcase/`, so the example carries no third-party product, brand,
-photograph or likeness. `qa/demo-boundary.test.mjs` checks that the committed
-artwork is exactly what the generator draws, that the profile references only
+photograph or likeness. The landscapes stand in for photographs and are
+published as WebP, so the image optimizer handles them as it handles an
+author's photos; the rest is SVG. The same run records the files in
+`qa/assets-manifest.json`. `qa/demo-boundary.test.mjs` checks that the committed
+artwork is what the generator draws (each photo by what it shows, since WebP
+encoding differs slightly between platforms), that the profile references only
 that artwork, neutral placeholders and framework assets, and that neither the
 profile nor reusable source mentions a retired third-party name.
 
