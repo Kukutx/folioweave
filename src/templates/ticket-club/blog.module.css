@@ -361,9 +361,12 @@
   font-family: var(--tc-mono), monospace;
   font-size: 0.8em;
 }
+/* code wraps on the sheet instead of scrolling sideways inside it: a sideways scroller would need its own
+   tab stop to be read from the keyboard, and the paper has no room to spare on a phone */
 .body :global(pre) {
-  overflow-x: auto;
   padding: 14px 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: rgb(20, 22, 19);
   color: rgb(204, 245, 236);
   line-height: 1.55;
