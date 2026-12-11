@@ -1,0 +1,29 @@
+{
+  "id": "postcard",
+  "name": "Postcard",
+  "description": "A one-page personal card: name, role, a short introduction, links and contact, with a plain writing section.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entries": {
+    "Layout": "layout.tsx",
+    "Home": "home.tsx",
+    "BlogIndex": "blog-index.tsx",
+    "BlogPost": "blog-post.tsx",
+    "BlogTag": "blog-tag.tsx"
+  },
+  "slots": ["site.footer", "site.floating", "article.after"],
+  "sections": ["home", "contact"],
+  "requires": ["site.contact"],
+  "optionsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "accent": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "default": "#145a73",
+        "description": "The colour of links and the card's edge, as #rrggbb."
+      }
+    }
+  }
+}

@@ -39,6 +39,9 @@ family cannot turn into a library that unrelated templates depend on. Code that
 several unrelated templates need belongs in `src/components/`, `src/lib/` or
 `src/hooks/` instead.
 
+New to templates? [Write one step by step](tutorials/template.md): the tutorial
+builds a small template whose code CI builds and serves on every change.
+
 ## Use the CLI
 
 ```sh

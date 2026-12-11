@@ -185,12 +185,24 @@ jobs:
             qa/template-smoke-report.json
             qa/screens/template-smoke/
 
+  # The developer tutorials' template and plugin, installed in a copy of the
+  # project, built and served as a reader would (docs/tutorials/).
+  tutorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - id: impact
+        uses: ./.github/actions/prepare
+      - run: npm run qa:tutorial
+        if: steps.impact.outputs.full != 'false'
+
   # The required check. It passes only when every suite above did, so branch
   # protection keeps one name while the suites stay independent.
   validate:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [check, site, fixtures, extensions, browsers, refract-templates, templates]
+    needs: [check, site, fixtures, extensions, browsers, refract-templates, templates, tutorial]
     if: always()
     steps:
       - name: Require every suite
