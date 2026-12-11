@@ -8,6 +8,14 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Internals: the profile's file name, the example profile's path and the
+  files generated from the profile are defined once, in
+  `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
+  and `governance/branch-policy.json` drops `profileConfig`, `demoProfile`
+  and `profileSpecificFiles` (a policy from an older release that still has
+  them keeps working). The demo deploy uses the same profile-owned test as
+  the boundary check. Scripts and QA call the profile `profile`, not
+  `portfolio`, and an unused blog helper is gone.
 - Sites: `site upgrade` keeps the site's own `site.json`, media and generated
   files when a release changes the example profile, and finishes the merge;
   only conflicts in framework code stop it. `folio upgrade` rebuilds the

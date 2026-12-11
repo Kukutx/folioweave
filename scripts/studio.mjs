@@ -30,6 +30,7 @@ import {
   readTemplateSample,
   templateSamplePath,
 } from "./template-sample.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const usage = "Usage: npm run studio [-- --port <n>]";
 const argv = process.argv.slice(2);
@@ -91,7 +92,7 @@ async function stopPreview() {
 }
 
 async function readProfile() {
-  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
+  return JSON.parse(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
 }
 
 async function state() {
@@ -160,7 +161,7 @@ const digest = (source) => createHash("sha256").update(source).digest("hex");
 
 /** The editable blocks with the version of the file they were read from. */
 async function content() {
-  const source = await fs.readFile(path.join(root, "site.json"), "utf8");
+  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
   const profile = JSON.parse(source);
   return {
     version: digest(source),
@@ -173,7 +174,7 @@ async function content() {
 
 /** Save one block only if the file is still the one the editor loaded. */
 async function saveBlock(key, { value, remove = false, version }) {
-  const source = await fs.readFile(path.join(root, "site.json"), "utf8");
+  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
   if (version !== digest(source))
     throw new Error(
       "site.json changed since this page loaded it. Reload to edit the current file.",

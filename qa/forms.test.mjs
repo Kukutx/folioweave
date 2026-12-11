@@ -11,6 +11,7 @@ import {
   loadCatalog,
   resolveExtensions,
 } from "../src/core/extensions.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 async function load(file) {
@@ -30,7 +31,7 @@ async function load(file) {
 const delivery = await load("src/lib/forms/delivery.ts");
 const validate = await load("src/lib/forms/validate.ts");
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 
 const submission = {

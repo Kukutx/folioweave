@@ -11,6 +11,7 @@ import { prepareContent, generatedOutputs } from "../scripts/content-build.mjs";
 import { collectAssets } from "../src/site/content-policy.mjs";
 import { seedProjectDefinitions } from "./project-fixture.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const image = (format, background) =>
@@ -350,7 +351,7 @@ test("the content build publishes an embedded cover, and a cover it cannot use n
   );
   try {
     const config = JSON.parse(
-      await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+      await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
     );
     config.features.work = false;
     config.projects = [];

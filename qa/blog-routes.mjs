@@ -41,10 +41,10 @@ async function publishedBlogRoutes() {
 
 /** Every page the site publishes, the selected template's own pages included. */
 export async function publicationRoutes() {
-  const portfolio = loadQaProfile();
+  const profile = loadQaProfile();
   const blogRoutes = await publishedBlogRoutes();
   const routes = resolvePublishedRoutes({ blogRoutes });
-  const templateRoutes = qaTemplate(portfolio).pages.map((page) => page.href);
+  const templateRoutes = qaTemplate(profile).pages.map((page) => page.href);
   return [...new Set([...routes, ...templateRoutes])];
 }
 

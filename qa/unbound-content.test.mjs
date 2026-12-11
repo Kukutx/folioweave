@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const SHARED = ["src/plugins", "src/templates", "src/components", "src/core"];
@@ -41,8 +42,8 @@ function profileNames(config) {
 async function authorTerms() {
   const read = async (file) =>
     JSON.parse(await fs.readFile(path.join(root, file), "utf8"));
-  const demo = new Set(profileNames(await read("governance/demo-site.json")));
-  const author = profileNames(await read("site.json")).filter(
+  const demo = new Set(profileNames(await read(DEMO_PROFILE)));
+  const author = profileNames(await read(PROFILE_FILE)).filter(
     (name) => !demo.has(name),
   );
   const escape = (term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

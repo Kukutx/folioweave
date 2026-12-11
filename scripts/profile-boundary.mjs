@@ -3,6 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { SELECTION_OUTPUTS } from "../src/core/extensions.mjs";
+import {
+  DEMO_PROFILE,
+  PROFILE_FILE,
+  PROFILE_OUTPUTS,
+} from "../src/core/profile-files.mjs";
 
 function readJson(filename) {
   return JSON.parse(fs.readFileSync(filename, "utf8"));
@@ -12,10 +17,18 @@ export function loadBranchPolicy(root) {
   return readJson(path.join(root, "governance", "branch-policy.json"));
 }
 
-/** Files that follow the author's profile: its content outputs from the policy
- * plus whatever the selected template and plugins regenerate. */
+/** Files that follow the author's profile: the profile, its content outputs
+ * and whatever the selected template and plugins regenerate. A policy from
+ * an older release may still list files of its own. */
 export function profileOwnedFiles(policy) {
-  return [...new Set([...policy.profileSpecificFiles, ...SELECTION_OUTPUTS])];
+  return [
+    ...new Set([
+      PROFILE_FILE,
+      ...Object.values(PROFILE_OUTPUTS),
+      ...SELECTION_OUTPUTS,
+      ...(policy.profileSpecificFiles ?? []),
+    ]),
+  ];
 }
 
 /** Whether `file` (repository-relative, forward slashes) belongs to the
@@ -84,14 +97,14 @@ export function changedPathsSince(git, base) {
 
 export function evaluateProfileBoundary(
   root,
-  portfolio,
+  profile,
   { targetBranch = resolveBoundaryTarget(root) } = {},
 ) {
   const policy = loadBranchPolicy(root);
-  const demoProfile = readJson(path.join(root, policy.demoProfile));
+  const demoProfile = readJson(path.join(root, DEMO_PROFILE));
   const hasGitMetadata = fs.existsSync(path.join(root, ".git"));
   const canonicalSnapshot =
-    !hasGitMetadata && isDeepStrictEqual(portfolio, demoProfile);
+    !hasGitMetadata && isDeepStrictEqual(profile, demoProfile);
   const core =
     policy.coreBranches.includes(targetBranch) ||
     (targetBranch === "snapshot" && canonicalSnapshot);
@@ -99,15 +112,15 @@ export function evaluateProfileBoundary(
   const errors = [];
 
   if (core) {
-    if (!isDeepStrictEqual(portfolio, demoProfile)) {
+    if (!isDeepStrictEqual(profile, demoProfile)) {
       errors.push(
-        `${targetBranch} requires ${policy.profileConfig} to match ${policy.demoProfile}.`,
+        `${targetBranch} requires ${PROFILE_FILE} to match ${DEMO_PROFILE}.`,
       );
     }
   } else if (personal) {
-    if (isDeepStrictEqual(portfolio, demoProfile)) {
+    if (isDeepStrictEqual(profile, demoProfile)) {
       errors.push(
-        `${policy.personalBranch} cannot publish the canonical demo profile from ${policy.demoProfile}.`,
+        `${policy.personalBranch} cannot publish the canonical demo profile from ${DEMO_PROFILE}.`,
       );
     }
   }
@@ -122,8 +135,8 @@ export function evaluateProfileBoundary(
   };
 }
 
-export function assertProfilePublicationAllowed(root, portfolio, options) {
-  const result = evaluateProfileBoundary(root, portfolio, options);
+export function assertProfilePublicationAllowed(root, profile, options) {
+  const result = evaluateProfileBoundary(root, profile, options);
   if (!result.errors.length) return result;
 
   throw new Error(

@@ -14,11 +14,12 @@ import {
 } from "../src/site/content-policy.mjs";
 import { configureExtensions } from "./extension-wizard.mjs";
 import { createPrompt } from "./prompt.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const configPath = path.join(root, "site.json");
+const configPath = path.join(root, PROFILE_FILE);
 const previousConfig = fs.readFileSync(configPath, "utf8");
-const portfolio = JSON.parse(previousConfig);
+const profile = JSON.parse(previousConfig);
 const useDefaults = process.argv.includes("--defaults");
 
 // The canonical demo lives on the core branches and the content build refuses
@@ -78,7 +79,7 @@ const askOptional = async (label, current = "") => {
 };
 
 const socialByIcon = (icon) =>
-  portfolio.site.socialLinks.find((item) => item.icon === icon)?.href ?? "";
+  profile.site.socialLinks.find((item) => item.icon === icon)?.href ?? "";
 
 async function resolveLocation(city, country) {
   try {
@@ -128,8 +129,8 @@ console.log("Choose your profile, template and optional plugins.\n");
 // branch cannot publish the demo at all, so there its first run starts clean,
 // unasked.
 const defaultCleanStart = isDeepStrictEqual(
-  portfolio,
-  JSON.parse(fs.readFileSync(path.join(root, policy.demoProfile), "utf8")),
+  profile,
+  JSON.parse(fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8")),
 );
 const mustStartClean = defaultCleanStart && branch === policy.personalBranch;
 if (mustStartClean)
@@ -143,7 +144,7 @@ const cleanStart =
     defaultCleanStart,
   ));
 
-const current = portfolio.site.identity;
+const current = profile.site.identity;
 const defaults = cleanStart
   ? {
       name: "Your Name",
@@ -168,10 +169,10 @@ const defaults = cleanStart
       initials: current.initials,
       role: current.role,
       company: current.company,
-      city: portfolio.site.location.city,
-      country: portfolio.site.location.country,
-      email: portfolio.site.contact?.email ?? "",
-      origin: portfolio.site.origin,
+      city: profile.site.location.city,
+      country: profile.site.location.country,
+      email: profile.site.contact?.email ?? "",
+      origin: profile.site.origin,
       locale: current.locale || "en-US",
       twitter: socialByIcon("twitter"),
       linkedin: socialByIcon("linkedin"),
@@ -265,7 +266,7 @@ if (geo) {
   );
 }
 
-portfolio.site.identity = {
+profile.site.identity = {
   ...portfolio.site.identity,
   name,
   firstName,
@@ -274,14 +275,14 @@ portfolio.site.identity = {
   company,
   locale,
 };
-portfolio.site.origin = origin;
-portfolio.site.contact = {
+profile.site.origin = origin;
+profile.site.contact = {
   email,
   helloSubject: `Hello ${firstName}!`,
   hiSubject: `Hi ${firstName}`,
 };
-portfolio.site.copyrightYear = new Date().getFullYear();
-portfolio.site.location = {
+profile.site.copyrightYear = new Date().getFullYear();
+profile.site.location = {
   ...portfolio.site.location,
   city,
   country,
@@ -291,7 +292,7 @@ portfolio.site.location = {
         longitude: geo.longitude,
         timeZone: geo.timezone,
         timeZoneLabel:
-          geo.timezone_abbreviation || portfolio.site.location.timeZoneLabel,
+          geo.timezone_abbreviation || profile.site.location.timeZoneLabel,
       }
     : cleanStart
       ? {
@@ -331,22 +332,22 @@ const socialLinks = [
   },
   { label: "Email", icon: "email", href: `mailto:${email}`, brand: "#EA4335" },
 ].filter(Boolean);
-portfolio.site.socialLinks = socialLinks;
+profile.site.socialLinks = socialLinks;
 
-portfolio.hero.roleLine = [{ text: company ? `${role} at ${company}` : role }];
-portfolio.hero.summary = [{ text: intro }];
-portfolio.seo.description = `${name} — ${role}${company ? ` at ${company}` : ""}, based in ${country}. Portfolio, selected work, and experiments.`;
-portfolio.seo.keywords = [
+profile.hero.roleLine = [{ text: company ? `${role} at ${company}` : role }];
+profile.hero.summary = [{ text: intro }];
+profile.seo.description = `${name} — ${role}${company ? ` at ${company}` : ""}, based in ${country}. Portfolio, selected work, and experiments.`;
+profile.seo.keywords = [
   name,
   role,
   `${role} portfolio`,
   `${role} ${country}`,
   "portfolio",
 ];
-portfolio.seo.knowsAbout = [role];
-delete portfolio.seo.award;
+profile.seo.knowsAbout = [role];
+delete profile.seo.award;
 if (cleanStart) {
-  portfolio.blog = {
+  profile.blog = {
     title: "Blogs",
     description: `Notes from ${firstName} about building software, products, and systems.`,
   };
@@ -359,36 +360,36 @@ for (const dir of ["profile", "photography", "projects", "resume"]) {
 }
 
 if (cleanStart) {
-  portfolio.about.timeline = [];
-  portfolio.about.story = [];
-  portfolio.about.galleryImages = [];
-  portfolio.photography.images = [];
-  portfolio.projects = [];
-  portfolio.footerBook = {
+  profile.about.timeline = [];
+  profile.about.story = [];
+  profile.about.galleryImages = [];
+  profile.photography.images = [];
+  profile.projects = [];
+  profile.footerBook = {
     title: "NOTES",
     quote: "Thanks for stopping by.",
     author: firstName,
   };
-  portfolio.features.about = false;
-  portfolio.features.work = false;
-  portfolio.features.photography = false;
-  portfolio.features.resume = false;
-  portfolio.features.weather = Boolean(geo);
+  profile.features.about = false;
+  profile.features.work = false;
+  profile.features.photography = false;
+  profile.features.resume = false;
+  profile.features.weather = Boolean(geo);
 }
 
-if (rl) await configureExtensions(rl, portfolio, root);
+if (rl) await configureExtensions(rl, profile, root);
 try {
   const save = (lease) =>
-    updateProfile(root, () => portfolio, {
+    updateProfile(root, () => profile, {
       expectedSource: previousConfig,
       lease,
     });
   if (cleanStart) {
     await withPlaceholderAssets(root, initials, async (assets, lease) => {
-      portfolio.hero.portraits = [assets.portrait];
-      portfolio.site.assets.socialPreview = assets.socialPreview;
-      portfolio.site.assets.icon = assets.icon;
-      portfolio.site.assets.appleTouchIcon = assets.icon;
+      profile.hero.portraits = [assets.portrait];
+      profile.site.assets.socialPreview = assets.socialPreview;
+      profile.site.assets.icon = assets.icon;
+      profile.site.assets.appleTouchIcon = assets.icon;
       return save(lease);
     });
   } else await save();

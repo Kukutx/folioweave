@@ -36,6 +36,7 @@ import {
 } from "../scripts/template-preview.mjs";
 import { resolveChromePath } from "./chrome.mjs";
 import { installServiceFixtures } from "./service-fixtures.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 // A sandbox has no Git or deployment identity of its own; see
@@ -387,7 +388,7 @@ async function check(template, base, directory, browser) {
   const failures = findings();
   const warnings = findings();
   const profile = JSON.parse(
-    await fs.readFile(path.join(directory, "site.json"), "utf8"),
+    await fs.readFile(path.join(directory, PROFILE_FILE), "utf8"),
   );
   const routes = await routesOf(base, directory, skipped);
 

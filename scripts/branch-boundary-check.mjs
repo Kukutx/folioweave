@@ -9,13 +9,14 @@ import {
   isProfileOwnedPath,
   sharedBaseCandidates,
 } from "./profile-boundary.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const policy = loadBranchPolicy(root);
-const portfolio = JSON.parse(
-  fs.readFileSync(path.join(root, policy.profileConfig), "utf8"),
+const profile = JSON.parse(
+  fs.readFileSync(path.join(root, PROFILE_FILE), "utf8"),
 );
-const boundary = evaluateProfileBoundary(root, portfolio);
+const boundary = evaluateProfileBoundary(root, profile);
 const { targetBranch: branch, core, personal } = boundary;
 const errors = [...boundary.errors];
 for (const file of policy.sharedExceptions) {

@@ -29,6 +29,7 @@ import {
   languageStatus,
   publishLanguage,
 } from "./language-cli.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = implementationRoot;
 const args = process.argv.slice(2);
@@ -290,7 +291,7 @@ try {
     }
     const catalog = loadCatalog(root);
     const profile = JSON.parse(
-      await fs.readFile(path.join(root, "site.json"), "utf8"),
+      await fs.readFile(path.join(root, PROFILE_FILE), "utf8"),
     );
     if (["templates", "plugins"].includes(command) && !action) {
       const entries = catalog[command].map((item) => ({

@@ -6,6 +6,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import { resolveChromePath } from "./chrome.mjs";
 import { prepareRefractFixture } from "./refract-fixture.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const existingFixture = process.argv
@@ -47,7 +48,7 @@ async function reuseFixture(directory, style) {
     "Fixture cannot redirect through a symlink",
   );
   const profile = JSON.parse(
-    await fs.readFile(path.join(resolved, "site.json"), "utf8"),
+    await fs.readFile(path.join(resolved, PROFILE_FILE), "utf8"),
   );
   assert.equal(
     profile.template?.id,
@@ -356,7 +357,7 @@ try {
       assert.equal(cli.find((item) => item.active)?.id, `refract-${style}`);
       assert.ok(cli.some((item) => item.id === "classic"));
       const before = await fs.readFile(
-        path.join(fixture.directory, "site.json"),
+        path.join(fixture.directory, PROFILE_FILE),
         "utf8",
       );
       await run(
@@ -371,7 +372,7 @@ try {
         fixture.directory,
       );
       assert.equal(
-        await fs.readFile(path.join(fixture.directory, "site.json"), "utf8"),
+        await fs.readFile(path.join(fixture.directory, PROFILE_FILE), "utf8"),
         before,
       );
       if (!existingFixture) {

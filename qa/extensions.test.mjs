@@ -24,10 +24,11 @@ import { prepareContent } from "../scripts/content-build.mjs";
 import { scaffoldTemplate } from "../scripts/template-scaffold.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
 import { discussionLanguage } from "../src/plugins/comments/language.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 const comments = {
   enabled: true,
@@ -629,7 +630,7 @@ test("audio follows the same authored and published resource boundary", async ()
     );
     const disabled = await prepareContent(sandbox, profile);
     assert.equal(disabled.media["/portfolio/audio/first.wav"], undefined);
-    const filename = path.join(sandbox, "site.json");
+    const filename = path.join(sandbox, PROFILE_FILE);
     const previous = JSON.stringify(profile, null, 4);
     await fs.writeFile(filename, previous);
     const change = (candidate) => ({
@@ -718,7 +719,7 @@ test("invalid CLI edits leave the author's exact profile bytes intact", async ()
   const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "profile-"));
   try {
     const previous = JSON.stringify(demo, null, 4) + "\n";
-    await fs.writeFile(path.join(sandbox, "site.json"), previous);
+    await fs.writeFile(path.join(sandbox, PROFILE_FILE), previous);
     await fs.copyFile(
       path.join(root, "site.schema.json"),
       path.join(sandbox, "site.schema.json"),
@@ -732,7 +733,7 @@ test("invalid CLI edits leave the author's exact profile bytes intact", async ()
       /Unknown template/,
     );
     assert.equal(
-      await fs.readFile(path.join(sandbox, "site.json"), "utf8"),
+      await fs.readFile(path.join(sandbox, PROFILE_FILE), "utf8"),
       previous,
     );
   } finally {
