@@ -6,7 +6,11 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## Unreleased
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
 
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
@@ -97,10 +101,45 @@ same notes as a GitHub release.
   the profile: the home page sends about 10 KB less JavaScript (gzip) and
   every other page about 4 KB less; the page itself carries the content it
   shows.
+- Refract, Stack, Pond and Ticket Club speak Italian and Chinese: their
+  navigation, section labels, buttons, screen-reader names, chat lines,
+  tickets and 404 pages come from English, Italian and Chinese dictionaries
+  picked by the page's language, as Classic's and the shop templates' do; a
+  `labels` option still replaces an entry in every language. Stack's
+  `showPhotos`, `hidePhotos` and `shotWith` may place the name or camera with
+  `{name}` or `{camera}`; Stack (`topics`, `signature`, `closeHint`) and Pond
+  (`topics`) gain labels for wording that was fixed in English. Ticket Club's
+  letter goes back to the line in the page's language on × and Escape.
+- Templates link within the page's language: the home page, navigation, the
+  template's own pages, the blog, tag pages and 404 links in Bottega, Tavola,
+  Atelier, Pond, Stack, Ticket Club and Refract go through `localizeHref`, so
+  `/it` leads to `/it/...` instead of the default language. A translated
+  profile carries the page's locale in `site.identity.locale`, so dates and
+  the wording templates pick by locale follow the page. The core 404 page has
+  English, Italian and Chinese wording.
+- Posts in every language: an additional language writes its posts in
+  `content/blogs/<locale>/`. A file named like a default-language post is its
+  translation (`hreflang`, language menu); a new name is a post in that
+  language alone. A language with posts gets its own blog, tag pages and
+  sitemap entries, and links in its posts stay in it; one without posts keeps
+  linking to the default language's; `folio languages` counts the posts each
+  language translates and lists the rest with `--json`. The shared blog
+  components (article, cards, tag pages, search, back-to-top, copy button)
+  take their wording from English, Italian and Chinese dictionaries; the
+  search no longer guesses Chinese from the locale on its own. Articles carry
+  their language in Open Graph and JSON-LD on a multilingual site, and
+  `x-default` is left out where the default language has no version.
+- Plugins speak Italian: the badge, tools menu, comments (Waline and the
+  Giscus panel, which had English only), music player and EmojiCut gain
+  Italian wording next to English and Chinese. Every plugin and template
+  dictionary picks its language by one rule (`messageLanguage` in
+  `src/i18n/format.ts`), so Traditional Chinese sites get English everywhere
+  instead of Simplified Chinese in some places, and `it_IT` reads like
+  `it-IT`.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,
-  so their addresses stay in `portfolio.json` alone.
+  so their addresses stay in `site.json` alone.
 - Business plugins, each off until a site enables it
   ([docs/PLUGINS.md](docs/PLUGINS.md#business-plugins)): `consent`, a cookie
   banner that follows the Italian Garante's rules (the X keeps only technical

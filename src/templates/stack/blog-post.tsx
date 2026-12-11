@@ -7,6 +7,7 @@ import { Shell, dateOf } from "./blog";
 import * as I from "./icons";
 import s from "./stack.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) => {
   const labels = stackLabels(context);
@@ -27,7 +28,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
           {post.tags.length > 0 && (
             <p className={b.tags}>
               {post.tags.map((tag) => (
-                <Link key={tag} href={tagHref(tag)}>
+                <Link key={tag} href={localizeHref(tagHref(tag), context.language)}>
                   {tag}
                 </Link>
               ))}
@@ -40,7 +41,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
       </article>
       <div className={b.after}>{afterArticle}</div>
       <p className={b.back}>
-        <Link href="/blogs">← {labels.allWriting}</Link>
+        <Link href={localizeHref("/blogs", context.language)}>← {labels.allWriting}</Link>
       </p>
     </Shell>
   );

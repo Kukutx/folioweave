@@ -21,12 +21,14 @@ npm run folio -- languages
 
 ```text
 * en-US / English — default language
-  it-IT /it Italiano (draft) — 150 texts, 0 missing, 38 still worded as in en-US
+  it-IT /it Italiano (draft) — 150 texts, 0 missing, 38 still worded as in en-US; 3 of 5 posts translated, 1 of its own
 ```
 
 "Still worded as in en-US" counts texts that are identical to the default
 language. Names, brands and product titles usually stay that way; everything
-else is still to translate. When the translation is done:
+else is still to translate. Posts are counted once the site has any
+([Posts](#posts)); `--json` lists which ones are not translated yet. When the
+translation is done:
 
 ```bash
 npm run folio -- language publish it-IT
@@ -116,16 +118,17 @@ decide explicitly with `"x-translate": true` or `false` on a field of its
 
 The default language keeps its addresses. Another language's pages live under
 its path: `/it` for the home page, `/it/products` for a template page,
-`/it/tools/music` for a plugin page. Blog posts and registered pages (the
-hand-authored routes in `src/site/routes.json`) are published in the
-default language only; a translated page that links to them leads to that
-version.
+`/it/tools/music` for a plugin page, and `/it/blogs` once the language has
+posts of its own ([Posts](#posts)). Registered pages (the hand-authored routes
+in `src/site/routes.json`) are published in the default language only; a
+translated page that links to them leads to that version.
 
 - The default language's prefix redirects to the plain address: `/en/blogs`
   goes to `/blogs`.
 - Every page lists its versions in the other languages with
   `<link rel="alternate" hreflang>`, plus `x-default` for the default
-  language, and the sitemap lists the same alternates.
+  language's version when there is one, and the sitemap lists the same
+  alternates.
 - `<html lang>` is the page's language, and `dir="rtl"` is set for languages
   written right to left.
 - With more than one published language, the template shows a language menu.
@@ -134,6 +137,36 @@ version.
   menu and ships no code for it.
 - An address that matches no page shows the default language's "page not
   found".
+- Links in a translated page stay in its language: links from the profile and
+  the ones templates write in code alike. A link to a page the language does
+  not have (a registered page, the blog of a language without posts) leads to
+  the default language's version.
+
+## Posts
+
+Each additional language writes its posts in `content/blogs/<locale>/`, such
+as `content/blogs/it-IT/viaggio.md` for `/it/blogs/viaggio`. They follow the
+same rules as the default language's posts (`content/blogs/_README.md`).
+
+- A file named like a default-language post is its translation: the two pages
+  name each other with `hreflang`, and the language menu moves between them.
+  A file with a new name is a post in that language alone; the default
+  language has no page at its address.
+- A language with posts has its own blog index and tag pages, for the tags its
+  posts use, written in the language. Templates link there and list those
+  posts.
+- A language without posts has no blog of its own: its links to the blog lead
+  to the default language's, and a template that lists recent posts shows the
+  default language's.
+- Internal links in a post, such as `/projects`, lead to that page in the
+  post's language when the language has it. A link may also carry the prefix
+  (`/it/projects`).
+- Registered articles (hand-written pages) stay in the default language's
+  blog. A draft language's posts are checked but not published, and
+  `draft: true` holds back a single post, as in the default language.
+- The folder is named with the language's tag as `site.languages` lists it
+  (`it-IT`, not `it-it`). A folder for an unlisted language or for the default
+  language fails the build.
 
 ## Interface wording
 
@@ -144,12 +177,24 @@ core's in `src/i18n/messages.ts`, a template's or component's next to it
 Simplified Chinese are written; a language without a dictionary shows
 English. A dictionary serves its language's regions in the same script:
 `zh` covers `zh-CN` and `zh-SG`, while `zh-TW` and `zh-HK` show English until
-a `zh-Hant` dictionary is added. The page picks its language's dictionary on
-the server, so the browser receives only that one.
+a `zh-Hant` dictionary is added. `messageLanguage` and `pickMessages`
+(`src/i18n/format.ts`) apply this rule; use them rather than testing a locale
+by hand. The page picks its language's dictionary on the server, so the
+browser receives only that one.
 
-Classic and the shared media components (gallery, carousel, resume preview,
-camera) follow the page's language. The other templates and the blog still
-show English around translated content.
+Plugins (badge, tools menu, comments, music player, EmojiCut, booking,
+contact form, map, consent banner) choose their wording by the same rule from
+the page's locale, in the same three languages; an option that names a label
+still replaces it in every language.
+
+Every template's own wording follows the page's language: Classic
+(`messages.ts`), Refract and the shop templates Bottega, Atelier and Tavola
+(`copy.ts`), Stack, Pond and Ticket Club (`data.ts`), as do the shared blog
+components (article page, post cards, tag pages, search, heading links) and
+the shared media components (gallery, carousel, resume preview, camera). A
+template's `labels` option replaces an entry in every language; a label that
+places a name or value (Stack's `showPhotos`, `{name}`) takes it as a
+`{placeholder}` where the language puts it.
 
 ## What the build checks
 
@@ -170,5 +215,6 @@ The build output ends with one line per language:
 Languages: en-US (default); it-IT 100%, 38 worded as in en-US; zh-CN draft 64%, 54 missing.
 ```
 
-Translation files are author content, like `content/blogs/`: they live on the
-`personal` branch, never on `develop` or `main`.
+Translation files and posts in other languages are author content, like
+`content/blogs/`: they live on the `personal` branch, never on `develop` or
+`main`.
