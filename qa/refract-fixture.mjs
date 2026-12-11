@@ -152,10 +152,7 @@ export async function prepareRefractFixture({
         "utf8",
       ),
     );
-    const custom = JSON.parse(
-      await fs.readFile(path.join(root, "src/demo/custom-posts.json"), "utf8"),
-    );
-    for (const asset of collectAssets([canonical, custom])) {
+    for (const asset of collectAssets(canonical)) {
       if (asset.startsWith("/portfolio/"))
         throw new Error(
           `Canonical demo references author-owned media: ${asset}`,

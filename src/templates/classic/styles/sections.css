@@ -1165,16 +1165,6 @@
     gap: 1.8rem;
     align-items: center;
   }
-  .mobile-work-clipt .work-text-side {
-    gap: 1rem;
-  }
-  .mobile-work-clipt .work-text-side > * {
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-  }
-  .mobile-work-clipt .work-text-side > div:last-child {
-    margin-top: 0 !important;
-  }
   .work-actions {
     justify-content: center;
     column-gap: 1.25rem;

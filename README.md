@@ -156,9 +156,9 @@ Reusable core
   src/portfolio/
   src/styles/
 
-Demo / examples
-  src/demo/
-  thin filesystem route entries under src/app/[language]/(demo)/
+Example profile
+  governance/demo-portfolio.json
+  public/assets/showcase/ (drawn by scripts/demo-art.mjs)
 
 Author inputs
   portfolio.json
@@ -171,8 +171,6 @@ Generated publication
   src/portfolio/*.generated.ts
   src/blog/posts.generated.ts
 ```
-
-Reusable modules are not allowed to depend on `src/demo/`; `npm run qa:boundary` enforces that rule.
 
 FolioWeave shares one content and publication core across selectable templates. Each template implements the same layout, home, blog index, article, and tag-page contracts. Trusted local plugins add independent features through semantic slots. Use `npm run folio -- templates`, `npm run folio -- plugins`, and `npm run folio -- doctor`. See [Template integration](docs/TEMPLATES.md) and [Shared plugins](docs/PLUGINS.md).
 
@@ -266,11 +264,11 @@ Start with the group that matches what you are doing; [docs/README.md](docs/READ
 - [Roadmap](docs/ROADMAP.md)
 - [Changelog and releases](CHANGELOG.md)
 
-## Demo routes and media
+## Example profile and media
 
-The canonical starter contains complete example/product routes so the project is demonstrable after cloning. Their implementation is isolated under `src/demo/`. Setting `features.demoRoutes: false` removes them from the published route set, sitemap, and QA targets while keeping the example source available for reference.
+The starter profile (`governance/demo-portfolio.json`) describes a placeholder author with fictional projects, so the site is complete after cloning. Its artwork (project screens, icons, landscapes) is drawn from shapes by `scripts/demo-art.mjs`; it contains no real product, brand, photograph or likeness, and `npm run qa:boundary` keeps it that way. Run `npm run folio -- setup` to replace it with your own profile.
 
-The MIT license covers software and documentation. It does not automatically grant reuse/redistribution rights for every bundled photo, logo, trademark, font, or product screenshot. Review [docs/ASSETS.md](docs/ASSETS.md) before publishing or redistributing demo media.
+The MIT license covers software and documentation. Template-owned fonts and samples under `public/templates/` carry their own credits. Review [docs/ASSETS.md](docs/ASSETS.md) before publishing or redistributing bundled media.
 
 ## License
 

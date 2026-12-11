@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { portfolio } from "@/portfolio";
+import { CONTENT_BLOCK_KEYS } from "@/portfolio/schema.generated";
 import { templateId, templateOptions } from "@/portfolio/template.generated";
 import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
 import type { PortfolioConfig } from "@/portfolio/schema";
@@ -19,17 +20,21 @@ function contextOf(
   profile: PortfolioConfig,
   language: SiteLanguage,
 ): TemplateContext {
+  // Publication fills every content block, so a block is never absent here.
+  const blocks = Object.fromEntries(
+    CONTENT_BLOCK_KEYS.map((key) => [key, profile[key]]),
+  ) as TemplateContext["blocks"];
   return {
     site: profile.site,
     introduction: profile.hero,
     biography: profile.about,
     projects: profile.projects,
-    photography: profile.photography,
+    photography: blocks.photography,
     writing: profile.blog,
     features: profile.features,
-    // Publication fills an absent block; the fallback keeps the type honest.
-    store: profile.store ?? { locations: [] },
-    closingQuote: profile.footerBook ?? { title: "", quote: "", author: "" },
+    blocks,
+    store: blocks.store,
+    closingQuote: blocks.footerBook,
     // Plugin pages live under the language's address too; actions are hashes.
     pluginLinks: pluginPageLinks.map((link) => ({
       ...link,

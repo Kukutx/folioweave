@@ -98,3 +98,61 @@ export async function scaffoldTemplate(root, id) {
     ) + "\n",
   );
 }
+
+/** A content block: shared under src/blocks/, or owned by one template (or
+ * family) under its blocks/ directory. See docs/CONTENT-BLOCKS.md. */
+export async function scaffoldBlock(root, key, owner) {
+  if (!/^[a-z][a-zA-Z0-9]*$/.test(key))
+    throw new Error(
+      "Block key must start with a lowercase letter and use letters and digits, such as menu or openingHours.",
+    );
+  let base = path.join(root, "src/blocks");
+  if (owner !== undefined) {
+    base = path.join(root, "src/templates", owner, "blocks");
+    const template = path.join(root, "src/templates", owner);
+    const known =
+      /^_?[a-z][a-z0-9-]*$/.test(owner) &&
+      (owner.startsWith("_")
+        ? await fs.stat(template).then(
+            (stat) => stat.isDirectory(),
+            () => false,
+          )
+        : await fs.stat(path.join(template, "manifest.json")).then(
+            () => true,
+            () => false,
+          ));
+    if (!known) throw new Error(`Unknown template: ${owner}`);
+  }
+  const { loadBlocks } = await import("../src/core/blocks.mjs");
+  const existing = loadBlocks(root).find((block) => block.key === key);
+  if (existing)
+    throw new Error(`The block "${key}" already exists: ${existing.source}`);
+  const directory = path.join(base, key);
+  await fs.mkdir(base, { recursive: true });
+  await fs.mkdir(directory);
+  const schemaPath = path
+    .relative(directory, path.join(root, "src/core/block.schema.json"))
+    .replaceAll("\\", "/");
+  await fs.writeFile(
+    path.join(directory, "block.json"),
+    JSON.stringify(
+      {
+        $schema: schemaPath,
+        key,
+        empty: { items: [] },
+        schema: {
+          type: "object",
+          description: `Describe what the ${key} block holds and which templates show it.`,
+          additionalProperties: false,
+          required: ["items"],
+          properties: {
+            items: { type: "array", items: { type: "string", minLength: 1 } },
+          },
+        },
+      },
+      null,
+      2,
+    ) + "\n",
+  );
+  return path.relative(root, directory).replaceAll("\\", "/");
+}

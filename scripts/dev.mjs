@@ -13,7 +13,19 @@ const watchedInputs = [
     relativePath: "src/templates",
     recursive: true,
     accepts: (name) =>
-      name.endsWith("manifest.json") || name.endsWith(".schema.json"),
+      name.endsWith("manifest.json") ||
+      name.endsWith(".schema.json") ||
+      name.endsWith("block.json"),
+  },
+  {
+    relativePath: "src/blocks",
+    recursive: true,
+    accepts: (name) => name.endsWith("block.json"),
+  },
+  {
+    relativePath: "src/core",
+    recursive: false,
+    accepts: (name) => name === "profile.schema.json",
   },
   {
     relativePath: "src/plugins",
@@ -23,19 +35,13 @@ const watchedInputs = [
   {
     relativePath: ".",
     recursive: false,
-    accepts: (name) =>
-      ["portfolio.json", "portfolio.schema.json"].includes(name),
+    accepts: (name) => name === "portfolio.json",
   },
   { relativePath: "content/blogs", recursive: true },
   { relativePath: "content/assets/portfolio", recursive: true },
   { relativePath: "content/translations", recursive: false },
   {
     relativePath: "src/blog",
-    recursive: false,
-    accepts: (name) => name === "custom-posts.json",
-  },
-  {
-    relativePath: "src/demo",
     recursive: false,
     accepts: (name) => name === "custom-posts.json",
   },

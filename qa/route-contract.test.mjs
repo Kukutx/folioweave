@@ -76,50 +76,32 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
     /Custom blog/,
   );
   await assert.rejects(
-    validateRouteContract(root, [{ path: "/missing", demoOnly: true }], []),
+    validateRouteContract(root, [{ path: "/missing" }], []),
     /page missing/,
   );
-  await write("(demo)/demo");
+  await assert.rejects(
+    validateRouteContract(root, [{ path: "/extra", demoOnly: true }], []),
+    /Invalid route registration/,
+  );
+  await write("(site)/extra");
   await assert.rejects(validateRouteContract(root, [], []), /Unclassified/);
-  const routes = [{ path: "/demo", demoOnly: true }];
+  const routes = [{ path: "/extra" }];
   await assert.rejects(validateRouteContract(root, routes, []), /must begin/);
   await write(
-    "(demo)/demo",
-    source('await requirePublishedRoute("/demo"); return null;'),
+    "(site)/extra",
+    source('await requirePublishedRoute("/extra"); return null;'),
   );
   await validateRouteContract(root, routes, []);
-  // Examples live in their group and nothing else does.
   await assert.rejects(
-    validateRouteContract(root, [{ path: "/demo", demoOnly: false }], []),
-    /not an example route/,
-  );
-  await write(
-    "(site)/stray",
-    source('await requirePublishedRoute("/stray"); return null;'),
-  );
-  await assert.rejects(
-    validateRouteContract(
-      root,
-      [...routes, { path: "/stray", demoOnly: true }],
-      [],
-    ),
-    /must live under src\/app\/\[language\]\/\(demo\)/,
-  );
-  await validateRouteContract(
-    root,
-    [...routes, { path: "/stray", demoOnly: false }],
-    [],
+    validateRouteContract(root, [...routes, { path: "/blogs" }], []),
+    /reserved/,
   );
   // A .server.ts page would exist only where a server runs.
   const live = path.join(root, "src/app/live/page.server.ts");
   await fs.mkdir(path.dirname(live), { recursive: true });
   await fs.writeFile(live, "export default function Page() { return null; }");
   await assert.rejects(
-    validateRouteContract(
-      root,
-      [...routes, { path: "/stray", demoOnly: false }],
-      [],
-    ),
+    validateRouteContract(root, routes, []),
     /cannot be a \.server\.ts file/,
   );
 });
