@@ -20,7 +20,6 @@ const sharedDir = path.join(root, "src/components/plugin-ui");
 const PENDING = new Set([
   "booking",
   "comments",
-  "consent",
   "contact-form",
   "emojicut",
 ]);
