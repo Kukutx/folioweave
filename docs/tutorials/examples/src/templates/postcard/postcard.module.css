@@ -1,0 +1,64 @@
+.site {
+  --postcard-paper: #fbf8f3;
+  --postcard-ink: #1f2328;
+  --postcard-muted: #5b6168;
+  min-height: 100vh;
+  padding: 1.5rem;
+  color-scheme: light;
+  background: var(--postcard-paper);
+  color: var(--postcard-ink);
+  font:
+    18px/1.6 system-ui,
+    sans-serif;
+}
+
+.site a {
+  color: var(--postcard-accent);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.card,
+.page {
+  max-width: 40rem;
+  margin: 3rem auto;
+}
+
+.card {
+  padding: 2rem;
+  border: 2px solid var(--postcard-accent);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.role {
+  color: var(--postcard-muted);
+}
+
+.links,
+.posts {
+  padding: 0;
+  list-style: none;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.posts li + li {
+  margin-top: 1rem;
+}
+
+.footer {
+  max-width: 40rem;
+  margin: 0 auto;
+}

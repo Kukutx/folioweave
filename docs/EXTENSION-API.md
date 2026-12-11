@@ -14,6 +14,7 @@ The current extension API version is **1**; the oldest version it still loads is
 | `@/extension`                   | Templates and plugins, on server and client | Contract types: `TemplateModule`, `TemplateContext`, the view props (`LayoutProps`, `HomeProps` and so on), `TemplatePageModule`, `PluginProps`, `PluginContext`, `PluginSite`; `EXTENSION_API_VERSION` |
 | `@/extension/consent`           | Plugins, in client components               | A visitor's consent: `useConsent`, `grantConsent`, and the calls a consent manager uses                                                                                                                 |
 | `@/extension/analytics`         | Plugins and templates, in client components | `trackEvent(name, props)` for meaningful actions                                                                                                                                                        |
+| `@/extension/i18n`              | Templates and plugins, on server and client | `pickMessages(dictionaries, locale)` picks an extension's own wording for the page's language; `localizeHref(href, language)` keeps internal links in it                                                |
 | `@/extension/floating-surfaces` | Plugins, in client components               | `useFloatingSurface` and the calls that keep floating controls apart                                                                                                                                    |
 
 The rest of the contract is described where it is used:

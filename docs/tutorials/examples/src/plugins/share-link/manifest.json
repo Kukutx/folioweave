@@ -1,0 +1,23 @@
+{
+  "id": "share-link",
+  "name": "Share link",
+  "description": "A link under each article that shares it through the device's share menu, or copies its address.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "entry": "share-link.tsx",
+  "slots": ["article.after"],
+  "generateOptions": true,
+  "optionsSchema": {
+    "title": "ShareLinkOptions",
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "The link's text; “Share this article” in the page's language when omitted."
+      }
+    }
+  }
+}

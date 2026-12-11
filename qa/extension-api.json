@@ -33,6 +33,10 @@
       "registerFloatingSurface": "function(element: HTMLElement, priority?: number): () => void",
       "useFloatingSurface": "function(priority?: number): (element: HTMLElement | null) => (() => void) | undefined"
     },
+    "src/extension/i18n.ts": {
+      "localizeHref": "function(href: string, language: SiteLanguage): string",
+      "pickMessages": "function<T>(dictionaries: Readonly<Record<string, T>> & { en: T }, locale: string): T"
+    },
     "src/extension/index.ts": {
       "BlogIndexProps": "type TemplateViewProps<\"BlogIndex\">",
       "BlogPostProps": "type TemplateViewProps<\"BlogPost\">",

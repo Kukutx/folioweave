@@ -17,6 +17,8 @@ const documentationOnlyFiles = new Set([
 ]);
 
 export function isDocumentationOnlyPath(file) {
+  // The tutorials' text must show the example code CI builds.
+  if (file.startsWith("docs/tutorials/")) return false;
   return (
     (file.startsWith("docs/") &&
       !/\.(?:[cm]?[jt]sx?|css|html|json)$/i.test(file)) ||

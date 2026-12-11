@@ -799,6 +799,9 @@ Scrittoio offer ([TEMPLATES.md](TEMPLATES.md)).
 
 ## Create another plugin
 
+[The plugin tutorial](tutorials/plugin.md) builds one step by step, with code
+that CI builds and serves on every change.
+
 A plugin directory contains a `manifest.json`, a component entry and local styles.
 Use the music/comments implementations as complete examples. The manifest declares
 `id`, `name`, `description`, `version`, `apiVersion` (the extension API version

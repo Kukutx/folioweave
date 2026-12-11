@@ -109,6 +109,14 @@ same notes as a GitHub release.
 - `npm run folio -- launch [host]`: builds the site as its host serves it,
   previews that build on this computer and publishes it once confirmed
   (`--preview`, `--yes`). `npm run deploy` is unchanged.
+- Docs: two step-by-step tutorials, [write a template](docs/tutorials/template.md)
+  (Postcard) and [write a plugin](docs/tutorials/plugin.md) (Share link). Their
+  code lives in `docs/tutorials/examples/`; `npm run qa:tutorial` (a new CI job,
+  `tutorial`) installs it in a copy of the project, builds and serves it, and
+  a test keeps the tutorials' code blocks equal to the files.
+- Extension API: `@/extension/i18n` makes `pickMessages` (an extension's own
+  wording in the page's language) and `localizeHref` (internal links in the
+  page's language) public.
 - Studio: the Content section also edits the current template's settings, the
   options of enabled plugins and each language's translation file (with its
   coverage), adds a language and publishes a finished draft. A block the
