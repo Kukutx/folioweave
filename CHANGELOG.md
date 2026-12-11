@@ -46,6 +46,35 @@ same notes as a GitHub release.
   the innermost one.
 - `language add` writes links and images by position with only their text,
   so their addresses stay in `portfolio.json` alone.
+- Business plugins, each off until a site enables it
+  ([docs/PLUGINS.md](docs/PLUGINS.md#business-plugins)): `consent`, a cookie
+  banner that follows the Italian Garante's rules (the X keeps only technical
+  cookies, Reject and Accept look the same, categories start off, the choice
+  expires after 180 days and `#cookies` reopens it); `analytics`, page views
+  and contact clicks for Plausible, Umami, GoatCounter or Matomo, after
+  consent unless the site declares an exempt setup; `contact-form`, sent
+  through Formspree, Web3Forms, a webhook, WhatsApp or email; `booking`,
+  table or appointment requests on the location's real opening days and
+  times; `map`, addresses, hours and directions, with the OpenStreetMap map
+  loaded only on request or with media consent.
+- Tavola, a template for restaurants, trattorias and cafés: a menu page with
+  prices, sizes, diet tags, the EU's 14 allergens and the frozen-product
+  asterisk, printable and published as schema.org `Menu`; whether the
+  restaurant is open now; hours and directions per location; a booking button
+  that opens the booking plugin, WhatsApp or a call; the company and VAT
+  details Italian sites must show; three palettes and Italian, English and
+  Chinese wording.
+- Templates read the enabled plugins' pages and actions as
+  `context.pluginLinks`. `PluginFont` sets `--fw-font` (and optionally
+  `--fw-heading-font`) from a next/font family; Bottega and Ticket Club's
+  plugins showed the system font before. Optional `--fw-heading-weight`,
+  `--fw-content-width` and `--fw-content-gutter` tokens align plugin sections
+  with a template ([docs/TEMPLATES.md](docs/TEMPLATES.md)).
+- Bottega also speaks Chinese on `zh-*` sites.
+- Fonts: every bundled font family now ships its SIL Open Font License text
+  beside it ([docs/ASSETS.md](docs/ASSETS.md)).
+- Content: text that starts with a slash, such as a price note `/ hg`, no
+  longer stops publication as an unsafe asset path.
 - Content blocks: profile fields that only some sites need are blocks with
   their own schema and empty value, instead of part of the core schema.
   `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;

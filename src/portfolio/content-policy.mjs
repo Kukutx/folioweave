@@ -14,6 +14,14 @@ export function localAssetPath(value) {
   )
     return null;
   const clean = value.split(/[?#]/)[0];
+  // Only a value naming a media file is an asset; other text that happens to
+  // start with a slash, such as a price note "/ hg", is not a path at all.
+  if (
+    !/\.(?:avif|gif|jpe?g|png|webp|svg|ico|pdf|docx|mp4|webm|mp3|m4a|ogg|wav|aac|flac|woff2?)$/i.test(
+      clean,
+    )
+  )
+    return null;
   let decoded;
   try {
     decoded = decodeURIComponent(clean);
@@ -26,11 +34,7 @@ export function localAssetPath(value) {
   ) {
     throw new Error(`Unsafe asset path: ${value}`);
   }
-  return /\.(?:avif|gif|jpe?g|png|webp|svg|ico|pdf|docx|mp4|webm|mp3|m4a|ogg|wav|aac|flac|woff2?)$/i.test(
-    clean,
-  )
-    ? clean
-    : null;
+  return clean;
 }
 
 export function collectAssets(value, result = new Set()) {
