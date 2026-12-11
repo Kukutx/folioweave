@@ -6,44 +6,44 @@ const profile = {
   "$schema": "./site.schema.json",
   "site": {
     "identity": {
-      "name": "Your Name",
-      "firstName": "You",
-      "initials": "YN",
-      "role": "Product Designer",
-      "company": "Example Studio",
-      "locale": "en-US"
+      "name": "Liu Zhong Li",
+      "firstName": "Liu",
+      "initials": "LZ",
+      "role": "Full-Stack Software Developer",
+      "company": "",
+      "locale": "en-IT"
     },
-    "origin": "https://example.com",
+    "origin": "https://kukutx.vercel.app",
     "themeColor": "#ffffff",
     "copyrightYear": 2026,
     "contact": {
-      "email": "hello@example.com",
-      "helloSubject": "Hello!",
-      "hiSubject": "Hi"
+      "email": "liuzhongli.ascii@gmail.com",
+      "helloSubject": "Hello Liu Zhong Li!",
+      "hiSubject": "Hi Liu Zhong Li"
     },
     "socialLinks": [
       {
-        "label": "Twitter",
-        "icon": "twitter",
-        "href": "https://example.com/#twitter",
-        "brand": "#000000"
+        "label": "GitHub",
+        "icon": "github",
+        "href": "https://github.com/Kukutx",
+        "brand": "#24292F"
       },
       {
         "label": "LinkedIn",
         "icon": "linkedin",
-        "href": "https://example.com/#linkedin",
+        "href": "https://www.linkedin.com/in/zhongliliu/",
         "brand": "#0A66C2"
       },
       {
         "label": "Instagram",
         "icon": "instagram",
-        "href": "https://example.com/#instagram",
+        "href": "https://www.instagram.com/zhongi_liu_99",
         "brand": "#E1306C"
       },
       {
         "label": "Email",
         "icon": "email",
-        "href": "mailto:hello@example.com",
+        "href": "mailto:liuzhongli.ascii@gmail.com",
         "brand": "#EA4335"
       }
     ],
@@ -65,22 +65,23 @@ const profile = {
       }
     ],
     "location": {
-      "city": "San Francisco",
-      "country": "United States",
-      "timeZone": "America/Los_Angeles",
-      "timeZoneLabel": "PT",
-      "latitude": 37.7749,
-      "longitude": -122.4194
+      "city": "Milan",
+      "country": "Italy",
+      "timeZone": "Europe/Rome",
+      "timeZoneLabel": "CET",
+      "latitude": 45.4642,
+      "longitude": 9.19
     },
     "resume": {
-      "image": "/assets/demo/example-resume.svg",
-      "pdf": "/assets/demo/example-resume.pdf",
-      "downloadName": "Example-Resume.pdf"
+      "image": "/portfolio/resume/liu-zhong-li-cv.png",
+      "pdf": "/portfolio/resume/liu-zhong-li-cv.pdf",
+      "downloadName": "liu-zhong-li-cv.pdf",
+      "docx": "/portfolio/resume/liu-zhong-li-cv.docx"
     },
     "assets": {
-      "socialPreview": "/ogportfolio-logo.webp",
-      "icon": "/favicon.ico",
-      "appleTouchIcon": "/apple-touch-icon.png"
+      "socialPreview": "/portfolio/profile/social-preview.jpg",
+      "icon": "/portfolio/profile/favicon.png",
+      "appleTouchIcon": "/portfolio/profile/apple-touch-icon.png"
     }
   },
   "features": {
@@ -93,463 +94,499 @@ const profile = {
   "hero": {
     "greetings": [
       "Hello",
-      "Namaste",
+      "Ciao",
+      "你好",
       "Bonjour",
       "Hola",
-      "Ciao",
-      "Olá",
       "Hallo",
-      "Guten Tag",
-      "Salaam",
       "Konnichiwa"
     ],
     "portraits": [
-      "/assets/demo/photo-01.svg",
-      "/assets/demo/photo-02.svg",
-      "/assets/demo/photo-03.svg",
-      "/assets/demo/photo-04.svg"
+      "/portfolio/profile/hero-portrait-01.png",
+      "/portfolio/photography/about-03.jpg",
+      "/portfolio/photography/about-02.jpg",
+      "/portfolio/photography/photo-20.jpg"
     ],
     "roleLine": [
       {
-        "text": "Product Designer at "
+        "text": "Full-Stack Software Developer at "
       },
       {
         "brand": {
-          "name": "Example Studio",
-          "icon": "/assets/demo/logo-placeholder.svg"
+          "name": "Proxima Lab",
+          "icon": "/portfolio/profile/proxima-lab.png",
+          "href": "https://www.linkedin.com/company/proxima-lab/"
         }
       }
     ],
     "summary": [
       {
-        "text": "Example portfolio based in San Francisco, demonstrating product storytelling with "
+        "text": "Based in Milan, I build web and mobile apps across the interface, the backend and the cloud. I built "
       },
       {
         "brand": {
-          "name": "Open Atlas",
-          "icon": "/assets/showcase/atlas-icon.svg"
+          "name": "Crew",
+          "icon": "/portfolio/projects/crew/crew-icon.png",
+          "project": "crew"
         }
       },
       {
-        "text": " and side projects such as "
-      },
-      {
-        "brand": {
-          "name": "Field Notes",
-          "icon": "/assets/showcase/notes-icon.svg"
-        }
-      },
-      {
-        "text": ", a reading notebook."
+        "text": " on my own and released it on Google Play and the App Store."
       }
     ]
   },
   "about": {
     "timeline": [
       {
-        "year": "2020",
-        "title": "Started design",
-        "desc": "Example milestone — replace this with the moment your own story begins.",
+        "year": "2022",
+        "title": "ITS Incom",
+        "desc": "Trained as a cloud developer: full-stack apps with ASP.NET and Angular or Flutter, Azure, databases and Docker.",
         "current": false
       },
       {
-        "year": "2022",
-        "title": "Built first product",
-        "desc": "Example milestone for a project, role, or turning point in your work.",
+        "year": "2023",
+        "title": "Reti S.p.A.",
+        "desc": "My first professional role: building Angular pages, components and API integrations, and learning how frontend work gets done in a real team.",
         "current": false
       },
       {
         "year": "2024",
-        "title": "Expanded the craft",
-        "desc": "Example milestone showing how your skills or responsibilities evolved.",
+        "title": "Gruppo Maggioli + Hinge 16",
+        "desc": "Drupal and PHP on a public administration portal at Maggioli, then .NET, Blazor MAUI, Vue and WordPress for Hinge 16's clients, from long-term maintenance to sites delivered on my own.",
+        "current": false
+      },
+      {
+        "year": "2025",
+        "title": "Started building Crew",
+        "desc": "Started Crew as an independent project, and with it began owning a whole product end to end: design, app, backend, web and cloud.",
         "current": false
       },
       {
         "year": "2026",
-        "title": "Current chapter",
-        "desc": "Replace this with what you are focused on today.",
+        "title": "Crew released",
+        "desc": "Released Crew on Google Play and the App Store.",
         "current": true
       }
     ],
     "story": [
       [
         {
-          "tone": "muted",
-          "text": "This is example copy for the reusable FolioWeave template. "
-        },
-        {
           "tone": "strong",
-          "text": "Use this opening paragraph to explain what first drew you toward design and making things. "
+          "text": "It all started with a computer class in my last year of high school. "
         },
         {
           "tone": "muted",
-          "text": "Keep the story simple and specific rather than dramatic. "
-        },
+          "text": "From the very first lesson, I wanted to understand how the software I used every day was actually built."
+        }
+      ],
+      [
         {
           "tone": "strong",
-          "text": "Call out the idea that eventually became your focus over time: "
+          "text": "I learned by building things myself, one layer at a time. "
         },
+        {
+          "tone": "muted",
+          "text": "First the page, then the data behind it, then the server that runs it."
+        }
+      ],
+      [
+        {
+          "tone": "strong",
+          "text": "Then came real teams and real clients. "
+        },
+        {
+          "tone": "muted",
+          "text": "I trained as a cloud developer at ITS Incom, then worked on Angular, Drupal, .NET, Vue and WordPress projects, from a public administration portal to client websites, mostly improving systems that people already relied on."
+        }
+      ],
+      [
         {
           "tone": "highlight",
-          "text": "product design"
+          "text": "Crew"
         },
         {
           "tone": "strong",
-          "text": "."
-        }
-      ],
-      [
+          "text": " was the first product I built entirely on my own. "
+        },
         {
           "tone": "muted",
-          "text": "Before the work itself, talk about the interests that shaped your eye for detail. Maybe that was photography, hardware, illustration, music, or something completely different. "
+          "text": "Product decisions, the Flutter app, the .NET backend, payments, cloud and store releases: every part of it was mine to work out. "
         },
         {
           "tone": "strong",
-          "text": "The point is not to manufacture an origin story; it is to show the thread between what you notice, what you enjoy making, and how that perspective shows up in your work."
-        }
-      ],
-      [
-        {
-          "tone": "muted",
-          "text": "Use the final paragraph to connect those interests to the way you work now. "
-        },
-        {
-          "tone": "strong",
-          "text": "Explain what you like solving, how you balance craft with constraints, and what kind of products or experiences you want to keep building."
+          "text": "What I enjoy most is owning a product as a whole, not just one layer of it."
         }
       ]
     ],
     "galleryImages": [
       {
-        "src": "/assets/demo/photo-02.svg",
-        "alt": "Photo placeholder 1"
+        "src": "/portfolio/photography/about-01.jpg",
+        "alt": "Liu at a lakeside balustrade, with an island and mountains behind"
       },
       {
-        "src": "/assets/demo/photo-01.svg",
-        "alt": "Photo placeholder 2"
+        "src": "/portfolio/photography/about-02.jpg",
+        "alt": "Liu leaning in a stone window above a river and a bridge"
       },
       {
-        "src": "/assets/demo/photo-03.svg",
-        "alt": "Photo placeholder 3"
+        "src": "/portfolio/photography/about-03.jpg",
+        "alt": "Liu in sunglasses by a lake, with a rocky mountain behind"
       },
       {
-        "src": "/assets/demo/photo-wide.svg",
-        "alt": "Photo placeholder 4"
+        "src": "/portfolio/photography/about-04.jpg",
+        "alt": "Liu in a cap under the arch of a glass-roofed gallery"
       }
     ]
   },
   "projects": [
     {
-      "id": "tickets",
+      "id": "crew",
       "enabled": true,
-      "name": "Example Studio Tickets",
-      "date": "Jan 2025 — Apr 2026",
-      "description": "Example role at a studio: designing the ticketing flows of an events app, from discovery to checkout. Replace this with what you did, for whom, and the result you can show.",
-      "icon": "/assets/showcase/tickets-icon.svg",
-      "badge": {
-        "text": "Example award · 2025",
-        "tone": "gold"
-      },
-      "actions": [
-        {
-          "label": "View Case Study",
-          "href": "https://example.com/case-study",
-          "icon": "arrow"
-        }
-      ],
-      "story": {
-        "title": "Story time",
-        "image": "/assets/demo/project-placeholder.svg",
-        "imageAlt": "Project image placeholder",
-        "body": "A designer shared a project note with a product leader, and they replied! That conversation became an unexpected opportunity to keep working on the product, which later turned into a longer collaboration. Sometimes, reaching out with a thoughtful message can open doors you never expected."
-      },
       "mobileTreatment": "standard",
+      "name": "Crew",
+      "date": "Dec 2025 — Present",
+      "description": "Crew is an app for sharing your interests and making plans around them: post what you've been up to, explore posts and events on the map, then join an event or start one of your own — at a meeting spot or along a route with a few stops — and use the group chat to sort out the details. I built the whole thing myself, from the app and backend to payments, cloud and releases.",
+      "icon": "/portfolio/projects/crew/crew-icon.png",
       "media": {
-        "kind": "image",
-        "image": {
-          "src": "/assets/showcase/tickets-desktop.svg",
-          "mobile": "/assets/showcase/tickets-mobile.svg",
-          "alt": "Example ticketing app screens"
-        }
-      }
-    },
-    {
-      "id": "field-notes",
-      "enabled": true,
-      "name": "Field Notes",
-      "date": "Feb 2026 — Present",
-      "description": "An example side project: a reading notebook designed and built solo, with highlights, tags and a calm daily review. Use a card like this for work you made and shipped yourself.",
-      "icon": "/assets/showcase/notes-icon.svg",
+        "kind": "screens",
+        "screens": [
+          {
+            "src": "/portfolio/projects/crew/crew-event.webp",
+            "alt": "An event in Crew: a picnic on Primrose Hill with its host, date, places taken and Register Now"
+          },
+          {
+            "src": "/portfolio/projects/crew/crew-moment.webp",
+            "alt": "A post in Crew: golden hour at Tower Bridge, with its photo, place and comments"
+          },
+          {
+            "src": "/portfolio/projects/crew/crew-host.webp",
+            "alt": "A host profile in Crew: Maya Chen's events, with Follow and Message"
+          }
+        ]
+      },
       "badge": {
-        "text": "Example mention",
+        "text": "Live on Google Play & App Store",
         "tone": "gold",
-        "href": "https://example.com/mention"
+        "href": "https://www.crew-app.com"
       },
       "actions": [
         {
-          "label": "View Product",
-          "href": "https://example.com/field-notes",
-          "icon": "arrow"
-        }
-      ],
-      "mobileTreatment": "featured",
-      "media": {
-        "kind": "image",
-        "image": {
-          "src": "/assets/showcase/notes-desktop.svg",
-          "mobile": "/assets/showcase/notes-mobile.svg",
-          "alt": "Example reading notebook screens"
-        }
-      }
-    },
-    {
-      "id": "open-atlas",
-      "enabled": true,
-      "name": "Open Atlas",
-      "date": "Jan 2026",
-      "description": "An example travel planner that keeps places, routes and notes together offline. A project can link to the product and to a longer story about how it was made.",
-      "icon": "/assets/showcase/atlas-icon.svg",
-      "badge": {
-        "text": "Example ranking",
-        "tone": "blue"
-      },
-      "actions": [
-        {
-          "label": "View Product",
-          "href": "https://example.com/open-atlas",
+          "label": "View in Google Play",
+          "href": "https://play.google.com/store/apps/details?id=app.crew",
           "icon": "arrow"
         },
         {
-          "label": "Read the Story",
-          "href": "https://example.com/open-atlas/story",
-          "icon": "book",
+          "label": "View in App Store",
+          "href": "https://apps.apple.com/app/id6812583779",
+          "icon": "arrow",
           "tone": "accent"
         }
       ],
-      "mobileTreatment": "featured",
-      "media": {
-        "kind": "image",
-        "image": {
-          "src": "/assets/showcase/atlas-desktop.svg",
-          "mobile": "/assets/showcase/atlas-mobile.svg",
-          "alt": "Example travel planner screens"
-        }
+      "story": {
+        "title": "Behind the build",
+        "image": "/portfolio/projects/crew/crew-app-store.webp",
+        "imageAlt": "Crew: Interests & Meetups on the App Store",
+        "body": "Crew is the project that pushed me out of neat frontend/backend boxes. Building it on my own means I get to make the product and engineering decisions together — from small interaction details and geospatial data to payments, infrastructure and app store releases."
       }
     },
     {
-      "id": "daily-loop",
+      "id": "tradepilot212",
       "enabled": true,
-      "name": "Daily Loop",
-      "date": "Jan 2026",
-      "description": "A minimal example habit tracker: simple, focused, and designed to build routines without overwhelming anyone with features.",
-      "actions": [
-        {
-          "label": "View Product",
-          "href": "https://example.com/daily-loop",
-          "icon": "arrow"
-        }
-      ],
-      "mobileTreatment": "featured",
-      "media": {
-        "kind": "image",
-        "image": {
-          "src": "/assets/showcase/habits-desktop.svg",
-          "mobile": "/assets/showcase/habits-mobile.svg",
-          "alt": "Example habit tracker screens"
-        }
-      }
-    },
-    {
-      "id": "common-ground",
-      "enabled": true,
-      "name": "Common Ground",
-      "date": "Aug 2025",
-      "description": "An example photo collection app with original pictures, organised by place and season. Use a card like this for personal work that shows another side of your craft.",
-      "actions": [
-        {
-          "label": "View Product",
-          "href": "https://example.com/common-ground",
-          "icon": "arrow"
-        }
-      ],
       "mobileTreatment": "standard",
+      "name": "TradePilot 212",
+      "date": "Sep 2026 — Present",
+      "description": "TradePilot 212 is a self-hosted MCP app that connects a Trading 212 account to ChatGPT and Claude: a portfolio dashboard, analytics, rebalancing, price alerts and order preparation right in the chat. Demo and Live stay separate, and every Live order waits for an explicit confirmation.",
+      "icon": "/portfolio/projects/tradepilot212/tradepilot-icon.png",
       "media": {
-        "kind": "image",
-        "image": {
-          "src": "/assets/showcase/gallery-desktop.svg",
-          "mobile": "/assets/showcase/gallery-mobile.svg",
-          "alt": "Example photo collection screens"
-        }
-      }
-    },
-    {
-      "id": "material-studies",
-      "enabled": true,
-      "name": "Material Studies",
-      "date": "Jan 2026",
-      "description": "An example desktop tool for collecting colour, type and material references into boards. A carousel suits a project best shown through several screens.",
-      "icon": "/assets/showcase/studio-icon.svg",
+        "kind": "screens",
+        "screens": [
+          {
+            "src": "/portfolio/projects/tradepilot212/tradepilot-dashboard.webp",
+            "alt": "TradePilot 212 in a chat: the portfolio dashboard of a sample Demo account"
+          },
+          {
+            "src": "/portfolio/projects/tradepilot212/tradepilot-order.webp",
+            "alt": "TradePilot 212 in a chat: an order draft to buy Apple with a limit price, ready to review"
+          },
+          {
+            "src": "/portfolio/projects/tradepilot212/tradepilot-performance.webp",
+            "alt": "TradePilot 212 in a chat: portfolio performance with profit and returns"
+          }
+        ]
+      },
       "badge": {
-        "text": "Example ranking",
+        "text": "Open source · MIT",
         "tone": "blue",
-        "previewImage": "/assets/showcase/studio-mention.svg",
-        "previewMaxWidth": 300
+        "href": "https://github.com/Kukutx/Viper/tree/main/tradepilot212"
       },
       "actions": [
         {
-          "label": "View Product",
-          "href": "https://example.com/material-studies",
+          "label": "View on GitHub",
+          "href": "https://github.com/Kukutx/Viper/tree/main/tradepilot212",
           "icon": "arrow"
         }
-      ],
-      "mobileTreatment": "standard",
+      ]
+    },
+    {
+      "id": "devmate",
+      "enabled": true,
+      "mobileTreatment": "featured",
+      "name": "DevMate",
+      "date": "Jun 2026 — Present",
+      "description": "DevMate is a local-first MCP runtime I built so ChatGPT can work with the projects and tools on my machine instead of pasted snippets. It connects ChatGPT and Claude to VS Code, Obsidian, the CLI and local coding agents such as Codex and Claude Code.",
+      "icon": "/portfolio/projects/devmate/devmate-icon.png",
       "media": {
         "kind": "carousel",
         "images": [
           {
-            "src": "/assets/showcase/studio-window-1.svg",
-            "alt": "Material Studies example screen 1"
+            "src": "/portfolio/projects/devmate/devmate-workbench.webp",
+            "alt": "The DevMate workbench showing a project's uncommitted changes and their diff"
           },
           {
-            "src": "/assets/showcase/studio-window-2.svg",
-            "alt": "Material Studies example screen 2"
-          },
-          {
-            "src": "/assets/showcase/studio-window-3.svg",
-            "alt": "Material Studies example screen 3"
-          },
-          {
-            "src": "/assets/showcase/studio-window-4.svg",
-            "alt": "Material Studies example screen 4"
-          },
-          {
-            "src": "/assets/showcase/studio-window-5.svg",
-            "alt": "Material Studies example screen 5"
+            "src": "/portfolio/projects/devmate/devmate-agents.webp",
+            "alt": "DevMate handing a task to a local agent: Codex, Claude, Gemini or Grok, each in its own session"
           }
         ]
-      }
+      },
+      "badge": {
+        "text": "Open source · MIT",
+        "tone": "blue",
+        "href": "https://github.com/Kukutx/Viper/tree/main/devmate"
+      },
+      "actions": [
+        {
+          "label": "View on GitHub",
+          "href": "https://github.com/Kukutx/Viper/tree/main/devmate",
+          "icon": "arrow"
+        }
+      ]
     }
   ],
   "photography": {
-    "intro": "And hey, I love photography.",
+    "intro": "When I'm away from code, there's usually a camera somewhere nearby.",
     "images": [
       {
-        "src": "/assets/showcase/scene-01.webp",
-        "alt": "Example landscape 1"
+        "src": "/portfolio/photography/photo-01.jpg",
+        "alt": "Leaves against a blue sky and clouds, seen from below"
       },
       {
-        "src": "/assets/showcase/scene-02.webp",
-        "alt": "Example landscape 2"
+        "src": "/portfolio/photography/photo-02.jpg",
+        "alt": "A small reindeer made of logs on a cobbled street"
       },
       {
-        "src": "/assets/showcase/scene-03.webp",
-        "alt": "Example landscape 3"
+        "src": "/portfolio/photography/photo-03.jpg",
+        "alt": "An equestrian monument lit at dusk under a deep blue sky"
       },
       {
-        "src": "/assets/showcase/scene-04.webp",
-        "alt": "Example landscape 4"
+        "src": "/portfolio/photography/photo-04.webp",
+        "alt": "A lakeside town under a rocky mountain on a sunny day"
       },
       {
-        "src": "/assets/showcase/scene-05.webp",
-        "alt": "Example landscape 5"
+        "src": "/portfolio/photography/photo-05.webp",
+        "alt": "Boats on a lake at sunset, with a couple on the shore"
       },
       {
-        "src": "/assets/showcase/scene-06.webp",
-        "alt": "Example landscape 6"
+        "src": "/portfolio/photography/photo-06.webp",
+        "alt": "Small boats crowded with visitors on a deep blue sea"
       },
       {
-        "src": "/assets/showcase/scene-07.webp",
-        "alt": "Example landscape 7"
+        "src": "/portfolio/photography/photo-07.webp",
+        "alt": "A small chapel on a snowy mountain top under a clear sky"
       },
       {
-        "src": "/assets/showcase/scene-08.webp",
-        "alt": "Example landscape 8"
+        "src": "/portfolio/photography/photo-08.jpg",
+        "alt": "A domed church beside a street at dusk"
       },
       {
-        "src": "/assets/showcase/scene-09.webp",
-        "alt": "Example landscape 9"
+        "src": "/portfolio/photography/photo-09.jpg",
+        "alt": "A grilled sandwich with tortilla chips on a plate"
       },
       {
-        "src": "/assets/showcase/scene-10.webp",
-        "alt": "Example landscape 10"
+        "src": "/portfolio/photography/photo-10.jpg",
+        "alt": "A framed black-and-white photograph of a snowy ridge"
       },
       {
-        "src": "/assets/showcase/scene-11.webp",
-        "alt": "Example landscape 11"
+        "src": "/portfolio/photography/photo-11.jpg",
+        "alt": "A lake among mountains seen from above, with an island"
       },
       {
-        "src": "/assets/showcase/scene-12.webp",
-        "alt": "Example landscape 12"
+        "src": "/portfolio/photography/photo-19.webp",
+        "alt": "A bay full of small boats below steep green cliffs, seen from above"
+      },
+      {
+        "src": "/portfolio/photography/photo-13.jpg",
+        "alt": "A red church spire over a riverside park in autumn"
+      },
+      {
+        "src": "/portfolio/photography/photo-20.webp",
+        "alt": "A baroque fountain with marble statues, lit at night"
+      },
+      {
+        "src": "/portfolio/photography/photo-15.jpg",
+        "alt": "Rowing boats waiting on an open blue sea"
+      },
+      {
+        "src": "/portfolio/photography/photo-16.jpg",
+        "alt": "A rowing boat in a sea cave lit electric blue"
+      },
+      {
+        "src": "/portfolio/photography/photo-17.jpg",
+        "alt": "A lakeside town under a rocky mountain, wind on the water"
+      },
+      {
+        "src": "/portfolio/photography/photo-18.jpg",
+        "alt": "People on a lakeside wall at sunset between mountains"
       }
-    ]
-  },
-  "footerBook": {
-    "title": "STUDIO NOTES",
-    "quote": "Ship the small version first, then make it lovely.",
-    "author": "Example Studio"
-  },
-  "seo": {
-    "description": "FolioWeave example site demonstrating product design work, project stories, photography and interactive components.",
-    "keywords": [
-      "portfolio template",
-      "product design portfolio",
-      "UX design portfolio",
-      "UI design portfolio",
-      "developer portfolio",
-      "case study portfolio",
-      "design systems",
-      "interaction design",
-      "responsive design",
-      "Next.js portfolio"
-    ],
-    "knowsAbout": [
-      "Product Design",
-      "User Experience Design",
-      "User Interface Design",
-      "Digital Product Design",
-      "Design Systems",
-      "Interaction Design",
-      "Web Design"
     ]
   },
   "blog": {
     "title": "Blogs",
-    "heading": "Blogs",
-    "description": "Thoughts on design, code, and building products.",
-    "intro": [
-      {
-        "text": "Thoughts on "
-      },
-      {
-        "text": "design engineering",
-        "tone": "highlight"
-      },
-      {
-        "text": ", "
-      },
-      {
-        "text": "product philosophy",
-        "tone": "highlight"
-      },
-      {
-        "text": ", and the "
-      },
-      {
-        "text": "obsession with detail",
-        "tone": "highlight"
-      },
-      {
-        "text": "."
-      }
-    ]
+    "description": "Notes on building software products, working across platforms, and the decisions behind the systems I make."
+  },
+  "footerBook": {
+    "title": "A NOTE TO SELF",
+    "quote": "There is only one heroism in the world: to see the world as it is, and to love it.",
+    "author": "Romain Rolland"
+  },
+  "seo": {
+    "description": "Liu Zhong Li — Full-Stack Software Developer based in Milan, Italy, building reliable web and mobile products with .NET, React/Next.js, Flutter and PostgreSQL.",
+    "keywords": [
+      "Liu Zhong Li",
+      "Kukutx",
+      "Full-Stack Software Developer",
+      "Full-Stack Developer Milan",
+      "Software Developer Italy",
+      "C#",
+      ".NET",
+      "ASP.NET Core",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Flutter",
+      "Dart",
+      "PostgreSQL",
+      "PostGIS",
+      "Google Cloud",
+      "Firebase",
+      "Vercel",
+      "Docker",
+      "Stripe",
+      "CI/CD"
+    ],
+    "knowsAbout": [
+      "C#",
+      ".NET",
+      "ASP.NET Core",
+      "Entity Framework Core",
+      "REST API",
+      "PostgreSQL",
+      "PostGIS",
+      "SQL",
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Flutter",
+      "Dart",
+      "Google Cloud",
+      "Firebase",
+      "Vercel",
+      "Docker",
+      "Stripe",
+      "Git",
+      "GitHub",
+      "CI/CD",
+      "Automated Testing"
+    ],
+    "award": ""
   },
   "interlude": {
     "title": "Sometimes, I zoom out.",
     "description": "The best decisions rarely come from staring harder at the screen. They come from stepping back — seeing how one small choice ripples through a whole system, and remembering the person on the other end of it.",
     "returnTitle": "Then I bring it back down.",
     "handwrittenTitle": "And keep it simple.",
-    "returnDescription": "Good solutions don't ask for attention. They just work—quietly and effectively.",
-    "image": "/assets/showcase/ridge.svg"
+    "returnDescription": "Good solutions don't ask for attention. They just work — quietly and effectively.",
+    "image": "/media/5c0589_8d8640a87e5a4209b0cb5e6ba984ddc8~mv2.webp"
+  },
+  "deployment": {
+    "provider": "vercel",
+    "providers": {
+      "vercel": {
+        "project": "kukutx",
+        "origin": "https://kukutx.vercel.app"
+      }
+    }
+  },
+  "plugins": {
+    "music": {
+      "enabled": true,
+      "options": {
+        "label": "Listening",
+        "skin": "capsule",
+        "position": "right",
+        "theme": "graphite",
+        "initialExpanded": false,
+        "autoplay": false,
+        "volume": 0.7,
+        "notes": {
+          "enabled": true
+        },
+        "tracks": [
+          {
+            "id": "time-is-broken",
+            "title": "Time Is Broken",
+            "artist": "Phonk",
+            "src": "/portfolio/audio/time-is-broken.mp3",
+            "cover": "/portfolio/covers/time-is-broken.webp"
+          },
+          {
+            "id": "gymnopedie-1",
+            "title": "Gymnopédie No. 1",
+            "artist": "Erik Satie · Robin Alciatore, piano",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/90/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg/Erik_Satie_-_gymnopedies_-_la_1_ere._lent_et_douloureux.ogg.mp3"
+          },
+          {
+            "id": "clair-de-lune",
+            "title": "Clair de lune",
+            "artist": "Claude Debussy",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/be/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg/Clair_de_lune_%28Claude_Debussy%29_Suite_bergamasque.ogg.mp3"
+          },
+          {
+            "id": "nocturne-op9-2",
+            "title": "Nocturne Op. 9 No. 2",
+            "artist": "Frédéric Chopin",
+            "src": "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5c/Frederic_Chopin_-_Nocturne_Eb_major_Opus_9%2C_number_2.ogg/Frederic_Chopin_-_Nocturne_Eb_major_Opus_9%2C_number_2.ogg.mp3"
+          }
+        ]
+      }
+    },
+    "emojicut": {
+      "enabled": true
+    },
+    "launcher": {
+      "enabled": true
+    },
+    "badge": {
+      "enabled": true,
+      "options": {
+        "cards": [
+          {
+            "theme": "light",
+            "logo": "/portfolio/badge/proxima-lab.webp",
+            "title": "Liu Zhong Li",
+            "kicker": "Proxima Lab",
+            "description": "Full-Stack Software Developer",
+            "alt": "Liu Zhong Li, Full-Stack Software Developer, Proxima Lab"
+          },
+          {
+            "theme": "dark",
+            "logo": "/portfolio/projects/crew/crew-icon.png",
+            "title": "Crew",
+            "kicker": "Liu Zhong Li",
+            "description": "An app for sharing your interests and making plans around them.",
+            "alt": "Crew, an app by Liu Zhong Li for sharing your interests and making plans around them"
+          }
+        ]
+      }
+    }
   },
   "store": {
     "locations": []

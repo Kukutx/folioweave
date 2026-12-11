@@ -1,8 +1,8 @@
 {
-  "defaultLocale": "en-US",
+  "defaultLocale": "en-IT",
   "languages": [
     {
-      "locale": "en-US",
+      "locale": "en-IT",
       "path": "en",
       "label": "English",
       "dir": "ltr"

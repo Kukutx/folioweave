@@ -1,5 +1,5 @@
 {
-  "$schema": "./portfolio.schema.json",
+  "$schema": "./site.schema.json",
   "site": {
     "identity": {
       "name": "Liu Zhong Li",
@@ -85,8 +85,7 @@
     "about": true,
     "work": true,
     "photography": true,
-    "resume": true,
-    "demoRoutes": false
+    "resume": true
   },
   "hero": {
     "greetings": [
@@ -493,8 +492,7 @@
       "CI/CD",
       "Automated Testing"
     ],
-    "award": "",
-    "caseStudiesDescription": "Selected software projects and product work by Liu Zhong Li, Full-Stack Software Developer based in Milan, Italy."
+    "award": ""
   },
   "interlude": {
     "title": "Sometimes, I zoom out.",
@@ -510,11 +508,6 @@
       "vercel": {
         "project": "kukutx",
         "origin": "https://kukutx.vercel.app"
-      },
-      "cloudflare": {
-        "accountId": "055f054087ae67958826268f493946d5",
-        "worker": "portfolio",
-        "origin": "https://portfolio.liuzhongli.workers.dev"
       }
     }
   },
