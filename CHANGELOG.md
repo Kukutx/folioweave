@@ -8,6 +8,12 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Languages: a profile can list more languages in `site.languages`, each
+  translated by `content/translations/<locale>.json`. Publication merges each
+  translation onto the profile, checks it like the profile itself and fails
+  on missing text, unknown keys or changed settings; drafts are checked but
+  not published. `npm run folio -- languages`, `language add` and
+  `language publish` manage them ([docs/LANGUAGES.md](docs/LANGUAGES.md)).
 - Neutral example: the starter no longer ships the branded example routes
   (case studies, privacy policies, the podcast API) or the photographs and
   screenshots inherited from the original portfolio. The example profile shows
