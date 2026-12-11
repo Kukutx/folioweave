@@ -10,6 +10,7 @@ import { Moon, RefreshCw, Sun, Sunset, Wifi, WifiOff } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { contactOf, mailto, siteConfig } from "@/config/site";
 import { useMotionActivity } from "@/hooks/use-motion-activity";
+import { prefersReducedMotion } from "@/lib/motion";
 import { fetchWeather } from "@/lib/weather-client";
 
 type Weather = { icon: string; temperature: number | null };
@@ -229,11 +230,7 @@ export function ContactCycleButton({ compact = false }: { compact?: boolean }) {
     return () => clearInterval(id);
   }, [hovered, motionActive]);
   const onMove = (e: React.MouseEvent) => {
-    if (
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-      !ref.current
-    )
-      return;
+    if (prefersReducedMotion() || !ref.current) return;
     const r = ref.current.getBoundingClientRect();
     x.set((e.clientX - (r.left + r.width / 2)) * 0.4);
     y.set((e.clientY - (r.top + r.height / 2)) * 0.4);

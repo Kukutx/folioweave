@@ -10,7 +10,7 @@
 // sitemap and social cards. Credentials never live in the repository: the
 // providers' own CLIs keep them (`wrangler login`, `vercel login`,
 // `firebase login`) or read them from the environment in CI
-// (CLOUDFLARE_API_TOKEN, VERCEL_TOKEN, FIREBASE_TOKEN).
+// (CLOUDFLARE_API_TOKEN, VERCEL_TOKEN, GOOGLE_APPLICATION_CREDENTIALS).
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -24,7 +24,10 @@ import { isEntry } from "./entry.mjs";
 import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const PROVIDERS = ["vercel", "cloudflare", "firebase"];
+/** The hosts the profile schema accepts, read from the schema itself. */
+const PROVIDERS = JSON.parse(
+  fs.readFileSync(path.join(root, "portfolio.schema.json"), "utf8"),
+).properties.deployment.properties.provider.enum;
 /** Workers runtime date and flags the Next adapter needs. */
 const CLOUDFLARE_RUNTIME = {
   compatibility_date: "2026-11-01",
