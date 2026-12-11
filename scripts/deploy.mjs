@@ -267,57 +267,76 @@ export function removeUnpublished(out) {
   return removed;
 }
 
-const steps = {
-  cloudflare({ settings, origin }, apply) {
-    if (process.platform === "win32")
-      console.warn(
-        "deploy: the Cloudflare adapter does not support Windows; if the build fails, deploy from CI (docs/DEPLOYMENT.md) or WSL.",
-      );
-    // At the root: Wrangler resolves the config's paths from its folder.
-    const config = path.join(root, "wrangler.generated.json");
-    fs.writeFileSync(config, `${JSON.stringify(wranglerConfig(settings), null, 2)}\n`);
-    const env = { NEXT_PUBLIC_SITE_ORIGIN: origin, FOLIO_HOSTING: "cloudflare" };
-    run("npx", ["opennextjs-cloudflare", "build", "--config", config], env);
-    fs.writeFileSync(path.join(root, ".open-next/assets/_headers"), cloudflareAssetHeaders());
-    if (apply) run("npx", ["opennextjs-cloudflare", "deploy", "--config", config], env);
-    else console.log(`\nBuilt for Cloudflare (${settings.worker}). Add --apply to publish.`);
+/**
+ * Per host: `build` makes what is published (and what `folio launch`
+ * previews); `publish` sends it; `env` is the environment both run with.
+ * Vercel builds an upload on its own servers, so its publish needs no local
+ * build first.
+ */
+export const hosts = {
+  cloudflare: {
+    build({ settings, origin }) {
+      if (process.platform === "win32")
+        console.warn(
+          "deploy: the Cloudflare adapter does not support Windows; if the build fails, deploy from CI (docs/DEPLOYMENT.md) or WSL.",
+        );
+      // At the root: Wrangler resolves the config's paths from its folder.
+      const config = path.join(root, "wrangler.generated.json");
+      fs.writeFileSync(config, `${JSON.stringify(wranglerConfig(settings), null, 2)}\n`);
+      run("npx", ["opennextjs-cloudflare", "build", "--config", config], cloudflareEnv(origin));
+      fs.writeFileSync(path.join(root, ".open-next/assets/_headers"), cloudflareAssetHeaders());
+    },
+    publish({ origin }) {
+      const config = path.join(root, "wrangler.generated.json");
+      run("npx", ["opennextjs-cloudflare", "deploy", "--config", config], cloudflareEnv(origin));
+    },
+    built: ({ settings }) => `Built for Cloudflare (${settings.worker}).`,
+    env: (origin) => cloudflareEnv(origin),
   },
-  vercel({ settings, origin }, apply) {
-    // Vercel builds from Git; a manual deployment builds here and uploads.
-    const env = { NEXT_PUBLIC_SITE_ORIGIN: origin, FOLIO_HOSTING: "vercel" };
-    if (!apply) {
-      run("npm", ["run", "build"], env);
-      console.log("\nBuilt for Vercel. Pushes deploy through its Git integration; --apply deploys from here.");
-      return;
-    }
-    // The upload is built on Vercel, which sees only what is passed here.
-    const project = settings.project ? ["--project", settings.project] : [];
-    const buildEnv = Object.entries(env).flatMap(([key, value]) => [
-      "--build-env",
-      `${key}=${value}`,
-    ]);
-    run("npx", ["--yes", HOST_CLIS.vercel, "deploy", "--prod", ...project, ...buildEnv], env);
+  vercel: {
+    build({ origin }) {
+      run("npm", ["run", "build"], vercelEnv(origin));
+    },
+    publish({ settings, origin }) {
+      // The upload is built on Vercel, which sees only what is passed here.
+      const env = vercelEnv(origin);
+      const project = settings.project ? ["--project", settings.project] : [];
+      const buildEnv = Object.entries(env).flatMap(([key, value]) => [
+        "--build-env",
+        `${key}=${value}`,
+      ]);
+      run("npx", ["--yes", HOST_CLIS.vercel, "deploy", "--prod", ...project, ...buildEnv], env);
+    },
+    built: () => "Built for Vercel; pushes deploy through its Git integration.",
+    env: (origin) => vercelEnv(origin),
   },
-  firebase({ settings, origin, redirects, weather }, apply) {
+  firebase: {
     // Firebase's free plan serves static files: the site is exported as such.
-    const env = {
-      NEXT_PUBLIC_SITE_ORIGIN: origin,
-      NEXT_PUBLIC_WEATHER_DIRECT: "1",
-      FOLIO_HOSTING: "firebase",
-    };
-    run("npm", ["run", "build"], env);
-    removeUnpublished(path.join(root, "out"));
-    promoteDefaultLanguage(path.join(root, "out"));
-    const site = settings.site ?? settings.projectId;
-    fs.writeFileSync(
-      path.join(root, "firebase.generated.json"),
-      `${JSON.stringify(firebaseConfig(site, redirects, { weather }), null, 2)}\n`,
-    );
-    if (apply)
-      run("npx", ["--yes", HOST_CLIS.firebase, "deploy", "--only", "hosting", "--project", settings.projectId, "--config", "firebase.generated.json"], env);
-    else console.log(`\nExported for Firebase (${site}). Add --apply to publish.`);
+    build({ settings, origin, redirects, weather }) {
+      run("npm", ["run", "build"], firebaseEnv(origin));
+      removeUnpublished(path.join(root, "out"));
+      promoteDefaultLanguage(path.join(root, "out"));
+      fs.writeFileSync(
+        path.join(root, "firebase.generated.json"),
+        `${JSON.stringify(firebaseConfig(firebaseSite(settings), redirects, { weather }), null, 2)}\n`,
+      );
+    },
+    publish({ settings, origin }) {
+      run("npx", ["--yes", HOST_CLIS.firebase, "deploy", "--only", "hosting", "--project", settings.projectId, "--config", "firebase.generated.json"], firebaseEnv(origin));
+    },
+    built: ({ settings }) => `Exported for Firebase (${firebaseSite(settings)}).`,
+    env: (origin) => firebaseEnv(origin),
   },
 };
+
+const cloudflareEnv = (origin) => ({ NEXT_PUBLIC_SITE_ORIGIN: origin, FOLIO_HOSTING: "cloudflare" });
+const vercelEnv = (origin) => ({ NEXT_PUBLIC_SITE_ORIGIN: origin, FOLIO_HOSTING: "vercel" });
+const firebaseEnv = (origin) => ({
+  NEXT_PUBLIC_SITE_ORIGIN: origin,
+  NEXT_PUBLIC_WEATHER_DIRECT: "1",
+  FOLIO_HOSTING: "firebase",
+});
+const firebaseSite = (settings) => settings.site ?? settings.projectId;
 
 if (isEntry(import.meta)) {
   const args = process.argv.slice(2);
@@ -326,5 +345,9 @@ if (isEntry(import.meta)) {
   const profile = JSON.parse(fs.readFileSync(path.join(root, PROFILE_FILE), "utf8"));
   const chosen = target(profile, requested);
   console.log(`Deploying to ${chosen.provider} as ${chosen.origin}${apply ? "" : " (build only)"}.`);
-  steps[chosen.provider](chosen, apply);
+  const host = hosts[chosen.provider];
+  // Vercel's own servers build what it publishes.
+  if (!(apply && chosen.provider === "vercel")) host.build(chosen);
+  if (apply) host.publish(chosen);
+  else console.log(`\n${host.built(chosen)} Add --apply to publish from here.`);
 }
