@@ -28,6 +28,8 @@ same notes as a GitHub release.
   `folio plugins` warn about deprecated use. The public surface is recorded in
   `qa/extension-api.json` and checked by lint (`npm run api:record` after an
   intended change). See `docs/EXTENSION-API.md`.
+- Deploy: `DEPLOY_PROVIDER=vercel` skips the GitHub deploy workflow like an
+  unset variable instead of failing it.
 - The browser's own colour (`theme-color`) follows the colour scheme: a
   template names the colours of the pages it paints dark with a
   `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
