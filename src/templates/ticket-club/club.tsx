@@ -16,6 +16,7 @@
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { copyText as copyToClipboard } from "@/lib/clipboard";
+import { prefersReducedMotion } from "@/lib/motion";
 import { bezier, clamp01, lerp } from "./motion";
 import {
   STAGE, TW, TH, VP, BARCODE, PIVOT, CARD_C, CARD_TXT, AGAIN_BOX,
@@ -193,7 +194,7 @@ export function TicketClub({ data }: { data: ClubData }) {
 
   useLayoutEffect(() => {
     const R = root.current!;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = prefersReducedMotion();
     const E: Record<string, HTMLElement> = {};
     R.querySelectorAll<HTMLElement>("[data-k]").forEach((el) => { E[el.dataset.k!] = el; });
     // the entrance has been playing as CSS since the first paint: carry on from the frame it has reached

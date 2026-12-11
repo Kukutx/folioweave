@@ -62,7 +62,8 @@ host's `origin` (else `site.origin`) for canonical links, the sitemap, social
 cards and JSON-LD, so every copy of the site points at itself. Credentials
 never live in the repository: each provider's CLI keeps its own sign-in
 (`wrangler login`, `vercel login`, `firebase login`), and CI passes
-`CLOUDFLARE_API_TOKEN`, `VERCEL_TOKEN` or `FIREBASE_TOKEN` instead.
+`CLOUDFLARE_API_TOKEN`, `VERCEL_TOKEN` or a Firebase service account key
+(`GOOGLE_APPLICATION_CREDENTIALS`) instead.
 
 | Host | How the site runs | Free plan notes |
 | --- | --- | --- |
@@ -108,7 +109,10 @@ repository's settings, under Secrets and variables → Actions:
   under `deployment.providers`.
 - Secret `CLOUDFLARE_API_TOKEN`: a Cloudflare API token from the account in
   `accountId`, made from the "Edit Cloudflare Workers" template. Or, for
-  Firebase, `FIREBASE_TOKEN` from `firebase login:ci`.
+  Firebase, `FIREBASE_SERVICE_ACCOUNT`: the JSON key of a service account
+  with the Firebase Hosting Admin and API Keys Viewer roles (Google Cloud
+  console → IAM → Service accounts → Keys). A `FIREBASE_TOKEN` from `firebase login:ci` still works,
+  but Firebase has deprecated those tokens and plans to remove them.
 
 Without the variable the workflow does nothing, so forks and clones never try
 to publish; a value other than `cloudflare` or `firebase` stops it with an

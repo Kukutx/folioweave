@@ -62,7 +62,3 @@ export function resolveDisabledDemoRoutes({
   if (demoRoutesEnabled) return [];
   return [...DEMO_ONLY_ROUTES, ...(blogRoutes.length ? [] : ["/blogs"])];
 }
-
-export function isDemoOnlyRoute(route) {
-  return DEMO_ONLY_ROUTES.includes(route);
-}
