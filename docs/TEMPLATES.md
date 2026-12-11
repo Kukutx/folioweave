@@ -1,20 +1,37 @@
 # Templates and the integration contract
 
-FolioWeave selects one template per build. The bundled templates include `classic`,
-`refract-light`, and `refract-dark`.
-Profiles without a `template` field use `classic` and do not enable plugins.
-Template selection, source content and plugin settings are independent.
+FolioWeave selects one template per build. Profiles without a `template` field
+use `classic` and do not enable plugins. Template selection, source content and
+plugin settings are independent.
 
-| Template        | Presentation                                                   | Implementation                 |
-| --------------- | -------------------------------------------------------------- | ------------------------------ |
-| `classic`       | Editorial sections, photography and tactile objects            | `src/templates/classic/`       |
-| `refract-light` | White opening and contrasting dark sections with a globe scene | `src/templates/refract-light/` |
-| `refract-dark`  | Warm dark opening and light drawing stages with a globe scene  | `src/templates/refract-dark/`  |
+| Template        | Category | Presentation                                                      | Implementation                              |
+| --------------- | -------- | ----------------------------------------------------------------- | ------------------------------------------- |
+| `classic`       | personal | Editorial sections, photography and tactile objects               | `src/templates/classic/`                    |
+| `refract-light` | personal | White opening and contrasting dark sections with a globe scene    | `src/templates/refract-light/`, `_refract/` |
+| `refract-dark`  | personal | Warm dark opening and light drawing stages with a globe scene     | `src/templates/refract-dark/`, `_refract/`  |
+| `stack`         | personal | One column: portraits, experience, a fan of work and a chat       | `src/templates/stack/`                      |
+| `pond`          | personal | One screen over an ASCII koi pond with a light/dark switch        | `src/templates/pond/`                       |
+| `ticket-club`   | personal | Links hung as tickets on a line, with a sealed letter             | `src/templates/ticket-club/`                |
+| `bottega`       | store    | A small shop: locations, hours, products, prices and one-tap chat | `src/templates/bottega/`                    |
 
-Refract's two styles share components under `src/components/refract/`. Each has
-its own manifest and template entries. Selecting one fixes the style for that
-build; visitors do not get a light/dark switch. See [REFRACT.md](REFRACT.md) for
-the profile adapter, available settings and credits.
+`npm run folio -- templates` lists the same catalog from the manifests.
+
+Refract's two styles form a template family: each has its own manifest and
+entries, and both import the scene, profile adapter, styles and views from
+`src/templates/_refract/`. Selecting one fixes the style for that build;
+visitors do not get a light/dark switch. See [REFRACT.md](REFRACT.md) for the
+profile adapter, available settings and credits.
+
+### Template families
+
+A directory whose name starts with `_` is not a template: the catalog skips it.
+It holds code that several styles of one design share, and only that design's
+templates may import it: `_refract` is open to `refract` and `refract-<style>`,
+not to Classic, a plugin or a shared module. A family imports neither a
+concrete template nor another family. `npm run lint` enforces both rules, so a
+family cannot turn into a library that unrelated templates depend on. Code that
+several unrelated templates need belongs in `src/components/`, `src/lib/` or
+`src/hooks/` instead.
 
 ## Use the CLI
 
@@ -83,17 +100,20 @@ the root layout: that also pulls page-specific client code into other routes.
 | `BlogTag`   | `tag`, `context`                  | Filtered articles and tag navigation                               |
 
 `context` supplies published site identity, introduction, biography, projects,
-photography, writing settings, feature switches, the shop block (`store`), the
-closing quote (`closingQuote`, from `footerBook`; empty strings when absent) and
-this template's options.
-It does not expose another template's options. The first API retains the existing
-author schema, with one exception: `photography`, `footerBook` and `interlude`
-are optional in a profile. A template that renders one lists it under
-`"requires"` in its manifest, and selecting that template for a profile without
-the block fails with the block's name. Classic requires all three; Refract none.
-Publication fills an omitted block with an inert value, so every template reads
-one complete shape. Existing `footerBook` and `interlude` data remain available to
-Classic without forcing another template to render those objects.
+writing settings, feature switches, every content block (`blocks`) and this
+template's options. It does not expose another template's options.
+
+Content that only some sites have is a content block with its own schema:
+`store`, `photography` and `footerBook` are shared blocks under `src/blocks/`,
+and Classic owns `interlude` in `src/templates/classic/blocks/`. A template can
+bring a block of its own the same way ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).
+A template that renders one lists it under `"requires"` in its manifest, and
+selecting that template for a profile without the block fails with the block's
+name. Classic requires `photography`, `footerBook` and `interlude`; Refract
+none. Publication fills an omitted block with the block's empty value, so
+every template reads one complete shape. `context.store`,
+`context.photography` and `context.closingQuote` remain as shorthands for
+`context.blocks.store`, `.photography` and `.footerBook`.
 
 The core retains filesystem routes, metadata, static article parameters, sitemap,
 content publication, validation and the root HTML document. Do not copy another
@@ -166,9 +186,10 @@ author can give the page an address in their language (`"prodotti"`). Paths are
 lowercase single segments; `api`, `blogs`, `tools` and registered routes are
 reserved. Only the selected template's pages exist; they join the sitemap.
 
-`store` is an optional profile block for a shop or small business: its locations
+`store` is a shared content block for a shop or small business: its locations
 and opening hours, contact channels (phone, WhatsApp, email, other links), a
-catalog of product kinds and a services price list (see `portfolio.schema.json`).
+catalog of product kinds and a services price list (see
+`src/blocks/store/block.json`).
 A store template lists `"requires": ["store"]`; other templates receive an empty
 block (`{ "locations": [] }`) and may ignore it. Beyond the essentials the block
 carries what a real shop's site needs: a location's photo with `imageAlt` and
@@ -187,8 +208,8 @@ store template can point its booking button at `#book` when that link is
 present and fall back to WhatsApp or a call otherwise, and list the actions in
 its footer (Tavola does both, naming them in the site's language).
 
-`requires` may also name an inner block by its dotted path. Templates that show
-an email address list `"site.contact"`, so a shop's profile without one is
+`requires` may also name the optional core field `"site.contact"`. Templates
+that show an email address list it, so a shop's profile without one is
 accepted by templates that do not need it and refused, with the reason, by
 those that do.
 
@@ -235,17 +256,16 @@ Classic owns its ordered cascade under `src/templates/classic/styles.css` and
 in the same template directory. Shared media components remain reusable.
 The application root no longer imports Classic's portfolio styles unconditionally.
 
-Refract owns its shared styles and scene modules under `src/components/refract/`.
-Its two template entry sets select a fixed style and consume the same profile
-contract. Keep scene implementation in that shared directory rather than having
-one template import the other. Blog views belong to the template contract; a
+Refract keeps its shared styles and scene modules in its family directory,
+`src/templates/_refract/`. Its two template entry sets select a fixed style and
+consume the same profile contract. Keep scene implementation in the family
+directory rather than having one template import the other. Blog views belong to the template contract; a
 homepage Canvas scene must not become a dependency of every article route.
 
 Classic's blog index has a native search control at the Home button's bottom-right
 position. It searches published titles, subtitles, summaries and tags; Markdown
 body content is not sent to the search client. The search panel loads when opened.
-Classic articles and the built-in Clipt article show a return-to-top control after
-scrolling. These controls are not plugins. Other templates can opt into the shared
+Classic articles show a return-to-top control after scrolling. These controls are not plugins. Other templates can opt into the shared
 components under `src/components/blog/` and the summary projection in
 `src/blog/search.ts`; they are not injected into another template's views.
 

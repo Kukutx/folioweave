@@ -42,7 +42,6 @@ async function fixture(t) {
     path.join(target, "portfolio.schema.json"),
   );
   const profile = structuredClone(demo);
-  profile.features.demoRoutes = false;
   profile.features.work = false;
   profile.projects = [];
   for (const asset of collectAssets(profile)) {
@@ -55,10 +54,7 @@ async function fixture(t) {
     });
     await fs.copyFile(path.join(root, relative), path.join(target, relative));
   }
-  for (const relative of [
-    "src/blog/custom-posts.json",
-    "src/demo/custom-posts.json",
-  ]) {
+  for (const relative of ["src/blog/custom-posts.json"]) {
     await fs.mkdir(path.dirname(path.join(target, relative)), {
       recursive: true,
     });
@@ -95,17 +91,11 @@ test("target catalog and changed route definitions are read from the target on e
   await scaffoldTemplate(target, "other");
   profile.template = { id: "other" };
   const routes = path.join(target, "src/portfolio/routes.json");
-  await fs.writeFile(
-    routes,
-    JSON.stringify([{ path: "/target-only", demoOnly: false }]),
-  );
+  await fs.writeFile(routes, JSON.stringify([{ path: "/target-only" }]));
   const first = await prepareContent(target, profile);
   assert.equal(first.extensions.template.id, "other");
   assert.ok(first.routes.includes("/target-only"));
-  await fs.writeFile(
-    routes,
-    JSON.stringify([{ path: "/changed", demoOnly: false }]),
-  );
+  await fs.writeFile(routes, JSON.stringify([{ path: "/changed" }]));
   const second = await prepareContent(target, profile);
   assert.ok(second.routes.includes("/changed"));
   assert.ok(!second.routes.includes("/target-only"));
@@ -383,6 +373,56 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
     ),
     [],
   );
+});
+
+test("a template family is shared only by its own templates", () => {
+  for (const [filename, source] of [
+    [
+      "src/templates/refract-light/home.tsx",
+      'import x from "../_refract/home";',
+    ],
+    [
+      "src/templates/refract-dark/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/refract/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/_refract/home.tsx",
+      'import x from "./lib/motion"; import y from "@/core/contracts";',
+    ],
+  ])
+    assert.deepEqual(extensionImportViolations(filename, source), [], filename);
+  for (const [filename, source] of [
+    [
+      "src/templates/classic/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/refraction/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/_refract/home.tsx",
+      'import x from "../refract-light/home";',
+    ],
+    ["src/templates/_refract/home.tsx", 'import x from "../_other/home";'],
+    [
+      "src/plugins/example/view.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/components/blog/view.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+  ])
+    assert.equal(
+      extensionImportViolations(filename, source).length,
+      1,
+      filename,
+    );
 });
 
 test("a command runs when the project is reached through a link to its folder", async (t) => {

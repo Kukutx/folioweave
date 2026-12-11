@@ -59,13 +59,17 @@ function run(script, args = []) {
     );
   });
 }
-function stop() {
+// Waits for the server to exit, so it cannot still be writing its image cache
+// when the next build starts or the sandbox is removed.
+async function stop() {
   if (!server || server.exitCode !== null) return;
+  const exited = new Promise((resolve) => server.once("exit", resolve));
   if (process.platform === "win32")
     spawnSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], {
       stdio: "ignore",
     });
   else server.kill("SIGTERM");
+  await exited;
 }
 async function start() {
   const port = await freePort();
@@ -130,7 +134,6 @@ try {
   const profile = JSON.parse(await fs.readFile(profilePath, "utf8"));
   // The fixture switches back to the profile's own template at the end.
   const ownTemplate = profile.template?.id ?? "classic";
-  profile.features.demoRoutes = false;
   profile.site.identity.locale = "zh-Hant-HK";
   profile.features.work = false;
   profile.projects = [];
@@ -298,10 +301,7 @@ try {
     await route.fulfill({ contentType: "audio/wav", body: wav });
   });
   const musicCover = await fs.readFile(
-    path.join(
-      root,
-      "public/media/5c0589_fdc7d062ceaa435582bfe4e4d4a48d06~mv2.webp",
-    ),
+    path.join(root, "public/templates/stack/pocket/peach.webp"),
   );
   await context.route("https://covers.example/**", (route) =>
     route.fulfill({ contentType: "image/webp", body: musicCover }),
@@ -642,7 +642,7 @@ try {
       musicCover,
       path.join(sandbox, "public/portfolio/audio/fixture.wav"),
     );
-    stop();
+    await stop();
     await run(cli, ["plugin", "disable", "music"]);
     console.log(
       "Measuring the same independent template with only music disabled…",
@@ -683,7 +683,7 @@ try {
     );
     await run(cli, ["plugin", "disable", "fixture-floating"]);
   }
-  stop();
+  await stop();
   const before = JSON.parse(await fs.readFile(profilePath, "utf8"));
   // Every plugin the profile has on, not only the ones this check turned on:
   // an author's profile may enable others (a launcher, a badge).
@@ -741,14 +741,19 @@ try {
   console.log(report.join("\n"));
 } finally {
   await browser?.close();
-  stop();
+  await stop();
   // Check the resolved path before recursively removing only this owned sandbox.
   if (
     path.dirname(sandbox) !== path.join(root, ".generated") ||
     !path.basename(sandbox).startsWith("extension-qa-")
   )
     throw new Error("Unsafe sandbox cleanup");
-  await fs.rm(sandbox, { recursive: true, force: true });
+  await fs.rm(sandbox, {
+    recursive: true,
+    force: true,
+    maxRetries: 10,
+    retryDelay: 300,
+  });
 }
 
 /** A direct article visit, the blog tools and the photography reveal. */

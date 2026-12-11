@@ -18,7 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...tags.map((tag) => [tag.href, tag.posts[0].date] as const),
   ]);
   return resolvePublishedRoutes({
-    demoRoutesEnabled: siteConfig.features.demoRoutes,
     blogRoutes: [...modified.keys()],
     pluginRoutes: [
       ...pluginPageLinks
