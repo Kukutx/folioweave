@@ -4,6 +4,8 @@ Drop a lowercase kebab-case `.md` file in this folder and FolioWeave will publis
 The filename becomes the route slug, so `building-an-app.md` becomes `/blogs/building-an-app`.
 Files beginning with `_` or `.` are ignored by the blog engine.
 
+On a site with more than one language (`docs/LANGUAGES.md`), each additional language keeps its posts in a folder named after it: `it-IT/viaggio.md` becomes `/it/blogs/viaggio`. A file named like a post in this folder is its translation; a new name is a post in that language alone. Everything below applies to those folders too.
+
 While `npm run dev` is running, saving/adding/removing a post automatically rebuilds the article index and routes; no Next.js restart is required. Invalid content keeps the last valid generated output and prints the validation error.
 
 Use this frontmatter shape:

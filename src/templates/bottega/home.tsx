@@ -42,7 +42,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
   const sameHours = Boolean(sharedHours);
   const footerNav = [
     ...shop.nav,
-    ...(context.capabilities.writing ? [{ href: "/blogs", label: copy.navWriting }] : []),
+    ...(context.capabilities.writing ? [{ href: shop.blog, label: copy.navWriting }] : []),
     ...shop.links.map((link) => ({ href: link.href, label: link.label })),
   ];
   const offer = [

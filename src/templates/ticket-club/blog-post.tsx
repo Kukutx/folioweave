@@ -6,6 +6,7 @@ import { Shell, clubLabels, dateOf } from "./blog";
 import { paperFonts } from "./paper-fonts";
 import s from "./ticket-club.module.css";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 /** An article on a sheet of the edition's letter paper. */
 const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) => {
@@ -23,7 +24,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
           {post.subtitle && <p className={b.postSub}>{post.subtitle}</p>}
           {post.tags.length > 0 && (
             <p className={b.postTags}>
-              {post.tags.map((tag) => <Link key={tag} href={tagHref(tag)}>{tag.toLocaleUpperCase(locale)}</Link>)}
+              {post.tags.map((tag) => <Link key={tag} href={localizeHref(tagHref(tag), context.language)}>{tag.toLocaleUpperCase(locale)}</Link>)}
             </p>
           )}
         </header>
@@ -33,7 +34,7 @@ const BlogPost: TemplateModule["BlogPost"] = ({ post, afterArticle, context }) =
       </article>
       <div className={b.after}>{afterArticle}</div>
       <p className={`${s.tools} ${b.back}`}>
-        <Link className={s.tool} href="/blogs">← {L.writing}</Link>
+        <Link className={s.tool} href={localizeHref("/blogs", context.language)}>← {L.writing}</Link>
       </p>
     </Shell>
   );

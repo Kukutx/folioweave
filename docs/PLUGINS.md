@@ -293,8 +293,8 @@ from `src/plugins/comments/types.ts` without importing a template.
 
 Visual options include `appearance: "minimal" | "panel"`, `light`/`dark`/`preferred_color_scheme`
 `theme`, a six-digit `accent`, `heading` and `placeholder`. `pageSize` takes 1–30
-(default 6) and `maxLength` 100–10000 characters (default 2000). Native UI copy currently
-supports Simplified Chinese and English; other configured locales use English
+(default 6) and `maxLength` 100–10000 characters (default 2000). Native UI copy is
+written in English, Italian and Simplified Chinese; other configured locales use English
 controls with localized dates. Giscus retains its wider native language support.
 Advanced theming uses these inherited CSS variables on the plugin's wrapper:
 
