@@ -9,6 +9,7 @@ import {
   wranglerConfig,
 } from "../scripts/deploy.mjs";
 import { OPTIMISED_IMAGE_CACHE, withImageCaching } from "../src/config/image-cache.mjs";
+import { securityHeaders } from "../src/config/security-headers.mjs";
 import { nextRedirects, profileRedirects } from "../src/config/redirects.mjs";
 
 const profile = {
@@ -48,12 +49,43 @@ test("the Cloudflare Worker config carries what the Next adapter needs", () => {
 });
 
 test("Firebase serves the export with the site's headers and the weather service allowed", () => {
-  const { hosting } = firebaseConfig("example-site");
+  const { hosting } = firebaseConfig("example-site", [], { weather: true, network: {} });
   assert.equal(hosting.site, "example-site");
   assert.equal(hosting.public, "out");
   const headers = Object.fromEntries(hosting.headers[0].headers.map((h) => [h.key, h.value]));
   assert.match(headers["Content-Security-Policy"], /connect-src 'self'[^;]*https:\/\/api\.open-meteo\.com/);
   assert.match(headers["Strict-Transport-Security"], /max-age=/);
+});
+
+test("the weather service is allowed on a static host only when the profile shows the weather", () => {
+  const policy = (options) =>
+    firebaseConfig("example-site", [], { network: {}, ...options }).hosting.headers[0].headers.find(
+      (h) => h.key === "Content-Security-Policy",
+    ).value;
+  assert.doesNotMatch(policy({ weather: false }), /open-meteo/);
+  assert.match(policy({ weather: true }), /open-meteo/);
+  assert.equal(target({ ...profile, features: { weather: true } }).weather, true);
+  assert.equal(target(profile).weather, false);
+});
+
+test("Cloudflare static assets carry the same security headers as pages", () => {
+  const network = { "frame-src": ["https://giscus.app"] };
+  const file = cloudflareAssetHeaders(network);
+  const [all, hashed] = file.split(/(?<=\n)(?=\/)/);
+  assert.match(all, /^\/\*\n/);
+  for (const { key, value } of securityHeaders({ network }))
+    assert.ok(all.includes(`\n  ${key}: ${value}\n`), key);
+  assert.match(all, /frame-src 'self' https:\/\/giscus\.app/);
+  assert.doesNotMatch(all, /open-meteo/, "the Worker answers the weather itself");
+  assert.match(hashed, /^\/_next\/static\/\*\n  Cache-Control: public, max-age=31536000, immutable\n$/);
+  // Cloudflare refuses header lines longer than 2,000 characters.
+  for (const line of file.split("\n")) assert.ok(line.length <= 2000, line.slice(0, 40));
+});
+
+test("the policy refuses a source that is not an exact HTTPS origin", () => {
+  for (const source of ["https://*", "https://a.example.com;sandbox", "'unsafe-eval'", "https://a.example.com/x"])
+    assert.throws(() => securityHeaders({ network: { "connect-src": [source] } }), /not an exact HTTPS origin/, source);
+  assert.doesNotThrow(() => securityHeaders({ network: { "connect-src": ["https://api.example.com:8443"] } }));
 });
 
 test("a profile's redirects reach every host in its own form", () => {
@@ -157,13 +189,6 @@ test("a static export keeps only what the site publishes", async () => {
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
-});
-
-test("Cloudflare caches Next's hashed build output for good", () => {
-  assert.equal(
-    cloudflareAssetHeaders(),
-    "/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n",
-  );
 });
 
 test("optimised images keep Next's caching on Cloudflare", async () => {

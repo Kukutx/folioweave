@@ -6,6 +6,7 @@ import { prepareRefractFixture } from "../qa/refract-fixture.mjs";
 import { prepareContent, publishContent } from "./content-build.mjs";
 import { loadBranchPolicy, profileOwnedFiles } from "./profile-boundary.mjs";
 import { demoOrigin, demoProjects } from "./demo-targets.mjs";
+import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
 
 // The public demos are built from the repository's demo profiles, never from an
 // author profile. Each is an isolated snapshot uploaded to its own Vercel
@@ -20,7 +21,7 @@ if (
   args.some((arg) => arg.startsWith("--") && arg !== "--preview")
 ) {
   console.error(
-    "Usage: npm run demo:deploy -- <classic|light|dark> [--preview]\n\nRequires the Vercel CLI, signed in (or VERCEL_TOKEN set) for the account that owns the demo projects.",
+    `Usage: npm run demo:deploy -- <classic|light|dark> [--preview]\n\nRuns the Vercel CLI through npx; sign in with \`npx ${HOST_CLIS.vercel} login\` (or set VERCEL_TOKEN) for the account that owns the demo projects.`,
   );
   process.exit(1);
 }
@@ -92,14 +93,18 @@ async function prepareClassicSnapshot() {
   }
 }
 
-const run = (cwd, ...command) => {
-  const child = spawnSync(command.join(" "), {
-    cwd,
-    stdio: "inherit",
-    shell: true,
-  });
+/** The pinned Vercel CLI through npx, without a shell (npm-command.mjs). */
+const vercel = (cwd, ...args) => {
+  const [command, commandArgs] = npmCommand("npx", [
+    "--yes",
+    HOST_CLIS.vercel,
+    ...args,
+  ]);
+  const child = spawnSync(command, commandArgs, { cwd, stdio: "inherit" });
   if (child.status !== 0)
-    throw new Error(`${command.slice(0, 2).join(" ")} failed`);
+    throw new Error(
+      `vercel ${args[0]} failed${child.error ? `: ${child.error.message}` : ""}`,
+    );
 };
 
 const snapshot =
@@ -116,23 +121,15 @@ try {
     path.join(snapshot.directory, ".vercelignore"),
     ".generated/\n.next/\nnode_modules/\n.git/\nqa/screens/\nqa/baselines/\n",
   );
-  // CI authenticates with a token; a maintainer's machine uses its own login.
-  const scope = [
-    ...(process.env.VERCEL_SCOPE ? ["--scope", process.env.VERCEL_SCOPE] : []),
-    ...(process.env.VERCEL_TOKEN ? ["--token", process.env.VERCEL_TOKEN] : []),
-  ];
-  run(
+  // CI authenticates with VERCEL_TOKEN, which the CLI reads from the
+  // environment (never the command line, where process lists show it); a
+  // maintainer's machine uses its own login.
+  const scope = process.env.VERCEL_SCOPE
+    ? ["--scope", process.env.VERCEL_SCOPE]
+    : [];
+  vercel(snapshot.directory, "link", "--yes", "--project", project, ...scope);
+  vercel(
     snapshot.directory,
-    "vercel",
-    "link",
-    "--yes",
-    "--project",
-    project,
-    ...scope,
-  );
-  run(
-    snapshot.directory,
-    "vercel",
     "deploy",
     "--yes",
     ...(preview ? [] : ["--prod"]),

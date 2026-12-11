@@ -2,9 +2,6 @@ import { cachePolicy } from "@/config/cache";
 import { siteConfig } from "@/config/site";
 import { weatherResponse } from "@/lib/weather.mjs";
 
-/** The weather service the browser calls directly on static hosts. */
-export const WEATHER_SERVICE = "https://api.open-meteo.com";
-
 /**
  * The site's current weather as the /api/weather response. Static hosts have
  * no server (npm run deploy -- firebase sets NEXT_PUBLIC_WEATHER_DIRECT), so
@@ -19,7 +16,15 @@ export function fetchWeather(signal: AbortSignal): Promise<Response> {
         policy: cachePolicy.weather,
         cacheControl: "no-store",
       },
-      (input, init) => fetch(input, { ...init, signal }),
+      // The request keeps its own timeout and also stops with the caller.
+      (input, init) =>
+        fetch(input, {
+          ...init,
+          signal:
+            init?.signal && typeof AbortSignal.any === "function"
+              ? AbortSignal.any([init.signal, signal])
+              : signal,
+        }),
     );
   return fetch("/api/weather", { signal });
 }
