@@ -1,7 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import { createInterface } from "node:readline/promises";
-import { stdin as input, stdout as output } from "node:process";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import { updateProfile } from "./profile-edit.mjs";
@@ -15,6 +13,7 @@ import {
   isEmailAddress,
 } from "../src/site/content-policy.mjs";
 import { configureExtensions } from "./extension-wizard.mjs";
+import { createPrompt } from "./prompt.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.join(root, "site.json");
@@ -32,7 +31,7 @@ if (policy.coreBranches.includes(branch)) {
   );
   process.exit(1);
 }
-const rl = useDefaults ? null : createInterface({ input, output });
+const rl = useDefaults ? null : createPrompt();
 
 const yes = async (label, current = true) => {
   if (useDefaults) return current;

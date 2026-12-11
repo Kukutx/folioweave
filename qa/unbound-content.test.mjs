@@ -31,8 +31,13 @@ function profileNames(config) {
   return names.filter(Boolean);
 }
 
-/** The author's names, without the demo profile's placeholders (which the
- * shared code may well mention), plus the reference brands. */
+/**
+ * What to look for: the reference brands in any case, and the author's names
+ * (without the demo profile's placeholders, which the shared code may well
+ * mention) as written. A name in shared code is a proper noun; a site named
+ * after a common word, such as a bakery called Forno, must not match the
+ * word in a template's sample menu ("al forno").
+ */
 async function authorTerms() {
   const read = async (file) =>
     JSON.parse(await fs.readFile(path.join(root, file), "utf8"));
@@ -40,7 +45,11 @@ async function authorTerms() {
   const author = profileNames(await read("site.json")).filter(
     (name) => !demo.has(name),
   );
-  return [...new Set([...REFERENCE_BRANDS, ...author])];
+  const escape = (term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return [
+    ...REFERENCE_BRANDS.map((term) => [term, new RegExp(`\\b${escape(term)}\\b`, "i")]),
+    ...[...new Set(author)].map((term) => [term, new RegExp(`\\b${escape(term)}\\b`)]),
+  ];
 }
 
 test("plugins, templates, components and core name no author, company or project", async () => {
@@ -49,10 +58,8 @@ test("plugins, templates, components and core name no author, company or project
   for (const directory of SHARED)
     for (const file of await files(directory)) {
       const text = await fs.readFile(file, "utf8");
-      for (const term of terms) {
-        const pattern = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
+      for (const [term, pattern] of terms)
         if (pattern.test(text)) hits.push(`${path.relative(root, file)}: "${term}"`);
-      }
     }
   assert.deepEqual(hits, [], `Move these into a profile or an option:\n${hits.join("\n")}`);
 });
