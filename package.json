@@ -152,5 +152,10 @@
     "glob": {
       "minimatch": "^11.0.12"
     }
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "unrs-resolver": true,
+    "workerd": true
   }
 }
