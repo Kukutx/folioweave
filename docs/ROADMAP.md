@@ -48,12 +48,12 @@ What is in place and working:
 3. **Names still say "portfolio".** The profile file (`portfolio.json`), the
    schema, `src/portfolio/` and much of the documentation describe a
    portfolio, which no longer covers a shop or another business site.
-4. **Template code is not all inside its template.** Refract's implementation
-   lives in `src/components/refract/` and `src/components/refract-blog/`
-   instead of under `src/templates/`.
+4. **Template code was not all inside its template** (closed). Refract's
+   shared code is the `src/templates/_refract/` family, next to the two
+   templates that use it.
 5. **The starter demo carries third-party product pages.** The demo routes
-   under `src/app/(demo)/` and `src/demo/` present real, branded apps and
-   their privacy policies, inherited from the original portfolio. They make the
+   under `src/app/[language]/(demo)/` and `src/demo/` present real, branded apps
+   and their privacy policies, inherited from the original portfolio. They make the
    starter heavier and raise licensing questions ([ASSETS.md](ASSETS.md)).
 6. **Small-business needs are thin.** Bottega is the only business template.
    There is no contact or booking form, no cookie consent for analytics, and no
@@ -91,7 +91,8 @@ with one migration in [UPGRADING.md](UPGRADING.md).
 3. **Neutral names.** Rename `portfolio.json` to a site profile and the
    matching schema, folders and documentation, in the same migration.
 4. **Self-contained templates.** Move Refract into its template folder and
-   replace the branded demo routes with neutral example content.
+   replace the branded demo routes with neutral example content. Refract is
+   done: it is the `src/templates/_refract/` family.
 
 ### P2: serve small businesses
 
