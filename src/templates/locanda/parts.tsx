@@ -106,7 +106,7 @@ export function Footer({ locanda }: { locanda: Locanda }) {
   const legalParts = legalLine(legal, {
     holder: locanda.name,
     copyright: copy.copyright.replace("{year}", YEAR),
-    labels: legalLabelsOf(copy),
+    labels: legalLabelsOf(copy, locanda.locale),
   });
   return (
     <footer className={styles.footer}>

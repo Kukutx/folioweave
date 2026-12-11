@@ -1,7 +1,8 @@
 import Image from "next/image";
+import { FaqSection } from "@/components/business/faq-section";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/extension";
-import { serializeJsonLd } from "@/lib/json-ld";
 import { OpenNow } from "./open-now";
 import { Address, BookingActions, HoursTable, Steps } from "./parts";
 import styles from "./atelier.module.css";
@@ -256,73 +257,40 @@ function Work({ atelier }: { atelier: Atelier }) {
 }
 
 function Quotes({ atelier }: { atelier: Atelier }) {
-  if (!atelier.quotes.length) return null;
   return (
-    <section
-      id="quotes"
-      className={`${styles.section} ${styles.quotesSection}`}
-      aria-labelledby="quotes-title"
-    >
-      <div className={styles.container}>
-        <div className={styles.sectionHead}>
-          <h2 id="quotes-title" className={styles.eyebrow}>
-            {atelier.copy.quotesEyebrow}
-          </h2>
-        </div>
-        <ul className={styles.quotes}>
-          {atelier.quotes.map((quote) => (
-            <li key={quote.text}>
-              <figure className={styles.quote}>
-                <blockquote>
-                  <p>{quote.text}</p>
-                </blockquote>
-                <figcaption>
-                  {quote.author}
-                  {quote.source && <span> · {quote.source}</span>}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ReviewsSection
+      reviews={atelier.store.reviews}
+      ratings={atelier.store.ratings}
+      title={atelier.copy.quotesEyebrow}
+      locale={atelier.locale}
+      classes={{
+        section: `${styles.section} ${styles.quotesSection}`,
+        container: styles.container,
+        head: styles.sectionHead,
+        title: styles.eyebrow,
+        ratings: styles.ratings,
+        list: styles.quotes,
+        item: styles.quote,
+      }}
+    />
   );
 }
 
 /** Questions that open to their answers, given to search engines as well. */
 function Faq({ atelier }: { atelier: Atelier }) {
-  if (!atelier.faqs.length) return null;
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: atelier.faqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
   return (
-    <section id="faq" className={styles.section} aria-labelledby="faq-title">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
-      />
-      <div className={`${styles.container} ${styles.faqGrid}`}>
-        <div className={styles.sectionHead}>
-          <h2 id="faq-title" className={styles.sectionTitle}>
-            {atelier.copy.faqEyebrow}
-          </h2>
-        </div>
-        <div className={styles.faqs}>
-          {atelier.faqs.map((item) => (
-            <details key={item.question} className={styles.faq}>
-              <summary>{item.question}</summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <FaqSection
+      faqs={atelier.faqs}
+      title={atelier.copy.faqEyebrow}
+      classes={{
+        section: styles.section,
+        container: `${styles.container} ${styles.faqGrid}`,
+        head: styles.sectionHead,
+        title: styles.sectionTitle,
+        list: styles.faqs,
+        item: styles.faq,
+      }}
+    />
   );
 }
 

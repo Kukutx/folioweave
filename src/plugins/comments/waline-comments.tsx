@@ -17,8 +17,7 @@ import {
 import type { PluginProps } from "@/extension";
 import { prefersReducedMotion } from "@/lib/motion";
 import { optionDefaults, type CommentsOptions } from "./options.generated";
-import { commentCopy, commentLanguage, type CommentCopy } from "./copy";
-import { discussionLanguage } from "./language.mjs";
+import type { CommentCopy, CommentWords } from "./copy";
 import { createWalineService, CommentServiceError } from "./waline-service";
 import { returningFromLogin, useCommentSession } from "./use-comment-session";
 import type {
@@ -188,12 +187,13 @@ function Discussion({
   options,
   articleId,
   lang,
+  copy,
 }: {
   options: CommentsOptions;
   articleId: string;
   lang: string;
+  copy: CommentCopy;
 }) {
-  const copy = commentCopy(lang);
   const loginEnabled = (options.login ?? optionDefaults.login) === "optional";
   const dateFormatter = useMemo(
     () => new Intl.DateTimeFormat(lang, { month: "short", day: "numeric" }),
@@ -591,11 +591,11 @@ function Discussion({
 export default function WalineComments({
   options,
   context,
-}: PluginProps<CommentsOptions>) {
+  words,
+}: PluginProps<CommentsOptions> & { words: CommentWords }) {
   const [started, setStarted] = useState(false);
   const host = useRef<HTMLElement>(null);
-  const lang = options.lang ?? discussionLanguage(context.locale);
-  const copy = commentCopy(lang);
+  const { lang, copy } = words;
   const loginEnabled = (options.login ?? optionDefaults.login) === "optional";
   const articleId = context.article?.id;
   useEffect(() => {
@@ -644,7 +644,7 @@ export default function WalineComments({
       data-provider="waline"
       data-appearance={options.appearance ?? optionDefaults.appearance}
       data-theme={options.theme ?? "preferred_color_scheme"}
-      lang={{ en: "en", it: "it", zh: "zh-CN" }[commentLanguage(lang)]}
+      lang={words.copyLang}
       aria-label={options.heading ?? copy.heading}
       style={
         accent
@@ -660,6 +660,7 @@ export default function WalineComments({
           options={options}
           articleId={context.article.id}
           lang={lang}
+          copy={copy}
         />
       ) : (
         <>

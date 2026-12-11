@@ -1,5 +1,7 @@
 import Image from "next/image";
 import type { TemplateModule } from "@/extension";
+import { FaqSection } from "@/components/business/faq-section";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import styles from "./bottega.module.css";
 import { fill } from "@/lib/opening-hours/days";
 import { MobileMenu } from "./mobile-menu";
@@ -201,6 +203,22 @@ const Home: TemplateModule["Home"] = ({ context }) => {
           </section>
         )}
 
+        <ReviewsSection
+          reviews={store.reviews}
+          ratings={store.ratings}
+          title={copy.reviewsTitle}
+          locale={shop.locale}
+          classes={{
+            section: `${styles.container} ${styles.block}`,
+            container: styles.reviews,
+            head: styles.reviewsHead,
+            title: styles.sectionTitle,
+            ratings: styles.ratings,
+            list: styles.quotes,
+            item: styles.quote,
+          }}
+        />
+
         {locations.length > 0 && (
           <section id="stores" className={`${styles.container} ${styles.block}`}>
             <h2
@@ -223,6 +241,19 @@ const Home: TemplateModule["Home"] = ({ context }) => {
             </div>
           </section>
         )}
+
+        <FaqSection
+          faqs={store.faqs}
+          title={copy.faqTitle}
+          classes={{
+            section: `${styles.container} ${styles.block}`,
+            container: styles.faqGrid,
+            head: styles.faqHead,
+            title: styles.sectionTitle,
+            list: styles.faqs,
+            item: styles.faq,
+          }}
+        />
 
         <section id="contact" className={`${styles.band} ${styles.contact}`}>
           <h2 className={styles.sectionTitle}>{copy.contactTitle}</h2>

@@ -245,6 +245,22 @@ pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
 
+The block is also the one place for what several store templates show, so
+switching template keeps it: `rooms` (Locanda, and the booking form's room
+choice), `team` (the people clients meet, with role, credentials, a short
+bio and a portrait), `faqs`, `reviews` (clients' words, optionally with stars,
+the site and the date), `ratings` (the overall rating on Google, Tripadvisor
+or Booking.com, copied by hand with the day it was read, `asOf`, and a link to
+the reviews) and `legal` (registered name, VAT number, registry details, the
+CIN and CIR Italian accommodation must show, a certified email address, `pec`,
+and `details`, labelled facts a profession's rules ask for, such as the
+professional register or a clinic's medical director). Every store template
+publishes its locations with the same schema.org data
+(`src/lib/business-data.ts`: address, hours, contacts, profiles, `legalName`,
+`vatID`) and adds its own type and facts. Ratings and reviews are not marked
+up as review data: Google shows no stars for reviews a business publishes
+about itself, and a third-party rating belongs to the site that collected it.
+
 `context.pluginLinks` lists the enabled plugins' pages and actions as menus
 show them. An action link (`kind: "action"`) opens what the plugin offers from
 anywhere on the site through its hash, such as `#book` for the booking form,
@@ -279,13 +295,28 @@ gallery card, previews any of them with the author's own content, switches the
 template and turns plugins on and off through the same validated profile update
 as the CLI. Restart `npm run dev` after a template or plugin change.
 
-Its Content section edits `site.json` one top-level block at a time (site,
-hero, projects, store and the rest; `template` and `plugins` stay with the
-gallery and the switches). Saving runs the same schema, asset and route checks
-as a build and publishes the result, so a running `npm run dev` updates without
-a restart; when a check fails nothing is written and the problems are listed one
-per line. The page refuses to save over a `site.json` that changed since it
-was loaded.
+Its Content section edits one part of the site at a time, as JSON:
+
+- each top-level block of `site.json` (site, hero, projects, store and the
+  rest), with the block's description from its schema. A block the current
+  template needs or owns but the profile lacks (a shop, an interlude) is listed
+  as well, starting from the template's sample or the block's empty value;
+  saving adds it;
+- the current template's settings (`template.settings.<id>`) and the options of
+  each enabled plugin (`plugins.<id>.options`), checked against their
+  `optionsSchema`;
+- each additional language's translation file
+  (`content/translations/<locale>.json`), with how many texts are missing or
+  still worded as in the default language. A form adds a language as a draft
+  and a button publishes a draft once its translation is complete, as
+  `folio language add` and `language publish` do ([LANGUAGES.md](LANGUAGES.md)).
+
+Turning templates and plugins on and off stays with the gallery and the
+switches. Saving runs the same schema, asset, route and language checks as a
+build and publishes the result, so a running `npm run dev` updates without a
+restart; when a check fails nothing is written (a translation file is put back)
+and the problems are listed one per line. The page refuses to save when
+`site.json` or a translation file changed since it was loaded.
 
 `preview:template` serves one template from a disposable sandbox in
 `.generated/template-preview-<id>/`. The sandbox copies the source and keeps it in

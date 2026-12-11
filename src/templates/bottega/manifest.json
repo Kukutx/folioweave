@@ -39,7 +39,15 @@
     }
   ],
   "slots": ["site.floating", "site.footer", "article.after"],
-  "sections": ["home", "help", "services", "stores", "contact"],
+  "sections": [
+    "home",
+    "help",
+    "services",
+    "quotes",
+    "stores",
+    "faq",
+    "contact"
+  ],
   "optionsSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -142,6 +150,8 @@
             "servicesTitle",
             "catalogLink",
             "servicesLink",
+            "reviewsTitle",
+            "faqTitle",
             "storesTitle",
             "storesIntro",
             "findHere",

@@ -1,7 +1,8 @@
 import Image from "next/image";
+import { FaqSection } from "@/components/business/faq-section";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/extension";
-import { serializeJsonLd } from "@/lib/json-ld";
 import {
   Address,
   Amenities,
@@ -307,71 +308,40 @@ function Gallery({ locanda }: { locanda: Locanda }) {
 }
 
 function Quotes({ locanda }: { locanda: Locanda }) {
-  if (!locanda.quotes.length) return null;
   return (
-    <section
-      id="quotes"
-      className={`${styles.section} ${styles.quotesSection}`}
-      aria-labelledby="quotes-title"
-    >
-      <div className={styles.container}>
-        <h2 id="quotes-title" className={styles.eyebrow}>
-          {locanda.copy.quotesEyebrow}
-        </h2>
-        <ul className={styles.quotes}>
-          {locanda.quotes.map((quote) => (
-            <li key={quote.text}>
-              <figure className={styles.quote}>
-                <blockquote>
-                  <p>{quote.text}</p>
-                </blockquote>
-                <figcaption>
-                  {quote.author}
-                  {quote.source && <span> · {quote.source}</span>}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ReviewsSection
+      reviews={locanda.store.reviews}
+      ratings={locanda.store.ratings}
+      title={locanda.copy.quotesEyebrow}
+      locale={locanda.locale}
+      classes={{
+        section: `${styles.section} ${styles.quotesSection}`,
+        container: styles.container,
+        head: styles.reviewsHead,
+        title: styles.eyebrow,
+        ratings: styles.ratings,
+        list: styles.quotes,
+        item: styles.quote,
+      }}
+    />
   );
 }
 
 /** Questions that open to their answers, given to search engines as well. */
 function Faq({ locanda }: { locanda: Locanda }) {
-  if (!locanda.faqs.length) return null;
-  const data = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: locanda.faqs.map((item) => ({
-      "@type": "Question",
-      name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
-    })),
-  };
   return (
-    <section id="faq" className={styles.section} aria-labelledby="faq-title">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
-      />
-      <div className={`${styles.container} ${styles.faqGrid}`}>
-        <div className={styles.sectionHead}>
-          <h2 id="faq-title" className={styles.sectionTitle}>
-            {locanda.copy.faqEyebrow}
-          </h2>
-        </div>
-        <div className={styles.faqs}>
-          {locanda.faqs.map((item) => (
-            <details key={item.question} className={styles.faq}>
-              <summary>{item.question}</summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <FaqSection
+      faqs={locanda.faqs}
+      title={locanda.copy.faqEyebrow}
+      classes={{
+        section: styles.section,
+        container: `${styles.container} ${styles.faqGrid}`,
+        head: styles.sectionHead,
+        title: styles.sectionTitle,
+        list: styles.faqs,
+        item: styles.faq,
+      }}
+    />
   );
 }
 
