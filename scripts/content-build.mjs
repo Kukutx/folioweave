@@ -110,6 +110,7 @@ export async function prepareContent(root = projectRoot, candidate) {
     blogRoutes,
     extensions.template.sections,
     context.routes,
+    context.catalog.blocks,
   );
   const routes = resolvePublishedRoutes({
     demoRoutesEnabled: config.features.demoRoutes,
@@ -161,7 +162,12 @@ export async function prepareContent(root = projectRoot, candidate) {
   });
   for (const warning of languages.warnings) console.warn(warning);
   const translatedPublications = Object.values(languages.translations).map(
-    (localized) => publishedPortfolio(localized, extensions.template.sections),
+    (localized) =>
+      publishedPortfolio(
+        localized,
+        extensions.template.sections,
+        context.catalog.blocks,
+      ),
   );
   const blogAssets = (items) =>
     items.flatMap((post) => [
@@ -169,7 +175,11 @@ export async function prepareContent(root = projectRoot, candidate) {
       ...(post.bodyImages ?? []).map((image) => image.url),
       ...(post.bodyLinks ?? []),
     ]);
-  const publication = publishedPortfolio(config, extensions.template.sections);
+  const publication = publishedPortfolio(
+    config,
+    extensions.template.sections,
+    context.catalog.blocks,
+  );
   const authored = collectAssets([
     // Dormant extension settings are retained for switching, and validated only
     // when activated. Ordinary author content (including drafts) still validates.

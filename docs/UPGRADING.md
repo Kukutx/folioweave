@@ -2,6 +2,18 @@
 
 Treat upgrades as code integration, not as replacement of author content.
 
+## Content blocks
+
+Profiles need no change. The schema is now composed: the core fields are in
+`src/core/profile.schema.json`, and `store`, `photography`, `footerBook` and
+`interlude` are content blocks in `src/blocks/` and
+`src/templates/classic/blocks/` ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).
+`portfolio.schema.json` is generated from them by `npm run plugins:generate`,
+and `npm run plugins:check` fails while it is stale, so a fork that edited it
+moves the change to the core schema or to a block. Templates read blocks from
+`context.blocks`; `context.store`, `context.photography` and
+`context.closingQuote` still work.
+
 ## Template and plugin API 1
 
 No author migration is required: a missing `template` selects Classic, and missing `plugins` enables none. Rebuild after integrating shared code to generate `template.generated.ts`, the per-view `template-*.generated.ts` and per-slot `plugins-*.generated.tsx` entries, and `security.generated.json` together with content. These files are profile-derived outputs, never hand-edited. CLI template switching retains each template's settings and all author content. Before renaming a commented Markdown file, pin its frontmatter `id` to its old slug.

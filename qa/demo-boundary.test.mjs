@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const reusableRoots = [
   "src/core",
+  "src/blocks",
   "src/templates",
   "src/plugins",
   "src/blog",

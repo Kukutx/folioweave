@@ -95,6 +95,15 @@ same notes as a GitHub release.
   `_` holds code shared by the styles of one design; only templates named
   after it may import it, and `npm run lint` checks that boundary. Sites do
   not change.
+- Content blocks: profile fields that only some sites need are blocks with
+  their own schema and empty value, instead of part of the core schema.
+  `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;
+  Classic owns `interlude`. A template can bring its own block
+  (`npm run folio -- block create <key> --template <id>`) and reads every
+  block from `context.blocks`. The core schema moves to
+  `src/core/profile.schema.json`; `portfolio.schema.json` is now composed from
+  it and the blocks by `npm run plugins:generate`. Profiles do not change
+  ([docs/CONTENT-BLOCKS.md](docs/CONTENT-BLOCKS.md)).
 
 ## 1.5.3 — 2026-12-11
 

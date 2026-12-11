@@ -5,10 +5,14 @@ Normal editing belongs in `portfolio.json`, `content/blogs/` and
 
 ## Content contracts
 
-Extend `portfolio.schema.json`, update both the personal and demo author profiles,
-and add a pipeline test. Run `npm run content:build` to generate the TypeScript
-contract, validator, sanitized configuration, published article index and media
-manifest. `content:check` rejects source errors and stale or extra outputs.
+Content that only some sites need is a content block with its own schema
+([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)); it does not change the core. A field
+every site has belongs in the core schema, `src/core/profile.schema.json`:
+extend it, update both the personal and demo author profiles, and add a
+pipeline test. Run `npm run plugins:generate` to compose `portfolio.schema.json`
+and `npm run content:build` to generate the TypeScript contract, validator,
+sanitized configuration, published article index and media manifest.
+`content:check` rejects source errors and stale or extra outputs.
 
 Cross-field rules belong in `src/portfolio/content-policy.mjs`; filesystem and
 image checks belong in `scripts/content-build.mjs`. Do not duplicate schema
