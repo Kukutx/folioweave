@@ -23,6 +23,8 @@ export type KoiPondProps = {
   pellets?: [number, number];
   /** accessible name of the pond */
   label?: string;
+  /** hold the koi still (the visitor's pause); food still draws them until it is eaten */
+  still?: boolean;
   /** any value that changes with the host theme; colours are re-read from --paper / --ink at once and eased over 0.3 s */
   theme?: string;
   /** called when the number of fish or pellets in the water changes */
@@ -46,6 +48,7 @@ export function KoiPond({
   glyphs = koiPondContent.glyphs,
   pellets = koiPondContent.pellets,
   label = koiPondContent.label,
+  still = false,
   theme,
   onStats,
   avoid,
@@ -60,9 +63,9 @@ export function KoiPond({
   const avoidRef = useRef(avoid);
   const dimRef = useRef(dim);
   // the settings the pond starts with: the latest ones when it is made (later changes go through its setters)
-  const init = useRef({ cell, fishCount, glyphs, pellets, palette });
+  const init = useRef({ cell, fishCount, glyphs, pellets, palette, still });
   useEffect(() => {
-    init.current = { cell, fishCount, glyphs, pellets, palette };
+    init.current = { cell, fishCount, glyphs, pellets, palette, still };
   });
 
   useEffect(() => {
@@ -111,6 +114,7 @@ export function KoiPond({
         getAvoid: () => rects(avoidRef.current, false),
         getDim: () => rects(dimRef.current, true),
       });
+      pond.setHeld(o.still);
       pondRef.current = pond;
       root.setAttribute("data-ready", "");
     };
@@ -128,6 +132,10 @@ export function KoiPond({
   useEffect(() => {
     pondRef.current?.setFishCount(fishCount);
   }, [fishCount]);
+
+  useEffect(() => {
+    pondRef.current?.setHeld(still);
+  }, [still]);
 
   const paletteKey = palette ? JSON.stringify(palette) : "";
   useEffect(() => {

@@ -275,8 +275,11 @@ export class Pond {
   private visible = true;
   private inView = true;
   private motion = 1;
-  /** reduced motion: the pond holds still, and moves only while there is food in the water (see busy) */
+  /** reduced motion or the visitor's pause: the pond holds still, and moves only while there is food in the water
+   *  (see busy) */
   private still = false;
+  /** the visitor asked the koi to hold still (setHeld), whatever the motion preference */
+  private held = false;
   private lastFood = -1;
   private pointer: { x: number; y: number } | null = null;
   private ro: ResizeObserver | null = null;
@@ -310,7 +313,7 @@ export class Pond {
     this.timer = ch;
     this.mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.motion = this.mq.matches ? 0.4 : 1;
-    this.still = this.mq.matches;
+    this.still = this.held || this.mq.matches;
     this.mq.addEventListener("change", this.onMotion);
     document.addEventListener("visibilitychange", this.onVisibility);
     this.visible = !document.hidden;
@@ -432,11 +435,19 @@ export class Pond {
     this.pointer = null;
   }
 
+  /** hold the koi still (a pause), or let them swim again; food dropped while held still draws them until it is
+   *  eaten, as with reduced motion */
+  setHeld(on: boolean) {
+    this.held = on;
+    this.still = on || !!this.mq?.matches;
+    this.kick();
+  }
+
   /* ---------- lifecycle ---------- */
 
   private onMotion = () => {
     this.motion = this.mq?.matches ? 0.4 : 1;
-    this.still = !!this.mq?.matches;
+    this.still = this.held || !!this.mq?.matches;
     this.kick();
   };
   private onVisibility = () => {

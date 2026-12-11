@@ -45,7 +45,8 @@
     background 0.2s ease;
   z-index: 10;
 }
-.media-carousel:hover .media-carousel-btn {
+.media-carousel:hover .media-carousel-btn,
+.media-carousel:focus-within .media-carousel-btn {
   opacity: 1;
 }
 .media-carousel-btn:hover {
