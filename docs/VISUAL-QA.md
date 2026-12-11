@@ -52,6 +52,18 @@ its pages (`qa/template.mjs`), never one profile's shape:
   in a disposable preview sandbox, with the demo profile filled from the
   sample, and runs the functionality and quality suites there: a change to
   shared code is checked against a shop even on a portfolio's branch.
+- `qa:templates` builds every template in the catalog for production, each in
+  its preview sandbox with the demo profile, its `sample.json` when it has one
+  and a sample Markdown article (`qa/fixtures/smoke-article.md`). Each page the
+  template publishes (home, writing, a tag, the article and its own pages, but
+  not the demo's own routes) must answer 200 and a missing address 404. At
+  360, 390, 768 and 1440 pixels no page may scroll sideways or log a console
+  error; at 390 and 1440, in light and dark color schemes, axe-core may find no
+  serious or critical WCAG 2.2 A/AA violation (moderate findings and best
+  practices are listed in `qa/template-smoke-report.json`); and with
+  JavaScript off, at least 80% of each page's text must be visible once the
+  CSS openings end. A template no profile selects is therefore still built and
+  checked on every pull request.
 
 Install the lockfile-pinned browsers with
 `node node_modules/playwright-core/cli.js install chromium firefox webkit`.

@@ -20,23 +20,24 @@ Everything runs through `npm run`. Most people need only the first table.
 
 ## Changing shared code
 
-| Command                                           | What it does                                                                                                                                                                            |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run check`                                   | The gate of CI's `check` job: lint, the branch boundary, the content test suites, then the build.                                                                                       |
-| `npm run typecheck`                               | TypeScript alone, without emitting.                                                                                                                                                     |
-| `npm run format:styles`                           | Formats the stylesheets under `src/` with Prettier.                                                                                                                                     |
-| `npm run qa:all`                                  | Classic's site suites against a production build: runtime budgets, functionality, media, fonts, bundle, lifecycle.                                                                      |
-| `npm run qa:refract`                              | Refract's scene and contract tests, then both styles in a browser. `-- --style=light` runs one; `--retain` keeps the built fixture and `--fixture=<path>` reuses it.                    |
-| `npm run qa:music-quality`, `npm run qa:comments` | The plugins: controller and option tests, the design sample, and isolated builds with each plugin enabled.                                                                              |
-| `npm run qa:maintainer`                           | `qa:all`, the fixture and profile suites, the visual comparison, all three browser engines and the plugin suites in one command. Not `check`, `audit:prod` or `qa:refract`.             |
-| `npm run qa:visual-compare`                       | Compares the home page with the approved baselines for this platform.                                                                                                                   |
-| `npm run qa:visual-baseline`                      | Captures new baselines. Review the images before committing them.                                                                                                                       |
-| `npm run qa:runtime`                              | Runtime budgets alone. Flags: `--reference` (CI's strict gate), `--diagnostic` or `--trace` (one sample, never fails), with `--motion=normal`, `--viewport=mobile`, `--profile=native`. |
-| `npm run qa:boundary`                             | Checks that a personal branch differs from `main` only in profile-owned files, and that shared code does not depend on the examples.                                                    |
-| `npm run audit:prod`                              | `npm audit` for production dependencies.                                                                                                                                                |
-| `npm run demo:deploy -- <classic\|light\|dark>`   | Uploads one public demo by hand. They also redeploy themselves on every push to `main`.                                                                                                 |
-| `npm run folio -- template create <id>`           | Scaffolds a new template under `src/templates/`.                                                                                                                                        |
-| `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest.                                                                                                                        |
+| Command                                           | What it does                                                                                                                                                                                                                             |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run check`                                   | The gate of CI's `check` job: lint, the branch boundary, the content test suites, then the build.                                                                                                                                        |
+| `npm run typecheck`                               | TypeScript alone, without emitting.                                                                                                                                                                                                      |
+| `npm run format:styles`                           | Formats the stylesheets under `src/` with Prettier.                                                                                                                                                                                      |
+| `npm run qa:all`                                  | Classic's site suites against a production build: runtime budgets, functionality, media, fonts, bundle, lifecycle.                                                                                                                       |
+| `npm run qa:refract`                              | Refract's scene and contract tests, then both styles in a browser. `-- --style=light` runs one; `--retain` keeps the built fixture and `--fixture=<path>` reuses it.                                                                     |
+| `npm run qa:templates`                            | Builds every template with the demo profile and checks its pages: status codes, console errors, sideways scrolling, axe-core accessibility and text without JavaScript. `-- --template=<id>` runs one; `--keep` keeps the built sandbox. |
+| `npm run qa:music-quality`, `npm run qa:comments` | The plugins: controller and option tests, the design sample, and isolated builds with each plugin enabled.                                                                                                                               |
+| `npm run qa:maintainer`                           | `qa:all`, the fixture and profile suites, the visual comparison, all three browser engines and the plugin suites in one command. Not `check`, `audit:prod` or `qa:refract`.                                                              |
+| `npm run qa:visual-compare`                       | Compares the home page with the approved baselines for this platform.                                                                                                                                                                    |
+| `npm run qa:visual-baseline`                      | Captures new baselines. Review the images before committing them.                                                                                                                                                                        |
+| `npm run qa:runtime`                              | Runtime budgets alone. Flags: `--reference` (CI's strict gate), `--diagnostic` or `--trace` (one sample, never fails), with `--motion=normal`, `--viewport=mobile`, `--profile=native`.                                                  |
+| `npm run qa:boundary`                             | Checks that a personal branch differs from `main` only in profile-owned files, and that shared code does not depend on the examples.                                                                                                     |
+| `npm run audit:prod`                              | `npm audit` for production dependencies.                                                                                                                                                                                                 |
+| `npm run demo:deploy -- <classic\|light\|dark>`   | Uploads one public demo by hand. They also redeploy themselves on every push to `main`.                                                                                                                                                  |
+| `npm run folio -- template create <id>`           | Scaffolds a new template under `src/templates/`.                                                                                                                                                                                         |
+| `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest.                                                                                                                                                                         |
 
 Pass flags after `--`, for example `npm run qa:runtime -- --diagnostic --viewport=mobile`.
 
@@ -52,8 +53,8 @@ against) and `qa:upstream` (checks the third-party endpoints the site calls).
 - A production build. Every suite started through `qa/run-with-server.mjs`
   (`qa:all`, `qa:maintainer`, `qa:visual-compare`, `qa:visual-baseline`) serves
   the existing `.next` build and stops if there is none: run `npm run build` or
-  `npm run check` first. `qa:refract`, `qa:visual-fixtures`, `qa:profiles` and
-  the plugin suites build their own disposable fixtures.
+  `npm run check` first. `qa:refract`, `qa:templates`, `qa:visual-fixtures`,
+  `qa:profiles` and the plugin suites build their own disposable fixtures.
 - A browser. Most suites drive an installed Chrome, Edge or Chromium; set
   `CHROME_PATH` to choose one. `qa:visual-compare`, `qa:visual-baseline` and
   `resume:build` use the lockfile-pinned Chromium, and the cross-browser suite
@@ -69,7 +70,7 @@ default).
 
 ## How CI uses them
 
-A pull request runs six suites side by side and one Windows job:
+A pull request runs seven suites side by side and one Windows job:
 
 | Job                 | Runs                                                                      |
 | ------------------- | ------------------------------------------------------------------------- |
@@ -79,9 +80,10 @@ A pull request runs six suites side by side and one Windows job:
 | `extensions`        | `npm run qa:music-quality`, `npm run qa:comments`                         |
 | `browsers`          | Chromium, Firefox and WebKit against the production build                 |
 | `refract-templates` | `npm run qa:refract` for each style                                       |
+| `templates`         | `npm run qa:templates`: every template, built and checked                 |
 | `visual-regression` | `npm run qa:visual-compare` on Windows, where the baselines were captured |
 
-`validate` passes only when the first six did; it and `visual-regression` are
+`validate` passes only when the first seven did; it and `visual-regression` are
 the two checks `main` and `personal` require. A change that touches only
 documentation takes a fast path through every job.
 
