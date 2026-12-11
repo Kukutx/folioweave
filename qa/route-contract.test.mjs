@@ -10,25 +10,27 @@ import {
 } from "../scripts/route-contract.mjs";
 
 const source = (body) =>
-  `import { requirePublishedRoute } from "@/portfolio/route-guard"; export default function Page() { ${body} }`;
+  `import { requirePublishedRoute } from "@/portfolio/route-guard"; export default async function Page() { ${body} }`;
 test("guard must be the unconditional first statement, with the correct import and path", () => {
   assert.equal(
     hasPublicationGuard(
-      source('requirePublishedRoute("/demo"); return null;'),
+      source('await requirePublishedRoute("/demo"); return null;'),
       "/demo",
     ),
     true,
   );
   for (const body of [
-    '// requirePublishedRoute("/demo");\nreturn null;',
-    'if (false) requirePublishedRoute("/demo");',
-    'return null; requirePublishedRoute("/demo");',
-    'requirePublishedRoute("/other");',
+    '// await requirePublishedRoute("/demo");\nreturn null;',
+    'if (false) await requirePublishedRoute("/demo");',
+    'return null; await requirePublishedRoute("/demo");',
+    'await requirePublishedRoute("/other");',
+    // The guard reads the page's language; without await it decides nothing.
+    'requirePublishedRoute("/demo"); return null;',
   ])
     assert.equal(hasPublicationGuard(source(body), "/demo"), false);
   assert.equal(
     hasPublicationGuard(
-      source('requirePublishedRoute("/demo");').replace(
+      source('await requirePublishedRoute("/demo");').replace(
         "@/portfolio/route-guard",
         "./fake",
       ),
@@ -38,12 +40,15 @@ test("guard must be the unconditional first statement, with the correct import a
   );
 });
 test("route groups normalize, private folders are excluded, unsupported public conventions fail closed", () => {
-  assert.equal(pageRoute("(site)/demo/page.tsx"), "/demo");
-  assert.equal(pageRoute("_internal/demo/page.tsx"), null);
+  assert.equal(pageRoute("[language]/(site)/demo/page.tsx"), "/demo");
+  assert.equal(pageRoute("[language]/page.tsx"), "/");
+  assert.equal(pageRoute("[language]/_internal/demo/page.tsx"), null);
   assert.throws(
-    () => pageRoute("@modal/(.)demo/page.tsx"),
+    () => pageRoute("[language]/@modal/(.)demo/page.tsx"),
     /explicit publication policy/,
   );
+  // Every page is served in each language, so it lives under the segment.
+  assert.throws(() => pageRoute("demo/page.tsx"), /src\/app\/\[language\]/);
 });
 test("bidirectional contract rejects missing registration, guard, page, and custom blog registration", async (t) => {
   const root = await fs.mkdtemp(path.join(qaTempRoot, "folioweave-routes-"));
@@ -52,7 +57,7 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
     name,
     text = "export default function Page() { return null; }",
   ) => {
-    const file = path.join(root, "src/app", name, "page.tsx");
+    const file = path.join(root, "src/app/[language]", name, "page.tsx");
     await fs.mkdir(path.dirname(file), { recursive: true });
     await fs.writeFile(file, text);
   };
@@ -80,7 +85,7 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
   await assert.rejects(validateRouteContract(root, routes, []), /must begin/);
   await write(
     "(demo)/demo",
-    source('requirePublishedRoute("/demo"); return null;'),
+    source('await requirePublishedRoute("/demo"); return null;'),
   );
   await validateRouteContract(root, routes, []);
   // Examples live in their group and nothing else does.
@@ -90,7 +95,7 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
   );
   await write(
     "(site)/stray",
-    source('requirePublishedRoute("/stray"); return null;'),
+    source('await requirePublishedRoute("/stray"); return null;'),
   );
   await assert.rejects(
     validateRouteContract(
@@ -98,7 +103,7 @@ test("bidirectional contract rejects missing registration, guard, page, and cust
       [...routes, { path: "/stray", demoOnly: true }],
       [],
     ),
-    /must live under src\/app\/\(demo\)/,
+    /must live under src\/app\/\[language\]\/\(demo\)/,
   );
   await validateRouteContract(
     root,

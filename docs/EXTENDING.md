@@ -18,7 +18,8 @@ is no legacy runtime adapter.
 ## Pages and sections
 
 Register hand-authored routes in `src/portfolio/routes.json`, implement their
-App Router page and call `requirePublishedRoute("/your-route")`. The registry
+App Router page under `src/app/[language]/` and begin it with
+`await requirePublishedRoute("/your-route")`. The registry
 feeds publication, internal-link validation, sitemap and QA. Markdown routes are
 derived from content automatically.
 

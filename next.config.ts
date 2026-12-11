@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 import { nextRedirects } from "./src/config/redirects.mjs";
 import { securityHeaders as sharedSecurityHeaders } from "./src/config/security-headers.mjs";
 import movedAddresses from "./src/portfolio/redirects.generated.json";
+import languageManifest from "./src/portfolio/languages.generated.json";
+import {
+  languageRedirects,
+  languageRewrites,
+} from "./src/config/language-routes.mjs";
 import extensionNetwork from "./src/portfolio/security.generated.json";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
@@ -25,7 +30,10 @@ const staticExport = process.env.FOLIO_HOSTING === "firebase";
 
 /** The profile's old addresses (deployment.redirects, written by content:build);
  * a static export gets them from its host's configuration instead. */
-const redirects = nextRedirects(movedAddresses);
+const redirects = [
+  ...nextRedirects(movedAddresses),
+  ...languageRedirects(languageManifest),
+];
 
 const nextConfig: NextConfig = {
   // Route handlers that answer live (`route.server.ts`, such as the weather)
@@ -37,6 +45,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   experimental: {
+    // Pages live under src/app/[language], so an address that matches none
+    // is answered by src/app/global-not-found.tsx.
+    globalNotFound: true,
     // Next 16 otherwise uses nearly every logical CPU for page-data generation.
     // A conservative default avoids native worker crashes on Windows/CI while
     // NEXT_BUILD_WORKERS keeps the setting portable for larger build hosts.
@@ -45,13 +56,14 @@ const nextConfig: NextConfig = {
   ...(staticExport
     ? { output: "export", images: { unoptimized: true } }
     : {
-        ...(redirects.length > 0
-          ? {
-              async redirects() {
-                return redirects;
-              },
-            }
-          : {}),
+        async redirects() {
+          return redirects;
+        },
+        // Pages live under src/app/[language]; the default language's are
+        // served without the prefix (src/config/language-routes.mjs).
+        async rewrites() {
+          return languageRewrites(languageManifest);
+        },
         async headers() {
           return [
             {
