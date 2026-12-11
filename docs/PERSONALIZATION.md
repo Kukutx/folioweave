@@ -40,7 +40,8 @@ Development and production builds invoke this pipeline automatically. `npm run d
 ## Configuration
 
 - `site`: identity, origin, locale, location/time zone, contact, social links,
-  navigation, resume and site icons.
+  navigation, resume and site icons. `site.languages` adds languages besides
+  the default `site.identity.locale` ([LANGUAGES.md](LANGUAGES.md)).
 - `features`: weather, about, work, photography, resume and demoRoutes switches.
 - `hero`: greetings, portraits, and rich-text role/summary segments. A brand
   segment with `project` set to a Work project id scrolls to that project when

@@ -111,6 +111,7 @@ if (core) {
     ...walk(path.join(root, "content", "blogs")),
     ...walk(path.join(root, "content", "resume")),
     ...walk(path.join(root, "content", "assets", "portfolio")),
+    ...walk(path.join(root, "content", "translations")),
     ...walk(path.join(root, "qa", "baselines", "personal")),
   ]
     .map(relative)
