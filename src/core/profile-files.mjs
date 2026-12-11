@@ -8,6 +8,10 @@ export const PROFILE_FILE = "site.json";
 /** The example profile that the framework's own branches publish. */
 export const DEMO_PROFILE = "governance/demo-site.json";
 
+/** The policy sources the enabled plugins add, written with the template and
+ * plugin selection (src/core/extensions.mjs). */
+export const EXTENSION_NETWORK = "src/site/security.generated.json";
+
 /** What the content build writes from the profile. These follow the site,
  * so a site repository's `personal` may differ from `main` in them. */
 export const PROFILE_OUTPUTS = Object.freeze({

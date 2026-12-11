@@ -22,7 +22,11 @@ import { securityHeaders } from "../src/config/security-headers.mjs";
 import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
 import { isEntry } from "./entry.mjs";
 import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
-import { PROFILE_FILE } from "../src/core/profile-files.mjs";
+import {
+  EXTENSION_NETWORK,
+  PROFILE_FILE,
+  PROFILE_OUTPUTS,
+} from "../src/core/profile-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** The hosts the profile schema accepts, read from the schema itself. */
@@ -80,14 +84,14 @@ export function target(profile, requested) {
 /** The extra sources enabled plugins add to the policy (content:build). */
 function extensionNetwork() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/site/security.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, EXTENSION_NETWORK), "utf8"),
   );
 }
 
 /** The profile's Strict-Transport-Security settings (content:build). */
 function siteHsts() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/site/headers.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, PROFILE_OUTPUTS.headers), "utf8"),
   ).hsts;
 }
 
@@ -178,7 +182,7 @@ export function firebaseConfig(
 
 function languageManifest() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/site/languages.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, PROFILE_OUTPUTS.languages), "utf8"),
   );
 }
 

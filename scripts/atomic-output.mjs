@@ -1,5 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
+import {
+  EXTENSION_NETWORK,
+  PROFILE_OUTPUTS,
+} from "../src/core/profile-files.mjs";
+
+/** The named generated files; the patterns below cover the rest. */
+const NAMED_OUTPUTS = new Set([
+  EXTENSION_NETWORK,
+  ...Object.values(PROFILE_OUTPUTS),
+]);
 
 /**
  * A surviving lock blocks every later build on purpose; say who holds it and
@@ -92,10 +102,7 @@ export async function commitGeneratedOutputs(
       const allowed =
         relative === "public/portfolio" ||
         relative === ".generated/publication.json" ||
-        relative === "src/site/security.generated.json" ||
-        relative === "src/site/redirects.generated.json" ||
-        relative === "src/site/headers.generated.json" ||
-        relative === "src/site/languages.generated.json" ||
+        NAMED_OUTPUTS.has(relative) ||
         /^src\/blog\/[\w-]+\.generated\.ts$/.test(relative) ||
         /^src\/site\/(?:[\w-]+\.generated\.tsx?|profile-validator\.(?:cjs|d\.cts))$/.test(
           relative,

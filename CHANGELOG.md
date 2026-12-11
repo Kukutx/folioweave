@@ -112,6 +112,10 @@ same notes as a GitHub release.
   seven days after a release before proposing it. `github/` actions
   (`codeql-action/upload-sarif`) count as GitHub-owned in the pinned-actions
   check.
+- Internals: the deploy script, the generated-file allowlist, the visual
+  fixtures and the remaining tests also take the profile's file names from
+  `src/core/profile-files.mjs`, which now names the plugins' policy sources
+  as well; a test keeps `next.config.ts`'s imports in step with it.
 
 ## 1.5.4 — 2026-12-11
 
