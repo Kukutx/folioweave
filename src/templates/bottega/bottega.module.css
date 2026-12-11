@@ -1702,11 +1702,13 @@
 .prose :where(h2, h3) {
   scroll-margin-top: 2rem;
 }
+/* The anchor has no underline, so its grey keeps 3:1 against the heading
+   (and 4.5:1 against the page) where touch screens always show it. */
 .prose :global(.heading-anchor) {
   margin-left: 0.4em;
   font-weight: 400;
   text-decoration-line: none;
-  color: color-mix(in oklab, var(--fg) 70%, transparent);
+  color: color-mix(in srgb, var(--fg) 56%, var(--bg));
   opacity: 0;
 }
 .prose :is(h2, h3):hover > :global(.heading-anchor),
