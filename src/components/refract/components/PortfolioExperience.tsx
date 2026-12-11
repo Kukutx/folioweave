@@ -243,11 +243,9 @@ export function PortfolioExperience({
         </div>
       </section>
 
-      <section
-        className="exit-chapter"
-        data-scene-chapter="exit"
-        aria-label={copy.contact}
-      >
+      {/* Not a landmark of its own: the contact section below is the page's
+          Contact region, and two regions of one name cannot be told apart. */}
+      <section className="exit-chapter" data-scene-chapter="exit">
         {sceneContact && (
           <div
             className="fixed-copy centered-copy page-width"
