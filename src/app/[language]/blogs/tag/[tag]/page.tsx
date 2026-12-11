@@ -4,10 +4,10 @@ import { exportableParams } from "@/lib/static-params.mjs";
 import { getBlogTag, getBlogTags } from "@/blog";
 import { createRouteMetadata } from "@/config/seo";
 import { siteConfig } from "@/config/site";
-import { blogContent } from "@/portfolio";
-import BlogTag from "@/portfolio/template-blog-tag.generated";
+import { blogContent } from "@/site";
+import BlogTag from "@/site/template-blog-tag.generated";
 import { getTemplateContext } from "@/core/template-context";
-import { requireLanguageRoute } from "@/portfolio/route-guard";
+import { requireLanguageRoute } from "@/site/route-guard";
 
 export const dynamicParams = false;
 

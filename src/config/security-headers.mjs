@@ -80,8 +80,8 @@ export function hstsPolicy(settings = {}) {
  *   hsts?: { maxAge?: number, includeSubDomains?: boolean, preload?: boolean },
  * }} options
  *   `network` holds the extra sources plugins declare per CSP directive
- *   (src/portfolio/security.generated.json); `hsts` is the profile's
- *   `deployment.hsts` (src/portfolio/headers.generated.json).
+ *   (src/site/security.generated.json); `hsts` is the profile's
+ *   `deployment.hsts` (src/site/headers.generated.json).
  * @returns {{ key: string, value: string }[]}
  */
 export function securityHeaders({

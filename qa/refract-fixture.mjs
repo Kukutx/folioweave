@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { prepareContent, publishContent } from "../scripts/content-build.mjs";
-import { collectAssets } from "../src/portfolio/content-policy.mjs";
+import { collectAssets } from "../src/site/content-policy.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 const temporaryRoot = path.join(root, ".generated");
@@ -54,9 +54,9 @@ export async function stageRefractDemo(directory, { style, origin } = {}) {
   );
   const profile = await refractDemoProfile(style);
   if (origin) profile.site.origin = origin;
-  profile.$schema = "./portfolio.schema.json";
+  profile.$schema = "./site.schema.json";
   await fs.writeFile(
-    path.join(directory, "portfolio.json"),
+    path.join(directory, "site.json"),
     JSON.stringify(profile, null, 2) + "\n",
   );
   await fs.writeFile(
@@ -108,7 +108,7 @@ export async function prepareRefractFixture({
       "package-lock.json",
       "tsconfig.json",
       "next.config.ts",
-      "portfolio.schema.json",
+      "site.schema.json",
       "resume.schema.json",
       "eslint.config.mjs",
       ".gitignore",
@@ -147,10 +147,7 @@ export async function prepareRefractFixture({
     // Existing build validation also checks the canonical shared demo. Copy only
     // its referenced, public assets, never public/portfolio or author media.
     const canonical = JSON.parse(
-      await fs.readFile(
-        path.join(root, "governance/demo-portfolio.json"),
-        "utf8",
-      ),
+      await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
     );
     for (const asset of collectAssets(canonical)) {
       if (asset.startsWith("/portfolio/"))

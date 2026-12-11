@@ -4,7 +4,7 @@ FolioWeave follows standard Next.js deployment conventions. A deployment is a pu
 
 ## Before deploying
 
-Set the canonical URL in `portfolio.json`:
+Set the canonical URL in `site.json`:
 
 ```json
 {
@@ -168,7 +168,7 @@ rule in `deployment.hsts`:
   way to try it; `0` tells browsers to forget it.
 
 The setting reaches every host from the same place
-(`src/portfolio/headers.generated.json`, written by `npm run content:build`).
+(`src/site/headers.generated.json`, written by `npm run content:build`).
 
 ## Vercel
 
@@ -208,7 +208,7 @@ After attaching a custom domain, update `site.origin`, rebuild, and redeploy so 
 Each template has a public demo in its own Vercel project: `folioweave-classic`,
 `folioweave-refract-light` and `folioweave-refract-dark`. None has a branch of
 its own. A demo is the shared code with a demo profile
-(`governance/demo-portfolio.json` for Classic, `governance/templates/` for
+(`governance/demo-site.json` for Classic, `governance/templates/` for
 Refract), staged as an isolated snapshot. It can be uploaded by hand with the
 Vercel CLI:
 
@@ -219,7 +219,7 @@ npm run demo:deploy -- dark
 ```
 
 Add `--preview` to upload without promoting to production. The command never
-reads or writes `portfolio.json` or author media, works from any branch, and
+reads or writes `site.json` or author media, works from any branch, and
 removes its snapshot when it finishes.
 
 The three projects are also connected to this repository, so they redeploy
@@ -229,7 +229,7 @@ project carries two environment variables, `FOLIO_DEMO` (`classic`, `light` or
 `scripts/demo-stage.mjs` before the build; in a project that names a demo it
 writes that demo's profile, artwork and sample writing into the host's checkout,
 and in every other project it does nothing. It refuses to run outside a Vercel
-build, because it replaces `portfolio.json`. Demo projects build `main` and
+build, because it replaces `site.json`. Demo projects build `main` and
 `develop` only; other branches and pull requests are skipped.
 
 ## Other Next.js hosts

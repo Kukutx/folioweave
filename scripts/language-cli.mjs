@@ -14,9 +14,7 @@ import {
 } from "./languages.mjs";
 
 async function readProfile(root) {
-  return JSON.parse(
-    await fs.readFile(path.join(root, "portfolio.json"), "utf8"),
-  );
+  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
 }
 
 /**

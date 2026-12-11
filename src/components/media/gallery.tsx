@@ -22,8 +22,8 @@ import {
   type RefObject,
 } from "react";
 import { createPortal, flushSync } from "react-dom";
-import type { PortfolioMediaAsset } from "@/portfolio/schema";
-import { mediaDimensions } from "@/portfolio/media";
+import type { SiteMediaAsset } from "@/site/schema";
+import { mediaDimensions } from "@/site/media";
 import { useViewportActivity } from "@/hooks/use-viewport-activity";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
@@ -77,7 +77,7 @@ export function PhotoCard({
   revealOnScroll = false,
   ariaLabel,
 }: {
-  image: PortfolioMediaAsset;
+  image: SiteMediaAsset;
   index: number;
   isPolaroid?: boolean;
   onClick?: () => void;
@@ -256,7 +256,7 @@ export function PhotoCard({
 }
 
 type GalleryLightboxProps = {
-  images: readonly PortfolioMediaAsset[];
+  images: readonly SiteMediaAsset[];
   initialIndex: number;
   onClose: () => void;
 };

@@ -1,14 +1,14 @@
 import type { NextConfig } from "next";
 import { nextRedirects } from "./src/config/redirects.mjs";
 import { securityHeaders as sharedSecurityHeaders } from "./src/config/security-headers.mjs";
-import movedAddresses from "./src/portfolio/redirects.generated.json";
-import languageManifest from "./src/portfolio/languages.generated.json";
+import movedAddresses from "./src/site/redirects.generated.json";
+import languageManifest from "./src/site/languages.generated.json";
 import {
   languageRedirects,
   languageRewrites,
 } from "./src/config/language-routes.mjs";
-import extensionNetwork from "./src/portfolio/security.generated.json";
-import siteHeaders from "./src/portfolio/headers.generated.json";
+import extensionNetwork from "./src/site/security.generated.json";
+import siteHeaders from "./src/site/headers.generated.json";
 
 const isDevelopment = process.env.NODE_ENV !== "production";
 

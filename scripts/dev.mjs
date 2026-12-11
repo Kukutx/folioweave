@@ -35,7 +35,7 @@ const watchedInputs = [
   {
     relativePath: ".",
     recursive: false,
-    accepts: (name) => name === "portfolio.json",
+    accepts: (name) => name === "site.json",
   },
   { relativePath: "content/blogs", recursive: true },
   { relativePath: "content/assets/portfolio", recursive: true },
@@ -46,7 +46,7 @@ const watchedInputs = [
     accepts: (name) => name === "custom-posts.json",
   },
   {
-    relativePath: "src/portfolio",
+    relativePath: "src/site",
     recursive: false,
     accepts: (name) => name === "routes.json",
   },
@@ -139,7 +139,7 @@ const watchers = watchedInputs.map(({ relativePath, recursive, accepts }) => {
     if (accepts && name && !accepts(name)) return;
     const changed =
       relativePath === "."
-        ? name || "portfolio authoring files"
+        ? name || "profile authoring files"
         : name
           ? `${relativePath}/${name}`
           : relativePath;

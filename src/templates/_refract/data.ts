@@ -1,5 +1,5 @@
 import type { TemplateContext } from "@/core/contracts";
-import { mediaDimensions } from "@/portfolio/media";
+import { mediaDimensions } from "@/site/media";
 import { refractCopy, type RefractCopy } from "./copy";
 
 /** Whether two lines say the same thing, ignoring case, punctuation and the

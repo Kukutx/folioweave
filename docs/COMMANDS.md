@@ -16,10 +16,13 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run folio -- languages`          | Lists the site's languages with how much of each translation is missing or still worded as in the default language ([LANGUAGES.md](LANGUAGES.md)).                   |
 | `npm run folio -- language add <id>`  | Adds a draft language and writes its translation file with the current wording; `language publish <id>` publishes it once nothing is missing.                        |
 | `npm run folio -- doctor`             | Checks the selected template, plugins and published content without building. `--json` (also on `templates` and `plugins`) prints machine-readable output.           |
+| `npm run folio -- upgrade`            | Brings an older profile to the current format (renames, retired fields) after a FolioWeave update; `--dry-run` lists the steps ([UPGRADING.md](UPGRADING.md)).       |
+| `npm run folio -- site create <dir>`  | Starts a new site repository from the latest release (`--tag vX.Y.Z` for another): `main` at the tag, `personal` for the site ([SITES.md](SITES.md)).                |
+| `npm run folio -- site upgrade`       | In a site repository: moves `main` to the newest release (or `--tag`) and merges it into `personal`; `--dry-run` only reports.                                       |
 | `npm run content:build`               | Publishes content and regenerates the profile-derived files after a manual edit; `dev` and `build` do this themselves.                                               |
 | `npm run content:check`               | Validates content and generated output; faster than a build.                                                                                                         |
 | `npm run resume:build`                | Renders the resume PDF and preview from `content/resume/resume.json`. `-- --adopt` takes over hand-made files once; `-- --force` renders again when nothing changed. |
-| `npm run studio`                      | A local page to edit `portfolio.json` block by block, preview it in any template and switch templates and plugins.                                                   |
+| `npm run studio`                      | A local page to edit `site.json` block by block, preview it in any template and switch templates and plugins.                                                        |
 | `npm run preview:template -- <id>`    | Previews a template with your profile (`--profile demo` for the sample) in a sandbox, without touching your files.                                                   |
 | `npm run deploy`                      | Builds for the host in `deployment.provider`; `-- <host>` picks another listed host and `--apply` publishes it (DEPLOYMENT.md).                                      |
 
@@ -42,7 +45,7 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run demo:deploy -- <classic\|light\|dark>`   | Uploads one public demo by hand. They also redeploy themselves on every push to `main`.                                                                                                 |
 | `npm run folio -- template create <id>`           | Scaffolds a new template under `src/templates/`.                                                                                                                                        |
 | `npm run folio -- block create <key>`             | Scaffolds a shared content block; add `--template <id>` for one that template owns ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).                                                            |
-| `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest, and composes `portfolio.schema.json` after editing the core schema or a content block.                                 |
+| `npm run plugins:generate`                        | Regenerates plugin option types after editing a plugin manifest, and composes `site.schema.json` after editing the core schema or a content block.                                      |
 
 Pass flags after `--`, for example `npm run qa:runtime -- --diagnostic --viewport=mobile`.
 

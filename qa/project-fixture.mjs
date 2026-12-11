@@ -32,7 +32,7 @@ export async function seedProjectDefinitions(target) {
     "src/plugins",
     "src/blocks",
     "src/core/profile.schema.json",
-    "src/portfolio/routes.json",
+    "src/site/routes.json",
     "governance",
   ]) {
     await fs.mkdir(path.dirname(path.join(target, relative)), {

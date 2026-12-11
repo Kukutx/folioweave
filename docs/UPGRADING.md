@@ -1,3 +1,5 @@
+<!-- site-names: keep: this page names the files as they were before. -->
+
 # Upgrading FolioWeave
 
 Treat upgrades as code integration, not as replacement of author content.
@@ -8,7 +10,7 @@ Profiles need no change. The schema is now composed: the core fields are in
 `src/core/profile.schema.json`, and `store`, `photography`, `footerBook` and
 `interlude` are content blocks in `src/blocks/` and
 `src/templates/classic/blocks/` ([CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)).
-`portfolio.schema.json` is generated from them by `npm run plugins:generate`,
+`site.schema.json` is generated from them by `npm run plugins:generate`,
 and `npm run plugins:check` fails while it is stale, so a fork that edited it
 moves the change to the core schema or to a block. Templates read blocks from
 `context.blocks`; `context.store`, `context.photography` and
@@ -55,8 +57,8 @@ hand-authored pages moves them:
   page's language from `await getTemplateContext()` (`context.language`).
   Plugin slots and pages get it as `context.locale` with no change.
 
-`npm run content:build` writes `src/portfolio/languages.generated.json` and
-`src/portfolio/language-menu.generated.tsx` with the other profile-derived
+`npm run content:build` writes `src/site/languages.generated.json` and
+`src/site/language-menu.generated.tsx` with the other profile-derived
 files.
 
 ## HSTS: subdomains and preload are opt-in
@@ -80,7 +82,7 @@ and the public personal site lives on `personal`. The personal branch owns these
 author paths:
 
 ```text
-portfolio.json
+site.json
 content/assets/portfolio/
 content/blogs/
 content/resume/
@@ -103,8 +105,8 @@ git merge origin/main
 `validate` and `visual-regression` pass.
 
 Keep a normal backup branch before a large integration. Preserve the intent of
-the author-owned files when conflicts occur. If `portfolio.schema.json` changed,
-do not blindly choose either side of `portfolio.json`; adapt the personal profile
+the author-owned files when conflicts occur. If `site.schema.json` changed,
+do not blindly choose either side of `site.json`; adapt the personal profile
 to the new schema deliberately, then regenerate:
 
 ```bash
@@ -118,8 +120,9 @@ them with the sync.
 
 ## Fork or downstream repository
 
-If your portfolio is a fork/clone of FolioWeave, add the canonical project as an
-upstream remote if needed:
+A site made with `npm run folio -- site create` upgrades with
+`npm run folio -- site upgrade` ([SITES.md](SITES.md)). For a fork made by
+hand, add the canonical project as an upstream remote if needed:
 
 ```bash
 git remote add upstream https://github.com/OWNER/folioweave.git
@@ -174,9 +177,9 @@ Never refresh the entire baseline set merely because an upgrade changed renderin
 Do not hand-merge:
 
 ```text
-src/portfolio/*.generated.ts
-src/portfolio/*.generated.tsx
-src/portfolio/*.generated.json
+src/site/*.generated.ts
+src/site/*.generated.tsx
+src/site/*.generated.json
 src/blog/*.generated.ts
 public/portfolio/
 ```
@@ -193,7 +196,7 @@ npm run folio -- upgrade --dry-run
 npm run folio -- upgrade
 ```
 
-It applies the pending migrations to `portfolio.json`, validates the result and
+It applies the pending migrations to `site.json`, validates the result and
 regenerates the publication. Review the profile diff and commit it with the
 generated files. Until then `npm run content:build` fails and names the
 migrations it needs.
@@ -202,9 +205,35 @@ migrations it needs.
 `site.navigation[].demoOnly` and `seo.caseStudiesDescription`, which the
 retired example case-study pages used.
 
+## Site names
+
+The profile and its code no longer say "portfolio":
+
+| Before                                   | Now                           |
+| ---------------------------------------- | ----------------------------- |
+| `portfolio.json`                         | `site.json`                   |
+| `portfolio.schema.json`                  | `site.schema.json`            |
+| `governance/demo-portfolio.json`         | `governance/demo-site.json`   |
+| `src/portfolio/`, `@/portfolio`          | `src/site/`, `@/site`         |
+| `PortfolioConfig`, `Portfolio*` types    | `SiteProfile`, `Site*`        |
+| `portfolio` export, `publishedPortfolio` | `profile`, `publishedProfile` |
+
+Published URLs (`/portfolio/...`) and author media (`content/assets/portfolio/`)
+keep their names, so links and caches stay valid.
+
+- **Profile.** Merging the release usually moves your profile to `site.json`
+  by itself (Git follows the rename). If `portfolio.json` is still there,
+  `npm run content:build` says so and `npm run folio -- upgrade` renames it;
+  `upgrade` also points `$schema` at `site.schema.json`.
+- **Your own code** (a fork with its own templates, plugins or scripts):
+  `node scripts/codemods/site-names.mjs --dry-run` lists what it would change,
+  and without `--dry-run` it moves the files with Git and rewrites the
+  references. Then run `npm run plugins:generate` and `npm run content:build`
+  and review the diff. Running it again changes nothing.
+
 ## Example profile changes
 
-The reusable starter may update `governance/demo-portfolio.json` and the
+The reusable starter may update `governance/demo-site.json` and the
 generated artwork in `public/assets/showcase/`. A personal profile never
 references either, so `personal` takes those changes without conflicts.
 

@@ -1,6 +1,6 @@
 /**
  * Addresses across languages, from a language manifest
- * (src/portfolio/languages.generated.json): the default language keeps
+ * (src/site/languages.generated.json): the default language keeps
  * unprefixed addresses, every other one is served under its path prefix and
  * has only the routes the manifest lists for it. Pure; client-safe.
  *

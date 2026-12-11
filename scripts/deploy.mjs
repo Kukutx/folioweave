@@ -26,7 +26,7 @@ import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** The hosts the profile schema accepts, read from the schema itself. */
 const PROVIDERS = JSON.parse(
-  fs.readFileSync(path.join(root, "portfolio.schema.json"), "utf8"),
+  fs.readFileSync(path.join(root, "site.schema.json"), "utf8"),
 ).properties.deployment.properties.provider.enum;
 /** Workers runtime date and flags the Next adapter needs. */
 const CLOUDFLARE_RUNTIME = {
@@ -55,7 +55,7 @@ function run(tool, args, env = {}) {
 
 export function readDeployment(profile) {
   const deployment = profile.deployment;
-  if (!deployment) fail("portfolio.json has no `deployment` block (see docs/DEPLOYMENT.md).");
+  if (!deployment) fail("site.json has no `deployment` block (see docs/DEPLOYMENT.md).");
   return deployment;
 }
 
@@ -66,7 +66,7 @@ export function target(profile, requested) {
   if (!PROVIDERS.includes(provider))
     fail(`unknown provider "${provider}"; use one of ${PROVIDERS.join(", ")}.`);
   const settings = deployment.providers[provider];
-  if (!settings) fail(`portfolio.json lists no settings for ${provider} under deployment.providers.`);
+  if (!settings) fail(`site.json lists no settings for ${provider} under deployment.providers.`);
   return {
     provider,
     settings,
@@ -79,14 +79,14 @@ export function target(profile, requested) {
 /** The extra sources enabled plugins add to the policy (content:build). */
 function extensionNetwork() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/portfolio/security.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, "src/site/security.generated.json"), "utf8"),
   );
 }
 
 /** The profile's Strict-Transport-Security settings (content:build). */
 function siteHsts() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/portfolio/headers.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, "src/site/headers.generated.json"), "utf8"),
   ).hsts;
 }
 
@@ -177,7 +177,7 @@ export function firebaseConfig(
 
 function languageManifest() {
   return JSON.parse(
-    fs.readFileSync(path.join(root, "src/portfolio/languages.generated.json"), "utf8"),
+    fs.readFileSync(path.join(root, "src/site/languages.generated.json"), "utf8"),
   );
 }
 
@@ -322,7 +322,7 @@ if (isEntry(import.meta)) {
   const args = process.argv.slice(2);
   const apply = args.includes("--apply");
   const requested = args.find((arg) => !arg.startsWith("--"));
-  const profile = JSON.parse(fs.readFileSync(path.join(root, "portfolio.json"), "utf8"));
+  const profile = JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8"));
   const chosen = target(profile, requested);
   console.log(`Deploying to ${chosen.provider} as ${chosen.origin}${apply ? "" : " (build only)"}.`);
   steps[chosen.provider](chosen, apply);
