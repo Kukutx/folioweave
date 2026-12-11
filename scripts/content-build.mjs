@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import {
   requireProfileBlocks,
@@ -35,6 +35,7 @@ import {
   withProjectWriteLock,
   readOptional,
 } from "./project-lock.mjs";
+import { isEntry } from "./entry.mjs";
 
 const projectRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -344,10 +345,7 @@ export async function checkGeneratedContent(prepared, root = projectRoot) {
   }
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+if (isEntry(import.meta)) {
   const prepared = await prepareContent();
   if (!process.argv.includes("--check")) {
     await publishContent(prepared);

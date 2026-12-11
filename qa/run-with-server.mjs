@@ -85,11 +85,16 @@ function stopTree(child) {
 const port = await freePort();
 const base = `http://127.0.0.1:${port}`;
 const nextBin = path.resolve("node_modules/next/dist/bin/next");
-const server = spawn(process.execPath, [nextBin, "start", "-p", String(port)], {
-  cwd: process.cwd(),
-  env: { ...process.env, NODE_ENV: "production" },
-  stdio: ["ignore", "pipe", "pipe"],
-});
+// Loopback only: the QA server is for this machine, not its network.
+const server = spawn(
+  process.execPath,
+  [nextBin, "start", "-H", "127.0.0.1", "-p", String(port)],
+  {
+    cwd: process.cwd(),
+    env: { ...process.env, NODE_ENV: "production" },
+    stdio: ["ignore", "pipe", "pipe"],
+  },
+);
 
 let output = "";
 const collect = (chunk) => {

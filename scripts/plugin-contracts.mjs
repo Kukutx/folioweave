@@ -1,12 +1,12 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { compile } from "json-schema-to-typescript";
 import { format } from "prettier";
 import {
   loadCatalog,
   validateExtensionOptions,
 } from "../src/core/extensions.mjs";
+import { isEntry } from "./entry.mjs";
 
 export function schemaDefaults(schema) {
   if (schema.type !== "object") return schema.default;
@@ -103,10 +103,7 @@ export async function checkPluginContracts(root) {
     );
 }
 
-if (
-  process.argv[1] &&
-  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
-) {
+if (isEntry(import.meta)) {
   const root = path.resolve(import.meta.dirname, "..");
   if (process.argv.includes("--write")) {
     for (const { target, contents } of await preparePluginContracts(root)) {

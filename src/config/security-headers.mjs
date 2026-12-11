@@ -2,6 +2,44 @@
 // Cloudflare, local) and scripts/deploy.mjs (static hosts, which serve them
 // from their own configuration).
 
+/** A DNS host name with at least one dot (`cdn.example.com`, `xn--…`) and an
+ * optional port: the only kind of host a plugin may add to the policy. The URL
+ * parser accepts `*`, `;`, `,` and quotes in host names, and any of those in
+ * a policy source would widen it or start a directive of its own. */
+const hostPattern =
+  /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?(?::\d{1,5})?$/;
+
+/** True for an exact credential-free `https://host[:port]` origin. */
+export function isHttpsOrigin(value) {
+  return (
+    typeof value === "string" &&
+    /^https:\/\/[^/?#]+$/.test(value) &&
+    hostPattern.test(value.slice("https://".length))
+  );
+}
+
+/** True for a credential-free HTTPS URL on such a host; its origin is safe to
+ * place in the policy. */
+export function isHttpsUrl(value) {
+  if (
+    typeof value !== "string" ||
+    !/^https:\/\//.test(value) ||
+    /[\s\\]/.test(value)
+  )
+    return false;
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      isHttpsOrigin(url.origin)
+    );
+  } catch {
+    return false;
+  }
+}
+
 /**
  * @param {{ development?: boolean, network?: Record<string, string[]> }} options
  *   `network` holds the extra sources plugins declare per CSP directive
@@ -9,6 +47,12 @@
  * @returns {{ key: string, value: string }[]}
  */
 export function securityHeaders({ development = false, network = {} } = {}) {
+  for (const [name, sources] of Object.entries(network))
+    for (const source of sources)
+      if (!isHttpsOrigin(source))
+        throw new Error(
+          `Refusing ${name} source ${JSON.stringify(source)}: not an exact HTTPS origin`,
+        );
   const contentSecurityPolicy = [
     "default-src 'self'",
     "base-uri 'self'",
