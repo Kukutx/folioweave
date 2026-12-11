@@ -25,7 +25,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const demo = JSON.parse(
-  fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
+  fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"),
 );
 
 test("Git-free canonical snapshots cannot override an explicit personal deployment", () => {

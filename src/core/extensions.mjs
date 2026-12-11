@@ -3,6 +3,7 @@ import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
 import points from "./extension-points.json" with { type: "json" };
 import { loadBlocks, requirableBlocks } from "./blocks.mjs";
+import { EXTENSION_NETWORK } from "./profile-files.mjs";
 import { isHttpsOrigin, isHttpsUrl } from "../config/security-headers.mjs";
 
 /** The extension API a manifest's `apiVersion` names. `version` is current;
@@ -665,7 +666,7 @@ const PAGES_TARGET = "src/site/plugin-pages.generated.tsx";
 const PAGE_LINKS_TARGET = "src/site/plugin-page-links.generated.tsx";
 const CAPABILITIES_TARGET = "src/site/plugin-capabilities.generated.ts";
 export const SELECTION_OUTPUTS = Object.freeze([
-  "src/site/security.generated.json",
+  EXTENSION_NETWORK,
   "src/site/template.generated.ts",
   ...Object.values(points.views).map(viewTarget),
   ...Object.values(points.slots).map(slotTarget),
@@ -746,7 +747,7 @@ export function extensionOutputs(resolved) {
     `@/${kind}/${manifest.id}/${filename.replace(/\.tsx$/, "")}`;
   return [
     {
-      target: "src/site/security.generated.json",
+      target: EXTENSION_NETWORK,
       contents: JSON.stringify(resolvedNetwork(resolved), null, 2) + "\n",
     },
     {

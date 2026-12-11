@@ -9,7 +9,7 @@ import { publishedProfile } from "../src/site/content-policy.mjs";
 import { installServiceFixtures } from "./service-fixtures.mjs";
 import { loadQaProfile } from "./profile.mjs";
 import { onlyFor, qaTemplate } from "./template.mjs";
-import { PROFILE_FILE } from "../src/core/profile-files.mjs";
+import { PROFILE_FILE, PROFILE_OUTPUTS } from "../src/core/profile-files.mjs";
 
 const root = process.cwd();
 const minimalHome = process.argv.includes("--minimal-home");
@@ -49,7 +49,7 @@ if (minimalHome) {
 }
 const profilePath = path.join(temporary, "qa-profile.json");
 await fs.writeFile(profilePath, JSON.stringify(config));
-await fs.writeFile(path.join(temporary, "src/site/config.generated.ts"), `import type { SiteProfile } from './schema.generated';\nexport default ${JSON.stringify(minimalHome ? publishedProfile(config) : config)} satisfies SiteProfile;\n`);
+await fs.writeFile(path.join(temporary, PROFILE_OUTPUTS.config), `import type { SiteProfile } from './schema.generated';\nexport default ${JSON.stringify(minimalHome ? publishedProfile(config) : config)} satisfies SiteProfile;\n`);
 const port = await freePort();
 const server = spawn(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "dev", "--webpack", "-p", String(port)], {
   cwd: temporary, env: { ...process.env, NODE_ENV: "development", NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],

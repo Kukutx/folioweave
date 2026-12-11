@@ -12,8 +12,9 @@ import {
 } from "../src/core/migrations.mjs";
 import { prepareContent } from "../scripts/content-build.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 
-const demo = JSON.parse(fs.readFileSync("governance/demo-site.json", "utf8"));
+const demo = JSON.parse(fs.readFileSync(DEMO_PROFILE, "utf8"));
 
 const olderProfile = () => {
   const profile = structuredClone(demo);
