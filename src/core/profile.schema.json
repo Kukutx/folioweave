@@ -991,7 +991,7 @@
             "type": "boolean"
           },
           "slot": {
-            "enum": ["site.floating", "site.footer", "article.after"]
+            "enum": ["site.top", "site.floating", "site.footer", "article.after"]
           },
           "options": {
             "type": "object",
