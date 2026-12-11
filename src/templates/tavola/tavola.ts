@@ -46,7 +46,6 @@ export type TavolaOptions = {
     sections: MenuSection[];
   };
   featuredLimit?: number;
-  legal?: { name?: string; vat?: string; registry?: string };
   labels?: Partial<TavolaCopy>;
 };
 

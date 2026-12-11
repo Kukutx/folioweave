@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import Ajv2020 from "ajv/dist/2020.js";
+import { uniqueByKeyword } from "./unique-by.mjs";
 import points from "./extension-points.json" with { type: "json" };
 import { loadBlocks, requirableBlocks } from "./blocks.mjs";
 import { isHttpsOrigin, isHttpsUrl } from "../config/security-headers.mjs";
@@ -24,13 +25,7 @@ const optionValidators = new WeakMap();
 function optionsValidator(schema) {
   return new Ajv2020({ allErrors: true, strict: false })
     .addFormat("https-url", { type: "string", validate: isHttpsUrl })
-    .addKeyword({
-      keyword: "uniqueBy",
-      type: "array",
-      schemaType: "string",
-      validate: (key, items) =>
-        new Set(items.map((item) => item?.[key])).size === items.length,
-    })
+    .addKeyword(uniqueByKeyword)
     .compile(schema);
 }
 

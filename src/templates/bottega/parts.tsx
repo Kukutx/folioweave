@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { TemplateContext } from "@/core/contracts";
+import { legalLabels, legalLine } from "@/lib/legal";
 import styles from "./bottega.module.css";
 import {
   external,
@@ -93,6 +94,7 @@ export function SubpageShell({
               </p>
             )}
             <PhoneLine shop={shop} />
+            <LegalLine shop={shop} year={context.site.copyrightYear} />
           </div>
           <Link href="/" className={styles.subFooterLink}>
             {copy.backHomeFooter}
@@ -101,6 +103,17 @@ export function SubpageShell({
       </footer>
     </div>
   );
+}
+
+/** The copyright with the registered name, then the VAT number and any
+ * other registration details from the store block. */
+export function LegalLine({ shop, year }: { shop: Shop; year: number }) {
+  const parts = legalLine(shop.store.legal, {
+    holder: shop.name,
+    copyright: `© ${year}`,
+    labels: legalLabels(shop.locale),
+  });
+  return <p className={styles.copyright}>{parts.join(" · ")}</p>;
 }
 
 /** The black button at the top right: WhatsApp, else call, else email. */

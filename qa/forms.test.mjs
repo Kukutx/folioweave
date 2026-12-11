@@ -318,6 +318,7 @@ test("stay wording in three languages, and the options a stay takes", () => {
       "nights",
       "oneNight",
       "stayLength",
+      "roomGuests",
       "arrivalOutside",
       "departureBefore",
       "closedOn",
@@ -335,10 +336,6 @@ test("stay wording in three languages, and the options a stay takes", () => {
     horizon: 365,
     nights: { min: 2, max: 21 },
     party: { max: 6 },
-    rooms: [
-      { id: "fico", name: "Camera del fico", detail: "2 ospiti", guests: 2 },
-      { id: "torre", name: "Suite della torre", guests: 4 },
-    ],
     closedDates: ["2027-11-15"],
     send: { via: "whatsapp" },
   };
@@ -352,8 +349,8 @@ test("stay wording in three languages, and the options a stay takes", () => {
     { ...valid, kind: "room" },
     { ...valid, horizon: 401 },
     { ...valid, nights: { min: 0 } },
-    { ...valid, rooms: [{ id: "Fico", name: "x" }] },
-    { ...valid, rooms: [{ id: "a", name: "x", guests: 0 }] },
+    // Rooms live in the store block, where a lodging template reads them too.
+    { ...valid, rooms: [{ id: "fico", name: "Camera del fico" }] },
   ])
     assert.throws(
       () =>

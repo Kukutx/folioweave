@@ -317,28 +317,6 @@
         "maximum": 9,
         "description": "How many dishes marked featured the home page shows. 0 hides the section. Default: 6."
       },
-      "legal": {
-        "type": "object",
-        "additionalProperties": false,
-        "description": "Company details for the footer. Italian businesses must show their VAT number (P.IVA) on their website.",
-        "properties": {
-          "name": {
-            "type": "string",
-            "maxLength": 140,
-            "description": "The registered company, such as Trattoria Rossi S.n.c. di Rossi Anna & C."
-          },
-          "vat": {
-            "type": "string",
-            "maxLength": 40,
-            "description": "VAT number, such as 01234567890."
-          },
-          "registry": {
-            "type": "string",
-            "maxLength": 140,
-            "description": "Further registration details, such as REA GE-123456."
-          }
-        }
-      },
       "labels": {
         "type": "object",
         "description": "Interface wording. {time} and {day} in the status lines and {year} in copyright are filled in.",

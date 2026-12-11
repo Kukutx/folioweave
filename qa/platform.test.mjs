@@ -5,12 +5,11 @@ import test from "node:test";
 import { execFileSync, spawnSync } from "node:child_process";
 import { qaTempRoot } from "./temp-directory.mjs";
 import {
-  seedProjectDefinitions,
+  demoProjectFixture,
   updateFixture as updateProfile,
   publishFixture as publishContent,
 } from "./project-fixture.mjs";
 import {
-  collectAssets,
   publishedProfile,
   validatePublicationLinks,
 } from "../src/site/content-policy.mjs";
@@ -30,40 +29,7 @@ const demo = JSON.parse(
   await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
 );
 
-async function fixture(t) {
-  const target = await fs.mkdtemp(path.join(qaTempRoot, "platform-"));
-  t.after(async () => {
-    assert.equal(path.dirname(target), qaTempRoot);
-    await fs.rm(target, { recursive: true, force: true });
-  });
-  await seedProjectDefinitions(target);
-  await fs.copyFile(
-    path.join(root, "site.schema.json"),
-    path.join(target, "site.schema.json"),
-  );
-  const profile = structuredClone(demo);
-  profile.features.work = false;
-  profile.projects = [];
-  for (const asset of collectAssets(profile)) {
-    const relative = path.join(
-      asset.startsWith("/portfolio/") ? "content/assets" : "public",
-      asset.slice(1),
-    );
-    await fs.mkdir(path.dirname(path.join(target, relative)), {
-      recursive: true,
-    });
-    await fs.copyFile(path.join(root, relative), path.join(target, relative));
-  }
-  for (const relative of ["src/blog/custom-posts.json"]) {
-    await fs.mkdir(path.dirname(path.join(target, relative)), {
-      recursive: true,
-    });
-    await fs.writeFile(path.join(target, relative), "[]");
-  }
-  await fs.mkdir(path.join(target, "content/blogs"), { recursive: true });
-  await fs.writeFile(path.join(target, "site.json"), JSON.stringify(profile));
-  return { target, profile };
-}
+const fixture = (t) => demoProjectFixture(t);
 
 test("a shop may publish the phone links its schema allows", async () => {
   const sample = JSON.parse(

@@ -39,6 +39,51 @@ export function renameLegacyProfileFiles(root) {
 const navigation = (profile) =>
   Array.isArray(profile.site?.navigation) ? profile.site.navigation : [];
 
+const isObject = (value) =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
+
+/** Removes `path` from `root` and every object the removal leaves empty. */
+function removePath(root, path) {
+  const parents = [root];
+  for (const key of path.slice(0, -1)) {
+    const next = parents.at(-1)?.[key];
+    if (!isObject(next)) return;
+    parents.push(next);
+  }
+  delete parents.at(-1)[path.at(-1)];
+  for (let index = parents.length - 1; index > 0; index -= 1) {
+    if (Object.keys(parents[index]).length) break;
+    delete parents[index - 1][path[index - 1]];
+  }
+}
+
+/** Templates that kept the business's registration details in their own
+ * options before the store block held them, the active template first. */
+const LEGAL_TEMPLATES = ["tavola", "atelier", "locanda"];
+const legalOwners = (profile) => {
+  const settings = profile.template?.settings ?? {};
+  return LEGAL_TEMPLATES.filter((id) => isObject(settings[id]?.legal)).sort(
+    (a, b) =>
+      Number(b === profile.template?.id) - Number(a === profile.template?.id),
+  );
+};
+const lodgingRooms = (profile) => profile.template?.settings?.locanda?.rooms;
+const bookingRooms = (profile) => profile.plugins?.booking?.options?.rooms;
+/** Where the store block's rooms come from: Locanda's list, else the
+ * booking form's, unless the store block already has its own. */
+const roomSource = (profile) => {
+  if (profile.store?.rooms !== undefined) return undefined;
+  if (Array.isArray(lodgingRooms(profile)) && lodgingRooms(profile).length)
+    return "locanda";
+  if (Array.isArray(bookingRooms(profile)) && bookingRooms(profile).length)
+    return "booking";
+  return undefined;
+};
+/** The booking form described a room in a few words; the store block calls
+ * that its summary. */
+const bookingRoom = ({ detail, ...room }) =>
+  detail === undefined ? room : { ...room, summary: detail };
+
 export const PROFILE_MIGRATIONS = [
   {
     id: "site-schema-name",
@@ -65,6 +110,62 @@ export const PROFILE_MIGRATIONS = [
       return profile;
     },
   },
+  {
+    id: "store-legal-and-rooms",
+    description:
+      "Move the registration details (template.settings.<template>.legal) and the rooms (template.settings.locanda.rooms, plugins.booking.options.rooms) into the store block, where every template and plugin reads them.",
+    applies: (profile) =>
+      legalOwners(profile).length > 0 ||
+      lodgingRooms(profile) !== undefined ||
+      bookingRooms(profile) !== undefined,
+    apply(profile) {
+      const owners = legalOwners(profile);
+      const source = roomSource(profile);
+      const store = () => (profile.store ??= { locations: [] });
+      if (source === "locanda") store().rooms = lodgingRooms(profile);
+      if (source === "booking")
+        store().rooms = bookingRooms(profile).map(bookingRoom);
+      if (owners.length && profile.store?.legal === undefined)
+        store().legal = profile.template.settings[owners[0]].legal;
+      for (const id of owners)
+        removePath(profile, ["template", "settings", id, "legal"]);
+      removePath(profile, ["template", "settings", "locanda", "rooms"]);
+      if (isObject(profile.plugins?.booking?.options))
+        delete profile.plugins.booking.options.rooms;
+      return profile;
+    },
+    // Registration numbers are the same in every language; translated room
+    // wording follows the rooms into the store block.
+    translate(translation, profile) {
+      const source = roomSource(profile);
+      const fromLodging = translation.template?.settings?.locanda?.rooms;
+      const fromBooking = translation.plugins?.booking?.options?.rooms;
+      const moved =
+        source === "locanda"
+          ? fromLodging
+          : source === "booking" && fromBooking !== undefined
+            ? Array.isArray(fromBooking)
+              ? fromBooking.map((room) =>
+                  isObject(room) ? bookingRoom(room) : room,
+                )
+              : Object.fromEntries(
+                  Object.entries(fromBooking ?? {}).map(([id, room]) => [
+                    id,
+                    isObject(room) ? bookingRoom(room) : room,
+                  ]),
+                )
+            : undefined;
+      for (const id of LEGAL_TEMPLATES)
+        removePath(translation, ["template", "settings", id, "legal"]);
+      removePath(translation, ["template", "settings", "locanda", "rooms"]);
+      removePath(translation, ["plugins", "booking", "options", "rooms"]);
+      if (moved !== undefined) {
+        translation.store ??= {};
+        translation.store.rooms = moved;
+      }
+      return translation;
+    },
+  },
 ];
 
 export function pendingMigrations(profile, migrations = PROFILE_MIGRATIONS) {
@@ -72,14 +173,42 @@ export function pendingMigrations(profile, migrations = PROFILE_MIGRATIONS) {
   return migrations.filter((migration) => migration.applies(profile));
 }
 
-/** Returns a migrated copy and the ids of the migrations it applied. */
-export function migrateProfile(profile, migrations = PROFILE_MIGRATIONS) {
+/**
+ * Returns a migrated copy, the ids of the migrations it applied and the
+ * translation files they changed. `translations` maps each file name under
+ * content/translations/ to its source; a migration that moves wording moves
+ * it in every translation too, reading the profile as it was before that
+ * migration.
+ */
+export function migrateProfile(
+  profile,
+  migrations = PROFILE_MIGRATIONS,
+  translations = {},
+) {
   let next = structuredClone(profile);
   const applied = [];
+  const parsed = Object.fromEntries(
+    Object.entries(translations).map(([name, source]) => [
+      name,
+      JSON.parse(source),
+    ]),
+  );
   for (const migration of migrations)
     if (migration.applies(next)) {
+      if (migration.translate)
+        for (const name of Object.keys(parsed))
+          parsed[name] = migration.translate(parsed[name], next);
       next = migration.apply(next);
       applied.push(migration.id);
     }
-  return { profile: next, applied };
+  const changed = Object.fromEntries(
+    Object.entries(parsed)
+      .map(([name, value]) => [name, `${JSON.stringify(value, null, 2)}\n`])
+      .filter(
+        ([name, source]) =>
+          JSON.stringify(JSON.parse(translations[name])) !==
+          JSON.stringify(JSON.parse(source)),
+      ),
+  );
+  return { profile: next, applied, translations: changed };
 }

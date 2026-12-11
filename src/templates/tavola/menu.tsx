@@ -58,7 +58,7 @@ const titleOf = (tavola: Tavola) =>
 export function describe(context: TemplateContext) {
   const tavola = tavolaOf(context);
   return {
-    title: `${titleOf(tavola)} · ${tavola.name}`,
+    title: titleOf(tavola),
     description: tavola.options.menu?.intro,
   };
 }

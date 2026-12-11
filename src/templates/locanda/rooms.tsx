@@ -9,7 +9,7 @@ import { external, locandaOf, type Locanda, type Room } from "./locanda";
 export function describe(context: TemplateContext) {
   const locanda = locandaOf(context);
   return {
-    title: `${locanda.copy.roomsTitle} · ${locanda.name}`,
+    title: locanda.copy.roomsTitle,
     description: locanda.rooms.map((room) => room.name).join(" · "),
   };
 }

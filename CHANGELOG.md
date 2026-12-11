@@ -8,6 +8,17 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Store block: `store.legal` (registered name, VAT number, registry details,
+  CIN and CIR) and `store.rooms` are the one place for a business's
+  registration details and rooms. Every store template's footer, Bottega's
+  included, shows the same legal line; Locanda's rooms page and the booking
+  form's room choice read the same rooms. The schema rejects two rooms with
+  the same id. `npm run folio -- upgrade` moves the former template and
+  booking options there (`store-legal-and-rooms`), translated room wording
+  included, and the content build names it when an older profile fails.
+- Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
+  longer name the site twice in their title, such as "Le camere · Casa
+  Gelso | Casa Gelso".
 - QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
   six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
@@ -67,8 +78,8 @@ same notes as a GitHub release.
   asterisk, printable and published as schema.org `Menu`; whether the
   restaurant is open now; hours and directions per location; a booking button
   that opens the booking plugin, WhatsApp or a call; the company and VAT
-  details Italian sites must show; three palettes and Italian, English and
-  Chinese wording.
+  details Italian sites must show (`store.legal`); three palettes and
+  Italian, English and Chinese wording.
 - Atelier, a template for businesses that work by appointment, such as hair
   and beauty salons, barbers or therapy studios: services and prices from
   `store.services` with a full price-list page, how an appointment goes, the
@@ -198,13 +209,14 @@ same notes as a GitHub release.
   with icons; arrival and departure times and house notes; places nearby,
   guests' words and questions (also as schema.org `FAQPage`). Search engines
   get the chosen lodging type with its check-in and check-out times,
-  amenities and rooms. The footer shows the VAT number and the national and
-  regional codes (CIN, CIR) Italian accommodation must display. Three
-  palettes and Italian, English and Chinese wording.
+  amenities and rooms. The rooms are `store.rooms`; the footer shows the VAT
+  number and the national and regional codes (CIN, CIR) Italian
+  accommodation must display, from `store.legal`. Three palettes and
+  Italian, English and Chinese wording.
 - Booking requests for stays (`kind: "stay"`): arrival and departure days,
-  guests and, optionally, the room, with the shortest and longest stay and
-  closed nights checked before sending. Pages load only the booking button's
-  word; the form's wording loads with the form.
+  guests and, when `store.rooms` lists rooms, the room, with the shortest
+  and longest stay and closed nights checked before sending. Pages load
+  only the booking button's word; the form's wording loads with the form.
 - Plugin forms: fields side by side keep their own height when one shows a
   message.
 

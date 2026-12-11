@@ -11,6 +11,7 @@ import {
   renameLegacyProfileFiles,
 } from "../src/core/migrations.mjs";
 import { prepareContent } from "../scripts/content-build.mjs";
+import { demoProjectFixture, updateFixture } from "./project-fixture.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
 
 const demo = JSON.parse(fs.readFileSync("governance/demo-site.json", "utf8"));
@@ -63,4 +64,166 @@ test("a profile under its old file name is renamed once, and the build says how"
   // Both names present is a conflict for the author, not a rename.
   fs.writeFileSync(path.join(root, "portfolio.json"), "{}\n");
   assert.deepEqual(legacyProfileFiles(root), []);
+});
+
+const lodging = () => {
+  const profile = structuredClone(demo);
+  profile.store = { locations: [] };
+  profile.template = {
+    id: "locanda",
+    settings: {
+      locanda: {
+        roomsPath: "camere",
+        rooms: [{ id: "fico", name: "Camera Fico", guests: 2 }],
+        legal: { vat: "00000000000", cin: "IT000000C2EXAMPLE1" },
+      },
+      tavola: { legal: { vat: "11111111111" } },
+    },
+  };
+  profile.plugins = {
+    booking: {
+      enabled: true,
+      options: {
+        kind: "stay",
+        rooms: [{ id: "fico", name: "Fico", detail: "2 ospiti" }],
+      },
+    },
+  };
+  return profile;
+};
+
+test("registration details and rooms move into the store block, with their translations", () => {
+  const english = {
+    template: {
+      settings: {
+        locanda: {
+          rooms: { fico: { name: "Fig room" } },
+          legal: { name: "Casa Gelso" },
+        },
+      },
+    },
+    plugins: { booking: { options: { rooms: { fico: { name: "Fig" } } } } },
+  };
+  const { profile, applied, translations } = migrateProfile(
+    lodging(),
+    undefined,
+    { "en-GB.json": JSON.stringify(english), "zh-CN.json": "{}\n" },
+  );
+  assert.deepEqual(applied, ["store-legal-and-rooms"]);
+  // The active template's details win; Locanda's rooms win over the form's.
+  assert.deepEqual(profile.store, {
+    locations: [],
+    rooms: [{ id: "fico", name: "Camera Fico", guests: 2 }],
+    legal: { vat: "00000000000", cin: "IT000000C2EXAMPLE1" },
+  });
+  assert.deepEqual(profile.template.settings, {
+    locanda: { roomsPath: "camere" },
+  });
+  assert.deepEqual(profile.plugins.booking.options, { kind: "stay" });
+  // Registration numbers are not translated; untouched files stay as they are.
+  assert.deepEqual(Object.keys(translations), ["en-GB.json"]);
+  assert.deepEqual(JSON.parse(translations["en-GB.json"]), {
+    store: { rooms: { fico: { name: "Fig room" } } },
+  });
+  assert.deepEqual(migrateProfile(profile).applied, []);
+});
+
+test("the booking form's rooms fill the store block when no template lists any", () => {
+  const older = lodging();
+  older.template = { id: "classic" };
+  older.plugins.booking.options.rooms[0].guests = 2;
+  const { profile, translations } = migrateProfile(older, undefined, {
+    "it-IT.json": JSON.stringify({
+      plugins: {
+        booking: { options: { rooms: [{ name: "Fico", detail: "2 posti" }] } },
+      },
+    }),
+  });
+  assert.deepEqual(profile.store.rooms, [
+    { id: "fico", name: "Fico", guests: 2, summary: "2 ospiti" },
+  ]);
+  assert.equal(profile.store.legal, undefined);
+  assert.deepEqual(JSON.parse(translations["it-IT.json"]), {
+    store: { rooms: [{ name: "Fico", summary: "2 posti" }] },
+  });
+  // A store block with its own rooms keeps them.
+  const own = lodging();
+  own.store.rooms = [{ id: "torre", name: "Torre" }];
+  own.store.legal = { vat: "22222222222" };
+  const kept = migrateProfile(own).profile.store;
+  assert.deepEqual(kept.rooms, [{ id: "torre", name: "Torre" }]);
+  assert.deepEqual(kept.legal, { vat: "22222222222" });
+});
+
+test("the content build names the upgrade when a moved option no longer validates", async () => {
+  const older = structuredClone(demo);
+  older.plugins = {
+    ...older.plugins,
+    booking: {
+      enabled: true,
+      options: { kind: "stay", rooms: [{ id: "fico", name: "Fico" }] },
+    },
+  };
+  await assert.rejects(
+    prepareContent(process.cwd(), older),
+    /older format\. Run npm run folio -- upgrade to apply: store-legal-and-rooms\. Details: booking options are not valid/,
+  );
+});
+
+test("upgrading rewrites the translation files with the profile", async (t) => {
+  const { target } = await demoProjectFixture(t, (profile) => {
+    profile.site.languages = [{ locale: "it-IT", draft: true }];
+    profile.store = { locations: [] };
+    profile.plugins = {
+      ...profile.plugins,
+      booking: {
+        enabled: true,
+        options: {
+          kind: "stay",
+          rooms: [{ id: "fico", name: "Fig room", detail: "Garden view" }],
+        },
+      },
+    };
+    return profile;
+  });
+  const translation = path.join(target, "content/translations/it-IT.json");
+  fs.mkdirSync(path.dirname(translation), { recursive: true });
+  fs.writeFileSync(
+    translation,
+    JSON.stringify({
+      plugins: {
+        booking: {
+          options: {
+            rooms: { fico: { name: "Camera Fico", detail: "Vista giardino" } },
+          },
+        },
+      },
+    }),
+  );
+  const upgrade = (options) =>
+    updateFixture(target, (profile) => migrateProfile(profile).profile, {
+      ...options,
+      translate: (sources, previous) =>
+        migrateProfile(previous, undefined, sources).translations,
+    });
+  const before = fs.readFileSync(translation, "utf8");
+  const preview = await upgrade({ dryRun: true });
+  assert.deepEqual(Object.keys(preview.translations), ["it-IT.json"]);
+  assert.equal(fs.readFileSync(translation, "utf8"), before);
+  await upgrade();
+  const profile = JSON.parse(
+    fs.readFileSync(path.join(target, "site.json"), "utf8"),
+  );
+  assert.deepEqual(profile.store.rooms, [
+    { id: "fico", name: "Fig room", summary: "Garden view" },
+  ]);
+  assert.deepEqual(JSON.parse(fs.readFileSync(translation, "utf8")), {
+    store: {
+      rooms: { fico: { name: "Camera Fico", summary: "Vista giardino" } },
+    },
+  });
+  assert.equal(
+    fs.existsSync(path.join(target, ".generated/profile-update.json")),
+    false,
+  );
 });

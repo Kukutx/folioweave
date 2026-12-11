@@ -205,6 +205,16 @@ migrations it needs.
 `site.navigation[].demoOnly` and `seo.caseStudiesDescription`, which the
 retired example case-study pages used.
 
+`store-legal-and-rooms` moves the registration details from
+`template.settings.<template>.legal` (Tavola, Atelier, Locanda) to
+`store.legal`, and the rooms from `template.settings.locanda.rooms`, or
+else from `plugins.booking.options.rooms`, to `store.rooms`. The active
+template's details win over another template's, and a store block that
+already has its own keeps them. A booking room's `detail` becomes the room's
+`summary`. Translated room names and descriptions move with them in every
+`content/translations/<locale>.json`; registration numbers are the same in
+every language, so their translations are dropped.
+
 ## Site names
 
 The profile and its code no longer say "portfolio":
