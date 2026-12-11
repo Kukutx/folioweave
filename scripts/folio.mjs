@@ -14,7 +14,14 @@ import {
   loadBranchPolicy,
   resolveBoundaryTarget,
 } from "./profile-boundary.mjs";
-import { scaffoldTemplate } from "./template-scaffold.mjs";
+import { scaffoldBlock, scaffoldTemplate } from "./template-scaffold.mjs";
+import { createSite, upgradeSite } from "./site-repo.mjs";
+import {
+  legacyProfileFiles,
+  migrateProfile,
+  pendingMigrations,
+  renameLegacyProfileFiles,
+} from "../src/core/migrations.mjs";
 import {
   addLanguage,
   languageStatus,
@@ -26,8 +33,10 @@ const args = process.argv.slice(2);
 const json = args.includes("--json");
 const dryRun = args.includes("--dry-run");
 let options;
+let owner;
+let tag;
 const positional = [];
-const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
+const help = `FolioWeave\n\n  npm run folio -- templates\n  npm run folio -- template use <id> [--options file.json] [--dry-run]\n  npm run folio -- template create <id>\n  npm run folio -- block create <key> [--template <id>]\n  npm run folio -- plugins\n  npm run folio -- plugin enable <id> [--options file.json] [--dry-run]\n  npm run folio -- plugin disable <id> [--dry-run]\n  npm run folio -- languages [--json]\n  npm run folio -- language add <locale> [--dry-run]\n  npm run folio -- language publish <locale> [--dry-run]\n  npm run folio -- doctor [--json]\n  npm run folio -- upgrade [--dry-run]\n  npm run folio -- site create <directory> [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- site upgrade [--tag vX.Y.Z] [--dry-run]\n  npm run folio -- setup\n\nTemplate switching retains author content and settings. Stop the development server before changing extensions; restart it afterward.\n`;
 
 try {
   for (let index = 0; index < args.length; index++) {
@@ -36,6 +45,14 @@ try {
       if (!args[index + 1] || args[index + 1].startsWith("--"))
         throw new Error("--options needs a JSON filename");
       options = args[++index];
+    } else if (arg === "--template") {
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--template needs a template id");
+      owner = args[++index];
+    } else if (arg === "--tag") {
+      if (!args[index + 1] || args[index + 1].startsWith("--"))
+        throw new Error("--tag needs a release tag, such as v1.5.3");
+      tag = args[++index];
     } else if (["--json", "--dry-run"].includes(arg)) continue;
     else if (arg.startsWith("--")) throw new Error(`Unknown option: ${arg}`);
     else positional.push(arg);
@@ -43,12 +60,14 @@ try {
   const [command, action, id] = positional;
   if (positional.length > 3) throw new Error("Too many arguments");
   const edits =
+    (command === "upgrade" && !action) ||
+    (command === "site" && ["create", "upgrade"].includes(action)) ||
     (command === "template" && action === "use") ||
     (command === "plugin" && ["enable", "disable"].includes(action)) ||
     (command === "language" && ["add", "publish"].includes(action));
   if (dryRun && !edits)
     throw new Error(
-      "--dry-run is only supported for template use, plugin enable/disable and language add/publish",
+      "--dry-run is only supported for upgrade, site create/upgrade, template use, plugin enable/disable and language add/publish",
     );
   if (
     options &&
@@ -60,6 +79,10 @@ try {
     throw new Error(
       "--options is only supported for template use and plugin enable",
     );
+  if (owner !== undefined && !(command === "block" && action === "create"))
+    throw new Error("--template is only supported for block create");
+  if (tag !== undefined && command !== "site")
+    throw new Error("--tag is only supported for site create and site upgrade");
   if (
     json &&
     !["templates", "plugins", "languages", "doctor"].includes(command)
@@ -68,23 +91,47 @@ try {
       "--json is only supported for templates, plugins, languages and doctor",
     );
   if (!command || command === "help") console.log(help);
-  else if (command === "setup" && !action) {
+  else if (command === "site" && action === "create" && id) {
+    const plan = createSite(root, id, { tag, dryRun });
+    console.log(
+      `${dryRun ? "Would create" : "Created"} ${plan.directory} from FolioWeave ${plan.tag}: main at the tag, ${plan.branches[1]} for the site, upstream ${plan.upstream}.${dryRun ? "" : `\nNext: cd ${plan.directory}, npm ci, npm run folio -- setup, then add the site's own (private) origin and push main and ${plan.branches[1]}. See docs/SITES.md.`}`,
+    );
+  } else if (command === "site" && action === "upgrade" && !id) {
+    const result = upgradeSite(root, { tag, dryRun });
+    console.log(
+      result.from === result.tag
+        ? `Already on FolioWeave ${result.tag}.`
+        : dryRun
+          ? `Would upgrade from ${result.from ?? "an untagged main"} to ${result.tag}.`
+          : `Upgraded main to ${result.tag} and merged it into ${result.branch}.\nNext: npm ci, npm run folio -- upgrade, npm run check, then the visual comparison (docs/SITES.md).`,
+    );
+  } else if (command === "setup" && !action) {
     const child = spawnSync(
       process.execPath,
       [path.join(root, "scripts/personalize.mjs")],
       { cwd: root, stdio: "inherit" },
     );
     process.exitCode = child.status ?? 1;
-  } else if (command === "template" && action === "create" && id) {
-    if (dryRun) throw new Error("template create does not support --dry-run");
+  } else if (
+    ["template", "block"].includes(command) &&
+    action === "create" &&
+    id
+  ) {
     if (resolveBoundaryTarget(root) === loadBranchPolicy(root).personalBranch)
       throw new Error(
-        "Template source is shared implementation. Create it on a feature branch from develop, then promote through main before personal.",
+        `${command === "block" ? "Block" : "Template"} source is shared implementation. Create it on a feature branch from develop, then promote through main before personal.`,
       );
-    await scaffoldTemplate(root, id);
-    console.log(
-      `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
-    );
+    if (command === "template") {
+      await scaffoldTemplate(root, id);
+      console.log(
+        `Created src/templates/${id}. See docs/TEMPLATES.md for the integration contract.`,
+      );
+    } else {
+      const created = await scaffoldBlock(root, id, owner);
+      console.log(
+        `Created ${created}/block.json. Describe the content, then run npm run plugins:generate and npm run content:build. See docs/CONTENT-BLOCKS.md.`,
+      );
+    }
   } else if (command === "languages" && !action) {
     const status = await languageStatus(root);
     if (json) console.log(JSON.stringify(status, null, 2));
@@ -112,6 +159,17 @@ try {
         : `${locale} is published. Rebuild before deployment.`,
     );
   } else {
+    if (command === "upgrade" && !action) {
+      const legacy = dryRun
+        ? legacyProfileFiles(root)
+        : renameLegacyProfileFiles(root);
+      for (const [from, to] of legacy)
+        console.log(`${dryRun ? "Would rename" : "Renamed"} ${from} to ${to}.`);
+      if (dryRun && legacy.length) {
+        console.log("Run without --dry-run to rename, then upgrade again.");
+        process.exit(0);
+      }
+    }
     const catalog = loadCatalog(root);
     const profile = JSON.parse(
       await fs.readFile(path.join(root, "site.json"), "utf8"),
@@ -134,6 +192,21 @@ try {
             `${item.active ? "*" : " "} ${item.id} (${item.version}) — ${item.description}`,
           ),
         );
+    } else if (command === "upgrade" && !action) {
+      const pending = pendingMigrations(profile);
+      if (!pending.length) console.log("The profile is already current.");
+      else {
+        await updateProfile(
+          root,
+          (candidate) => migrateProfile(candidate).profile,
+          {
+            dryRun,
+          },
+        );
+        console.log(
+          `${dryRun ? "Would apply" : "Applied"}:\n${pending.map((item) => `  ${item.id}: ${item.description}`).join("\n")}${dryRun ? "\nNo files changed." : "\nReview the profile diff, then commit it with the regenerated files."}`,
+        );
+      }
     } else if (command === "doctor" && !action) {
       const resolved = resolveExtensions(profile, catalog);
       assertProfilePublicationAllowed(root, profile);

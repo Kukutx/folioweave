@@ -49,7 +49,6 @@ For new work:
 
 - use semantic tokens for page/system-level decisions;
 - prefer CSS Modules for component-local styling;
-- keep demo-route styling under `src/demo/styles/`;
 - do not introduce `transition: all`;
 - do not move declarations across cascade boundaries without geometry and screenshot verification.
 

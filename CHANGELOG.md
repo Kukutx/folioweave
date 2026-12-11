@@ -19,8 +19,6 @@ same notes as a GitHub release.
   copy worked.
 - Redirects: a `from` path may not contain the characters Next.js or Firebase
   read as patterns, so every host moves the same address.
-- Podcast summaries cache each feed on its own: a failing feed no longer
-  hides the others, and a partial result is never cached.
 - Emojicut refuses an image too large to cut safely and says so; saved file
   names drop control and bidi characters and Windows reserved names.
 - Deploy: the workflow accepts a Firebase service account key
@@ -103,6 +101,42 @@ same notes as a GitHub release.
   `_` holds code shared by the styles of one design; only templates named
   after it may import it, and `npm run lint` checks that boundary. Sites do
   not change.
+- Content blocks: profile fields that only some sites need are blocks with
+  their own schema and empty value, instead of part of the core schema.
+  `store`, `photography` and `footerBook` are shared blocks in `src/blocks/`;
+  Classic owns `interlude`. A template can bring its own block
+  (`npm run folio -- block create <key> --template <id>`) and reads every
+  block from `context.blocks`. The core schema moves to
+  `src/core/profile.schema.json`; `portfolio.schema.json` is now composed from
+  it and the blocks by `npm run plugins:generate`. Profiles do not change
+  ([docs/CONTENT-BLOCKS.md](docs/CONTENT-BLOCKS.md)).
+- Neutral example: the starter no longer ships the branded example routes
+  (case studies, privacy policies, the podcast API) or the photographs and
+  screenshots inherited from the original portfolio. The example profile shows
+  six fictional projects, twelve landscapes and an interlude ridge drawn from
+  shapes by `scripts/demo-art.mjs`, and `qa/demo-boundary.test.mjs` keeps it
+  that way. The landscapes are published as WebP so that the image optimizer
+  and the gallery treat them as photographs. `features.demoRoutes`,
+  `site.navigation[].demoOnly` and `seo.caseStudiesDescription` are gone;
+  `npm run folio -- upgrade` removes them from an existing profile, and the
+  content build names that command when a profile still has them.
+  `qa/assets-manifest.json` now lists every public file outside
+  `public/templates/`, and `qa:assets` fails on an unlisted one.
+- QA: the raster warm-up check no longer counts an image as fetched early when
+  the page had already loaded the same address for another element.
+- Neutral names: the profile is `site.json` (was `portfolio.json`), its
+  schema `site.schema.json`, the example `governance/demo-site.json`, the
+  module `src/site/` (`@/site`) with `SiteProfile` and `Site*` types and the
+  `profile` export. Published `/portfolio/` URLs and `content/assets/portfolio/`
+  keep their names. `npm run folio -- upgrade` renames an existing
+  `portfolio.json` and updates its `$schema`; `scripts/codemods/site-names.mjs`
+  does the rest for a site with its own code
+  ([docs/UPGRADING.md](docs/UPGRADING.md#site-names)).
+- Sites in their own repositories: `npm run folio -- site create <dir>`
+  starts a site repository from a release tag (`main` at the tag,
+  `personal` for the site, the framework as a fetch-only `upstream`), and
+  `npm run folio -- site upgrade` moves it to a newer release
+  ([docs/SITES.md](docs/SITES.md)).
 
 ## 1.5.3 — 2026-12-11
 

@@ -134,7 +134,6 @@ try {
   const profile = JSON.parse(await fs.readFile(profilePath, "utf8"));
   // The fixture switches back to the profile's own template at the end.
   const ownTemplate = profile.template?.id ?? "classic";
-  profile.features.demoRoutes = false;
   profile.site.identity.locale = "zh-Hant-HK";
   profile.features.work = false;
   profile.projects = [];
@@ -302,10 +301,7 @@ try {
     await route.fulfill({ contentType: "audio/wav", body: wav });
   });
   const musicCover = await fs.readFile(
-    path.join(
-      root,
-      "public/media/5c0589_fdc7d062ceaa435582bfe4e4d4a48d06~mv2.webp",
-    ),
+    path.join(root, "public/templates/stack/pocket/peach.webp"),
   );
   await context.route("https://covers.example/**", (route) =>
     route.fulfill({ contentType: "image/webp", body: musicCover }),

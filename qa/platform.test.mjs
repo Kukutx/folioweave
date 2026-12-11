@@ -42,7 +42,6 @@ async function fixture(t) {
     path.join(target, "site.schema.json"),
   );
   const profile = structuredClone(demo);
-  profile.features.demoRoutes = false;
   profile.features.work = false;
   profile.projects = [];
   for (const asset of collectAssets(profile)) {
@@ -55,10 +54,7 @@ async function fixture(t) {
     });
     await fs.copyFile(path.join(root, relative), path.join(target, relative));
   }
-  for (const relative of [
-    "src/blog/custom-posts.json",
-    "src/demo/custom-posts.json",
-  ]) {
+  for (const relative of ["src/blog/custom-posts.json"]) {
     await fs.mkdir(path.dirname(path.join(target, relative)), {
       recursive: true,
     });
@@ -92,17 +88,11 @@ test("target catalog and changed route definitions are read from the target on e
   await scaffoldTemplate(target, "other");
   profile.template = { id: "other" };
   const routes = path.join(target, "src/site/routes.json");
-  await fs.writeFile(
-    routes,
-    JSON.stringify([{ path: "/target-only", demoOnly: false }]),
-  );
+  await fs.writeFile(routes, JSON.stringify([{ path: "/target-only" }]));
   const first = await prepareContent(target, profile);
   assert.equal(first.extensions.template.id, "other");
   assert.ok(first.routes.includes("/target-only"));
-  await fs.writeFile(
-    routes,
-    JSON.stringify([{ path: "/changed", demoOnly: false }]),
-  );
+  await fs.writeFile(routes, JSON.stringify([{ path: "/changed" }]));
   const second = await prepareContent(target, profile);
   assert.ok(second.routes.includes("/changed"));
   assert.ok(!second.routes.includes("/target-only"));

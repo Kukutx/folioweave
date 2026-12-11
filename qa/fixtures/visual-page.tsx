@@ -14,7 +14,7 @@ import { CarouselStates } from "./carousel-states";
 const portrait = profile.hero.portraits[0];
 const images = [
   { src: portrait, alt: "Portrait test artwork" },
-  { src: "/media/brink-work-desktop.jpg", alt: "Landscape test artwork" },
+  { src: "/assets/demo/photo-wide.svg", alt: "Landscape test artwork" },
 ];
 const messages = mediaMessages("en");
 const screens = (count: number) =>

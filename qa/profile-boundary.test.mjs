@@ -60,7 +60,6 @@ test("profile boundary keeps core and personal publication roles distinct", () =
   );
 
   const personal = structuredClone(demo);
-  personal.features.demoRoutes = false;
   personal.site.identity.name = "Personal Author";
   assert.deepEqual(
     evaluateProfileBoundary(root, personal, { targetBranch: "personal" })

@@ -77,10 +77,12 @@ function WorkImage({
   return (
     <picture>
       {mobile && (
+        // An unoptimized image (SVG, or any image in a static export) has no
+        // srcSet; its plain src is the only candidate.
         <source
           media="(max-width: 767px)"
-          srcSet={mobile.srcSet}
-          sizes={mobile.sizes}
+          srcSet={mobile.srcSet ?? mobile.src}
+          sizes={mobile.srcSet ? mobile.sizes : undefined}
           width={mobile.width}
           height={mobile.height}
         />

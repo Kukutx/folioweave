@@ -83,7 +83,7 @@ For example, `content/translations/zh-CN.json`:
     ]
   },
   "projects": {
-    "brink": { "description": "一款播客播放器，从设计到开发都由我一人完成。" }
+    "field-notes": { "description": "一个读书笔记应用，从设计到开发都由我一人完成。" }
   }
 }
 ```
@@ -159,7 +159,7 @@ template and plugin options, links and assets. It fails when:
 
 - a file does not fit the profile (unknown key, changed setting, wrong type);
 - a published language misses text, listing each missing address, such as
-  `projects[brink].description`;
+  `projects[field-notes].description`;
 - a translation file names a language that `site.languages` does not list, or
   a listed published language has no file;
 - a language's path collides with another language or an address of the site.

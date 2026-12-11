@@ -51,10 +51,10 @@ What is in place and working:
 4. **Template code was not all inside its template** (closed). Refract's
    shared code is the `src/templates/_refract/` family, next to the two
    templates that use it.
-5. **The starter demo carries third-party product pages.** The demo routes
-   under `src/app/[language]/(demo)/` and `src/demo/` present real, branded apps
-   and their privacy policies, inherited from the original portfolio. They make the
-   starter heavier and raise licensing questions ([ASSETS.md](ASSETS.md)).
+5. **The starter demo carried third-party product pages** (closed).
+   The branded example routes, their privacy policies and the photographs
+   inherited from the original portfolio are gone; the example profile uses
+   generated artwork only.
 6. **Small-business needs are thin.** Bottega, Tavola and Atelier are the
    business templates; contact and booking forms, a map, analytics and cookie consent
    are plugins. There is no multilingual content yet: templates switch only
@@ -74,16 +74,19 @@ What is in place and working:
 - Keep updates flowing through `develop` and watch the remaining headroom of
   the bundle budget.
 
-### P1: make one framework deliver many sites (2.0)
+### P1: make one framework deliver many sites
 
-These change the profile schema, so they ship together as one major version
-with one migration in [UPGRADING.md](UPGRADING.md).
+These change the profile schema. Each change that does ships a migration that
+`npm run folio -- upgrade` applies (see [UPGRADING.md](UPGRADING.md)).
 
 1. **Site delivery model.** Keep the framework in this repository and give
    each delivered site its own repository (private for clients) that tracks
    tagged releases, with commands to create a site and to upgrade it. The
    author's site becomes the first of these. Later, consider publishing the
    core as a package so a site holds only its content and configuration.
+   Done: `npm run folio -- site create` and `site upgrade`
+   ([SITES.md](SITES.md)); moving the author's site into its own repository
+   is the remaining step.
 2. **Content modules.** Let templates and plugins declare the content blocks
    they need, with their own schema fragments, the way they already declare
    options. The core schema keeps only what every site has: identity,
@@ -91,8 +94,10 @@ with one migration in [UPGRADING.md](UPGRADING.md).
 3. **Neutral names.** Rename `site.json` to a site profile and the
    matching schema, folders and documentation, in the same migration.
 4. **Self-contained templates.** Move Refract into its template folder and
-   replace the branded demo routes with neutral example content. Refract is
-   done: it is the `src/templates/_refract/` family.
+   replace the branded demo routes with neutral example content. Done:
+   Refract is the `src/templates/_refract/` family, and the example
+   profile is a placeholder author with generated, shape-only artwork and no
+   example routes.
 
 ### P2: serve small businesses
 

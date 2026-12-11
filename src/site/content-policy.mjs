@@ -1,3 +1,5 @@
+import { implementationRoot } from "../core/extensions.mjs";
+import { loadBlocks, withBlockValues } from "../core/blocks.mjs";
 import {
   HOME_SECTIONS,
   resolveNavigation,
@@ -99,7 +101,11 @@ export const isEmailAddress = (value) =>
   typeof value === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 
 /** Source content is retained; only this view is eligible for publication. */
-export function publishedProfile(config, sections = HOME_SECTIONS) {
+export function publishedProfile(
+  config,
+  sections = HOME_SECTIONS,
+  blocks = loadBlocks(implementationRoot),
+) {
   return {
     ...config,
     ...(config.template
@@ -139,22 +145,9 @@ export function publishedProfile(config, sections = HOME_SECTIONS) {
     projects: config.features.work
       ? config.projects.filter((project) => project.enabled)
       : [],
-    photography:
-      config.features.photography && config.photography
-        ? config.photography
-        : { intro: "", images: [] },
-    // Blocks only some templates render. A template that needs one requires it
-    // of the author; the rest read these inert values and never show them.
-    footerBook: config.footerBook ?? { title: "", quote: "", author: "" },
-    interlude: config.interlude ?? {
-      title: "",
-      description: "",
-      returnTitle: "",
-      handwrittenTitle: "",
-      returnDescription: "",
-      image: "",
-    },
-    store: config.store ?? { locations: [] },
+    // Blocks only some sites have. A template that needs one requires it of
+    // the author; the rest read the block's empty value and never show it.
+    ...withBlockValues(config, blocks),
   };
 }
 
@@ -163,6 +156,7 @@ export function validatePublicationLinks(
   blogRoutes = [],
   sections = HOME_SECTIONS,
   definitions,
+  blocks = loadBlocks(implementationRoot),
 ) {
   try {
     new Intl.Locale(config.site.identity.locale);
@@ -202,7 +196,6 @@ export function validatePublicationLinks(
   }
   const routes = new Set(
     resolvePublishedRoutes({
-      demoRoutesEnabled: config.features.demoRoutes,
       blogRoutes,
       definitions,
     }),
@@ -243,5 +236,5 @@ export function validatePublicationLinks(
     }
     Object.values(value).forEach(inspect);
   };
-  inspect(publishedProfile(config, sections));
+  inspect(publishedProfile(config, sections, blocks));
 }

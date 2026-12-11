@@ -1,4 +1,5 @@
 import type {
+  ContentBlockKey,
   MediaAsset,
   SiteProfile as AuthorProfile,
   Project,
@@ -23,7 +24,11 @@ export type SiteProjectImage = ProjectImage;
 export type SiteProjectMedia = ProjectMedia;
 export type SiteProjectStory = ProjectStory;
 
-/** The published profile. An author may omit the blocks only some templates
- * render; publication fills them, so every template reads one complete shape. */
-export type SiteProfile = AuthorProfile &
-  Required<Pick<AuthorProfile, "photography" | "footerBook" | "interlude">>;
+/** Every content block as templates read it (src/blocks/, template blocks). */
+export type ContentBlocks = {
+  [Key in ContentBlockKey]-?: NonNullable<AuthorProfile[Key]>;
+};
+
+/** The published profile. An author may omit the blocks only some sites
+ * have; publication fills them, so every template reads one complete shape. */
+export type SiteProfile = AuthorProfile & ContentBlocks;

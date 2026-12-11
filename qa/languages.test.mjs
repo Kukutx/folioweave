@@ -121,8 +121,8 @@ test("translations: the schemas decide which strings are wording", () => {
     "site.navigation[0].label",
     "site.location.city",
     "hero.roleLine[0].text",
-    "projects[district].description",
-    "projects[district].actions[0].label",
+    "projects[field-notes].description",
+    "projects[field-notes].actions[0].label",
     "seo.keywords[0]",
   ])
     assert.ok(addresses.has(address), `${address} should be translatable`);
@@ -134,8 +134,8 @@ test("translations: the schemas decide which strings are wording", () => {
     "site.socialLinks[0].icon",
     "site.socialLinks[0].brand",
     "site.themeColor",
-    "projects[district].id",
-    "projects[district].icon",
+    "projects[field-notes].id",
+    "projects[field-notes].icon",
     "about.timeline[0].year",
     "hero.portraits[0]",
   ])
@@ -183,7 +183,10 @@ test("translations: objects merge by key, projects by id, lists by position or w
         ],
       },
       projects: {
-        brink: { name: "Brink", description: "Un lettore di podcast." },
+        "open-atlas": {
+          name: "Open Atlas",
+          description: "Un pianificatore di viaggi.",
+        },
       },
     },
     lookup,
@@ -195,15 +198,15 @@ test("translations: objects merge by key, projects by id, lists by position or w
   assert.equal(result.profile.site.navigation[0].href, "#about");
   assert.equal(result.profile.site.navigation[1].label, "Work");
   assert.equal(
-    result.profile.projects.find((project) => project.id === "brink")
+    result.profile.projects.find((project) => project.id === "open-atlas")
       .description,
-    "Un lettore di podcast.",
+    "Un pianificatore di viaggi.",
   );
   assert.equal(
     result.profile.hero.roleLine[0].text,
     "Designer di prodotto presso ",
   );
-  assert.ok(result.unchanged.includes("projects[brink].name"));
+  assert.ok(result.unchanged.includes("projects[open-atlas].name"));
   assert.ok(result.unchanged.includes("hero.roleLine[1].brand.name"));
   assert.ok(result.missing.includes("site.navigation[1].label"));
   assert.ok(!result.missing.includes("hero.roleLine[0].text"));

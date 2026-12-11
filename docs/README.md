@@ -12,17 +12,19 @@ Each page answers one kind of question. Pick the group that matches what you are
 | [LANGUAGES.md](LANGUAGES.md)             | The site is in more than one language: translations and their checks.      |
 | [DEPLOYMENT.md](DEPLOYMENT.md)           | You are publishing the site, or want to know how the public demos update.  |
 | [UPGRADING.md](UPGRADING.md)             | You are bringing a newer FolioWeave into an existing site.                 |
+| [SITES.md](SITES.md)                     | You are starting or upgrading a site in a repository of its own.           |
 | [COMMANDS.md](COMMANDS.md)               | You want to know which command to run.                                     |
 
 ## Choosing or building a design
 
-| Page                                 | Read it when                                                                      |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| [TEMPLATES.md](TEMPLATES.md)         | You are switching templates or integrating a new design.                          |
-| [REFRACT.md](REFRACT.md)             | You use Refract Light or Dark: its settings, content mapping and design contract. |
-| [PLUGINS.md](PLUGINS.md)             | You are enabling music or comments, or writing a plugin.                          |
-| [EXTENDING.md](EXTENDING.md)         | You are adding pages, sections, styles or integrations to the shared code.        |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) | You are changing how something looks or moves.                                    |
+| Page                                   | Read it when                                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------------- |
+| [TEMPLATES.md](TEMPLATES.md)           | You are switching templates or integrating a new design.                          |
+| [REFRACT.md](REFRACT.md)               | You use Refract Light or Dark: its settings, content mapping and design contract. |
+| [PLUGINS.md](PLUGINS.md)               | You are enabling music or comments, or writing a plugin.                          |
+| [CONTENT-BLOCKS.md](CONTENT-BLOCKS.md) | A template needs content the core profile does not have, such as a menu.          |
+| [EXTENDING.md](EXTENDING.md)           | You are adding pages, sections, styles or integrations to the shared code.        |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)   | You are changing how something looks or moves.                                    |
 
 ## Maintaining FolioWeave
 

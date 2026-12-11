@@ -17,6 +17,7 @@ import {
   generatedOutputs,
 } from "../scripts/content-build.mjs";
 import { commitGeneratedOutputs } from "../scripts/atomic-output.mjs";
+import { publishedCustomBlogPosts } from "../src/blog/content-core.mjs";
 import { resolveExtensions } from "../src/core/extensions.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -35,7 +36,6 @@ test("published asset bytes are the validated snapshot, not deferred source read
     // This fixture supplies no author's posts or routes. Start from the known
     // demo contract rather than inheriting arbitrary links from their profile.
     const config = structuredClone(demo);
-    config.features.demoRoutes = false;
     config.features.work = false;
     config.projects = [];
     for (const asset of collectAssets(config)) {
@@ -56,13 +56,8 @@ test("published asset bytes are the validated snapshot, not deferred source read
       path.join(temporary, "site.schema.json"),
     );
     await fs.mkdir(path.join(temporary, "src/blog"), { recursive: true });
-    await fs.mkdir(path.join(temporary, "src/demo"), { recursive: true });
     await fs.writeFile(
       path.join(temporary, "src/blog/custom-posts.json"),
-      "[]",
-    );
-    await fs.writeFile(
-      path.join(temporary, "src/demo/custom-posts.json"),
       "[]",
     );
     await fs.mkdir(path.join(temporary, "content/blogs"), { recursive: true });
@@ -113,7 +108,6 @@ test("Markdown-only downloads are published; draft downloads stay in source", as
   try {
     const config = structuredClone(demo);
     config.features.resume = false;
-    config.features.demoRoutes = false;
     config.features.work = false;
     config.projects = [];
     const downloadPath = "/portfolio/downloads/test.pdf";
@@ -135,13 +129,8 @@ test("Markdown-only downloads are published; draft downloads stay in source", as
       path.join(temporary, "site.schema.json"),
     );
     await fs.mkdir(path.join(temporary, "src/blog"), { recursive: true });
-    await fs.mkdir(path.join(temporary, "src/demo"), { recursive: true });
     await fs.writeFile(
       path.join(temporary, "src/blog/custom-posts.json"),
-      "[]",
-    );
-    await fs.writeFile(
-      path.join(temporary, "src/demo/custom-posts.json"),
       "[]",
     );
     await fs.mkdir(path.join(temporary, "content/blogs"), { recursive: true });
@@ -259,7 +248,6 @@ test("personal and demo profiles validate through the same pipeline", async () =
   for (const config of [personal, demo]) {
     const plan = await prepareContent(root, config);
     assert.ok(plan.routes.includes("/"));
-    assert.equal(plan.routes.includes("/district"), config.features.demoRoutes);
     assert.ok(
       Object.values(plan.media).every(
         (entry) => entry.bytes > 0 && entry.sha256.length === 64,
@@ -268,19 +256,17 @@ test("personal and demo profiles validate through the same pipeline", async () =
   }
 });
 
-test("demo custom posts are removed from non-demo publication", async () => {
-  const demoPlan = await prepareContent(root, demo);
+test("a custom post is published only while its page is registered", () => {
+  const post = {
+    slug: "making-of",
+    href: "/blogs/making-of",
+    title: "Making of",
+  };
   assert.deepEqual(
-    demoPlan.customPosts.map((post) => post.slug),
-    ["clipt"],
+    publishedCustomBlogPosts([post], [{ path: "/blogs/making-of" }]),
+    [post],
   );
-
-  const nonDemo = structuredClone(demo);
-  nonDemo.features.demoRoutes = false;
-  nonDemo.features.work = false;
-  nonDemo.projects = [];
-  const nonDemoPlan = await prepareContent(root, nonDemo);
-  assert.deepEqual(nonDemoPlan.customPosts, []);
+  assert.deepEqual(publishedCustomBlogPosts([post], []), []);
 });
 
 test("disabled content is retained in source but stripped from payload and publication", async () => {
@@ -495,7 +481,6 @@ test("publication removes old output without removing author sources", async () 
     await fs.mkdir(path.join(temporary, "content/assets/portfolio"), {
       recursive: true,
     });
-    await fs.mkdir(path.join(temporary, "src/demo"), { recursive: true });
     await fs.writeFile(
       path.join(temporary, "public/portfolio/old.txt"),
       "old generated output",

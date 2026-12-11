@@ -1,6 +1,5 @@
 import "server-only";
 import type { TemplateContext } from "@/core/contracts";
-import { profileFor } from "@/i18n/server";
 import { contactOf } from "@/site/contact";
 import { resolveNavigation } from "@/site/publication-policy.mjs";
 import { mediaMessages } from "@/components/media/messages";
@@ -40,7 +39,7 @@ export function classicContent(context: TemplateContext) {
     photographs: photography.images,
     projects: context.projects.filter((project) => project.enabled),
     closingQuote: context.closingQuote,
-    interlude: profileFor(context.language).interlude,
+    interlude: context.blocks.interlude,
     messages: classicMessages(context.language.locale),
     media: mediaMessages(context.language.locale),
   };

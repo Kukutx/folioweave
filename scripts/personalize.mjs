@@ -3,6 +3,7 @@ import path from "node:path";
 import { createInterface } from "node:readline/promises";
 import { stdin as input, stdout as output } from "node:process";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { updateProfile } from "./profile-edit.mjs";
 import { withPlaceholderAssets } from "./placeholder-assets.mjs";
 import {
@@ -124,9 +125,13 @@ function initialsFor(name) {
 console.log("\nFolioWeave personalization\n");
 console.log("Choose your profile, template and optional plugins.\n");
 
-const defaultCleanStart = portfolio.features?.demoRoutes !== false;
-// The bundled demo links to example routes that only the core branches publish,
-// so a profile branch cannot keep it: its first run starts clean, unasked.
+// A profile that is still the bundled demo starts clean by default. A profile
+// branch cannot publish the demo at all, so there its first run starts clean,
+// unasked.
+const defaultCleanStart = isDeepStrictEqual(
+  portfolio,
+  JSON.parse(fs.readFileSync(path.join(root, policy.demoProfile), "utf8")),
+);
 const mustStartClean = defaultCleanStart && branch === policy.personalBranch;
 if (mustStartClean)
   console.log(
@@ -340,7 +345,6 @@ portfolio.seo.keywords = [
   "portfolio",
 ];
 portfolio.seo.knowsAbout = [role];
-portfolio.seo.caseStudiesDescription = `Selected work and case studies by ${name}, ${role}.`;
 delete portfolio.seo.award;
 if (cleanStart) {
   portfolio.blog = {
@@ -370,7 +374,6 @@ if (cleanStart) {
   portfolio.features.work = false;
   portfolio.features.photography = false;
   portfolio.features.resume = false;
-  portfolio.features.demoRoutes = false;
   portfolio.features.weather = Boolean(geo);
 }
 
