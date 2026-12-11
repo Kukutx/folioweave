@@ -6,11 +6,7 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
-## 1.5.4 — 2026-12-11
-
-Known issue: a site with more than one language fails `npm run content:check`
-in this release; the fix comes in 1.5.5. Sites with one language are not
-affected.
+## Unreleased
 
 - Studio: the Content section also edits the current template's settings, the
   options of enabled plugins and each language's translation file (with its
@@ -18,6 +14,13 @@ affected.
   current template needs or owns but the profile lacks is offered with the
   template's sample or the block's empty value. Every save is checked like a
   build; a failed translation save puts the file back.
+
+## 1.5.4 — 2026-12-11
+
+Known issue: a site with more than one language fails `npm run content:check`
+in this release; the fix comes in 1.5.5. Sites with one language are not
+affected.
+
 - Internals: the profile's file name, the example profile's path and the
   files generated from the profile are defined once, in
   `src/core/profile-files.mjs`; scripts and checks no longer spell them out,
