@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { createRootMetadata } from "@/config/seo";
-import { siteConfig } from "@/config/site";
 import { templateContext } from "@/core/template-context";
 import { SiteDocument } from "@/core/site-document";
+import { siteViewport } from "@/core/viewport";
 import { coreMessages } from "@/i18n/messages";
 import { profileFor } from "@/i18n/server";
 import NotFoundView from "@/site/template-not-found.generated";
@@ -18,11 +18,7 @@ export const metadata: Metadata = {
   description: messages.notFoundDescription,
 };
 
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  themeColor: siteConfig.themeColor,
-};
+export const viewport: Viewport = siteViewport;
 
 export default function GlobalNotFound() {
   return (

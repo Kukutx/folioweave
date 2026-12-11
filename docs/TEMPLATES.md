@@ -181,6 +181,17 @@ A template may bring its own 404 page: add `"NotFound": "not-found.tsx"` to its
 `entries`. The view receives `{ context }` and renders inside the template's
 layout; templates without one use the core's page.
 
+The browser's own colour (`theme-color`, the address bar on phones) is the
+author's `site.themeColor`. A template that paints a dark page names its
+colours with a `browserColors(context)` export next to the Layout's default
+export, returning `{ light?, dark? }` CSS colours for each colour scheme; a
+scheme it leaves out keeps the author's colour. Pond returns both papers,
+Refract Dark its scene's background, and Stack, Tavola and Atelier their dark
+palette's background when that palette is chosen. `qa/extensions.test.mjs`
+checks that each colour appears in the template's own CSS. A theme switch that repaints the page at run time
+adds a `theme-color` tag of its own first in the head (see
+`src/templates/pond/theme.ts`) instead of changing the tags React renders.
+
 A template may also add pages of its own, served at `/<path>`:
 
 ```json

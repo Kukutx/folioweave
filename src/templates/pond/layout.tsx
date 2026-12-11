@@ -17,3 +17,11 @@ const Layout: TemplateModule["Layout"] = ({ children, slots }) => (
   </div>
 );
 export default Layout;
+
+/** The paper of each theme (--paper in pond.module.css), which follows the
+ * colour scheme until the visitor picks one; the theme script then adds a
+ * colour of its own for every scheme. */
+export const browserColors: TemplateModule["browserColors"] = () => ({
+  light: "#f6f4f2",
+  dark: "#181816",
+});
