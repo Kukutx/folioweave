@@ -32,7 +32,9 @@ export function BlogIndexView({
     <div className="writing-container">
       <main className="writing-main">
         <header className="writing-header writing-header-stack">
-          <Link href="/" className="back-link">
+          {/* Not prefetched: the home page's code and styles would more
+              than double what the index loads, for a link few readers use. */}
+          <Link href="/" className="back-link" prefetch={false}>
             <ArrowLeft size={18} aria-hidden /> Home
           </Link>
           <div>
