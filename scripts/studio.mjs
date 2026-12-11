@@ -5,10 +5,12 @@
 // Lists the templates as a gallery (personal sites and stores), opens a live
 // preview of the author's own content in any of them (in a disposable sandbox;
 // see template-preview.mjs), switches the template and turns plugins on and
-// off through the same validated profile update the CLI uses. It listens on
+// off through the same validated profile update the CLI uses, and edits the
+// content part by part: profile blocks, template settings, plugin options and
+// translations (studio-content.mjs). It listens on
 // 127.0.0.1 only, and every change needs this run's token and same-origin
 // request, so other sites in the browser cannot drive it.
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
@@ -18,12 +20,9 @@ import {
   loadCatalog,
   missingProfileBlocks,
 } from "../src/core/extensions.mjs";
-import {
-  editableBlocks,
-  readableError,
-  replaceBlock,
-  updateProfile,
-} from "./profile-edit.mjs";
+import { updateProfile } from "./profile-edit.mjs";
+import { contentParts, saveContentPart } from "./studio-content.mjs";
+import { addLanguage, publishLanguage } from "./language-cli.mjs";
 import { startPreview } from "./template-preview.mjs";
 import {
   fillFromSample,
@@ -157,39 +156,6 @@ async function setPlugin(id, enabled) {
   });
 }
 
-const digest = (source) => createHash("sha256").update(source).digest("hex");
-
-/** The editable blocks with the version of the file they were read from. */
-async function content() {
-  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
-  const profile = JSON.parse(source);
-  return {
-    version: digest(source),
-    blocks: editableBlocks(profile).map((key) => ({
-      key,
-      value: profile[key],
-    })),
-  };
-}
-
-/** Save one block only if the file is still the one the editor loaded. */
-async function saveBlock(key, { value, remove = false, version }) {
-  const source = await fs.readFile(path.join(root, PROFILE_FILE), "utf8");
-  if (version !== digest(source))
-    throw new Error(
-      "site.json changed since this page loaded it. Reload to edit the current file.",
-    );
-  try {
-    await updateProfile(
-      root,
-      (candidate) => replaceBlock(candidate, key, value, { remove }),
-      { expectedSource: source },
-    );
-  } catch (error) {
-    throw new Error(readableError(error.message));
-  }
-}
-
 async function openPreview(id) {
   const catalog = loadCatalog(root);
   const template = catalog.templates.find((item) => item.id === id);
@@ -282,7 +248,7 @@ const server = http.createServer(async (request, response) => {
       if (url.pathname === "/api/state")
         return send(response, 200, await state());
       if (url.pathname === "/api/content")
-        return send(response, 200, await content());
+        return send(response, 200, await contentParts(root));
       return send(response, 404, { error: "Not found" });
     }
     if (request.method !== "POST")
@@ -292,15 +258,31 @@ const server = http.createServer(async (request, response) => {
       request.headers["x-studio-token"] !== token
     )
       return send(response, 403, { error: "Forbidden" });
-    const block = url.pathname.match(
-      /^\/api\/content\/([A-Za-z][A-Za-z0-9]*)$/,
+    const part = url.pathname.match(
+      /^\/api\/content\/(block|settings|options|translation)\/([A-Za-z][A-Za-z0-9-]*)$/,
     );
-    if (block) {
+    if (part) {
       // A whole block, such as projects, can be far larger than an action.
-      await saveBlock(block[1], await readBody(request, 1_000_000));
-      return send(response, 200, await content());
+      await saveContentPart(
+        root,
+        part[1],
+        part[2],
+        await readBody(request, 1_000_000),
+      );
+      return send(response, 200, await contentParts(root));
     }
     const body = await readBody(request);
+    if (url.pathname === "/api/language/add") {
+      await addLanguage(root, String(body.locale ?? ""));
+      return send(response, 200, await contentParts(root));
+    }
+    const publish = url.pathname.match(
+      /^\/api\/language\/([A-Za-z][A-Za-z0-9-]*)\/publish$/,
+    );
+    if (publish) {
+      await publishLanguage(root, publish[1]);
+      return send(response, 200, await contentParts(root));
+    }
     if (url.pathname === "/api/preview/stop") {
       await exclusive(stopPreview);
       return send(response, 200, await state());
