@@ -87,7 +87,8 @@
 :where(.shell) :where(a:active, button:active) {
   transform: scale(0.98);
 }
-:where(.shell) :where(a:focus-visible, button:focus-visible, summary:focus-visible) {
+:where(.shell)
+  :where(a:focus-visible, button:focus-visible, summary:focus-visible) {
   outline: none;
   box-shadow:
     0 0 0 2px var(--bg),
