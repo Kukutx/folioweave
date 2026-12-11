@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { FaqSection } from "@/components/business/faq-section";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/extension";
 import { OpenNow } from "./open-now";
@@ -217,37 +219,40 @@ function Story({ tavola }: { tavola: Tavola }) {
 }
 
 function Quotes({ tavola }: { tavola: Tavola }) {
-  const quotes = tavola.options.quotes ?? [];
-  if (!quotes.length) return null;
   return (
-    <section
-      id="quotes"
-      className={styles.section}
-      aria-labelledby="quotes-title"
-    >
-      <div className={styles.container}>
-        <div className={styles.sectionHead}>
-          <h2 id="quotes-title" className={styles.eyebrow}>
-            {tavola.copy.quotesEyebrow}
-          </h2>
-        </div>
-        <ul className={styles.quotes}>
-          {quotes.map((quote) => (
-            <li key={quote.text}>
-              <figure className={styles.quote}>
-                <blockquote>
-                  <p>{quote.text}</p>
-                </blockquote>
-                <figcaption>
-                  {quote.author}
-                  {quote.source && <span> · {quote.source}</span>}
-                </figcaption>
-              </figure>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <ReviewsSection
+      reviews={tavola.store.reviews}
+      ratings={tavola.store.ratings}
+      title={tavola.copy.quotesEyebrow}
+      locale={tavola.locale}
+      classes={{
+        section: styles.section,
+        container: styles.container,
+        head: styles.sectionHead,
+        title: styles.eyebrow,
+        ratings: styles.ratings,
+        list: styles.quotes,
+        item: styles.quote,
+      }}
+    />
+  );
+}
+
+/** The store's questions, each opening to its answer. */
+function Faq({ tavola }: { tavola: Tavola }) {
+  return (
+    <FaqSection
+      faqs={tavola.store.faqs}
+      title={tavola.copy.faqEyebrow}
+      classes={{
+        section: styles.section,
+        container: `${styles.container} ${styles.faqGrid}`,
+        head: styles.sectionHead,
+        title: styles.sectionTitle,
+        list: styles.faqs,
+        item: styles.faq,
+      }}
+    />
   );
 }
 
@@ -400,6 +405,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
       <Featured tavola={tavola} />
       <Story tavola={tavola} />
       <Quotes tavola={tavola} />
+      <Faq tavola={tavola} />
       <Visit tavola={tavola} />
       <Contact tavola={tavola} />
     </main>

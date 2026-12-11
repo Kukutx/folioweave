@@ -1,7 +1,7 @@
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
 import { tagHref } from "@/blog/taxonomy.mjs";
-import { registrationCodes as storeCodes } from "@/lib/legal";
+import { legalLabels, registrationCodes as storeCodes } from "@/lib/legal";
 import manifest from "./manifest.json";
 import { locandaCopy, type LocandaCopy } from "./copy";
 
@@ -28,8 +28,6 @@ export type LocandaOptions = {
   stay?: { checkIn?: string; checkOut?: string; notes?: string[] };
   around?: { name: string; distance?: string; text?: string }[];
   gallery?: (Image & { caption?: string })[];
-  quotes?: { text: string; author: string; source?: string }[];
-  faqs?: { question: string; answer: string }[];
   labels?: Partial<LocandaCopy>;
 };
 
@@ -154,8 +152,7 @@ export function locandaOf(context: TemplateContext) {
     hasStay,
     around,
     gallery,
-    quotes: options.quotes ?? [],
-    faqs: options.faqs ?? [],
+    faqs: store.faqs ?? [],
     legal: store.legal,
     reserveHref,
     reserveRoom,
@@ -200,11 +197,12 @@ export function plainText(segments: readonly Segment[]) {
 /** The registration codes Italian accommodation must show wherever it is
  * advertised (CIN, and CIR where the region has one), labelled. */
 export const registrationCodes = (locanda: Locanda) =>
-  storeCodes(locanda.legal, legalLabelsOf(locanda.copy));
+  storeCodes(locanda.legal, legalLabelsOf(locanda.copy, locanda.locale));
 
 /** Locanda's own words for the registration numbers, which authors may
  * rename through its labels. */
-export const legalLabelsOf = (copy: LocandaCopy) => ({
+export const legalLabelsOf = (copy: LocandaCopy, locale: string) => ({
+  ...legalLabels(locale),
   vat: copy.vatLabel,
   cin: copy.cinLabel,
   cir: copy.cirLabel,

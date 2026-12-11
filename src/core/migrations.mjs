@@ -57,16 +57,44 @@ function removePath(root, path) {
   }
 }
 
-/** Templates that kept the business's registration details in their own
- * options before the store block held them, the active template first. */
-const LEGAL_TEMPLATES = ["tavola", "atelier", "locanda"];
-const legalOwners = (profile) => {
+/** The templates among `ids` whose options hold `key`, the active template
+ * first: where a value lived before the store block held it. */
+const holders = (profile, ids, key, present) => {
   const settings = profile.template?.settings ?? {};
-  return LEGAL_TEMPLATES.filter((id) => isObject(settings[id]?.legal)).sort(
-    (a, b) =>
-      Number(b === profile.template?.id) - Number(a === profile.template?.id),
-  );
+  return ids
+    .filter((id) => present(settings[id]?.[key]))
+    .sort(
+      (a, b) =>
+        Number(b === profile.template?.id) - Number(a === profile.template?.id),
+    );
 };
+const LEGAL_TEMPLATES = ["tavola", "atelier", "locanda"];
+const legalOwners = (profile) =>
+  holders(profile, LEGAL_TEMPLATES, "legal", isObject);
+/** Template options that became store lists: option → store field, and the
+ * templates that had the option. */
+/** A picture beside a name needs words for readers who cannot see it; a
+ * team picture without them is described by the person's name. */
+const describedPortrait = (person) =>
+  isObject(person?.image) && !person.image.alt
+    ? { ...person, image: { ...person.image, alt: person.name } }
+    : person;
+const STORE_LISTS = [
+  { option: "faqs", field: "faqs", templates: ["atelier", "locanda"] },
+  {
+    option: "quotes",
+    field: "reviews",
+    templates: ["tavola", "atelier", "locanda"],
+  },
+  {
+    option: "team",
+    field: "team",
+    templates: ["atelier"],
+    item: describedPortrait,
+  },
+];
+const listOwners = (profile, { option, templates }) =>
+  holders(profile, templates, option, Array.isArray);
 const lodgingRooms = (profile) => profile.template?.settings?.locanda?.rooms;
 const bookingRooms = (profile) => profile.plugins?.booking?.options?.rooms;
 /** Where the store block's rooms come from: Locanda's list, else the
@@ -83,6 +111,32 @@ const roomSource = (profile) => {
  * that its summary. */
 const bookingRoom = ({ detail, ...room }) =>
   detail === undefined ? room : { ...room, summary: detail };
+
+/** Moves each list in STORE_LISTS from the first template that has it to
+ * the store block, unless the store has its own, and drops it from every
+ * template; `translation` follows the same choice. */
+function moveStoreLists(profile, target = profile) {
+  for (const list of STORE_LISTS) {
+    const [owner] = listOwners(profile, list);
+    const value =
+      owner && profile.store?.[list.field] === undefined
+        ? target.template?.settings?.[owner]?.[list.option]
+        : undefined;
+    for (const id of list.templates)
+      removePath(target, ["template", "settings", id, list.option]);
+    if (value !== undefined) {
+      if (target === profile) target.store ??= { locations: [] };
+      else target.store ??= {};
+      // Only the profile's own list is reshaped; a translation's entries
+      // carry wording alone.
+      target.store[list.field] =
+        list.item && target === profile && Array.isArray(value)
+          ? value.map(list.item)
+          : value;
+    }
+  }
+  return target;
+}
 
 export const PROFILE_MIGRATIONS = [
   {
@@ -165,6 +219,21 @@ export const PROFILE_MIGRATIONS = [
       }
       return translation;
     },
+  },
+  {
+    id: "store-faqs-reviews-and-team",
+    description:
+      "Move the questions (template.settings.<template>.faqs) and client quotes (template.settings.<template>.quotes) of Tavola, Atelier and Locanda, and Atelier's team (template.settings.atelier.team), into the store block as store.faqs, store.reviews and store.team.",
+    applies: (profile) =>
+      STORE_LISTS.some((list) =>
+        list.templates.some(
+          (id) => profile.template?.settings?.[id]?.[list.option] !== undefined,
+        ),
+      ),
+    apply: (profile) => moveStoreLists(profile),
+    // Translated questions, quotes and people move with the list the
+    // profile keeps.
+    translate: (translation, profile) => moveStoreLists(profile, translation),
   },
 ];
 

@@ -296,6 +296,45 @@
         }
       ]
     },
+    "faqs": [
+      {
+        "question": "Fate riparazioni anche se il capo non è stato comprato da voi?",
+        "answer": "Sì. Porta il capo in negozio: lo guardiamo insieme e ti diciamo subito prezzo e tempi."
+      },
+      {
+        "question": "Quanto tempo serve per un orlo?",
+        "answer": "Di solito due o tre giorni lavorativi. Se hai fretta chiedilo al banco: quando possiamo, lo facciamo in giornata."
+      },
+      {
+        "question": "Posso chiedere se un articolo è disponibile prima di passare?",
+        "answer": "Certo. Scrivici su WhatsApp con il nome o una foto dell’articolo e ti rispondiamo appena possibile."
+      }
+    ],
+    "reviews": [
+      {
+        "text": "Mi hanno sistemato un cappotto che credevo da buttare. Gentilissimi e veloci.",
+        "author": "Giovanna R.",
+        "source": "Google",
+        "rating": 5,
+        "date": "2026-10-14"
+      },
+      {
+        "text": "Trovi sempre il filo, il bottone o la cerniera che cerchi. E ti consigliano bene.",
+        "author": "Marco T.",
+        "source": "Google",
+        "rating": 5,
+        "date": "2026-09-02"
+      }
+    ],
+    "ratings": [
+      {
+        "source": "Google",
+        "value": 4.8,
+        "count": 64,
+        "href": "https://example.com/recensioni",
+        "asOf": "2026-12-01"
+      }
+    ],
     "legal": {
       "name": "Casa Lunari di Lunari Elena",
       "vat": "00000000000"
