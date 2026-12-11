@@ -5,6 +5,7 @@ import { getMarkdownBlogPost, getMarkdownBlogPosts } from "@/blog";
 import BlogPost from "@/portfolio/template-blog-post.generated";
 import ArticlePlugins from "@/portfolio/plugins-article-after.generated";
 import { BlogPostingJsonLd } from "@/components/blog/blog-json-ld";
+import { pluginContext } from "@/core/plugin-context";
 import { templateContext } from "@/core/template-context";
 import { createBlogMetadata } from "@/blog/metadata";
 
@@ -37,10 +38,9 @@ export default async function BlogPostRoute({
   const { slug } = await params;
   const post = getMarkdownBlogPost(slug);
   if (!post) notFound();
-  const context = {
-    locale: templateContext.site.identity.locale,
+  const context = pluginContext({
     article: { id: post.id ?? post.slug, title: post.title, href: post.href },
-  };
+  });
   return (
     <>
       <BlogPostingJsonLd post={post} />
