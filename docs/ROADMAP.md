@@ -25,7 +25,7 @@ What is in place and working:
 | Area       | State                                                                                                                                                                      |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Stack      | Next.js 16 (App Router), React 19, TypeScript strict, Node 24; three.js, framer-motion, anime.js and Lenis for motion                                                      |
-| Templates  | Eight, selected through the CLI: Classic, Refract Light, Refract Dark, Stack, Pond, Ticket Club (personal sites), Bottega (small shop) and Tavola (restaurant)             |
+| Templates  | Nine, selected through the CLI: Classic, Refract Light and Dark, Stack, Pond, Ticket Club (personal), Bottega (shop), Tavola (restaurant), Atelier (appointments)          |
 | Plugins    | Ten: music, comments (own guest UI or Giscus), EmojiCut, tool launcher, work badge; for businesses cookie consent, analytics, contact form, booking and map                |
 | Contracts  | Template manifests with `apiVersion`, views, optional pages, slots and an options schema; plugin manifests with slots, pages and a bundle budget; generated registries     |
 | Content    | `portfolio.json` checked against `portfolio.schema.json`; Markdown blog; one-source resume (JSON to PDF, preview, DOCX); atomic publication with asset, route, link checks |
@@ -48,15 +48,15 @@ What is in place and working:
 3. **Names still say "portfolio".** The profile file (`portfolio.json`), the
    schema, `src/portfolio/` and much of the documentation describe a
    portfolio, which no longer covers a shop or another business site.
-4. **Template code is not all inside its template.** Refract's implementation
-   lives in `src/components/refract/` and `src/components/refract-blog/`
-   instead of under `src/templates/`.
+4. **Template code was not all inside its template** (closed). Refract's
+   shared code is the `src/templates/_refract/` family, next to the two
+   templates that use it.
 5. **The starter demo carries third-party product pages.** The demo routes
    under `src/app/[language]/(demo)/` and `src/demo/` present real, branded apps
    and their privacy policies, inherited from the original portfolio. They make the
    starter heavier and raise licensing questions ([ASSETS.md](ASSETS.md)).
-6. **Small-business needs are thin.** Bottega and Tavola are the business
-   templates; contact and booking forms, a map, analytics and cookie consent
+6. **Small-business needs are thin.** Bottega, Tavola and Atelier are the
+   business templates; contact and booking forms, a map, analytics and cookie consent
    are plugins. There is no multilingual content yet: templates switch only
    their interface wording with the site's language.
 7. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
@@ -91,12 +91,13 @@ with one migration in [UPGRADING.md](UPGRADING.md).
 3. **Neutral names.** Rename `portfolio.json` to a site profile and the
    matching schema, folders and documentation, in the same migration.
 4. **Self-contained templates.** Move Refract into its template folder and
-   replace the branded demo routes with neutral example content.
+   replace the branded demo routes with neutral example content. Refract is
+   done: it is the `src/templates/_refract/` family.
 
 ### P2: serve small businesses
 
-- More business templates: Tavola (restaurant or café, December 2026) is in;
-  next, a studio or service business with appointments.
+- More business templates: Tavola (restaurant or café) and Atelier (salon or
+  studio by appointment) are in (December 2026); next, perhaps a hotel or B&B.
 - Plugins: contact form, booking requests, map, privacy-friendly analytics
   and cookie consent are in (December 2026); reviews are still to do.
 - Multilingual content (Italian, English, Chinese) with localized routes and

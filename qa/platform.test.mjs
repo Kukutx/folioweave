@@ -385,6 +385,56 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
   );
 });
 
+test("a template family is shared only by its own templates", () => {
+  for (const [filename, source] of [
+    [
+      "src/templates/refract-light/home.tsx",
+      'import x from "../_refract/home";',
+    ],
+    [
+      "src/templates/refract-dark/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/refract/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/_refract/home.tsx",
+      'import x from "./lib/motion"; import y from "@/core/contracts";',
+    ],
+  ])
+    assert.deepEqual(extensionImportViolations(filename, source), [], filename);
+  for (const [filename, source] of [
+    [
+      "src/templates/classic/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/refraction/home.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/templates/_refract/home.tsx",
+      'import x from "../refract-light/home";',
+    ],
+    ["src/templates/_refract/home.tsx", 'import x from "../_other/home";'],
+    [
+      "src/plugins/example/view.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+    [
+      "src/components/blog/view.tsx",
+      'import x from "@/templates/_refract/home";',
+    ],
+  ])
+    assert.equal(
+      extensionImportViolations(filename, source).length,
+      1,
+      filename,
+    );
+});
+
 test("a command runs when the project is reached through a link to its folder", async (t) => {
   // A Windows junction or subst drive, or a symlink elsewhere: Node loads the
   // script from its real path, and the entry check must still recognise it.

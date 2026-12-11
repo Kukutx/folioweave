@@ -117,7 +117,7 @@ supplying an empty string. These settings are public and must not contain secret
 | `researchFigures`                | Figure overrides keyed by project id; each has `source`, `width`, `height`, optional `animatedSource` and optional `caption`                                               |
 | `fracturedGlass`                 | Glass shards in the tools stage; enabled by default                                                                                                                        |
 | `continentalDrift`               | Each project chapter opens the continents of the region it faces as its copy arrives; `"first"` limits it to the first, `false` disables it                                |
-| `labels`                         | Replacements for individual interface labels, keyed as in `src/components/refract/copy.ts`                                                                                 |
+| `labels`                         | Replacements for individual interface labels, keyed as in `src/templates/_refract/copy.ts`                                                                                 |
 
 Interface wording follows `site.identity.locale`: English by default and Chinese
 for `zh-*` profiles. `labels` overrides single entries in any language, for
@@ -192,11 +192,11 @@ later chapter, and reduced motion or a paused scene disables it.
 
 The manifests and six view entries live in `src/templates/refract-light/` and
 `src/templates/refract-dark/`. Shared home views, profile adaptation, CSS and scene
-code live under `src/components/refract/`. Its stylesheet is a stack of ordered
+code live under `src/templates/_refract/`. Its stylesheet is a stack of ordered
 layers in `styles/`, imported by `styles.css`; a later layer refines the earlier
 ones, so add a rule to the layer that owns the component's current behaviour
 instead of appending a new override at the end. Shared blog views and their CSS Module
-live in `src/components/refract-blog/`. Neither template imports the other.
+live in `src/templates/_refract/blog/`. Neither template imports the other.
 
 The globe is a Canvas2D scene with reusable geometry. Its progressive transitions,
 chapter timeline and mobile reading stages belong to the homepage. Blog routes
