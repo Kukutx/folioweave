@@ -399,6 +399,13 @@
     display: none;
   }
 }
+/* Without JavaScript the button could not open anything; the page's own
+   links and the footer navigation remain. */
+@media (scripting: none) {
+  .menuButton {
+    display: none;
+  }
+}
 
 /* ---- hero ---- */
 .hero {
