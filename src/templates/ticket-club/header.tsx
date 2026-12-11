@@ -31,7 +31,7 @@ const line = (p: T4, text: string) => (
 function EditionLink({ p, cls, style }: { p: HeadProps; cls: string; style?: CSSProperties }) {
   if (!p.editionHref) return null;
   return (
-    <Link className={`${s.edition} ${cls}`} style={style} href={p.editionHref}
+    <Link className={`${s.edition} ${cls}`} style={style} href={p.editionHref} prefetch={p.open ? undefined : false}
       aria-label={p.open && p.closeLabel ? `${p.edition} — ${p.closeLabel}` : undefined}>
       <span>{p.edition}</span>{p.open ? <CrossIcon color="rgb(255,194,158)" /> : <ArrowNE color="rgb(255,194,158)" />}
     </Link>
