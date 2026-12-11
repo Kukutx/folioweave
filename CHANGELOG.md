@@ -8,6 +8,8 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- CI: installing browsers no longer fails when `packages.microsoft.com`
+  refuses the runner; the jobs take every package from Ubuntu's archive.
 - Stack: the contact form names each field above it instead of only to
   screen readers; the placeholders stay as examples.
 - Ticket Club: the edition page shows its envelope at the first paint
