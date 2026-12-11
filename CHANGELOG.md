@@ -6,6 +6,16 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## Unreleased
+
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
+
 ## 1.5.4 — 2026-12-11
 
 Known issue: a site with more than one language fails `npm run content:check`
