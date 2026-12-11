@@ -14,7 +14,8 @@ import {
   type CSSProperties,
   type FormEvent,
 } from "react";
-import type { PluginProps } from "@/core/contracts";
+import type { PluginProps } from "@/extension";
+import { prefersReducedMotion } from "@/lib/motion";
 import { optionDefaults, type CommentsOptions } from "./options.generated";
 import { commentCopy, type CommentCopy } from "./copy";
 import { discussionLanguage } from "./language.mjs";
@@ -287,9 +288,7 @@ function Discussion({
     textarea.current?.focus({ preventScroll: true });
     textarea.current?.scrollIntoView({
       block: "center",
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
+      behavior: prefersReducedMotion() ? "instant" : "smooth",
     });
   }, []);
   async function submit(event: FormEvent) {

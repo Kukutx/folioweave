@@ -4,13 +4,14 @@ import path from "node:path";
 import { execFileSync, spawnSync } from "node:child_process";
 import { prepareRefractFixture } from "../qa/refract-fixture.mjs";
 import { prepareContent, publishContent } from "./content-build.mjs";
-import { loadBranchPolicy, profileOwnedFiles } from "./profile-boundary.mjs";
+import { isProfileOwnedPath, loadBranchPolicy } from "./profile-boundary.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 import { demoOrigin, demoProjects } from "./demo-targets.mjs";
 import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
 
 // The public demos are built from the repository's demo profiles, never from an
 // author profile. Each is an isolated snapshot uploaded to its own Vercel
-// project, so redeploying one cannot touch portfolio.json or a personal site.
+// project, so redeploying one cannot touch site.json or a personal site.
 const root = path.resolve(import.meta.dirname, "..");
 const demos = demoProjects;
 const args = process.argv.slice(2);
@@ -31,7 +32,6 @@ const origin = demoOrigin(name);
 /** The shared tree at its demo profile: no author content, media or generated profile output. */
 async function prepareClassicSnapshot() {
   const policy = loadBranchPolicy(root);
-  const owned = new Set(profileOwnedFiles(policy));
   const temporaryRoot = path.join(root, ".generated");
   await fs.mkdir(temporaryRoot, { recursive: true });
   const directory = await fs.mkdtemp(
@@ -60,12 +60,7 @@ async function prepareClassicSnapshot() {
       .split("\0")
       .filter(Boolean);
     for (const file of files) {
-      const authorOwned =
-        !policy.sharedExceptions.includes(file) &&
-        (owned.has(file) ||
-          policy.personalOnlyPrefixes.some((prefix) =>
-            file.startsWith(prefix),
-          ));
+      const authorOwned = isProfileOwnedPath(policy, file);
       if (authorOwned || file.startsWith("qa/baselines/")) continue;
       const source = path.join(root, file);
       if (!(await fs.stat(source).catch(() => null))?.isFile()) continue;
@@ -75,12 +70,12 @@ async function prepareClassicSnapshot() {
       await fs.copyFile(source, path.join(directory, file));
     }
     const profile = JSON.parse(
-      await fs.readFile(path.join(root, policy.demoProfile), "utf8"),
+      await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
     );
     profile.site.origin = origin;
-    profile.$schema = "./portfolio.schema.json";
+    profile.$schema = "./site.schema.json";
     await fs.writeFile(
-      path.join(directory, policy.profileConfig),
+      path.join(directory, PROFILE_FILE),
       JSON.stringify(profile, null, 2) + "\n",
     );
     // Publish through the real guard, as a Git-free snapshot with its own identity.
