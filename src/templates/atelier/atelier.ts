@@ -21,7 +21,6 @@ export type AtelierOptions = {
   gallery?: (Image & { caption?: string })[];
   quotes?: { text: string; author: string; source?: string }[];
   faqs?: { question: string; answer: string }[];
-  legal?: { name?: string; vat?: string; registry?: string };
   labels?: Partial<AtelierCopy>;
 };
 

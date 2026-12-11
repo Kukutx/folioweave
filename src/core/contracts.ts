@@ -37,8 +37,18 @@ export type PluginLocation = {
   hours?: string;
   openingHours?: { days: Day[]; opens: string; closes: string }[];
 };
+/** A room or unit guests can stay in, from the store block. */
+export type PluginRoom = {
+  id: string;
+  name: string;
+  /** The most guests it sleeps. */
+  guests?: number;
+  /** Such as "a double bed and a sofa bed". */
+  beds?: string;
+};
 /** Public facts about the site that plugins may read instead of repeating
- * them in their options: one source for names, contacts, places and hours. */
+ * them in their options: one source for names, contacts, places, hours and
+ * rooms. */
 export type PluginSite = {
   name: string;
   origin: string;
@@ -53,6 +63,8 @@ export type PluginSite = {
   };
   /** Empty for a site without a store block. */
   locations: PluginLocation[];
+  /** Empty unless the store block lists rooms. */
+  rooms: PluginRoom[];
 };
 /** What enabled plugins provide to each other, decided at build time. */
 export type PluginCapabilities = {
@@ -163,6 +175,7 @@ export type TemplateModule = {
 /** A page module a template adds under `pages` in its manifest. */
 export type TemplatePageModule = {
   default: ComponentType<{ context: TemplateContext }>;
+  /** The page's own title, such as "Rooms"; the core adds the site name. */
   describe: (context: TemplateContext) => { title: string; description?: string };
 };
 export type TemplatePageEntry = {

@@ -63,7 +63,12 @@
         "primary": true,
         "note": "Per gruppi oltre le otto persone e per cene private chiamaci: apriamo anche la sala della cantina."
       }
-    ]
+    ],
+    "legal": {
+      "name": "Osteria Vespertina S.n.c. di Rossi Anna & C.",
+      "vat": "00000000000",
+      "registry": "REA VF-000000"
+    }
   },
   "template": {
     "settings": {
@@ -242,11 +247,6 @@
               ]
             }
           ]
-        },
-        "legal": {
-          "name": "Osteria Vespertina S.n.c. di Rossi Anna & C.",
-          "vat": "00000000000",
-          "registry": "REA VF-000000"
         }
       }
     }

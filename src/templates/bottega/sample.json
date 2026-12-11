@@ -295,6 +295,10 @@
           ]
         }
       ]
+    },
+    "legal": {
+      "name": "Casa Lunari di Lunari Elena",
+      "vat": "00000000000"
     }
   },
   "template": {

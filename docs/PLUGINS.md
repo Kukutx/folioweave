@@ -570,8 +570,8 @@ options and placement; check the scene in a browser with motion on.
 ## Business plugins
 
 Six plugins serve small-business sites. All are off by default, read the
-site's own contacts, places and opening hours from `context.site` (the
-profile's `store` block), ship Italian, English and Chinese wording that
+site's own contacts, places, opening hours and rooms from `context.site`
+(the profile's `store` block), ship Italian, English and Chinese wording that
 options can replace, and work without a server of their own, so a static
 host is enough. Their dialogs share one look (`src/components/plugin-ui/`)
 that follows the template's `--fw-*` tokens and becomes a bottom sheet on
@@ -716,14 +716,14 @@ visitor choose, or `location` fixes one. A phone number is always asked;
 a field for allergies or a high chair.
 
 With `kind: "stay"`, for a B&B or a guesthouse, it asks for the arrival and
-departure days, the number of guests (`party`) and, when `rooms` are listed,
-which room, without opening hours or times. The earliest arrival is the day
+departure days, the number of guests (`party`) and, when the store block
+lists `rooms`, which room, without opening hours or times. The earliest arrival is the day
 `notice` minutes from now, the latest the last day of the `horizon` (up to
 400 days). A stay lasts `nights.min` to `nights.max` nights (1 and 14 by
 default) and may not include a night in `closedDates`, though it may leave
-on one. A room's `guests` caps the party size when it is chosen. With the
-Locanda template, list the same rooms under the same ids as its `rooms`
-option.
+on one. The rooms are the store block's (`store.rooms`), the same list the
+Locanda template shows: the form offers each by name, with its `beds`, and a
+room's `guests` caps the party size when it is chosen.
 
 ```json
 {
@@ -731,9 +731,6 @@ option.
   "horizon": 365,
   "nights": { "min": 2, "max": 21 },
   "party": { "max": 6 },
-  "rooms": [
-    { "id": "fico", "name": "Camera del fico", "detail": "2 ospiti", "guests": 2 }
-  ],
   "send": { "via": "whatsapp" }
 }
 ```
@@ -828,13 +825,13 @@ or executing remote plugin code is outside this first local-source API.
 Besides its options, a plugin receives `context` (`PluginContext` from
 `@/extension`):
 
-| Field          | What it holds                                                                                                   |
-| -------------- | --------------------------------------------------------------------------------------------------------------- |
-| `locale`       | The page's language, such as `it-IT`                                                                            |
-| `site`         | Public site facts: name, origin, locale, time zone, contacts and the store's locations with their opening hours |
-| `capabilities` | What other enabled plugins provide, such as `consent` (see below)                                               |
-| `pages`        | In site-wide slots: the pages and actions of enabled plugins                                                    |
-| `article`      | In `article.after`: the article's permanent id, title and address                                               |
+| Field          | What it holds                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `locale`       | The page's language, such as `it-IT`                                                                                        |
+| `site`         | Public site facts: name, origin, locale, time zone, contacts, the store's locations with their opening hours, and its rooms |
+| `capabilities` | What other enabled plugins provide, such as `consent` (see below)                                                           |
+| `pages`        | In site-wide slots: the pages and actions of enabled plugins                                                                |
+| `article`      | In `article.after`: the article's permanent id, title and address                                                           |
 
 `site` is built once per language from the profile by
 `src/core/plugin-context.ts`: names and hours as visitors read them come from
@@ -847,6 +844,17 @@ source. Plugins still never import the profile or configuration modules
 themselves. Opening hours come with a shared library,
 `src/lib/opening-hours/`: weekday names, the open-now status, public holidays
 and the dates and times a booking form can offer.
+
+A plugin's own wording lives in a dictionary beside it (`copy.ts`), in
+English, Italian and Chinese. The entry renders on the server, picks the
+page's wording with `pickMessages(dictionaries, context.locale)` from
+`@/i18n/format` and passes it to its client components as a prop, so a page
+carries one language; a `"use client"` file the page hydrates imports the
+dictionary's types only. A part that loads later on request, such as the
+booking form behind `lazy()`, may bring its own wording with it. Every
+plugin with a widget works this way, and `qa/plugin-client-copy.test.mjs`
+bundles each plugin's client components as the first paint gets them and
+fails when another language's wording is inside.
 
 ### Capabilities and consent
 

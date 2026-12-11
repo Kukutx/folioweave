@@ -150,7 +150,12 @@
         "primary": true,
         "note": "C’è un ascensore e, a cento metri, il parcheggio di piazza Mercato."
       }
-    ]
+    ],
+    "legal": {
+      "name": "Studio Ortensia di Elena Fabbri",
+      "vat": "00000000000",
+      "registry": "REA VF-000000"
+    }
   },
   "template": {
     "settings": {
@@ -227,12 +232,7 @@
             "question": "Usate prodotti adatti a chi ha la pelle sensibile?",
             "answer": "Sì. Per il colore e i trattamenti viso usiamo linee senza ammoniaca e profumi. Se hai allergie, diccelo prima: facciamo un test qualche giorno prima."
           }
-        ],
-        "legal": {
-          "name": "Studio Ortensia di Elena Fabbri",
-          "vat": "00000000000",
-          "registry": "REA VF-000000"
-        }
+        ]
       }
     }
   }

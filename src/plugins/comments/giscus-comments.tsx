@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PluginProps } from "@/extension";
 import styles from "./comments.module.css";
-import { discussionLanguage } from "./language.mjs";
-import { commentCopy } from "./copy";
+import type { CommentCopy, CommentWords } from "./copy";
 
 type Options = {
   provider: "giscus";
@@ -20,10 +19,12 @@ function GiscusDiscussion({
   options,
   articleId,
   lang,
+  copy,
 }: {
   options: Options;
   articleId: string;
   lang: string;
+  copy: CommentCopy;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -113,7 +114,6 @@ function GiscusDiscussion({
     options.theme,
   ]);
 
-  const copy = commentCopy(lang);
   return (
     <section
       className={styles.comments}
@@ -151,14 +151,16 @@ function GiscusDiscussion({
 export default function GiscusComments({
   options,
   context,
-}: PluginProps<Options>) {
+  words,
+}: PluginProps<Options> & { words: CommentWords }) {
   if (!context.article) return null;
   return (
     <GiscusDiscussion
       key={context.article.id}
       options={options}
       articleId={context.article.id}
-      lang={options.lang ?? discussionLanguage(context.locale)}
+      lang={words.lang}
+      copy={words.copy}
     />
   );
 }

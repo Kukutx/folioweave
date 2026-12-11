@@ -228,6 +228,7 @@ A template may also add pages of its own, served at `/<path>`:
 
 The entry default-exports a component taking `{ context }` and exports
 `describe(context)` returning `{ title, description? }` for the page's metadata.
+The title is the page's own, such as `"Rooms"`: the core appends the site name.
 `pathOption` names a string option in the template's own `optionsSchema`, so an
 author can give the page an address in their language (`"prodotti"`). Paths are
 lowercase single segments; `api`, `blogs`, `tools` and registered routes are
