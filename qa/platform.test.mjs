@@ -366,3 +366,82 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
     [],
   );
 });
+
+test("a command runs when the project is reached through a link to its folder", async (t) => {
+  // A Windows junction or subst drive, or a symlink elsewhere: Node loads the
+  // script from its real path, and the entry check must still recognise it.
+  const link = path.join(
+    await fs.mkdtemp(path.join(qaTempRoot, "linked-project-")),
+    "project",
+  );
+  t.after(() => fs.rm(path.dirname(link), { recursive: true, force: true }));
+  await fs.symlink(
+    root,
+    link,
+    process.platform === "win32" ? "junction" : "dir",
+  );
+  const output = execFileSync(
+    process.execPath,
+    [path.join(link, "scripts/extension-boundary.mjs")],
+    { encoding: "utf8" },
+  );
+  assert.match(output, /dependency boundaries passed/);
+});
+
+test("every test file runs in an npm script", async () => {
+  const { scripts } = JSON.parse(
+    await fs.readFile(path.join(root, "package.json"), "utf8"),
+  );
+  const commands = Object.values(scripts).join("\n");
+  const files = (await fs.readdir(path.join(root, "qa"))).filter((name) =>
+    name.endsWith(".test.mjs"),
+  );
+  assert.ok(files.length > 0);
+  const orphans = files.filter((name) => !commands.includes(`qa/${name}`));
+  assert.deepEqual(orphans, [], "add each test file to a script CI runs");
+});
+
+test("a project lock left by a stopped writer is taken over only when nothing needs recovery", async (t) => {
+  const { withProjectWriteLock } = await import("../scripts/project-lock.mjs");
+  const { spawnSync, spawn } = await import("node:child_process");
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "project-lock-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  const generated = path.join(sandbox, ".generated");
+  await fs.mkdir(generated);
+  const lock = path.join(generated, "project.lock");
+  const ownedBy = (pid) =>
+    fs.writeFile(lock, JSON.stringify({ pid, startedAt: "earlier" }));
+  const stopped = spawnSync(process.execPath, ["-e", ""]).pid;
+  const ran = async () =>
+    withProjectWriteLock(sandbox, async () => {
+      const owner = JSON.parse(await fs.readFile(lock, "utf8"));
+      assert.equal(owner.pid, process.pid);
+      return "ran";
+    });
+
+  await ownedBy(stopped);
+  assert.equal(await ran(), "ran");
+  await assert.rejects(fs.access(lock), "released after the command");
+
+  await ownedBy(stopped);
+  await fs.writeFile(path.join(generated, "profile-update.json"), "{}");
+  await assert.rejects(ran(), /profile-update\.json left to recover/);
+  await fs.rm(path.join(generated, "profile-update.json"));
+  await fs.mkdir(path.join(generated, "content-transaction-x"));
+  await assert.rejects(ran(), /content-transaction-x left to recover/);
+  await fs.rm(path.join(generated, "content-transaction-x"), {
+    recursive: true,
+  });
+
+  const running = spawn(process.execPath, [
+    "-e",
+    "setTimeout(() => {}, 60000)",
+  ]);
+  t.after(() => running.kill());
+  await ownedBy(running.pid);
+  await assert.rejects(ran(), /still running/);
+
+  // A lock being filled in (empty, just created) belongs to a starting writer.
+  await fs.writeFile(lock, "");
+  await assert.rejects(ran(), /starting/);
+});
