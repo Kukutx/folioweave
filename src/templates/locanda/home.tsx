@@ -1,9 +1,8 @@
 import Image from "next/image";
+import { FaqSection } from "@/components/business/faq-section";
 import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/core/contracts";
-import { faqPage } from "@/lib/business-data";
-import { serializeJsonLd } from "@/lib/json-ld";
 import {
   Address,
   Amenities,
@@ -330,30 +329,19 @@ function Quotes({ locanda }: { locanda: Locanda }) {
 
 /** Questions that open to their answers, given to search engines as well. */
 function Faq({ locanda }: { locanda: Locanda }) {
-  if (!locanda.faqs.length) return null;
-  const data = faqPage(locanda.faqs);
   return (
-    <section id="faq" className={styles.section} aria-labelledby="faq-title">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }}
-      />
-      <div className={`${styles.container} ${styles.faqGrid}`}>
-        <div className={styles.sectionHead}>
-          <h2 id="faq-title" className={styles.sectionTitle}>
-            {locanda.copy.faqEyebrow}
-          </h2>
-        </div>
-        <div className={styles.faqs}>
-          {locanda.faqs.map((item) => (
-            <details key={item.question} className={styles.faq}>
-              <summary>{item.question}</summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+    <FaqSection
+      faqs={locanda.faqs}
+      title={locanda.copy.faqEyebrow}
+      classes={{
+        section: styles.section,
+        container: `${styles.container} ${styles.faqGrid}`,
+        head: styles.sectionHead,
+        title: styles.sectionTitle,
+        list: styles.faqs,
+        item: styles.faq,
+      }}
+    />
   );
 }
 

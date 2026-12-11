@@ -650,6 +650,64 @@
   content: "”";
   color: var(--accent);
 }
+/* Questions that open to their answers. */
+.faqGrid {
+  display: grid;
+  gap: 0 4rem;
+}
+@media (min-width: 56rem) {
+  .faqGrid {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+  }
+  .faqGrid .sectionHead {
+    position: sticky;
+    top: 6.5rem;
+  }
+}
+.faqs {
+  border-top: 1px solid var(--line);
+}
+.faq {
+  border-bottom: 1px solid var(--line);
+}
+.faq summary {
+  position: relative;
+  display: block;
+  padding: 1.25rem 2.5rem 1.25rem 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  list-style: none;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary::before,
+.faq summary::after {
+  content: "";
+  position: absolute;
+  right: 0.25rem;
+  top: 50%;
+  width: 0.875rem;
+  height: 1.5px;
+  background: currentColor;
+  transition: transform 0.25s var(--ease);
+}
+.faq summary::after {
+  transform: rotate(90deg);
+}
+.faq[open] summary::after {
+  transform: rotate(0deg);
+}
+.faq p {
+  max-width: 40rem;
+  padding-bottom: 1.5rem;
+  color: var(--muted);
+  white-space: pre-line;
+}
+
 /* The overall rating on each review site, read on the day it names. */
 .ratings {
   display: grid;

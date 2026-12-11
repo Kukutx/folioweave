@@ -64,6 +64,20 @@
         "note": "Per gruppi oltre le otto persone e per cene private chiamaci: apriamo anche la sala della cantina."
       }
     ],
+    "faqs": [
+      {
+        "question": "Avete piatti senza glutine?",
+        "answer": "Sì: nel menu sono segnati, e la pasta senza glutine la cuociamo in acqua a parte. Diteci delle allergie quando prenotate."
+      },
+      {
+        "question": "Si può venire con il cane?",
+        "answer": "Volentieri, in sala e nel dehors. Una ciotola d'acqua la portiamo noi."
+      },
+      {
+        "question": "Fate cene per gruppi?",
+        "answer": "Fino a otto persone prenotate online; per gruppi più grandi e cene private chiamateci: apriamo la sala della cantina."
+      }
+    ],
     "reviews": [
       {
         "text": "I pansoti con la salsa di noci valgono da soli il viaggio.",

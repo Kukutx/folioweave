@@ -32,7 +32,15 @@
     }
   ],
   "slots": ["site.top", "site.floating", "site.footer", "article.after"],
-  "sections": ["home", "featured", "story", "quotes", "stores", "contact"],
+  "sections": [
+    "home",
+    "featured",
+    "story",
+    "quotes",
+    "faq",
+    "stores",
+    "contact"
+  ],
   "optionsSchema": {
     "type": "object",
     "additionalProperties": false,
@@ -322,6 +330,7 @@
             "featuredTitle",
             "storyEyebrow",
             "quotesEyebrow",
+            "faqEyebrow",
             "visitEyebrow",
             "visitTitle",
             "hours",

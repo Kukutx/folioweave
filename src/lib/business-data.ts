@@ -3,7 +3,7 @@ import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
 import { mapsUrl } from "@/lib/places";
 
 type Location = StoreView["locations"][number];
-type Faq = NonNullable<StoreView["faqs"]>[number];
+export type Faq = NonNullable<StoreView["faqs"]>[number];
 
 /** A site path as a full address; full addresses stay as they are. */
 export const absoluteUrl = (origin: string, href: string) =>

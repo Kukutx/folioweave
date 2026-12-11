@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { FaqSection } from "@/components/business/faq-section";
 import { ReviewsSection } from "@/components/business/reviews-section";
 import Link from "next/link";
 import type { TemplateModule } from "@/core/contracts";
@@ -237,6 +238,24 @@ function Quotes({ tavola }: { tavola: Tavola }) {
   );
 }
 
+/** The store's questions, each opening to its answer. */
+function Faq({ tavola }: { tavola: Tavola }) {
+  return (
+    <FaqSection
+      faqs={tavola.store.faqs}
+      title={tavola.copy.faqEyebrow}
+      classes={{
+        section: styles.section,
+        container: `${styles.container} ${styles.faqGrid}`,
+        head: styles.sectionHead,
+        title: styles.sectionTitle,
+        list: styles.faqs,
+        item: styles.faq,
+      }}
+    />
+  );
+}
+
 function Visit({ tavola }: { tavola: Tavola }) {
   if (!tavola.locations.length) return null;
   const { copy } = tavola;
@@ -386,6 +405,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
       <Featured tavola={tavola} />
       <Story tavola={tavola} />
       <Quotes tavola={tavola} />
+      <Faq tavola={tavola} />
       <Visit tavola={tavola} />
       <Contact tavola={tavola} />
     </main>
