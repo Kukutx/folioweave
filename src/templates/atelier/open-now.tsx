@@ -28,6 +28,14 @@ export function OpenNow({
     minute === null
       ? null
       : statusAt(minute, entries, timeZone, locale, country, labels);
+  // until the page is interactive an invisible badge holds its line, so the
+  // real one does not push what follows down (hidden without JavaScript)
+  if (minute === null)
+    return (
+      <p className={styles.status} data-pending="" aria-hidden="true">
+        {"\u00a0"}
+      </p>
+    );
   if (!status) return null;
   return (
     <p className={styles.status} data-open={status.open ? "" : undefined}>

@@ -88,6 +88,19 @@ export const implementationRoot = path.resolve(import.meta.dirname, "../..");
 const idPattern = /^[a-z][a-z0-9-]*$/;
 const entryPattern = /^[a-z][a-z0-9-]*\.tsx$/;
 const optionValidators = new WeakMap();
+/** The optional exports a template's Layout entry has, read from its source
+ * when the catalog loads: the generated entry imports only those, since
+ * importing a missing name makes the bundler warn on every build. */
+const OPTIONAL_LAYOUT_EXPORTS = ["browserColors"];
+const layoutExports = new WeakMap();
+
+function optionalExports(source, names = OPTIONAL_LAYOUT_EXPORTS) {
+  return names.filter((name) =>
+    new RegExp(
+      `\\bexport\\s+(?:async\\s+)?(?:function\\*?|const|let|var)\\s+${name}\\b|\\bexport\\s*\\{[^}]*\\b${name}\\b[^}]*\\}`,
+    ).test(source),
+  );
+}
 
 function optionsValidator(schema) {
   return new Ajv2020({ allErrors: true, strict: false })
@@ -469,6 +482,16 @@ export function loadCatalog(root = implementationRoot) {
           throw new Error(
             `${manifest.id}: missing or invalid entry; templates require separate entries for ${Object.keys(points.views).join(", ")}`,
           );
+        if (kind === "templates")
+          layoutExports.set(
+            manifest,
+            optionalExports(
+              fs.readFileSync(
+                path.join(directory, item.name, manifest.entries.Layout),
+                "utf8",
+              ),
+            ),
+          );
         if (
           !Array.isArray(manifest.slots) ||
           new Set(manifest.slots).size !== manifest.slots.length ||
@@ -735,6 +758,26 @@ function menuLinks(plugins, describePage, importPath) {
   return `// Generated plugin page and action links for menus; no implementation is imported.\nimport 'server-only';\nimport type { PluginPageLink } from '@/core/contracts';\n${imports.join("\n")}${imports.length ? "\n" : ""}export const pluginPageLinks: PluginPageLink[] = [${links.map((link, i) => `\n  { ${link.fields}${link.icon ? `, icon: <Icon${i} />` : ""} },`).join("")}${links.length ? "\n" : ""}];\n`;
 }
 
+/** A template that did not come from loadCatalog: read its own layout. */
+function sourceExports(template) {
+  const file = path.join(
+    implementationRoot,
+    "src/templates",
+    template.id,
+    template.entries.Layout,
+  );
+  return fs.existsSync(file)
+    ? optionalExports(fs.readFileSync(file, "utf8"))
+    : [];
+}
+
+/** The layout entry may also name the template's browser colours. */
+function layoutOutput(template, from) {
+  const names = layoutExports.get(template) ?? sourceExports(template);
+  const colours = names.includes("browserColors");
+  return `// Generated route entry.\nimport 'server-only';\nimport View${colours ? ", { browserColors as layoutBrowserColors }" : ""} from ${JSON.stringify(from)};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = ${colours ? "layoutBrowserColors" : "undefined"};\n`;
+}
+
 export function extensionOutputs(resolved) {
   const { template, options, plugins } = resolved;
   const entry = (kind, manifest, filename = manifest.entry) =>
@@ -752,8 +795,10 @@ export function extensionOutputs(resolved) {
       target: viewTarget(filename),
       contents:
         view === "Layout"
-          ? // The layout entry may also name the template's browser colours.
-            `// Generated route entry.\nimport 'server-only';\nimport View, * as Entry from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = (Entry as Pick<TemplateModule, "browserColors">).browserColors;\n`
+          ? layoutOutput(
+              template,
+              entry("templates", template, template.entries[view]),
+            )
           : `// Generated route entry.\nimport 'server-only';\nimport View from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule[${JSON.stringify(view)}] = View;\nexport default ActiveView;\n`,
     })),
     ...Object.entries(points.slots).map(([slot, filename]) => {
