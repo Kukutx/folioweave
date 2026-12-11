@@ -10,7 +10,8 @@
     "src/portfolio/config.generated.ts",
     "src/portfolio/redirects.generated.json",
     "src/portfolio/media.generated.ts",
-    "src/portfolio/languages.generated.ts",
+    "src/portfolio/languages.generated.json",
+    "src/portfolio/language-menu.generated.tsx",
     "src/portfolio/translations.generated.ts",
     "src/blog/posts.generated.ts",
     "src/blog/custom-posts.generated.ts"

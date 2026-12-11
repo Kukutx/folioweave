@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { firebaseRedirects, profileRedirects } from "../src/config/redirects.mjs";
+import { firebaseLanguageRedirects } from "../src/config/language-routes.mjs";
 import { isPlaceholderPath } from "../src/lib/static-params.mjs";
 import { securityHeaders } from "../src/config/security-headers.mjs";
 import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
@@ -140,7 +141,10 @@ export function firebaseConfig(
       public: "out",
       cleanUrls: true,
       trailingSlash: false,
-      redirects: firebaseRedirects(redirects),
+      redirects: [
+        ...firebaseRedirects(redirects),
+        ...firebaseLanguageRedirects(languageManifest()),
+      ],
       headers: [
         {
           source: "**",
@@ -153,6 +157,39 @@ export function firebaseConfig(
       ],
     },
   };
+}
+
+function languageManifest() {
+  return JSON.parse(
+    fs.readFileSync(path.join(root, "src/portfolio/languages.generated.json"), "utf8"),
+  );
+}
+
+/** A static export has no rewrites: the default language's pages, exported
+ * under its prefix (`out/en.html`, `out/en/products.html`), move to the root
+ * so they keep their unprefixed addresses. Returns the files it moved. */
+export function promoteDefaultLanguage(out, prefix = languageManifest().languages[0].path) {
+  const moved = [];
+  const move = (from, to) => {
+    if (fs.existsSync(to))
+      throw new Error(`The export already has ${path.relative(out, to)}; the default language's page cannot take its place.`);
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    fs.renameSync(from, to);
+    moved.push(path.relative(out, to));
+  };
+  for (const extension of [".html", ".txt"]) {
+    const home = path.join(out, `${prefix}${extension}`);
+    if (fs.existsSync(home)) move(home, path.join(out, `index${extension}`));
+  }
+  const folder = path.join(out, prefix);
+  if (fs.existsSync(folder)) {
+    for (const relative of fs.readdirSync(folder, { recursive: true }).map(String)) {
+      const from = path.join(folder, relative);
+      if (fs.statSync(from).isFile()) move(from, path.join(out, relative));
+    }
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
+  return moved;
 }
 
 /** Next's mark on a page that rendered notFound(). */
@@ -200,15 +237,15 @@ export function removeUnpublished(out) {
   const removed = [...placeholders, ...notFound];
   for (const relative of removed)
     fs.rmSync(path.join(out, relative), { recursive: true, force: true });
-  // Folders those pages leave empty go too.
-  for (const relative of new Set(notFound.map((file) => path.dirname(file)))) {
-    const folder = path.join(out, relative);
-    if (
-      relative !== "." &&
-      fs.existsSync(folder) &&
-      fs.readdirSync(folder).length === 0
-    )
-      fs.rmdirSync(folder);
+  // Folders those pages leave empty go too, up through their parents (a
+  // language's folder whose pages are all elsewhere, such as `out/it/blogs`).
+  for (let relative of new Set(notFound.map((file) => path.dirname(file)))) {
+    while (relative !== ".") {
+      const folder = path.join(out, relative);
+      if (fs.existsSync(folder) && fs.readdirSync(folder).length) break;
+      fs.rmSync(folder, { recursive: true, force: true });
+      relative = path.dirname(relative);
+    }
   }
   return removed;
 }
@@ -253,6 +290,7 @@ const steps = {
     };
     run("npm", ["run", "build"], env);
     removeUnpublished(path.join(root, "out"));
+    promoteDefaultLanguage(path.join(root, "out"));
     const site = settings.site ?? settings.projectId;
     fs.writeFileSync(
       path.join(root, "firebase.generated.json"),

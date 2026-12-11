@@ -156,7 +156,7 @@ Reusable core
 
 Demo / examples
   src/demo/
-  thin filesystem route entries under src/app/(demo)/
+  thin filesystem route entries under src/app/[language]/(demo)/
 
 Author inputs
   portfolio.json
