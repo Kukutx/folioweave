@@ -8,6 +8,13 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
 - Internals: the deploy script, the generated-file allowlist, the visual
   fixtures and the remaining tests also take the profile's file names from
   `src/core/profile-files.mjs`, which now names the plugins' policy sources
@@ -310,6 +317,9 @@ affected.
   word; the form's wording loads with the form.
 - Plugin forms: fields side by side keep their own height when one shows a
   message.
+- Code scanning: Ticket Club's no-JavaScript ticket links use the authored
+  addresses, never a visitor's stored ones; the codemods and the extension API
+  record read a file once instead of checking for it first.
 
 ## 1.5.3 — 2026-12-11
 
