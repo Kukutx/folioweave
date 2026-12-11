@@ -596,17 +596,20 @@ export function TicketClub({ data }: { data: ClubData }) {
           onClick={() => { if (!editing) act.current?.fresh(); setEditing((v) => !v); }}>
           <Glyph name="sliders" size={12} color="currentColor" w={1.8} />{L.edit}
         </button>
-        <span className={`${s.slash} ${s.scripted}`} aria-hidden>/</span>
-        <button type="button" className={`${s.tool} ${s.scripted}`} onClick={() => act.current?.fresh()}>
-          <span className={s.spin}><Glyph name="refresh" size={12} color="currentColor" w={1.8} /></span>{L.fresh}
-        </button>
+        {/* each further tool keeps its slash with it, so a row that wraps (a narrow phone) breaks between tools */}
+        <span className={`${s.toolItem} ${s.scripted}`}>
+          <span className={s.slash} aria-hidden>/</span>
+          <button type="button" className={s.tool} onClick={() => act.current?.fresh()}>
+            <span className={s.spin}><Glyph name="refresh" size={12} color="currentColor" w={1.8} /></span>{L.fresh}
+          </button>
+        </span>
         {C.writing && (
-          <>
+          <span className={s.toolItem}>
             <span className={`${s.slash} ${s.scripted}`} aria-hidden>/</span>
             <Link className={s.tool} href={C.writing}>
               <span className={s.toolArrow}><ArrowNE color="currentColor" /></span>{L.writing}
             </Link>
-          </>
+          </span>
         )}
       </div>
     </>

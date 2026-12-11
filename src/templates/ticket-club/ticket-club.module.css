@@ -246,6 +246,11 @@
   margin: 0 6px;
   opacity: 0.5;
 }
+.toolItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .heroBox .tagline {
   position: absolute;
   left: 36px;
@@ -450,6 +455,12 @@
   display: inline-block;
   margin-left: 4px;
   vertical-align: -0.5px;
+}
+/* 26.7 stage px tall, so about 21 px on a narrow phone: a few px more to hit */
+.again::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
 }
 .again:hover {
   background: rgba(255, 190, 168, 0.1);
@@ -712,6 +723,8 @@
     letter-spacing: 0.2px;
   }
   .phoneHero .tools {
+    flex-wrap: wrap;
+    row-gap: 14px;
     margin-top: 18px;
     font-size: 12px;
   }
