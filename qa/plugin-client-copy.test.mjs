@@ -18,7 +18,7 @@ const sharedDir = path.join(root, "src/components/plugin-ui");
 
 /** Plugins whose first paint still carries every language. Each one leaves
  * this list when its wording moves to its server entry. */
-const PENDING = new Set(["comments", "emojicut"]);
+const PENDING = new Set(["emojicut"]);
 
 const sourceFiles = (dir) =>
   fs
