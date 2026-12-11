@@ -4,6 +4,7 @@ import { exportableParams } from "@/lib/static-params.mjs";
 import { createRouteMetadata } from "@/config/seo";
 import { siteConfig } from "@/config/site";
 import { PluginBoundary } from "@/core/plugin-boundary";
+import { pluginContext } from "@/core/plugin-context";
 import { pluginPages } from "@/portfolio/plugin-pages.generated";
 
 // Only pages of enabled plugins exist; publication follows the plugin selection.
@@ -42,10 +43,7 @@ export default async function PluginPageRoute({
   const { Page } = page;
   return (
     <PluginBoundary key={page.id} name={page.name}>
-      <Page
-        options={page.options}
-        context={{ locale: siteConfig.identity.locale }}
-      />
+      <Page options={page.options} context={pluginContext()} />
     </PluginBoundary>
   );
 }
