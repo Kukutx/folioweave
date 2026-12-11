@@ -70,3 +70,126 @@ test("schema errors read as one line per problem", () => {
   );
   assert.equal(readableError("Something else"), "Something else");
 });
+
+// The content editor's parts, saved through the same validation as a build,
+// in a copy of the project (a feature branch, where any profile publishes).
+import fs from "node:fs";
+import path from "node:path";
+import { contentParts, saveContentPart } from "../scripts/studio-content.mjs";
+import { addLanguage } from "../scripts/language-cli.mjs";
+import { updateProfile } from "../scripts/profile-edit.mjs";
+import { readTemplateSample } from "../scripts/template-sample.mjs";
+import { projectSandbox } from "./project-sandbox.mjs";
+
+function studioProject(t) {
+  const previous = process.env.BOUNDARY_TARGET;
+  process.env.BOUNDARY_TARGET = "studio-test";
+  t.after(() => {
+    if (previous === undefined) delete process.env.BOUNDARY_TARGET;
+    else process.env.BOUNDARY_TARGET = previous;
+  });
+  t.mock.method(console, "warn", () => {});
+  t.mock.method(console, "log", () => {});
+  return projectSandbox(t, "studio-");
+}
+
+const readProfile = (root) =>
+  JSON.parse(fs.readFileSync(path.join(root, "site.json"), "utf8"));
+const find = (content, kind, key) =>
+  content.parts.find((part) => part.kind === kind && part.key === key);
+
+test("Studio offers a block the template needs, starting from its sample", async (t) => {
+  const root = studioProject(t);
+  // As if the author had typed another template into site.json by hand.
+  const profile = readProfile(root);
+  profile.template = { id: "tavola", settings: {} };
+  fs.writeFileSync(path.join(root, "site.json"), `${JSON.stringify(profile, null, 2)}\n`);
+  const content = await contentParts(root);
+  const store = find(content, "block", "store");
+  assert.equal(store.missing, true);
+  assert.equal(store.required, true);
+  assert.deepEqual(store.value, readTemplateSample(root, "tavola").store);
+  assert.ok(find(content, "settings", "tavola"), "the template's settings");
+  await saveContentPart(root, "block", "store", {
+    value: store.value,
+    version: content.version,
+  });
+  assert.deepEqual(readProfile(root).store, store.value);
+  assert.equal(find(await contentParts(root), "block", "store").missing, undefined);
+});
+
+test("template settings and plugin options are edited and checked against their schemas", async (t) => {
+  const root = studioProject(t);
+  const policyUrl = "https://example.com/privacy";
+  await updateProfile(root, (candidate) => ({
+    ...candidate,
+    plugins: { consent: { enabled: true, options: { policyUrl } } },
+  }));
+  let content = await contentParts(root);
+  assert.ok(find(content, "settings", "classic"));
+  assert.deepEqual(find(content, "options", "consent").value, { policyUrl });
+  const before = fs.readFileSync(path.join(root, "site.json"), "utf8");
+  await assert.rejects(
+    saveContentPart(root, "options", "consent", {
+      value: { policyUrl, maxAgeDays: 9999 },
+      version: content.version,
+    }),
+    /maxAgeDays/,
+  );
+  assert.equal(fs.readFileSync(path.join(root, "site.json"), "utf8"), before);
+  await saveContentPart(root, "options", "consent", {
+    value: { policyUrl, maxAgeDays: 90 },
+    version: content.version,
+  });
+  assert.equal(readProfile(root).plugins.consent.options.maxAgeDays, 90);
+  assert.equal(readProfile(root).plugins.consent.enabled, true);
+  await assert.rejects(
+    saveContentPart(root, "options", "consent", { value: {}, version: content.version }),
+    /changed since this page loaded/,
+  );
+  content = await contentParts(root);
+  await assert.rejects(
+    saveContentPart(root, "options", "music", { value: {}, version: content.version }),
+    /not enabled/,
+  );
+  await assert.rejects(
+    saveContentPart(root, "settings", "tavola", { value: {}, version: content.version }),
+    /not the current template/,
+  );
+  await assert.rejects(
+    saveContentPart(root, "settings", "classic", { value: [], version: content.version }),
+    /JSON object/,
+  );
+});
+
+test("a translation is edited with its coverage, and a broken one is put back", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  let content = await contentParts(root);
+  const italian = find(content, "translation", "it-IT");
+  assert.equal(italian.draft, true);
+  assert.ok(italian.total > 0);
+  assert.equal(italian.unchanged.length, italian.total, "it starts with the current wording");
+  const file = path.join(root, "content/translations/it-IT.json");
+  const before = fs.readFileSync(file, "utf8");
+  await assert.rejects(
+    saveContentPart(root, "translation", "it-IT", {
+      value: { ...italian.value, notAField: "x" },
+      version: content.version,
+    }),
+  );
+  assert.equal(fs.readFileSync(file, "utf8"), before, "the file is put back");
+  const value = structuredClone(italian.value);
+  value.seo.description = "Un sito di prova.";
+  await saveContentPart(root, "translation", "it-IT", { value, version: content.version });
+  assert.equal(JSON.parse(fs.readFileSync(file, "utf8")).seo.description, "Un sito di prova.");
+  content = await contentParts(root);
+  assert.equal(
+    find(content, "translation", "it-IT").unchanged.length,
+    italian.unchanged.length - 1,
+  );
+  await assert.rejects(
+    saveContentPart(root, "translation", "fr-FR", { value: {}, version: content.version }),
+    /not one of the site's languages/,
+  );
+});

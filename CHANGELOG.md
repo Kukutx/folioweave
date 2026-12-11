@@ -88,6 +88,12 @@ same notes as a GitHub release.
 - `npm run folio -- launch [host]`: builds the site as its host serves it,
   previews that build on this computer and publishes it once confirmed
   (`--preview`, `--yes`). `npm run deploy` is unchanged.
+- Studio: the Content section also edits the current template's settings, the
+  options of enabled plugins and each language's translation file (with its
+  coverage), adds a language and publishes a finished draft. A block the
+  current template needs or owns but the profile lacks is offered with the
+  template's sample or the block's empty value. Every save is checked like a
+  build; a failed translation save puts the file back.
 - CI: a `security` workflow runs a gitleaks secret scan, dependency review and
   a zizmor audit of the workflows on pull requests, on pushes to `develop`,
   `main` and `personal`, and weekly (CodeQL stays on the repository's default
