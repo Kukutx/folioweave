@@ -110,6 +110,20 @@
             "default": "switch to {theme} theme",
             "description": "The theme switch's name for assistive technology; {theme} is the word it shows (light or dark)."
           },
+          "still": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "default": "still",
+            "description": "The pause switch in the home page's navigation: pressed, the koi hold still (they still come for food)."
+          },
+          "stillName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "default": "hold the koi still",
+            "description": "The pause switch's name for assistive technology; it must contain the shown word (still)."
+          },
           "greeting": {
             "type": "string",
             "minLength": 1,

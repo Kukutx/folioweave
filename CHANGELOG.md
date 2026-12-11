@@ -196,6 +196,10 @@ same notes as a GitHub release.
 - Links in the profile and in plugin options may point to the template's and
   plugins' pages and to what an enabled plugin opens in place (`#book`,
   `#contact-form`, `#cookies`); the content build rejected them before.
+- Motion a visitor can stop (WCAG 2.2.2): Pond's navigation has a button
+  that holds the koi still, remembered on that device; Classic's project
+  carousels stop turning once someone uses their arrows or dots, and show
+  their arrows while keyboard focus is inside them.
 
 ## 1.5.3 — 2026-12-11
 

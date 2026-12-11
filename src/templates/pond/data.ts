@@ -12,6 +12,8 @@ export type PondLabels = {
   light: string;
   dark: string;
   theme: string;
+  still: string;
+  stillName: string;
   greeting: string;
   pond: string;
   stats: string;
@@ -36,6 +38,8 @@ export const DEFAULT_LABELS: PondLabels = {
   light: "light",
   dark: "dark",
   theme: "switch to {theme} theme",
+  still: "still",
+  stillName: "hold the koi still",
   greeting: "{hello}, I'm {name}.",
   pond: "Feed the koi",
   stats: "{fish} koi, {food} pellets in the water",

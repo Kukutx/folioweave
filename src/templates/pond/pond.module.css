@@ -310,6 +310,10 @@ a.link {
   .caret {
     animation: none;
   }
+  /* the pond already holds still: the pause has nothing to do */
+  .still {
+    display: none;
+  }
 }
 
 /* ---------- the other pages: the same navigation over plain paper, the intro's column and type ---------- */
