@@ -8,6 +8,8 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- QA: the runtime frame budget allows half a 60 Hz frame of timer jitter, so
+  six frames measured at 100.1 ms no longer fail a 100 ms budget.
 - Links: the `tel:` links the shop schema allows pass the publication check;
   content and publication checks share one list of safe link protocols.
 - Security headers: `form-action` allows `mailto:`, so Stack's mail form
