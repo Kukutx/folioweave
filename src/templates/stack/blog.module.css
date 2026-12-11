@@ -88,8 +88,14 @@
   opacity: 0;
   transition: opacity 0.2s;
 }
-/* beside a section label (itself in the muted grey) the anchor is in ink, so it reads as a link */
+/* the # is set in the other face from its heading, so it reads as a link by its shape too, not only
+   by a step of grey that is small on the dark page; beside a section label (itself in the muted
+   grey) it is in ink */
+.body :global(h3) > :global(.heading-anchor) {
+  font-family: var(--f-mono), monospace;
+}
 .body :global(h2) > :global(.heading-anchor) {
+  font-family: var(--f-body), system-ui, sans-serif;
   color: var(--st-ink);
 }
 .body :global(:is(h2, h3)):hover > :global(.heading-anchor),
