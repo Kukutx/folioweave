@@ -1,9 +1,9 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useId, useState } from "react";
 import type { PluginProps } from "@/core/contracts";
 import { grantConsent, useConsent } from "@/core/consent";
+import { usePagePath } from "@/hooks/use-page-path";
 import { fill } from "@/lib/opening-hours/days";
 import { directionsUrls, fullAddress, hoursText } from "@/lib/places";
 import { mapCopy } from "./copy";
@@ -28,7 +28,7 @@ type Resolved = {
 function MapSection({ options, context }: PluginProps<MapOptions>) {
   const settings = { ...optionDefaults, ...options };
   const text = mapCopy(context.locale, settings.copy);
-  const pathname = usePathname();
+  const { pathname } = usePagePath();
   const heading = useId();
   const managed = context.capabilities?.consent ?? false;
   const answer = useConsent("media", managed);

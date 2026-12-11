@@ -120,6 +120,7 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
             }}
           />
         )}
+        {slots.top}
         <Header atelier={atelier} />
         {children}
         {slots.languages}
