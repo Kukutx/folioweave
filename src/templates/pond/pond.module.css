@@ -138,8 +138,7 @@
 }
 
 .navItem:focus-visible,
-.link:focus-visible,
-.focusable:focus-visible {
+.link:focus-visible {
   outline: 1px solid var(--line);
   outline-offset: 3px;
 }

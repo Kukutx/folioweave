@@ -44,11 +44,7 @@ function loadBlogRoutes() {
   };
 }
 
-export async function markdownBlogRoutes() {
-  return loadBlogRoutes().markdown;
-}
-
-export async function publishedBlogRoutes() {
+async function publishedBlogRoutes() {
   const { markdown, custom, derived } = loadBlogRoutes();
   return [...new Set([...markdown, ...custom, ...derived])].sort();
 }

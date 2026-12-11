@@ -1,6 +1,6 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import net from "node:net";
+import { freePort } from "../scripts/free-port.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
@@ -49,11 +49,7 @@ if (minimalHome) {
 const profilePath = path.join(temporary, "qa-profile.json");
 await fs.writeFile(profilePath, JSON.stringify(config));
 await fs.writeFile(path.join(temporary, "src/portfolio/config.generated.ts"), `import type { PortfolioConfig } from './schema.generated';\nexport default ${JSON.stringify(minimalHome ? publishedPortfolio(config) : config)} satisfies PortfolioConfig;\n`);
-const port = await new Promise((resolve, reject) => {
-  const socket = net.createServer();
-  socket.on("error", reject);
-  socket.listen(0, "127.0.0.1", () => { const port = socket.address().port; socket.close(() => resolve(port)); });
-});
+const port = await freePort();
 const server = spawn(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "dev", "--webpack", "-p", String(port)], {
   cwd: temporary, env: { ...process.env, NODE_ENV: "development", NEXT_TELEMETRY_DISABLED: "1" }, stdio: ["ignore", "pipe", "pipe"],
 });

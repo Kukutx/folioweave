@@ -55,6 +55,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Firebase deprecates login:ci tokens in favour of a service account key;
+      # the key is written outside the checkout and removed after the deploy.
+      - name: Use the Firebase service account key
+        if: vars.DEPLOY_PROVIDER == 'firebase'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          [ -n "$FIREBASE_SERVICE_ACCOUNT" ] || exit 0
+          key="$RUNNER_TEMP/firebase-service-account.json"
+          (umask 077 && printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$key")
+          echo "GOOGLE_APPLICATION_CREDENTIALS=$key" >> "$GITHUB_ENV"
       - name: Build and publish
         run: npm run deploy -- "$DEPLOY_PROVIDER" --apply
         env:
@@ -64,3 +75,6 @@ jobs:
           BOUNDARY_TARGET: personal
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+      - name: Remove the service account key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-service-account.json"

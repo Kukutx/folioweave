@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
-import net from "node:net";
+import { freePort } from "../scripts/free-port.mjs";
 import { spawn, spawnSync } from "node:child_process";
 import { chromium } from "playwright-core";
 import { resolveChromePath } from "./chrome.mjs";
@@ -72,13 +72,7 @@ async function stop() {
   await exited;
 }
 async function start() {
-  const port = await new Promise((resolve) => {
-    const socket = net.createServer();
-    socket.listen(0, "127.0.0.1", () => {
-      const port = socket.address().port;
-      socket.close(() => resolve(port));
-    });
-  });
+  const port = await freePort();
   server = spawn(
     process.execPath,
     [
