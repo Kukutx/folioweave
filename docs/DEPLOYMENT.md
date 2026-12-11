@@ -73,11 +73,16 @@ never live in the repository: each provider's CLI keeps its own sign-in
 `scripts/deploy.mjs` writes each host's configuration from the profile at
 deploy time (`wrangler.generated.json`, `firebase.generated.json`), so nothing
 host-specific is committed besides `open-next.config.ts` and
-`cloudflare-worker.mjs`. Next's content-hashed build output
+`cloudflare-worker.mjs`. Every response carries the same security headers
+(`src/config/security-headers.mjs`) on every host: Next sends them for pages,
+Firebase for every file, and on Cloudflare the deploy writes them into
+`.open-next/assets/_headers`, because Workers serve public files and Next's
+build output without running the Worker. Next's content-hashed build output
 (`/_next/static/`) is cached for a year on every host: the Firebase
-configuration says so, and on Cloudflare the deploy writes
-`.open-next/assets/_headers` (Workers otherwise serve assets with
-`max-age=0`). The Worker entry, `cloudflare-worker.mjs`, wraps the adapter's
+configuration says so, and on Cloudflare the same `_headers` file does
+(Workers otherwise serve assets with `max-age=0`). On Firebase the policy lets
+the browser reach the weather service only when the profile shows the
+weather. The Worker entry, `cloudflare-worker.mjs`, wraps the adapter's
 Worker so optimised images (`/_next/image`) are cached as Next caches them,
 four hours and then revalidated; the adapter sends no `Cache-Control` for
 them. Build the Cloudflare

@@ -18,9 +18,7 @@ import { fileURLToPath } from "node:url";
 import { firebaseRedirects, profileRedirects } from "../src/config/redirects.mjs";
 import { isPlaceholderPath } from "../src/lib/static-params.mjs";
 import { securityHeaders } from "../src/config/security-headers.mjs";
-
-/** Kept in step with WEATHER_SERVICE in src/lib/weather-client.ts. */
-const WEATHER_SERVICE = "https://api.open-meteo.com";
+import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const PROVIDERS = ["vercel", "cloudflare", "firebase"];
@@ -65,14 +63,33 @@ export function target(profile, requested) {
     settings,
     origin: settings.origin ?? profile.site.origin,
     redirects: profileRedirects(profile),
+    weather: profile.features?.weather === true,
   };
 }
 
-/** Workers serve static assets with `max-age=0, must-revalidate` unless the
- * assets folder holds a `_headers` file. Next's build output is
- * content-hashed, so it is cached for good, as Vercel and Firebase do. */
-export function cloudflareAssetHeaders() {
-  return "/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n";
+/** The extra sources enabled plugins add to the policy (content:build). */
+function extensionNetwork() {
+  return JSON.parse(
+    fs.readFileSync(path.join(root, "src/portfolio/security.generated.json"), "utf8"),
+  );
+}
+
+/** Workers serve static assets (public files and Next's build output) without
+ * running the Worker, so next.config's headers never reach them; the assets
+ * folder's `_headers` file gives them the same security headers as pages.
+ * Assets are otherwise served with `max-age=0, must-revalidate`; Next's build
+ * output is content-hashed, so it is cached for good, as Vercel and Firebase
+ * do. The weather is answered by the Worker, so the policy needs no extra
+ * source for it. */
+export function cloudflareAssetHeaders(network = extensionNetwork()) {
+  const block = (pattern, headers) =>
+    `${pattern}\n${headers.map(({ key, value }) => `  ${key}: ${value}\n`).join("")}`;
+  return [
+    block("/*", securityHeaders({ network })),
+    block("/_next/static/*", [
+      { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+    ]),
+  ].join("");
 }
 
 /** Wrangler configuration for the Next adapter, from the profile. */
@@ -96,19 +113,22 @@ export function wranglerConfig(settings) {
 }
 
 /** On static hosts the browser fetches the weather itself
- * (src/lib/weather-client.ts), so the policy lets it reach the service. */
-function staticNetwork(network) {
+ * (src/lib/weather-client.ts), so the policy lets it reach the service when
+ * the profile shows the weather. */
+export function staticNetwork(network, { weather = false } = {}) {
+  if (!weather) return network;
   const connect = network["connect-src"] ?? [];
-  return { ...network, "connect-src": [...connect, WEATHER_SERVICE] };
+  return { ...network, "connect-src": [...connect, WEATHER_ORIGIN] };
 }
 
 /** Firebase Hosting serving the exported site with the shared headers and
  * the profile's redirects. Next's build output is content-hashed, so it is
  * cached for good; everything else keeps Firebase's default. */
-export function firebaseConfig(site, redirects = []) {
-  const network = JSON.parse(
-    fs.readFileSync(path.join(root, "src/portfolio/security.generated.json"), "utf8"),
-  );
+export function firebaseConfig(
+  site,
+  redirects = [],
+  { weather = false, network = extensionNetwork() } = {},
+) {
   return {
     hosting: {
       site,
@@ -117,7 +137,10 @@ export function firebaseConfig(site, redirects = []) {
       trailingSlash: false,
       redirects: firebaseRedirects(redirects),
       headers: [
-        { source: "**", headers: securityHeaders({ network: staticNetwork(network) }) },
+        {
+          source: "**",
+          headers: securityHeaders({ network: staticNetwork(network, { weather }) }),
+        },
         {
           source: "/_next/static/**",
           headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
@@ -207,7 +230,7 @@ const steps = {
     const project = settings.project ? ["--project", settings.project] : [];
     run("npx", ["--yes", "vercel", "deploy", "--prod", ...project], env);
   },
-  firebase({ settings, origin, redirects }, apply) {
+  firebase({ settings, origin, redirects, weather }, apply) {
     // Firebase's free plan serves static files: the site is exported as such.
     const env = {
       NEXT_PUBLIC_SITE_ORIGIN: origin,
@@ -219,7 +242,7 @@ const steps = {
     const site = settings.site ?? settings.projectId;
     fs.writeFileSync(
       path.join(root, "firebase.generated.json"),
-      `${JSON.stringify(firebaseConfig(site, redirects), null, 2)}\n`,
+      `${JSON.stringify(firebaseConfig(site, redirects, { weather }), null, 2)}\n`,
     );
     if (apply)
       run("npx", ["--yes", "firebase-tools", "deploy", "--only", "hosting", "--project", settings.projectId, "--config", "firebase.generated.json"], env);
