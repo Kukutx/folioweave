@@ -460,6 +460,15 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* the badge's place while the time is worked out (none without JavaScript) */
+.status[data-pending] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .status[data-pending] {
+    display: none;
+  }
+}
 .statusDot {
   width: 0.5rem;
   height: 0.5rem;

@@ -117,7 +117,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
               </p>
             )}
             {locations.length > 0 && (
-              <p className={styles.heroDetail}>{cities(locations).join(" · ")}</p>
+              <p className={styles.heroDetail}>{cities(locations).join("\u00a0· ")}</p>
             )}
             {summary && <p className={styles.heroIntro}>{summary}</p>}
             <div className={styles.heroActions}>

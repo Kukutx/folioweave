@@ -19,6 +19,16 @@ same notes as a GitHub release.
   envelope at rest, an inline script fits it to the window while the page
   is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
   an SVG filter until its bitmap is ready.
+- Shop templates (Tavola, Atelier, Bottega): the "open now" badge keeps its
+  line while the page loads, so it no longer pushes the opening's buttons
+  down when it appears (Tavola's home page shifted by 0.03 on a phone).
+  Separators in lists of details stay with the word before them.
+- Locanda: on a phone the arrival, departure and rooms strip is one row
+  each, a room's details never start a line with a separator, and the
+  check-in times stay on one line; the night palette sets the browser's
+  colour; the rooms page ends with a heading and a line above its booking
+  buttons. Atelier: the team row shares its width among the people shown
+  instead of leaving an empty column.
 
 ## 1.5.4 — 2026-12-11
 

@@ -223,7 +223,7 @@ export function Price({
     <span className={styles.price}>
       {prices.map((text, index) => (
         <Fragment key={index}>
-          {index > 0 && " · "}
+          {index > 0 && "\u00a0· "}
           <span className={styles.priceSize}>{text}</span>
         </Fragment>
       ))}
@@ -262,7 +262,7 @@ export function Allergens({ dish, copy }: { dish: Dish; copy: TavolaCopy }) {
       </span>
       <span aria-hidden="true" title={names.join(", ")}>
         {copy.allergensOf}{" "}
-        {list.map((id) => ALLERGENS.indexOf(id) + 1).join(" · ")}
+        {list.map((id) => ALLERGENS.indexOf(id) + 1).join("\u00a0· ")}
       </span>
     </p>
   );

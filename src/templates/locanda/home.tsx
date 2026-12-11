@@ -53,7 +53,7 @@ function Facts({ locanda }: { locanda: Locanda }) {
 function Hero({ locanda, summary }: { locanda: Locanda; summary: string }) {
   const image = locanda.options.heroImage;
   const place = locanda.primary
-    ? [locanda.primary.city, locanda.primary.region].filter(Boolean).join(" · ")
+    ? [locanda.primary.city, locanda.primary.region].filter(Boolean).join("\u00a0· ")
     : undefined;
   return (
     <section

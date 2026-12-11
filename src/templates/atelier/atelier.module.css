@@ -456,6 +456,15 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
+/* the badge's place while the time is worked out (none without JavaScript) */
+.status[data-pending] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .status[data-pending] {
+    display: none;
+  }
+}
 .statusDot {
   width: 0.5rem;
   height: 0.5rem;
@@ -692,15 +701,18 @@
   display: grid;
   gap: 2.5rem 1.5rem;
 }
+/* the columns share the row whatever the number of people; a person's text
+   and portrait stay a readable width when there are only one or two */
 @media (min-width: 36rem) {
   .team {
-    grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
   }
 }
 .person {
   display: grid;
   align-content: start;
   gap: 0.25rem;
+  max-width: 24rem;
 }
 .portrait {
   position: relative;

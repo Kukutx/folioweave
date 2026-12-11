@@ -447,7 +447,20 @@
   font-size: 1.375rem;
   line-height: 1.25;
 }
+/* on a phone, one fact a row: its name at the start, its value at the end */
 @media (max-width: 35.99rem) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fact {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.875rem 0;
+  }
+  .fact dd {
+    text-align: end;
+  }
   .fact + .fact {
     padding-left: 0;
     border-left: 0;
@@ -632,16 +645,28 @@
 .roomCard:hover .roomName {
   color: var(--accent);
 }
+/* Each fact brings its separator before it; the strip where a line starts is
+   clipped, so a line that wraps never starts with a dot. */
 .roomFacts {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0;
+  margin-inline-start: -1.25rem;
+  clip-path: inset(0 0 0 1.25rem);
   font-size: 0.875rem;
   color: var(--muted);
 }
-.roomFacts li + li::before {
+.roomFacts:dir(rtl) {
+  clip-path: inset(0 1.25rem 0 0);
+}
+.roomFacts li {
+  position: relative;
+  padding-inline-start: 1.25rem;
+}
+.roomFacts li::before {
   content: "·";
-  margin-inline: 0.5rem;
+  position: absolute;
+  inset-inline-start: 0.5rem;
 }
 .roomSummary {
   color: var(--muted);
@@ -701,7 +726,8 @@
 }
 .times dd {
   font-family: var(--serif);
-  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  /* small enough on a phone for "entro le 10:30" to stay on one line in its half */
+  font-size: clamp(1.375rem, 0.75rem + 2.8vw, 2.5rem);
   line-height: 1.1;
 }
 .notes {

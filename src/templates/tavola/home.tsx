@@ -72,7 +72,7 @@ function Hero({ tavola, summary }: { tavola: Tavola; summary: string }) {
       <div className={`${styles.container} ${styles.heroGrid}`}>
         <div className={styles.heroText}>
           {options.cuisine?.length ? (
-            <p className={styles.eyebrow}>{options.cuisine.join(" · ")}</p>
+            <p className={styles.eyebrow}>{options.cuisine.join("\u00a0· ")}</p>
           ) : null}
           <h1 className={styles.heroTitle}>{tavola.name}</h1>
           {tavola.store.tagline && (

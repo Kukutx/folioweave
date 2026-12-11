@@ -213,7 +213,7 @@ export function LocationStrip({
             </p>
           ) : location.highlights?.length ? (
             <p className={`${styles.lead} ${styles.stripNote}`}>
-              {location.highlights.join(" · ")}
+              {location.highlights.join("\u00a0· ")}
             </p>
           ) : (
             location.tagline && (

@@ -115,7 +115,7 @@ export function hoursRows(hours: string | undefined) {
 export function hoursLine(hours: string | undefined) {
   return hoursRows(hours)
     .map((row) => row.text)
-    .join(" · ");
+    .join("\u00a0· ");
 }
 
 /**
