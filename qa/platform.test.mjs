@@ -358,6 +358,23 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
     ).length,
     1,
   );
+  // A design family's underscored directory serves its own variants only.
+  for (const [file, expected] of [
+    ["src/templates/refract-light/home.tsx", 0],
+    ["src/templates/refract-dark/home.tsx", 0],
+    ["src/templates/refractor/home.tsx", 1],
+    ["src/templates/classic/home.tsx", 1],
+    ["src/plugins/refract-x/view.tsx", 1],
+    ["src/components/blog/article-body.tsx", 1],
+  ])
+    assert.equal(
+      extensionImportViolations(
+        file,
+        'import x from "@/templates/_refract/home";',
+      ).length,
+      expected,
+      file,
+    );
   assert.deepEqual(
     extensionImportViolations(
       "src/plugins/example/view.tsx",

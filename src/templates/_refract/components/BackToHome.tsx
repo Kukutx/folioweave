@@ -1,6 +1,6 @@
 "use client";
 
-import { sceneLayout } from "@/components/refract/lib/scene-progress";
+import { sceneLayout } from "@/templates/_refract/lib/scene-progress";
 
 import { useEffect, useRef } from "react";
 import { ArrowIcon } from "./Icons";

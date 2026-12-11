@@ -11,10 +11,15 @@ Template selection, source content and plugin settings are independent.
 | `refract-light` | White opening and contrasting dark sections with a globe scene | `src/templates/refract-light/` |
 | `refract-dark`  | Warm dark opening and light drawing stages with a globe scene  | `src/templates/refract-dark/`  |
 
-Refract's two styles share components under `src/components/refract/`. Each has
+Refract's two styles share components under `src/templates/_refract/`. Each has
 its own manifest and template entries. Selecting one fixes the style for that
 build; visitors do not get a light/dark switch. See [REFRACT.md](REFRACT.md) for
 the profile adapter, available settings and credits.
+
+Variants of one design keep their shared code in an underscored directory,
+`src/templates/_<design>/`, which is never itself a template. Only templates
+whose id is `<design>-…` may import it; no other template, plugin or shared
+module can (`npm run lint` checks the boundary).
 
 ## Use the CLI
 
@@ -215,7 +220,7 @@ Classic owns its ordered cascade under `src/templates/classic/styles.css` and
 in the same template directory. Shared media components remain reusable.
 The application root no longer imports Classic's portfolio styles unconditionally.
 
-Refract owns its shared styles and scene modules under `src/components/refract/`.
+Refract owns its shared styles and scene modules under `src/templates/_refract/`.
 Its two template entry sets select a fixed style and consume the same profile
 contract. Keep scene implementation in that shared directory rather than having
 one template import the other. Blog views belong to the template contract; a

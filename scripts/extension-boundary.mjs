@@ -27,8 +27,20 @@ export function extensionImportViolations(filename, source) {
         : null;
     if (!target) return;
     const other = target.match(/^src\/(templates|plugins)\/([^/]+)(?:\/|$)/);
+    // Variants of one design keep their shared code in an underscored
+    // directory of the same catalog: refract-light and refract-dark may use
+    // src/templates/_refract/, no other extension may.
+    const family =
+      own &&
+      other &&
+      own[1] === other[1] &&
+      other[2].startsWith("_") &&
+      (own[2] === other[2] || own[2].startsWith(`${other[2].slice(1)}-`));
     if (
-      (own && other && (own[1] !== other[1] || own[2] !== other[2])) ||
+      (own &&
+        other &&
+        !family &&
+        (own[1] !== other[1] || own[2] !== other[2])) ||
       (shared && other) ||
       (own?.[1] === "plugins" &&
         /^src\/(?:portfolio|config|content|blog)(?:\/|$)/.test(target)) ||

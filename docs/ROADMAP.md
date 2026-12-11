@@ -48,18 +48,15 @@ What is in place and working:
 3. **Names still say "portfolio".** The profile file (`portfolio.json`), the
    schema, `src/portfolio/` and much of the documentation describe a
    portfolio, which no longer covers a shop or another business site.
-4. **Template code is not all inside its template.** Refract's implementation
-   lives in `src/components/refract/` and `src/components/refract-blog/`
-   instead of under `src/templates/`.
-5. **The starter demo carries third-party product pages.** The demo routes
+4. **The starter demo carries third-party product pages.** The demo routes
    under `src/app/(demo)/` and `src/demo/` present real, branded apps and
    their privacy policies, inherited from the original portfolio. They make the
    starter heavier and raise licensing questions ([ASSETS.md](ASSETS.md)).
-6. **Small-business needs are thin.** Bottega is the only business template.
+5. **Small-business needs are thin.** Bottega is the only business template.
    There is no contact or booking form, no cookie consent for analytics, and no
    multilingual content: Bottega switches only its interface wording between
    Italian and English.
-7. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
+6. **Editing needs a developer.** A shop owner cannot be expected to edit JSON.
    `studio` switches templates and plugins but does not edit content.
 
 ## Priorities
@@ -70,6 +67,8 @@ What is in place and working:
   `cross-spawn` 7.1.2 and ESLint 10. Next.js 16.5's runtime adds about
   2.5 KB gzip to every page, so the base bundle budget moved from 260 KB to
   265 KB; the site's own chunks did not grow.
+- Done: Refract's shared code moved from `src/components/` into
+  `src/templates/_refract/`, so every template lives under `src/templates/`.
 - Keep updates flowing through `develop` and watch the remaining headroom of
   the bundle budget.
 
@@ -89,8 +88,8 @@ with one migration in [UPGRADING.md](UPGRADING.md).
    location, links, SEO, deployment, template and plugins.
 3. **Neutral names.** Rename `portfolio.json` to a site profile and the
    matching schema, folders and documentation, in the same migration.
-4. **Self-contained templates.** Move Refract into its template folder and
-   replace the branded demo routes with neutral example content.
+4. **Neutral demo.** Replace the branded demo routes with neutral example
+   content.
 
 ### P2: serve small businesses
 
