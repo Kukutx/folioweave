@@ -852,10 +852,9 @@ page's wording with `pickMessages(dictionaries, context.locale)` from
 carries one language; a `"use client"` file the page hydrates imports the
 dictionary's types only. A part that loads later on request, such as the
 booking form behind `lazy()`, may bring its own wording with it. Every
-plugin with a widget works this way (EmojiCut's page and the comments are
-still to move), and `qa/plugin-client-copy.test.mjs` bundles each plugin's
-client components as the first paint gets them and fails when another
-language's wording is inside.
+plugin with a widget works this way, and `qa/plugin-client-copy.test.mjs`
+bundles each plugin's client components as the first paint gets them and
+fails when another language's wording is inside.
 
 ### Capabilities and consent
 

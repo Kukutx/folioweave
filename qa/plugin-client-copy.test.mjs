@@ -17,7 +17,9 @@ const pluginsDir = path.join(root, "src/plugins");
 const sharedDir = path.join(root, "src/components/plugin-ui");
 
 /** Plugins whose first paint still carries every language. Each one leaves
- * this list when its wording moves to its server entry. */
+ * this list when its wording moves to its server entry. EmojiCut's wording
+ * holds functions (plurals, links), which cannot cross from the server to
+ * the browser as props; it needs one client module per language. */
 const PENDING = new Set(["emojicut"]);
 
 const sourceFiles = (dir) =>
