@@ -5,6 +5,8 @@
 
 import type { TemplateContext } from "@/core/contracts";
 import { localizeHref } from "@/i18n/site";
+import { shortLink } from "./links";
+import { qrPath } from "./qr";
 
 export type IconName = "web" | "github" | "chat";
 
@@ -150,10 +152,6 @@ const CODE_HOSTS = /^https?:\/\/(?:www\.)?(?:github\.com|gitlab\.com|codeberg\.o
 const roleOf = (link: string): Role =>
   /^(?:mailto|tel|sms):/i.test(link) ? "contact" : CODE_HOSTS.test(link) ? "code" : "web";
 
-/** A link as printed on the stub: no protocol, no trailing slash. */
-export const shortLink = (u: string) => u.replace(/^(?:https?:\/\/|mailto:|tel:|sms:)/i, "").replace(/\/$/, "");
-/** What the clipboard receives: an address for mail and phone links, the full link otherwise. */
-export const copyText = (u: string) => (/^(?:mailto|tel|sms):/i.test(u) ? shortLink(u).split("?")[0] : u);
 const absolute = (origin: string, href: string) => (href.startsWith("/") ? `${origin.replace(/\/$/, "")}${href}` : href);
 
 export function clubLabels(context: TemplateContext): ClubLabels {
@@ -239,7 +237,9 @@ export function buildClub(context: TemplateContext) {
   const letter = letterOf(context);
   return {
     labels,
-    tickets,
+    // each ticket's QR code is encoded here, on the server: the encoder only reaches the browser if a visitor
+    // types a link of their own
+    tickets: tickets.map((ticket) => ({ ...ticket, qr: qrPath(ticket.link) })),
     name: context.site.identity.name.toLocaleUpperCase(context.site.identity.locale),
     edition: letter ? localizeHref(`/${editionPathOf(context)}`, context.language) : null,
     writing: context.capabilities.writing ? localizeHref("/blogs", context.language) : null,

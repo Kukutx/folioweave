@@ -22,16 +22,30 @@ import "@/styles/blogs.css";
 // An outline only helps once there is enough article to get lost in.
 const OUTLINE_MIN_HEADINGS = 3;
 
+// Code and tables scroll sideways when they are wider than the column, so
+// each is focusable: the keyboard can scroll what the mouse can.
 const markdownComponents = (
   messages: BlogMessages,
-): Pick<Components, "pre"> => ({
+): Pick<Components, "pre" | "table"> => ({
   pre({ children }) {
     return (
       <div className="code-block">
-        <pre>{children}</pre>
+        <pre tabIndex={0}>{children}</pre>
         <CopyCodeButton
           labels={{ copy: messages.copy, copied: messages.copied }}
         />
+      </div>
+    );
+  },
+  table({ children }) {
+    return (
+      <div
+        className="table-scroll"
+        tabIndex={0}
+        role="region"
+        aria-label={messages.table}
+      >
+        <table>{children}</table>
       </div>
     );
   },
@@ -84,50 +98,60 @@ export function MarkdownBlogPostPage({
           <ArrowLeft size={18} /> {messages.backToBlog}
         </Link>
       </nav>
-      <article className="blog-post-container">
-        <header className="blog-post-header">
-          <div className="blog-post-meta">
-            <span className="blog-date">
-              <SiteCalendarIcon size={14} />
-              <time dateTime={post.date}>
-                {formatBlogDate(post.date, language.locale)}
-              </time>
-            </span>
-            <span className="blog-read-time">
-              <SiteClockIcon size={14} />{" "}
-              {format(messages.minRead, { n: post.readingMinutes })}
-            </span>
+      <main className="writing-main">
+        <article className="blog-post-container">
+          <header className="blog-post-header">
+            <div className="blog-post-meta">
+              <span className="blog-date">
+                <SiteCalendarIcon size={14} />
+                <time dateTime={post.date}>
+                  {formatBlogDate(post.date, language.locale)}
+                </time>
+              </span>
+              <span className="blog-read-time">
+                <SiteClockIcon size={14} />{" "}
+                {format(messages.minRead, { n: post.readingMinutes })}
+              </span>
+            </div>
+            <h1 className="blog-post-title">
+              {post.title}
+              {post.subtitle ? (
+                <span className="blog-post-title-secondary">
+                  {post.subtitle}
+                </span>
+              ) : null}
+            </h1>
+            <p className="writing-subtitle">{post.description}</p>
+            <BlogTags
+              tags={post.tags}
+              language={language}
+              className="blog-post-tags"
+              label={messages.articleTags}
+            />
+          </header>
+          {post.cover ? (
+            <Image
+              src={post.cover}
+              alt=""
+              className="blog-post-hero-image"
+              {...mediaDimensions(post.cover)}
+              sizes="(max-width: 900px) 100vw, 900px"
+              preload
+            />
+          ) : null}
+          <ArticleOutline
+            headings={post.headings}
+            title={messages.onThisPage}
+          />
+          <div className="blog-post-content markdown-blog-content">
+            <ArticleBody
+              post={post}
+              components={markdownComponents(messages)}
+            />
           </div>
-          <h1 className="blog-post-title">
-            {post.title}
-            {post.subtitle ? (
-              <span className="blog-post-title-secondary">{post.subtitle}</span>
-            ) : null}
-          </h1>
-          <p className="writing-subtitle">{post.description}</p>
-          <BlogTags
-            tags={post.tags}
-            language={language}
-            className="blog-post-tags"
-            label={messages.articleTags}
-          />
-        </header>
-        {post.cover ? (
-          <Image
-            src={post.cover}
-            alt=""
-            className="blog-post-hero-image"
-            {...mediaDimensions(post.cover)}
-            sizes="(max-width: 900px) 100vw, 900px"
-            preload
-          />
-        ) : null}
-        <ArticleOutline headings={post.headings} title={messages.onThisPage} />
-        <div className="blog-post-content markdown-blog-content">
-          <ArticleBody post={post} components={markdownComponents(messages)} />
-        </div>
-      </article>
-      {afterArticle}
+        </article>
+        {afterArticle}
+      </main>
       <footer className="writing-footer">
         <p>
           {format(messages.copyright, {

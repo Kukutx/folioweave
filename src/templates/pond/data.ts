@@ -12,8 +12,10 @@ export type PondLabels = {
   blog: string;
   light: string;
   dark: string;
+  theme: string;
   greeting: string;
   pond: string;
+  stats: string;
   minutes: string;
   allTopics: string;
   back: string;
@@ -34,8 +36,10 @@ export const DEFAULT_LABELS: PondLabels = {
   blog: "blog",
   light: "light",
   dark: "dark",
+  theme: "switch to {theme} theme",
   greeting: "{hello}, I'm {name}.",
-  pond: "Koi pond",
+  pond: "Feed the koi",
+  stats: "{fish} koi, {food} pellets in the water",
   minutes: "min",
   allTopics: "all",
   back: "back to the pond",

@@ -8,6 +8,7 @@ import { pickMessages } from "@/i18n/format";
  */
 const en = {
   backToBlog: "Back to Blogs",
+  home: "Home",
   allPosts: "All posts",
   onThisPage: "On this page",
   articleTags: "Article tags",
@@ -24,6 +25,11 @@ const en = {
   linkToSection: "Link to this section",
   copy: "Copy",
   copied: "Copied",
+  /** A wide table that scrolls sideways. */
+  table: "Table",
+  /** A task list's checkbox, by its state. */
+  taskDone: "Done",
+  taskNotDone: "Not done",
   backToTop: "Back to top",
   search: "Search",
   searchPosts: "Search posts",
@@ -44,6 +50,7 @@ export type BlogMessages = typeof en;
 
 const it: BlogMessages = {
   backToBlog: "Torna al blog",
+  home: "Home",
   allPosts: "Tutti gli articoli",
   onThisPage: "In questa pagina",
   articleTags: "Tag dell'articolo",
@@ -58,6 +65,9 @@ const it: BlogMessages = {
   linkToSection: "Link a questa sezione",
   copy: "Copia",
   copied: "Copiato",
+  table: "Tabella",
+  taskDone: "Fatto",
+  taskNotDone: "Da fare",
   backToTop: "Torna su",
   search: "Cerca",
   searchPosts: "Cerca negli articoli",
@@ -77,6 +87,7 @@ const it: BlogMessages = {
 
 const zh: BlogMessages = {
   backToBlog: "返回博客",
+  home: "首页",
   allPosts: "全部文章",
   onThisPage: "本页目录",
   articleTags: "文章标签",
@@ -91,6 +102,9 @@ const zh: BlogMessages = {
   linkToSection: "本节链接",
   copy: "复制",
   copied: "已复制",
+  table: "表格",
+  taskDone: "已完成",
+  taskNotDone: "未完成",
   backToTop: "回到顶部",
   search: "搜索",
   searchPosts: "搜索文章",

@@ -12,12 +12,14 @@
 // colours come from the page's CSS custom properties (carrier.module.css).
 // prefers-reduced-motion: the scene holds still (dragging still turns it). Off screen or in a hidden tab the frame
 // loop stops.
+//
+// The root 404 belongs to every page's segment, so whatever this file imports is downloaded with every page of
+// the site. The scene (deck.ts and its model) is therefore imported when this page mounts, not here.
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { deckLine, type CarrierWords } from "./content";
-import { CARRIER_DARK, CARRIER_KEYS, CarrierScene, type CarrierColors, type Placement } from "./deck";
-import { readout } from "./model";
+import { deckLine, readout, type CarrierWords } from "./content";
+import type { CarrierColors, Placement } from "./deck";
 import { mono } from "./font";
 import s from "./carrier.module.css";
 
@@ -25,10 +27,10 @@ const RAD_PER_PX = 0.0085;
 const STAGE_W = 1194;
 
 // canvas colours come from the page's CSS custom properties (--c-<name>), the recorded ones by default
-function readColors(el: HTMLElement): CarrierColors {
+function readColors(el: HTMLElement, recorded: CarrierColors): CarrierColors {
   const cs = getComputedStyle(el);
-  const o = { ...CARRIER_DARK };
-  for (const k of CARRIER_KEYS) {
+  const o = { ...recorded };
+  for (const k of Object.keys(recorded) as (keyof CarrierColors)[]) {
     const v = cs.getPropertyValue(`--c-${k}`).trim();
     if (v) o[k] = v;
   }
@@ -61,78 +63,86 @@ export function Carrier({
   const hintId = useId();
 
   useEffect(() => {
-    const el = root.current, fx = fxBox.current, sea = seaCv.current, ship = shipCv.current;
-    if (!el || !fx || !sea || !ship) return;
-    const eng = new CarrierScene({ sea, ship, still: stillCv.current ?? undefined, fx }, readColors(el));
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const layout = () => {
-      const r = el.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      let place: Placement;
-      const sc = scene.current?.getBoundingClientRect();
-      if (r.width > 700 && sc) place = { x0: sc.left - r.left, y0: sc.top - r.top, k: sc.width / STAGE_W };
-      else {
-        // phones: the ship fills the width below the words
-        const top = (wordsRef.current?.getBoundingClientRect().bottom ?? r.top) - r.top;
-        const room = Math.max(120, r.height - top - 44);
-        const k = Math.min(r.width / 860, room / 470);
-        place = { x0: r.width / 2 - k * 640, y0: top + room / 2 - k * 800, k };
-      }
-      eng.resize(r.width, r.height, dpr, place);
-    };
-    const ro = new ResizeObserver(layout);
-    ro.observe(el);
-    layout();
-    eng.render(0, 0); // the first paint already shows the ship
+    let stop: (() => void) | undefined;
+    let disposed = false;
+    void import("./deck").then(({ CarrierScene, CARRIER_DARK }) => {
+      const el = root.current, fx = fxBox.current, sea = seaCv.current, ship = shipCv.current;
+      if (disposed || !el || !fx || !sea || !ship) return;
+      const eng = new CarrierScene({ sea, ship, still: stillCv.current ?? undefined, fx }, readColors(el, CARRIER_DARK));
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const layout = () => {
+        const r = el.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        let place: Placement;
+        const sc = scene.current?.getBoundingClientRect();
+        if (r.width > 700 && sc) place = { x0: sc.left - r.left, y0: sc.top - r.top, k: sc.width / STAGE_W };
+        else {
+          // phones: the ship fills the width below the words
+          const top = (wordsRef.current?.getBoundingClientRect().bottom ?? r.top) - r.top;
+          const room = Math.max(120, r.height - top - 44);
+          const k = Math.min(r.width / 860, room / 470);
+          place = { x0: r.width / 2 - k * 640, y0: top + room / 2 - k * 800, k };
+        }
+        eng.resize(r.width, r.height, dpr, place);
+      };
+      const ro = new ResizeObserver(layout);
+      ro.observe(el);
+      layout();
+      eng.render(0, 0); // the first paint already shows the ship
 
-    let raf = 0;
-    let shown = -1;
-    let last = performance.now();
-    let f = 0; // frames of scene time (60 fps)
-    let inView = true;
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const sp = spin.current;
-      if (!sp.drag && sp.vel) {
-        sp.turn += sp.vel * dt;
-        sp.vel *= Math.exp(-dt / 0.75);
-        if (Math.abs(sp.vel) < 0.03 || still.matches) sp.vel = 0; // the last of the glide is too slow to see
-      }
-      eng.setTurn(sp.turn);
-      if (!still.matches) f += dt * 60;
-      const cyc = eng.render(f, dt);
-      if (cyc !== shown) {
-        const txt = deckLine(...readout(cyc));
-        if (shown < 0 || txt !== deckLine(...readout(shown))) setLine(txt);
-        shown = cyc;
-      }
-    };
-    // the loop runs only while the page is on screen and the tab is visible
-    const run = () => {
-      const on = inView && !document.hidden;
-      if (on && !raf) {
-        last = performance.now();
+      let raf = 0;
+      let shown = -1;
+      let last = performance.now();
+      let f = 0; // frames of scene time (60 fps)
+      let inView = true;
+      const tick = (now: number) => {
         raf = requestAnimationFrame(tick);
-      } else if (!on && raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
-      }
-    };
-    const io = new IntersectionObserver(([e]) => {
-      inView = e.isIntersecting;
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        const sp = spin.current;
+        if (!sp.drag && sp.vel) {
+          sp.turn += sp.vel * dt;
+          sp.vel *= Math.exp(-dt / 0.75);
+          if (Math.abs(sp.vel) < 0.03 || still.matches) sp.vel = 0; // the last of the glide is too slow to see
+        }
+        eng.setTurn(sp.turn);
+        if (!still.matches) f += dt * 60;
+        const cyc = eng.render(f, dt);
+        if (cyc !== shown) {
+          const txt = deckLine(...readout(cyc));
+          if (shown < 0 || txt !== deckLine(...readout(shown))) setLine(txt);
+          shown = cyc;
+        }
+      };
+      // the loop runs only while the page is on screen and the tab is visible
+      const run = () => {
+        const on = inView && !document.hidden;
+        if (on && !raf) {
+          last = performance.now();
+          raf = requestAnimationFrame(tick);
+        } else if (!on && raf) {
+          cancelAnimationFrame(raf);
+          raf = 0;
+        }
+      };
+      const io = new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        run();
+      });
+      io.observe(el);
+      document.addEventListener("visibilitychange", run);
       run();
+      stop = () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        io.disconnect();
+        document.removeEventListener("visibilitychange", run);
+        eng.destroy();
+      };
     });
-    io.observe(el);
-    document.addEventListener("visibilitychange", run);
-    run();
     return () => {
-      cancelAnimationFrame(raf);
-      ro.disconnect();
-      io.disconnect();
-      document.removeEventListener("visibilitychange", run);
-      eng.destroy();
+      disposed = true;
+      stop?.();
     };
   }, []);
 

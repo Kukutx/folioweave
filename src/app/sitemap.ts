@@ -3,7 +3,7 @@ import { getBlogIndexPosts, getBlogTags } from "@/blog";
 import { siteConfig } from "@/config/site";
 import { resolvePublishedRoutes } from "@/site/publication-policy.mjs";
 import { pluginPageLinks } from "@/site/plugin-page-links.generated";
-import { templatePages } from "@/site/template-pages.generated";
+import { templatePageLinks } from "@/site/template.generated";
 import {
   exclusiveRoutes,
   isMultilingual,
@@ -37,7 +37,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...pluginPageLinks
           .filter((link) => link.kind === "page")
           .map((page) => page.href),
-        ...templatePages.map((page) => page.href),
+        ...templatePageLinks.map((page) => page.href),
       ],
     }),
     // Posts and tags only additional languages publish.

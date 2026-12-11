@@ -172,6 +172,14 @@ export function sceneDrawing(
   };
 }
 
+/** The red accent, lifted for the dark header's 12px Contact label so it
+ * keeps 4.5:1 on its chip and on the chip's hover shade. */
+const contactOnDark = {
+  foreground: "#ff7d75",
+  background: "#4b2a29",
+  hover: "#542c2b",
+} as const;
+
 export function themeVariables(
   style: StylePreset,
 ): Record<`--${string}`, string> {
@@ -190,13 +198,13 @@ export function themeVariables(
     "--accent-green": sceneColors.accents[2],
     "--accent-cyan": sceneColors.accents[3],
     "--accent-on-paper": paperAccents[0],
-    "--contact-foreground": light ? paperAccents[0] : sceneColors.accents[0],
+    "--contact-foreground": light ? paperAccents[0] : contactOnDark.foreground,
     "--contact-background": light
       ? blendColor("#ffffff", paperAccents[0], 0.08)
-      : "#4b2a29",
+      : contactOnDark.background,
     "--contact-hover-background": light
       ? blendColor("#ffffff", paperAccents[0], 0.11)
-      : "#60302f",
+      : contactOnDark.hover,
     "--cursor-preview": sceneColors.cursorPreview,
   };
 }

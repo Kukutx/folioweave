@@ -172,6 +172,10 @@ async function checkScreenRows(page, visible) {
   return checked;
 }
 
+// The camera's lens, named by the words printed on it (WCAG 2.5.3).
+const CAMERA_LENS =
+  '[role="button"][aria-label="Tap lens to start the camera"]';
+
 async function waitForHydratedElement(page, selector) {
   await page.waitForFunction(
     (value) => {
@@ -697,11 +701,11 @@ async function runCamera() {
     await context.grantPermissions(["camera"], { origin: base });
     const page = await context.newPage();
     await page.goto(base, { waitUntil: "domcontentloaded" });
-    if (portfolio.features.photography) await waitForHydratedElement(page, '[aria-label="Start camera"]');
+    if (portfolio.features.photography) await waitForHydratedElement(page, CAMERA_LENS);
 
     await test("camera starts, captures, and exposes Retake/Download", async () => {
-      if (!portfolio.features.photography) return absent(page, '[aria-label="Start camera"]');
-      const lens = page.locator('[role="button"][aria-label="Start camera"]');
+      if (!portfolio.features.photography) return absent(page, CAMERA_LENS);
+      const lens = page.locator(CAMERA_LENS);
       await lens.scrollIntoViewIfNeeded();
       await lens.click();
       await page.waitForFunction(
@@ -801,10 +805,8 @@ async function runMobile() {
     });
 
     await test("mobile camera controls remain available", async () => {
-      if (!portfolio.features.photography) return absent(page, '[aria-label="Start camera"]');
-      const count = await page
-        .locator('[role="button"][aria-label="Start camera"]')
-        .count();
+      if (!portfolio.features.photography) return absent(page, CAMERA_LENS);
+      const count = await page.locator(CAMERA_LENS).count();
       assert(count === 1, `camera lens count ${count}`);
       return true;
     });

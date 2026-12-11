@@ -179,7 +179,7 @@ export function InstaxCamera({
               />,
               document.body,
             )}
-          <div className="camera" aria-label={messages.camera}>
+          <div className="camera" role="group" aria-label={messages.camera}>
             <div className="top">
               <div className="flash" />
               <div className="timer" />
@@ -190,7 +190,12 @@ export function InstaxCamera({
                 onKeyDown={keyboard}
                 role={!streaming && !captured ? "button" : undefined}
                 tabIndex={!streaming && !captured ? 0 : -1}
-                aria-label={messages.startCamera}
+                // Starts with the words on the lens (WCAG 2.5.3).
+                aria-label={
+                  !streaming && !captured
+                    ? messages.startCamera
+                    : undefined
+                }
               >
                 <div className="glass">
                   {!streaming && !captured && (

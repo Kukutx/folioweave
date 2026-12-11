@@ -12,6 +12,22 @@ import {
   type Shop,
 } from "./shop";
 
+/** A line of opening hours that never breaks inside a time range: a phone
+ * footer otherwise split "15:00–19:30" after the dash. */
+export function HoursLine({ text }: { text: string }) {
+  return text
+    .split(/(\d{1,2}[:.]\d{2}\s?[–-]\s?\d{1,2}[:.]\d{2})/)
+    .map((part, index) =>
+      index % 2 ? (
+        <span key={index} className={styles.together}>
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    );
+}
+
 /** The brand as real text: the first word upright, the rest in italic. */
 export function Wordmark({ shop }: { shop: Shop }) {
   const [first, ...rest] = shop.name.trim().split(/\s+/);
@@ -66,12 +82,16 @@ export function SubpageShell({
                 {!sameHours && hoursText(location, shop.locale) && (
                   <>
                     <br />
-                    {hoursLine(hoursText(location, shop.locale))}
+                    <HoursLine text={hoursLine(hoursText(location, shop.locale))} />
                   </>
                 )}
               </p>
             ))}
-            {hours && <p className={styles.footerLine}>{hours}</p>}
+            {hours && (
+              <p className={styles.footerLine}>
+                <HoursLine text={hours} />
+              </p>
+            )}
             <PhoneLine shop={shop} />
           </div>
           <Link href={shop.home} className={styles.subFooterLink}>

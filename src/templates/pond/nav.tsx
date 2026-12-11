@@ -28,7 +28,13 @@ export function Nav({
           {item.label}
         </Link>
       ))}
-      <ThemeToggle className={`${s.navItem} ${s.toggle}`} light={labels.light} dark={labels.dark} />
+      <ThemeToggle
+        className={`${s.navItem} ${s.toggle}`}
+        hiddenClass={s.srOnly}
+        light={labels.light}
+        dark={labels.dark}
+        pattern={labels.theme}
+      />
     </nav>
   );
 }

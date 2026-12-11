@@ -205,6 +205,17 @@ must not load the homepage renderer merely to reuse a header or palette.
 Keep the scene's lifecycle explicit: stop continuous work while hidden or paused,
 respect reduced motion, release listeners and rendering resources on unmount,
 and preserve readable content if JavaScript or scene initialization fails.
+
+The hero name, tagline, header and intro links are rendered on the server and
+visible from the first paint. Their entrance is CSS keyframes in
+`styles/intro.css` that start at once, are skipped under reduced motion and
+without JavaScript, and that `useOpening` only reports as finished. Do not gate
+them on hydration, the workers or the scene: the tagline is the page's largest
+contentful paint. Research figures carry `sizes` for their column and load as
+their chapter approaches. The scene's surface colour changes on every scroll
+frame, so `--scene-background` is registered as non-inherited (`styles/base.css`)
+and written on the few elements that paint it; an inherited variable changing
+on an ancestor would restyle the whole page each frame.
 Changing a palette must not change geometry or interaction timing independently
 between the two styles.
 
