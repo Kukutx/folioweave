@@ -160,7 +160,11 @@ export const BlogPostView: TemplateModule["BlogPost"] = ({
           {post.tags.length > 0 && (
             <div className={styles.topics}>
               {post.tags.map((tag) => (
-                <Link key={tag} href={atelier.tag(tag)} className={styles.topic}>
+                <Link
+                  key={tag}
+                  href={atelier.tag(tag)}
+                  className={styles.topic}
+                >
                   {tag}
                 </Link>
               ))}

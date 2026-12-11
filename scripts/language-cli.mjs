@@ -15,9 +15,10 @@ import {
   TRANSLATIONS_DIRECTORY,
 } from "./languages.mjs";
 import { loadMarkdownBlogPosts } from "../src/blog/content-core.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 async function readProfile(root) {
-  return JSON.parse(await fs.readFile(path.join(root, "site.json"), "utf8"));
+  return JSON.parse(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
 }
 
 /** Names of the published posts in a folder; the build reports a folder

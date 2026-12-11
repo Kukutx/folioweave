@@ -130,9 +130,21 @@ const en: ClubWords = {
     notFoundText: "This page isn’t on the line.",
   },
   roles: {
-    web: { kind: "THE WEBSITE", title: ["A LITTLE", "ABOUT ME."], sub: "A home for ideas & things I make." },
-    code: { kind: "THE REPOSITORY", title: ["BUILT TO", "BE OPEN."], sub: "Good things are better when shared." },
-    contact: { kind: "THE CONVERSATION", title: ["KEEP IN", "TOUCH."], sub: "Every good thing starts with a hello." },
+    web: {
+      kind: "THE WEBSITE",
+      title: ["A LITTLE", "ABOUT ME."],
+      sub: "A home for ideas & things I make.",
+    },
+    code: {
+      kind: "THE REPOSITORY",
+      title: ["BUILT TO", "BE OPEN."],
+      sub: "Good things are better when shared.",
+    },
+    contact: {
+      kind: "THE CONVERSATION",
+      title: ["KEEP IN", "TOUCH."],
+      sub: "Every good thing starts with a hello.",
+    },
   },
   project: "THE PROJECT",
   website: "Website",
@@ -192,9 +204,21 @@ const it: ClubWords = {
     notFoundText: "Questa pagina non è appesa al filo.",
   },
   roles: {
-    web: { kind: "IL SITO", title: ["DUE PAROLE", "SU DI ME."], sub: "Una casa per le idee e le cose che creo." },
-    code: { kind: "IL REPOSITORY", title: ["CODICE", "APERTO."], sub: "Le cose belle vanno condivise." },
-    contact: { kind: "LA CONVERSAZIONE", title: ["RESTIAMO", "IN CONTATTO."], sub: "Ogni cosa bella comincia con un ciao." },
+    web: {
+      kind: "IL SITO",
+      title: ["DUE PAROLE", "SU DI ME."],
+      sub: "Una casa per le idee e le cose che creo.",
+    },
+    code: {
+      kind: "IL REPOSITORY",
+      title: ["CODICE", "APERTO."],
+      sub: "Le cose belle vanno condivise.",
+    },
+    contact: {
+      kind: "LA CONVERSAZIONE",
+      title: ["RESTIAMO", "IN CONTATTO."],
+      sub: "Ogni cosa bella comincia con un ciao.",
+    },
   },
   project: "IL PROGETTO",
   website: "Sito",
@@ -254,9 +278,21 @@ const zh: ClubWords = {
     notFoundText: "这一页没有挂在绳上。",
   },
   roles: {
-    web: { kind: "网站", title: ["关于我的", "一点小事。"], sub: "存放想法和作品的地方。" },
-    code: { kind: "代码仓库", title: ["为开放", "而生。"], sub: "好东西，分享了才更好。" },
-    contact: { kind: "对话", title: ["保持", "联系。"], sub: "所有美好，都从一声你好开始。" },
+    web: {
+      kind: "网站",
+      title: ["关于我的", "一点小事。"],
+      sub: "存放想法和作品的地方。",
+    },
+    code: {
+      kind: "代码仓库",
+      title: ["为开放", "而生。"],
+      sub: "好东西，分享了才更好。",
+    },
+    contact: {
+      kind: "对话",
+      title: ["保持", "联系。"],
+      sub: "所有美好，都从一声你好开始。",
+    },
   },
   project: "项目",
   website: "网站",
@@ -268,7 +304,8 @@ const zh: ClubWords = {
   linkToast: "{label} 链接已复制，归你了。",
 };
 
-const wordsFor = (context: TemplateContext) => pickMessages({ en, it, zh }, context.language.locale);
+const wordsFor = (context: TemplateContext) =>
+  pickMessages({ en, it, zh }, context.language.locale);
 
 export type TicketOption = {
   link: string;
@@ -303,12 +340,22 @@ export type Ticket = {
   light: boolean;
 };
 
-const ICON: Record<Role, IconName> = { web: "web", code: "github", contact: "chat" };
-const CODE_HOSTS = /^https?:\/\/(?:www\.)?(?:github\.com|gitlab\.com|codeberg\.org|bitbucket\.org)\//i;
+const ICON: Record<Role, IconName> = {
+  web: "web",
+  code: "github",
+  contact: "chat",
+};
+const CODE_HOSTS =
+  /^https?:\/\/(?:www\.)?(?:github\.com|gitlab\.com|codeberg\.org|bitbucket\.org)\//i;
 const roleOf = (link: string): Role =>
-  /^(?:mailto|tel|sms):/i.test(link) ? "contact" : CODE_HOSTS.test(link) ? "code" : "web";
+  /^(?:mailto|tel|sms):/i.test(link)
+    ? "contact"
+    : CODE_HOSTS.test(link)
+      ? "code"
+      : "web";
 
-const absolute = (origin: string, href: string) => (href.startsWith("/") ? `${origin.replace(/\/$/, "")}${href}` : href);
+const absolute = (origin: string, href: string) =>
+  href.startsWith("/") ? `${origin.replace(/\/$/, "")}${href}` : href;
 
 export function clubLabels(context: TemplateContext): ClubLabels {
   const options = context.options as ClubOptions;
@@ -316,8 +363,12 @@ export function clubLabels(context: TemplateContext): ClubLabels {
   return {
     ...wordsFor(context).labels,
     year: `${context.site.copyrightYear} · ∞`,
-    writing: context.writing.title.toLocaleUpperCase(context.site.identity.locale),
-    envelopeDate: [city, String(context.site.copyrightYear)].filter(Boolean).join(", "),
+    writing: context.writing.title.toLocaleUpperCase(
+      context.site.identity.locale,
+    ),
+    envelopeDate: [city, String(context.site.copyrightYear)]
+      .filter(Boolean)
+      .join(", "),
     ...options.labels,
   };
 }
@@ -328,43 +379,82 @@ export function ticketsOf(context: TemplateContext): Ticket[] {
   const { site, features } = context;
   const words = wordsFor(context);
   const origin = site.origin.replace(/\/$/, "");
-  type Draft = { role: Role; link: string; label: string; take?: string; toast?: string; o?: TicketOption };
+  type Draft = {
+    role: Role;
+    link: string;
+    label: string;
+    take?: string;
+    toast?: string;
+    o?: TicketOption;
+  };
   let drafts: Draft[];
   if (options.tickets?.length) {
     drafts = options.tickets.slice(0, 3).map((o) => {
       const link = absolute(origin, o.link.trim());
       const role = roleOf(link);
-      return { role, link, label: o.label ?? (role === "web" ? new URL(link, origin).hostname.replace(/^www\./, "") : shortLink(link)), o };
+      return {
+        role,
+        link,
+        label:
+          o.label ??
+          (role === "web"
+            ? new URL(link, origin).hostname.replace(/^www\./, "")
+            : shortLink(link)),
+        o,
+      };
     });
   } else {
     drafts = [{ role: "web", link: origin, label: words.website }];
     // built to be open: a code profile, else the first project with a link of its own
-    const code = site.socialLinks.find((l) => l.icon === "github" || CODE_HOSTS.test(l.href));
+    const code = site.socialLinks.find(
+      (l) => l.icon === "github" || CODE_HOSTS.test(l.href),
+    );
     const project = features.work
       ? context.projects
           .filter((p) => p.enabled)
-          .flatMap((p) => (p.actions ?? []).filter((a) => a.href).map((a) => ({ name: p.name, href: absolute(origin, a.href) })))[0]
+          .flatMap((p) =>
+            (p.actions ?? [])
+              .filter((a) => a.href)
+              .map((a) => ({ name: p.name, href: absolute(origin, a.href) })),
+          )[0]
       : undefined;
     if (code) drafts.push({ role: "code", link: code.href, label: code.label });
-    else if (project) drafts.push({ role: "code", link: project.href, label: project.name });
+    else if (project)
+      drafts.push({ role: "code", link: project.href, label: project.name });
     // keep in touch: e-mail, else the first other social profile
     const email = site.contact?.email.trim() ?? "";
-    const social = site.socialLinks.find((l) => l !== code && l.icon !== "email" && l.icon !== "website" && l.href !== origin);
+    const social = site.socialLinks.find(
+      (l) =>
+        l !== code &&
+        l.icon !== "email" &&
+        l.icon !== "website" &&
+        l.href !== origin,
+    );
     if (email)
-      drafts.push({ role: "contact", link: `mailto:${email}`, label: words.email, take: words.takeEmail, toast: words.emailToast });
+      drafts.push({
+        role: "contact",
+        link: `mailto:${email}`,
+        label: words.email,
+        take: words.takeEmail,
+        toast: words.emailToast,
+      });
     else if (social)
       drafts.push({
         role: "contact",
         link: social.href,
         label: social.label,
-        take: format(words.takeProfile, { name: social.label.toLocaleUpperCase(site.identity.locale) }),
+        take: format(words.takeProfile, {
+          name: social.label.toLocaleUpperCase(site.identity.locale),
+        }),
       });
   }
   return drafts.map((d, i) => {
     const r = words.roles[d.role];
     const o = d.o;
     // a project link on the second ticket is not a repository
-    const kind = o?.kicker ?? (d.role === "code" && !CODE_HOSTS.test(d.link) ? words.project : r.kind);
+    const kind =
+      o?.kicker ??
+      (d.role === "code" && !CODE_HOSTS.test(d.link) ? words.project : r.kind);
     return {
       n: String(i + 1).padStart(2, "0"),
       kind,
@@ -373,7 +463,9 @@ export function ticketsOf(context: TemplateContext): Ticket[] {
       take: o?.stub ?? d.take ?? words.takeLink,
       link: d.link,
       label: d.label,
-      icon: o?.icon ?? (d.role === "code" && !CODE_HOSTS.test(d.link) ? "web" : ICON[d.role]),
+      icon:
+        o?.icon ??
+        (d.role === "code" && !CODE_HOSTS.test(d.link) ? "web" : ICON[d.role]),
       toast: o?.toast ?? d.toast ?? format(words.linkToast, { label: d.label }),
       light: o?.light ?? i === 0,
     };
@@ -390,7 +482,8 @@ export function letterOf(context: TemplateContext) {
   return paragraphs.length ? paragraphs : null;
 }
 
-export const editionPathOf = (context: TemplateContext) => (context.options as ClubOptions).editionPath || "edition";
+export const editionPathOf = (context: TemplateContext) =>
+  (context.options as ClubOptions).editionPath || "edition";
 
 /** Everything the line's page needs, serialisable for the client island. */
 export function buildClub(context: TemplateContext) {
@@ -402,9 +495,15 @@ export function buildClub(context: TemplateContext) {
     // each ticket's QR code is encoded here, on the server: the encoder only reaches the browser if a visitor
     // types a link of their own
     tickets: tickets.map((ticket) => ({ ...ticket, qr: qrPath(ticket.link) })),
-    name: context.site.identity.name.toLocaleUpperCase(context.site.identity.locale),
-    edition: letter ? localizeHref(`/${editionPathOf(context)}`, context.language) : null,
-    writing: context.capabilities.writing ? localizeHref("/blogs", context.language) : null,
+    name: context.site.identity.name.toLocaleUpperCase(
+      context.site.identity.locale,
+    ),
+    edition: letter
+      ? localizeHref(`/${editionPathOf(context)}`, context.language)
+      : null,
+    writing: context.capabilities.writing
+      ? localizeHref("/blogs", context.language)
+      : null,
   };
 }
 export type ClubData = ReturnType<typeof buildClub>;

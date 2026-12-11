@@ -560,10 +560,16 @@ export function validateExtensionOptions(manifest, options) {
 
 /** Publication insists on the optional profile blocks the selected template
  * renders. Resolving extensions alone does not: it also serves partial configs. */
-export function requireProfileBlocks(config, template) {
-  const missing = (template.requires ?? []).filter(
+/** Blocks a template requires that the profile does not have yet. The
+ * catalog has already checked that each one is a block or optional field. */
+export function missingProfileBlocks(config, template) {
+  return (template.requires ?? []).filter(
     (block) => profileValue(config, block) === undefined,
   );
+}
+
+export function requireProfileBlocks(config, template) {
+  const missing = missingProfileBlocks(config, template);
   if (missing.length)
     throw new Error(
       `${template.id} needs ${missing.map((block) => `"${block}"`).join(", ")} in site.json. Add ${missing.length > 1 ? "those blocks" : "that block"}, or select a template that does not use ${missing.length > 1 ? "them" : "it"}.`,

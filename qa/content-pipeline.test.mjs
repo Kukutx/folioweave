@@ -19,6 +19,7 @@ import {
 import { commitGeneratedOutputs } from "../scripts/atomic-output.mjs";
 import { publishedCustomBlogPosts } from "../src/blog/content-core.mjs";
 import { loadCatalog, resolveExtensions } from "../src/core/extensions.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 import {
   createSchemaLookup,
   translationSkeleton,
@@ -26,10 +27,10 @@ import {
 
 const root = path.resolve(import.meta.dirname, "..");
 const personal = JSON.parse(
-  await fs.readFile(path.join(root, "site.json"), "utf8"),
+  await fs.readFile(path.join(root, PROFILE_FILE), "utf8"),
 );
 const demo = JSON.parse(
-  await fs.readFile(path.join(root, "governance/demo-site.json"), "utf8"),
+  await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 
 test("published asset bytes are the validated snapshot, not deferred source reads", async () => {

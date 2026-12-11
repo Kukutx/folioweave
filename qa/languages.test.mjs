@@ -5,6 +5,7 @@ import path from "node:path";
 import test from "node:test";
 import Ajv2020 from "ajv/dist/2020.js";
 import { loadCatalog } from "../src/core/extensions.mjs";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 import {
   canonicalLocale,
   languageLabel,
@@ -26,18 +27,14 @@ import {
 } from "../scripts/languages.mjs";
 import { languageManifest } from "../scripts/content-build.mjs";
 import { createLanguageRouting } from "../src/i18n/routing.mjs";
-import {
-  format,
-  messageLanguage,
-  pickMessages,
-} from "../src/i18n/format.ts";
+import { format, messageLanguage, pickMessages } from "../src/i18n/format.ts";
 import { siteLanguage } from "../src/lib/site-language.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (name) =>
   JSON.parse(fs.readFileSync(path.join(root, name), "utf8"));
 const schema = read("site.schema.json");
-const demo = read("governance/demo-site.json");
+const demo = read(DEMO_PROFILE);
 const catalog = loadCatalog(root);
 const lookup = createSchemaLookup({ schema, catalog });
 const validate = new Ajv2020({
@@ -509,7 +506,9 @@ test("posts: each language's folder holds its own posts, under its prefix", asyn
       });
       assert.deepEqual(Object.keys(loaded).sort(), ["it-IT", "zh-CN"]);
       assert.deepEqual(
-        loaded["it-IT"].posts.map((entry) => [entry.href, !!entry.draft]).sort(),
+        loaded["it-IT"].posts
+          .map((entry) => [entry.href, !!entry.draft])
+          .sort(),
         [
           ["/it/blogs/bozza", true],
           ["/it/blogs/viaggio", false],
@@ -570,7 +569,12 @@ test("posts: the manifest and routing know which posts each language has", () =>
   const languages = siteLanguages(
     withLanguages([{ locale: "it-IT" }, { locale: "zh-CN" }]),
   );
-  const extensions = { template: { pages: [] }, plugins: [], profile: {}, options: {} };
+  const extensions = {
+    template: { pages: [] },
+    plugins: [],
+    profile: {},
+    options: {},
+  };
   const manifest = languageManifest(
     languages,
     ["/", "/blogs", "/blogs/hello", "/blogs/tag/travel"],
@@ -581,7 +585,13 @@ test("posts: the manifest and routing know which posts each language has", () =>
     },
   );
   assert.deepEqual(manifest.routes, {
-    "it-IT": ["/", "/blogs", "/blogs/hello", "/blogs/solo", "/blogs/tag/viaggi"],
+    "it-IT": [
+      "/",
+      "/blogs",
+      "/blogs/hello",
+      "/blogs/solo",
+      "/blogs/tag/viaggi",
+    ],
     "zh-CN": ["/"],
   });
   assert.deepEqual(manifest.exclusive, ["/blogs/solo", "/blogs/tag/viaggi"]);
@@ -598,7 +608,10 @@ test("posts: the manifest and routing know which posts each language has", () =>
   assert.equal(routing.hasRoute(it, "/blogs/solo"), true);
   assert.deepEqual(routing.exclusiveRoutes, manifest.exclusive);
   assert.equal(routing.localizeHref("/blogs", it), "/it/blogs");
-  assert.equal(routing.localizeHref("/blogs/hello#intro", it), "/it/blogs/hello#intro");
+  assert.equal(
+    routing.localizeHref("/blogs/hello#intro", it),
+    "/it/blogs/hello#intro",
+  );
   // Chinese has no blog: its links keep the default language's.
   assert.equal(routing.localizeHref("/blogs", zh), "/blogs");
   // Written with the prefix already, a link stays as it is.

@@ -12,6 +12,7 @@ import {
   measureMusicRuntime,
   checkMusicEngines,
 } from "./music-quality.mjs";
+import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
 await fs.mkdir(path.join(root, ".generated"), { recursive: true });
@@ -118,7 +119,7 @@ try {
     "package.json",
     "tsconfig.json",
     "next.config.ts",
-    "site.json",
+    PROFILE_FILE,
     "site.schema.json",
     "resume.schema.json",
   ])
@@ -130,7 +131,7 @@ try {
     path.join(sandbox, "node_modules"),
     process.platform === "win32" ? "junction" : "dir",
   );
-  const profilePath = path.join(sandbox, "site.json");
+  const profilePath = path.join(sandbox, PROFILE_FILE);
   const profile = JSON.parse(await fs.readFile(profilePath, "utf8"));
   // The fixture switches back to the profile's own template at the end.
   const ownTemplate = profile.template?.id ?? "classic";

@@ -3,11 +3,7 @@ import { notFound } from "next/navigation";
 import { languageParams } from "@/lib/static-params.mjs";
 import { getBlogTag, getBlogTags } from "@/blog";
 import { createRouteMetadata } from "@/config/seo";
-import {
-  languageByPath,
-  siteLanguages,
-  type SiteLanguage,
-} from "@/i18n/site";
+import { languageByPath, siteLanguages, type SiteLanguage } from "@/i18n/site";
 import BlogTag from "@/site/template-blog-tag.generated";
 import { getTemplateContext } from "@/core/template-context";
 import { requireLanguageRoute } from "@/site/route-guard";

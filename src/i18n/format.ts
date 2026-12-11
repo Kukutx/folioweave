@@ -55,7 +55,5 @@ export function pickMessages<T>(
   dictionaries: Readonly<Record<string, T>> & { en: T },
   locale: string,
 ): T {
-  return dictionaries[
-    messageLanguage(locale, Object.keys(dictionaries))
-  ] as T;
+  return dictionaries[messageLanguage(locale, Object.keys(dictionaries))] as T;
 }

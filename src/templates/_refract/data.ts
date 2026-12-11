@@ -186,7 +186,13 @@ export function createRefractData(context: TemplateContext) {
       ? [{ label: copy.cv, href: "#cv", icon: "CV" }]
       : []),
     ...(context.capabilities.writing
-      ? [{ label: copy.writing, href: localizeHref("/blogs", context.language), icon: "News" }]
+      ? [
+          {
+            label: copy.writing,
+            href: localizeHref("/blogs", context.language),
+            icon: "News",
+          },
+        ]
       : []),
     { label: copy.contact, href: "#contact", icon: "Contact" },
   ];

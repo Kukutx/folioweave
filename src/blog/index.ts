@@ -49,10 +49,6 @@ function getPublishedCustomBlogPosts(
   return posts.filter((post) => routes.has(post.href));
 }
 
-export function getCustomBlogPost(slug: string): CustomBlogPost | undefined {
-  return getPublishedCustomBlogPosts().find((post) => post.slug === slug);
-}
-
 export function getBlogIndexPosts(
   language: SiteLanguage = defaultLanguage,
 ): BlogPostSummary[] {
