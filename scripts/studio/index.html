@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="studio-token" content="__STUDIO_TOKEN__" />
     <title>FolioWeave Studio</title>
+    <link rel="icon" href="data:," />
     <link rel="stylesheet" href="/studio.css" />
     <script type="module" src="/studio.js"></script>
   </head>
@@ -18,16 +19,18 @@
         </p>
       </header>
 
-      <nav class="tabs" role="tablist" aria-label="Kinds of site">
-        <button role="tab" id="tab-personal" aria-selected="true" aria-controls="grid" data-category="personal">
+      <div class="tabs" role="tablist" aria-label="Kinds of site">
+        <button role="tab" id="tab-personal" aria-selected="true" aria-controls="gallery" tabindex="0" data-category="personal">
           <span data-text="personal">Personal sites</span> <span class="count"></span>
         </button>
-        <button role="tab" id="tab-store" aria-selected="false" aria-controls="grid" data-category="store">
+        <button role="tab" id="tab-store" aria-selected="false" aria-controls="gallery" tabindex="-1" data-category="store">
           <span data-text="store">Stores</span> <span class="count"></span>
         </button>
-      </nav>
+      </div>
 
-      <ul class="grid" id="grid" role="tabpanel" aria-labelledby="tab-personal"></ul>
+      <div id="gallery" role="tabpanel" aria-labelledby="tab-personal">
+        <ul class="grid" id="grid"></ul>
+      </div>
 
       <section class="plugins" aria-labelledby="plugins-title">
         <h2 id="plugins-title" data-text="plugins">Plugins</h2>
@@ -56,7 +59,9 @@
       </section>
     </main>
 
-    <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+    <div class="status" id="status" role="status" aria-live="polite" hidden>
+      <span class="status-text" id="status-text"></span>
+    </div>
 
     <template id="card">
       <li class="card">

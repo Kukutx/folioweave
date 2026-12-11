@@ -56,6 +56,11 @@
   :where(.refract-site) .site-header nav > a {
     max-width: var(--menu-width, none);
   }
+  /* The pane clips its sides and stacks its rows without a gap: an outer
+     focus ring was cut off at both ends and crossed the next label. */
+  :where(.refract-site) .site-header nav a:focus-visible {
+    outline-offset: -2px;
+  }
   :where(.refract-site) .site-header nav > a > span {
     min-width: 0;
     overflow: hidden;

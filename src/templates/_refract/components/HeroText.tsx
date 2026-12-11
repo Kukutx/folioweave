@@ -4,17 +4,109 @@ import { useRefractData } from "../data-context";
 
 import { sceneLayout } from "@/templates/_refract/lib/scene-progress";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
-import { animate, createTimeline, splitText, stagger, utils } from "animejs";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { animate, splitText, stagger, utils } from "animejs";
+
+/** Reference sr(): each piece starts 25ms after the last, the gaps eased
+ * outIn(2) across the run, so the middle of a word arrives closest together. */
+function staggered(count: number) {
+  const span = 25 * Math.max(0, count - 1);
+  return (index: number) => {
+    if (count < 2) return 0;
+    const t = index / (count - 1);
+    const eased =
+      t < 0.5 ? (1 - (1 - 2 * t) ** 2) / 2 : ((2 * t - 1) ** 2 + 1) / 2;
+    return Math.round(span * eased);
+  };
+}
+const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
+
+/** Letters as a reader sees them: an accent stays on its letter. */
+const graphemes = (text: string) =>
+  typeof Intl.Segmenter === "function"
+    ? Array.from(
+        new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(
+          text,
+        ),
+        (part) => part.segment,
+      )
+    : Array.from(text);
+
+/** Words between spaces. Chinese and Japanese put none between words, so
+ * each of their characters is a piece of its own and the line still wraps. */
+const words = (text: string) =>
+  text
+    .split(/(\s+)/)
+    .flatMap((piece) =>
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(piece)
+        ? graphemes(piece)
+        : [piece],
+    )
+    .filter(Boolean);
+
+/** The name, one span per letter. The opening (intro.css) moves the letters;
+ * they are in the server's HTML so the heading paints with the page, and the
+ * same split shows with reduced motion or without JavaScript, so no path
+ * changes the letter spacing of another. */
+function SplitName({ name }: { name: string }) {
+  const parts = name.split(" ").map(graphemes);
+  const time = staggered(parts.flat().length);
+  let index = 0;
+  return (
+    <>
+      <span className="sr-only">{name}</span>
+      <span aria-hidden="true">
+        {parts.map((part, partIndex) => (
+          <span key={partIndex}>
+            {partIndex > 0 && <br />}
+            {partIndex > 0 && " "}
+            <span className="intro-word">
+              {part.map((char, charIndex) => (
+                <span
+                  className="intro-char"
+                  key={charIndex}
+                  style={delay(time(index++))}
+                >
+                  {char}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** The tagline, one span per word, its spaces left between them. */
+function SplitWords({ text }: { text: string }) {
+  const pieces = words(text);
+  const time = staggered(pieces.filter((piece) => piece.trim()).length);
+  let index = 0;
+  return pieces.map((piece, pieceIndex) =>
+    piece.trim() ? (
+      <span
+        className="intro-word"
+        key={pieceIndex}
+        style={delay(time(index++))}
+      >
+        {piece}
+      </span>
+    ) : (
+      piece
+    ),
+  );
+}
 
 export function HeroText({
   paused,
   reduced,
-  entrance: entranceState,
+  opening,
 }: {
   paused: boolean;
   reduced: boolean;
-  entrance: "waiting" | "animate" | "static";
+  /** The CSS opening is still playing; topics wait until it has finished. */
+  opening: boolean;
 }) {
   const { copy, profile, siteConfig } = useRefractData();
   const root = useRef<HTMLDivElement>(null);
@@ -24,64 +116,13 @@ export function HeroText({
     ? profile.tagline.slice(0, -topics[0].length)
     : profile.tagline;
 
-  useLayoutEffect(() => {
-    if (!root.current || entranceState !== "animate") return;
-    const preference = matchMedia(sceneLayout.reducedQuery);
-    if (preference.matches) return;
-    const heading = splitText(root.current.querySelector("h1")!, {
-      words: true,
-      chars: true,
-    });
-    const description = splitText(
-      root.current.querySelector(".intro-prefix")!,
-      { words: true },
-    );
-    // Reference sr(): .35em horizontal offset, 25ms stagger, 1000ms outQuint.
-    const entrance = createTimeline({
-      defaults: { duration: 1000, ease: "outQuint" },
-    })
-      .add(
-        heading.chars,
-        {
-          x: [".35em", 0],
-          opacity: [0, 1],
-          delay: stagger(25, { ease: "outIn(2)" }),
-        },
-        0,
-      )
-      .add(
-        description.words,
-        {
-          x: [".35em", 0],
-          opacity: [0, 1],
-          delay: stagger(25, { ease: "outIn(2)" }),
-        },
-        500,
-      )
-      .add(
-        root.current.querySelectorAll(".rotating-topics,.intro-position"),
-        { opacity: [0, 1], duration: 350 },
-        500,
-      );
-    const finish = () => {
-      if (preference.matches) entrance.complete();
-    };
-    preference.addEventListener("change", finish);
-    return () => {
-      preference.removeEventListener("change", finish);
-      entrance.revert();
-      heading.revert();
-      description.revert();
-    };
-  }, [entranceState]);
-
   useEffect(() => {
     if (
       !canRotate ||
       !root.current ||
       paused ||
       reduced ||
-      entranceState === "waiting" ||
+      opening ||
       matchMedia(sceneLayout.reducedQuery).matches
     )
       return;
@@ -152,20 +193,17 @@ export function HeroText({
         element.style.visibility = i ? "hidden" : "visible";
       });
     };
-  }, [paused, reduced, canRotate, entranceState, topics]);
+  }, [paused, reduced, canRotate, opening, topics]);
 
   return (
-    <div className="intro-text" data-entrance={entranceState} ref={root}>
+    <div className="intro-text" ref={root}>
       <h1>
-        {profile.name.split(" ").map((part, index) => (
-          <span key={index}>
-            {index > 0 && <br />}
-            {index > 0 ? ` ${part}` : part}
-          </span>
-        ))}
+        <SplitName name={profile.name} />
       </h1>
       <p className="intro-tagline">
-        <span className="intro-prefix">{prefix}</span>
+        <span className="intro-prefix">
+          <SplitWords text={prefix} />
+        </span>
         {canRotate && (
           <span className="rotating-topics">
             <span className="sr-only">{topics[0]}</span>

@@ -134,6 +134,46 @@ same notes as a GitHub release.
   `personal` for the site, the framework as a fetch-only `upstream`), and
   `npm run folio -- site upgrade` moves it to a newer release
   ([docs/SITES.md](docs/SITES.md)).
+- Templates, first paint: Classic's hero, Refract's intro and Stack's text
+  paint with the first frame instead of after hydration; openings animate
+  movement only. Mobile Lighthouse LCP on the 1.5.3 demo profile: Classic
+  9.5 s → about 3.5 s, Refract about 10 s → 2–3 s, Stack 20 s → 2.4 s,
+  ticket-club 4.5 s → 3.5 s. Classic's reviewed baselines keep their images:
+  only the navigation's time-zone label is a darker grey, within the pixel
+  budget.
+- Templates, weight: pictures are served at their drawn size and load when
+  near (Stack 4.4 MB → 0.4 MB, Refract 1.8 MB → 0.4 MB, Bottega 0.67 MB →
+  0.37 MB, Pond 1.0 MB → 0.38 MB). Refract's globe and 404 scenes, Pond's koi
+  pond and ticket-club's QR codes and paper fonts no longer load or run
+  before the first screen needs them.
+- Accessibility (WCAG 2.2 AA): contrast, 24 px targets, landmarks, headings,
+  accessible names that contain their visible words, focus rings that are
+  not clipped, keyboard and reduced-motion paths for ticket-club's envelope
+  and tickets, Bottega's menu focus handling and focusable code blocks in
+  every article. The core 404 page's text now meets 4.5:1.
+- Stack: one palette of `--st-*` tokens and an `appearance` option (`light`,
+  `dark` or `auto`, light by default) with a dark page drawn in CSS only;
+  a clearer contact form. Pond follows the system theme and colours the
+  browser.
+- ticket-club builds again: the sitemap read every template page module to
+  learn its address. Page addresses are now published as data in
+  `template.generated.ts`.
+- QA: `npm run qa:templates` builds every template with the demo profile and
+  checks its pages answer, render without JavaScript, have no sideways
+  scrolling at 360–1440 px, raise no console errors and pass axe's serious
+  and critical WCAG rules. CI runs it as the `templates` job, part of
+  `validate`.
+- Tavola: a long price (a glass and a bottle) moves under the dish on phones
+  and breaks between sizes instead of widening the menu page; the contact
+  band's quieter text is mixed with the band and meets 4.5:1 on every
+  palette.
+- Visual comparison logs where a failing region changed (the rectangle that
+  holds its changed pixels) and, when it passes, the region closest to the
+  pixel budget, so a failure can be located from the CI log alone.
+- CLI and Studio: `npm run folio -- --help` and per-mistake messages that
+  suggest the closest command, template or plugin; Studio tabs follow the
+  keyboard tab pattern, its status bar can be dismissed and its start-up
+  errors name the problem.
 - Plugins ask which page they are on without the language prefix
   (`usePagePath()`): a map or badge set to the home page shows on every
   language's home page, and in the prerendered HTML too, where the page sees

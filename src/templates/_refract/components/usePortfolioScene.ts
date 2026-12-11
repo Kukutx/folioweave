@@ -86,9 +86,6 @@ export function usePortfolioScene(stylePreset: StylePreset) {
   const [chapter, setChapter] = useState(0);
   const [paused, setPaused] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [introText, setIntroText] = useState<"waiting" | "animate" | "static">(
-    "waiting",
-  );
   const [reduced, setReduced] = useState(false);
   const activeRef = useRef(-1);
 
@@ -114,6 +111,12 @@ export function usePortfolioScene(stylePreset: StylePreset) {
     const introCopy = container.querySelector<HTMLElement>(".intro-text")!;
     const introFooter = container.querySelector<HTMLElement>(".intro-footer")!;
     const header = container.querySelector<HTMLElement>(".site-header")!;
+    // The project copy's backdrop is painted in the scene's surface colour.
+    const backdrops = Array.from(
+      container.querySelectorAll<HTMLElement>(
+        ".feature-content .reference-text",
+      ),
+    );
     const mobilePanels = sections.map((section) =>
       Array.from(section.querySelectorAll<HTMLElement>("[data-mobile-panel]")),
     );
@@ -128,11 +131,11 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       documentDistance = 1;
     let previousChapter = -1,
       previousColor = "",
+      previousForeground = "",
       previousNavigation: boolean | undefined;
     const intro = { progress: 0 };
     let entrance: ReturnType<typeof animate> | undefined;
-    let introFinished = false,
-      copyStarted = false;
+    let introFinished = false;
     let previousStageOpacity = "";
     let previousFooter = "";
     const copyOpacities = new Map<HTMLElement, string>();
@@ -352,13 +355,9 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       const footerOpacity = preference.matches
         ? 1 - footerExit
         : 1 - clamp((headingTime - 150) / 150);
-      const uiReady = intro.progress >= 0.63;
       const dragging = Boolean(timeline.current?.isDragging());
       const footerInert =
-        dragging ||
-        footerOpacity < 0.01 ||
-        !uiReady ||
-        footerExit * 200 >= footerClearance;
+        dragging || footerOpacity < 0.01 || footerExit * 200 >= footerClearance;
       const footerKey = `${footerExit}/${footerOpacity}/${footerInert}`;
       if (previousFooter !== footerKey) {
         previousFooter = footerKey;
@@ -371,10 +370,8 @@ export function usePortfolioScene(stylePreset: StylePreset) {
           footerOpacity < 0.001 ? "hidden" : "visible";
         introFooter.inert = footerInert;
       }
-      if (header.inert !== !uiReady) header.inert = !uiReady;
       const footerCleared =
-        uiReady &&
-        (footerExit * 200 >= footerClearance || footerOpacity < 0.001);
+        footerExit * 200 >= footerClearance || footerOpacity < 0.001;
       if (container.dataset.footerCleared !== String(footerCleared))
         container.dataset.footerCleared = String(footerCleared);
       // Chapter visibility and the decorative scene follow the same document position.
@@ -436,11 +433,17 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       if (previousColor !== color) {
         previousColor = color;
         container.style.setProperty("--scene-background", color);
-        container.style.setProperty(
-          "--scene-foreground",
-          sceneForeground(light),
-        );
-        container.dataset.tone = light > 0.5 ? "light" : "dark";
+        for (const backdrop of backdrops)
+          backdrop.style.setProperty("--scene-background", color);
+        // The text colour is inherited by the whole scene: write it only when
+        // it changes, which the opening alone never does.
+        const foreground = sceneForeground(light);
+        if (previousForeground !== foreground) {
+          previousForeground = foreground;
+          container.style.setProperty("--scene-foreground", foreground);
+        }
+        const tone = light > 0.5 ? "light" : "dark";
+        if (container.dataset.tone !== tone) container.dataset.tone = tone;
       }
       const chapterPosition = (index + local) / sections.length;
       timeline.current?.setPosition(chapterPosition);
@@ -556,14 +559,6 @@ export function usePortfolioScene(stylePreset: StylePreset) {
     updateFromScroll();
     const paintIntro = () => {
       earth.current?.setIntroProgress(intro.progress);
-      container.style.setProperty(
-        "--intro-ui-opacity",
-        String(smooth(0.63, 0.75, intro.progress)),
-      );
-      if (intro.progress >= 0.46 && !copyStarted) {
-        copyStarted = true;
-        setIntroText(introFinished ? "static" : "animate");
-      }
       updateFromScroll();
     };
     const finishIntro = () => {
@@ -572,8 +567,6 @@ export function usePortfolioScene(stylePreset: StylePreset) {
       entrance?.pause();
       intro.progress = 1;
       container.dataset.intro = "complete";
-      setIntroText("static");
-      copyStarted = true;
       paintIntro();
     };
     // Scroll restoration, interaction and reduced motion must never wait for a loader.
@@ -840,7 +833,6 @@ export function usePortfolioScene(stylePreset: StylePreset) {
     chapter,
     paused,
     loaded,
-    introText,
     reduced,
     setPaused,
     learnMore,

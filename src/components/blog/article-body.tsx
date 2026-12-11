@@ -25,6 +25,25 @@ const semanticComponents: Components = {
       </a>
     );
   },
+  // A GitHub task list's checkbox shows a state and does nothing, so it says
+  // which state it is instead of going unnamed.
+  input({ type, checked, ...props }) {
+    if (type !== "checkbox") return <input {...domProps(props)} type={type} />;
+    return (
+      <input
+        {...domProps(props)}
+        type="checkbox"
+        checked={checked}
+        disabled
+        aria-label={checked ? "Done" : "Not done"}
+      />
+    );
+  },
+  // A code block wider than the column scrolls sideways, so the keyboard can
+  // reach it and scroll it too. A template's own `pre` replaces this one.
+  pre(props) {
+    return <pre {...domProps(props)} tabIndex={0} />;
+  },
   img({ src, alt, ...props }) {
     if (typeof src !== "string") return null;
     return (
@@ -47,7 +66,7 @@ export function ArticleBody({
   components,
 }: {
   post: MarkdownBlogPost;
-  components?: Pick<Components, "pre" | "code">;
+  components?: Pick<Components, "pre" | "code" | "table">;
 }) {
   return (
     <ReactMarkdown
