@@ -124,6 +124,11 @@ same notes as a GitHub release.
   `portfolio.json` and updates its `$schema`; `scripts/codemods/site-names.mjs`
   does the rest for a site with its own code
   ([docs/UPGRADING.md](docs/UPGRADING.md#site-names)).
+- Sites in their own repositories: `npm run folio -- site create <dir>`
+  starts a site repository from a release tag (`main` at the tag,
+  `personal` for the site, the framework as a fetch-only `upstream`), and
+  `npm run folio -- site upgrade` moves it to a newer release
+  ([docs/SITES.md](docs/SITES.md)).
 
 ## 1.5.3 — 2026-12-11
 

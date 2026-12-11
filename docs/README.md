@@ -12,6 +12,7 @@ Each page answers one kind of question. Pick the group that matches what you are
 | [LANGUAGES.md](LANGUAGES.md)             | The site is in more than one language: translations and their checks.      |
 | [DEPLOYMENT.md](DEPLOYMENT.md)           | You are publishing the site, or want to know how the public demos update.  |
 | [UPGRADING.md](UPGRADING.md)             | You are bringing a newer FolioWeave into an existing site.                 |
+| [SITES.md](SITES.md)                     | You are starting or upgrading a site in a repository of its own.           |
 | [COMMANDS.md](COMMANDS.md)               | You want to know which command to run.                                     |
 
 ## Choosing or building a design

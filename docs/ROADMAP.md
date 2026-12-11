@@ -84,6 +84,9 @@ These change the profile schema. Each change that does ships a migration that
    tagged releases, with commands to create a site and to upgrade it. The
    author's site becomes the first of these. Later, consider publishing the
    core as a package so a site holds only its content and configuration.
+   Done: `npm run folio -- site create` and `site upgrade`
+   ([SITES.md](SITES.md)); moving the author's site into its own repository
+   is the remaining step.
 2. **Content modules.** Let templates and plugins declare the content blocks
    they need, with their own schema fragments, the way they already declare
    options. The core schema keeps only what every site has: identity,
