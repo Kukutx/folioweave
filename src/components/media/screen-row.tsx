@@ -7,6 +7,8 @@ import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 import { useViewReveal } from "@/hooks/use-view-reveal";
 import { mediaDimensions } from "@/site/media";
 import type { SiteMediaAsset } from "@/site/schema";
+import { format } from "@/i18n/format";
+import type { MediaMessages } from "./messages";
 import "./screen-row.css";
 
 export type ScreenFrame = "phone" | "none";
@@ -89,11 +91,13 @@ export function ScreenRow({
   screens,
   frame = "phone",
   label,
+  messages,
   sizes = "(max-width: 767px) 48vw, (max-width: 1200px) 25vw, 300px",
 }: {
   screens: readonly SiteMediaAsset[];
   frame?: ScreenFrame;
   label: string;
+  messages: Pick<MediaMessages, "showScreen">;
   /** Rendered width of one screen, for picking the image size. */
   sizes?: string;
 }) {
@@ -154,7 +158,10 @@ export function ScreenRow({
               key={position}
               type="button"
               className="screen-row__dot"
-              aria-label={`Show screen ${position + 1} of ${screens.length}`}
+              aria-label={format(messages.showScreen, {
+                n: position + 1,
+                total: screens.length,
+              })}
               aria-current={position === index ? "true" : undefined}
               onClick={() => show(position)}
             />

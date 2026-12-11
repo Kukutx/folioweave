@@ -6,7 +6,7 @@ import { BlogTags } from "@/components/blog/blog-tags";
 import { BlogSearch } from "@/components/blog/blog-search";
 import { blogSearchDocuments } from "@/blog/search";
 import type { BlogPostSummary } from "@/blog/types";
-import type { TemplateContext, BlogTagView as TagView } from "@/core/contracts";
+import type { TemplateContext, BlogTagView as TagView } from "@/extension";
 import "@/styles/blogs.css";
 
 function Copyright({ context }: { context: TemplateContext }) {

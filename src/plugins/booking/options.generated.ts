@@ -21,11 +21,11 @@ export type Send = {
 
 export interface BookingOptions {
   /**
-   * table asks how many people; appointment asks which service.
+   * table asks how many people and when; appointment asks which service and when; stay asks for arrival and departure days, how many guests and, with rooms, which room.
    */
-  kind?: "table" | "appointment";
+  kind?: "table" | "appointment" | "stay";
   /**
-   * The form's heading; a localised “Book a table” or “Book an appointment” by default.
+   * The form's heading; a localised “Book a table”, “Book an appointment” or “Request a stay” by default.
    */
   title?: string;
   /**
@@ -65,11 +65,11 @@ export interface BookingOptions {
    */
   notice?: number;
   /**
-   * How many days ahead, today included, can be booked.
+   * How many days ahead, today included, can be booked (for a stay: the last possible arrival day).
    */
   horizon?: number;
   /**
-   * Dates with no bookings, such as holidays or private events (YYYY-MM-DD).
+   * Dates with no bookings, such as holidays or private events (YYYY-MM-DD). For a stay, nights the place takes no guests.
    *
    * @maxItems 120
    */
@@ -79,7 +79,7 @@ export interface BookingOptions {
    */
   closedOnHolidays?: boolean;
   /**
-   * For tables: the party sizes offered online. Larger groups are asked to call.
+   * For tables and stays: the party sizes offered online. Larger groups are asked to call.
    */
   party?: {
     min?: number;
@@ -99,13 +99,37 @@ export interface BookingOptions {
      */
     detail?: string;
   }[];
+  /**
+   * For stays: the rooms or units a guest may ask for. Without them the form asks only for dates and guests.
+   *
+   * @maxItems 40
+   */
+  rooms?: {
+    id: string;
+    name: string;
+    /**
+     * Shown beside the name, such as “2 guests · garden view”.
+     */
+    detail?: string;
+    /**
+     * The most guests the room takes; fewer are offered when it is chosen.
+     */
+    guests?: number;
+  }[];
+  /**
+   * For stays: the shortest and longest stay that can be asked for online.
+   */
+  nights?: {
+    min?: number;
+    max?: number;
+  };
   send?: Send;
   /**
    * Whether the form asks for an email address; a phone number is always asked.
    */
   email?: "hidden" | "optional" | "required";
   /**
-   * Offer a field for requests such as allergies, a high chair or a table outside.
+   * Offer a field for requests such as allergies, a high chair, an extra bed or the arrival time.
    */
   notes?: boolean;
   /**
@@ -145,6 +169,18 @@ export interface BookingOptions {
     sent?: string;
     confirmNote?: string;
     moreDays?: string;
+    arrival?: string;
+    departure?: string;
+    guests?: string;
+    guestsMore?: string;
+    room?: string;
+    anyRoom?: string;
+    nights?: string;
+    oneNight?: string;
+    stayLength?: string;
+    arrivalOutside?: string;
+    departureBefore?: string;
+    closedOn?: string;
   };
 }
 
@@ -157,6 +193,7 @@ export const optionDefaults = {
   closedDates: [],
   closedOnHolidays: false,
   party: { min: 1, max: 8 },
+  nights: { min: 1, max: 14 },
   send: { via: "whatsapp" },
   email: "optional",
   notes: true,

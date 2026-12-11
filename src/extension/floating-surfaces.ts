@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { layoutFloating } from "./floating-layout.ts";
+import { layoutFloating } from "../core/floating-layout.ts";
 
 type Entry = { element: HTMLElement; priority: number; x: number; y: number };
 const entries = new Map<HTMLElement, Entry>();

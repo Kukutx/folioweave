@@ -16,7 +16,7 @@ import {
 import { formCopy } from "@/components/plugin-ui/form-copy";
 import { useFormDelivery } from "@/components/plugin-ui/use-form-delivery";
 import { useMinute } from "@/hooks/use-minute";
-import type { PluginLocation, PluginProps } from "@/core/contracts";
+import type { PluginLocation, PluginProps } from "@/extension";
 import { fill } from "@/lib/opening-hours/days";
 import { bookableDays } from "@/lib/opening-hours/schedule";
 import type { FormField } from "@/lib/forms/delivery";
@@ -28,6 +28,7 @@ import {
 } from "@/lib/forms/validate";
 import { bookingCopy } from "./copy";
 import { optionDefaults, type BookingOptions } from "./options.generated";
+import { arrivalRange, checkStay, departureRange, nightsBetween } from "./stay";
 import styles from "./booking.module.css";
 
 /** Days shown before "More days". */
@@ -37,8 +38,11 @@ type Values = {
   location: string;
   party: string;
   service: string;
+  room: string;
   date: string;
   time: string;
+  arrival: string;
+  departure: string;
   name: string;
   phone: string;
   email: string;
@@ -62,26 +66,35 @@ export function bookableLocations(
 export default function BookingDialog({
   options,
   context,
-  title,
   onClose,
-}: PluginProps<BookingOptions> & { title: string; onClose: () => void }) {
+}: PluginProps<BookingOptions> & { onClose: () => void }) {
   const settings = { ...optionDefaults, ...options };
-  const party = { min: 1, max: 8, ...settings.party };
+  const stay = settings.kind === "stay";
+  const nights = { min: 1, max: 14, ...settings.nights };
   const locale = context.locale;
   const text = bookingCopy(locale, settings.kind, settings.copy);
+  const title = settings.title ?? text.title;
   const shared = formCopy(locale);
   const site = context.site;
+  // A stay needs no opening hours: every location takes guests.
   const locations = bookableLocations(
     site?.locations ?? [],
     settings.location,
-    Boolean(settings.hours?.length),
+    stay || Boolean(settings.hours?.length),
   );
+  const rooms = stay ? (settings.rooms ?? []) : [];
   const [values, setValues] = useState<Values>({
     location: locations.length === 1 ? locations[0].id : "",
-    party: settings.kind === "table" ? String(Math.min(2, party.max)) : "",
+    party:
+      settings.kind === "appointment"
+        ? ""
+        : String(Math.min(2, settings.party?.max ?? 8)),
     service: "",
+    room: "",
     date: "",
     time: "",
+    arrival: "",
+    departure: "",
     name: "",
     phone: "",
     email: "",
@@ -102,6 +115,31 @@ export default function BookingDialog({
 
   const location = locations.find((item) => item.id === values.location);
   const service = settings.services?.find((item) => item.id === values.service);
+  const room = rooms.find((item) => item.id === values.room);
+  // A room that sleeps fewer people offers fewer guests.
+  const partyMax = settings.party?.max ?? 8;
+  const party = {
+    min: Math.min(settings.party?.min ?? 1, room?.guests ?? partyMax),
+    max: Math.min(partyMax, room?.guests ?? partyMax),
+  };
+  const stayRules = {
+    notice: settings.notice,
+    horizon: settings.horizon,
+    nights,
+    closedDates: settings.closedDates,
+  };
+  const arrivals =
+    stay && minute
+      ? arrivalRange(
+          stayRules,
+          site?.timeZone ?? "UTC",
+          new Date(minute * 60000),
+        )
+      : null;
+  const departures = values.arrival
+    ? departureRange(values.arrival, nights)
+    : null;
+  const stayNights = nightsBetween(values.arrival, values.departure);
   const entries = settings.hours?.length
     ? settings.hours
     : (location?.openingHours ?? []);
@@ -111,7 +149,7 @@ export default function BookingDialog({
       : settings.duration;
   // The React Compiler memoizes this on its inputs.
   const days =
-    minute && (location || settings.hours?.length)
+    !stay && minute && (location || settings.hours?.length)
       ? bookableDays(
           entries,
           {
@@ -139,6 +177,17 @@ export default function BookingDialog({
         next.time = "";
       }
       if (key === "date") next.time = "";
+      // A room for fewer guests lowers the party size to fit.
+      if (key === "room") {
+        const most = rooms.find((item) => item.id === value)?.guests;
+        if (most && Number(next.party) > most) next.party = String(most);
+      }
+      // A new arrival keeps the departure only if it still fits.
+      if (key === "arrival" && next.departure) {
+        const fits = departureRange(String(value), nights);
+        if (!fits || next.departure < fits.first || next.departure > fits.last)
+          next.departure = "";
+      }
       return next;
     });
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
@@ -167,6 +216,24 @@ export default function BookingDialog({
     };
   };
 
+  const stayMessage = (problem: NonNullable<ReturnType<typeof checkStay>>) => {
+    if ("date" in problem)
+      return fill(text.closedOn, { date: dayLabel(problem.date).long });
+    if (problem.reason === "missing") return shared.required;
+    if (problem.reason === "before") return text.departureBefore;
+    if (problem.reason === "length")
+      return fill(text.stayLength, {
+        min: String(nights.min),
+        max: String(nights.max),
+      });
+    return arrivals
+      ? fill(text.arrivalOutside, {
+          first: dayLabel(arrivals.first).long,
+          last: dayLabel(arrivals.last).long,
+        })
+      : text.noDays;
+  };
+
   function check(): Errors {
     const found: Errors = {};
     if (locations.length > 1 && !values.location)
@@ -177,8 +244,20 @@ export default function BookingDialog({
       !service
     )
       found.service = shared.required;
-    if (!values.date) found.date = shared.required;
-    if (!values.time) found.time = shared.required;
+    if (stay) {
+      const problem = checkStay(
+        values.arrival,
+        values.departure,
+        stayRules,
+        arrivals,
+      );
+      if (problem) found[problem.field] = stayMessage(problem);
+      if (!values.departure && !found.departure)
+        found.departure = shared.required;
+    } else {
+      if (!values.date) found.date = shared.required;
+      if (!values.time) found.time = shared.required;
+    }
     if (!values.name.trim()) found.name = shared.required;
     if (!values.phone.trim()) found.phone = shared.required;
     else if (!validPhone(values.phone)) found.phone = shared.invalidPhone;
@@ -203,11 +282,17 @@ export default function BookingDialog({
       );
       return;
     }
-    const when = `${dayLabel(values.date).long}, ${values.time}`;
+    const nightCount =
+      stayNights === 1
+        ? text.oneNight
+        : fill(text.nights, { count: String(stayNights) });
+    const when = stay
+      ? `${dayLabel(values.arrival).date} – ${dayLabel(values.departure).date} (${nightCount})`
+      : `${dayLabel(values.date).long}, ${values.time}`;
     const people =
-      settings.kind === "table"
-        ? fill(text.people, { count: values.party })
-        : undefined;
+      settings.kind === "appointment"
+        ? undefined
+        : fill(text.people, { count: values.party });
     const fields: FormField[] = [
       ...(location && locations.length > 1
         ? [{ name: "location", label: text.location, value: location.name }]
@@ -215,8 +300,30 @@ export default function BookingDialog({
       ...(service
         ? [{ name: "service", label: text.service, value: service.name }]
         : []),
-      ...(people ? [{ name: "party", label: text.party, value: people }] : []),
-      { name: "date", label: text.date, value: when },
+      ...(room ? [{ name: "room", label: text.room, value: room.name }] : []),
+      ...(people
+        ? [
+            {
+              name: "party",
+              label: stay ? text.guests : text.party,
+              value: people,
+            },
+          ]
+        : []),
+      ...(stay
+        ? [
+            {
+              name: "arrival",
+              label: text.arrival,
+              value: dayLabel(values.arrival).long,
+            },
+            {
+              name: "departure",
+              label: text.departure,
+              value: `${dayLabel(values.departure).long} (${nightCount})`,
+            },
+          ]
+        : [{ name: "date", label: text.date, value: when }]),
       { name: "name", label: text.name, value: cleanLine(values.name) },
       { name: "phone", label: text.phone, value: cleanLine(values.phone) },
       { name: "email", label: text.email, value: cleanLine(values.email) },
@@ -225,7 +332,7 @@ export default function BookingDialog({
     submit(
       {
         form: "booking",
-        subject: [text.subject, people ?? service?.name, when]
+        subject: [text.subject, room?.name, people ?? service?.name, when]
           .filter(Boolean)
           .join(" · "),
         fields,
@@ -306,10 +413,64 @@ export default function BookingDialog({
             error={errors.location}
           />
         )}
-        {settings.kind === "table" ? (
+        {stay && (
+          <>
+            {rooms.length > 0 && (
+              <SelectField
+                label={text.room}
+                name="room"
+                placeholder={text.anyRoom}
+                options={rooms.map((item) => ({
+                  value: item.id,
+                  label: item.detail
+                    ? `${item.name} · ${item.detail}`
+                    : item.name,
+                }))}
+                value={values.room}
+                onChange={(event) => set("room", event.target.value)}
+              />
+            )}
+            {arrivals || !minute ? (
+              <div className={formStyles.row}>
+                <TextField
+                  label={text.arrival}
+                  name="arrival"
+                  type="date"
+                  required
+                  min={arrivals?.first}
+                  max={arrivals?.last}
+                  value={values.arrival}
+                  onChange={(event) => set("arrival", event.target.value)}
+                  error={errors.arrival}
+                />
+                <TextField
+                  label={text.departure}
+                  name="departure"
+                  type="date"
+                  required
+                  min={departures?.first ?? arrivals?.first}
+                  max={departures?.last}
+                  value={values.departure}
+                  onChange={(event) => set("departure", event.target.value)}
+                  error={errors.departure}
+                  hint={
+                    stayNights > 0
+                      ? stayNights === 1
+                        ? text.oneNight
+                        : fill(text.nights, { count: String(stayNights) })
+                      : undefined
+                  }
+                />
+              </div>
+            ) : (
+              <FormStatus tone="info">{text.noDays}</FormStatus>
+            )}
+          </>
+        )}
+        {settings.kind !== "appointment" ? (
           <div>
             <ChoiceGroup
-              legend={text.party}
+              legend={stay ? text.guests : text.party}
               name="party"
               value={values.party}
               columns={48}
@@ -323,7 +484,9 @@ export default function BookingDialog({
               onChange={(value) => set("party", value)}
             />
             <p className={styles.more}>
-              {fill(text.partyMore, { max: String(party.max) })}
+              {fill(stay ? text.guestsMore : text.partyMore, {
+                max: String(party.max),
+              })}
               {site?.contact.phone && (
                 <>
                   {" "}
@@ -349,7 +512,8 @@ export default function BookingDialog({
             error={errors.service}
           />
         ) : null}
-        {(location || settings.hours?.length) &&
+        {!stay &&
+          (location || settings.hours?.length) &&
           (days.length ? (
             <div>
               <ChoiceGroup

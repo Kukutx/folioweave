@@ -377,7 +377,6 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
     'import x from "../../site/config.generated";',
     'import x from "@/site";',
     'import x from "../../blog";',
-    'import x from "@/demo";',
   ])
     assert.equal(
       extensionImportViolations("src/plugins/example/view.tsx", source).length,
@@ -393,7 +392,37 @@ test("dependency boundaries resolve relative imports, reexports and dynamic impo
   assert.deepEqual(
     extensionImportViolations(
       "src/plugins/example/view.tsx",
-      'import type { PluginProps } from "@/core/contracts"; import x from "./controls";',
+      'import type { PluginProps } from "@/extension"; import { useConsent } from "@/extension/consent"; import x from "./controls";',
+    ),
+    [],
+  );
+});
+
+test("templates and plugins reach the core only through the public extension API", () => {
+  for (const [filename, source] of [
+    [
+      "src/plugins/example/view.tsx",
+      'import type { PluginProps } from "@/core/contracts";',
+    ],
+    ["src/plugins/example/view.tsx", 'import { x } from "../../core/consent";'],
+    [
+      "src/templates/example/home.tsx",
+      'import { pluginSite } from "@/core/plugin-context";',
+    ],
+    [
+      "src/templates/_refract/home.tsx",
+      'export type { TemplateContext } from "@/core/contracts";',
+    ],
+  ]) {
+    const errors = extensionImportViolations(filename, source);
+    assert.equal(errors.length, 1, source);
+    assert.match(errors[0], /@\/extension/);
+  }
+  // The core and shared code may use their own modules.
+  assert.deepEqual(
+    extensionImportViolations(
+      "src/components/plugin-ui/form.tsx",
+      'import type { PluginSite } from "@/core/contracts";',
     ),
     [],
   );
@@ -415,7 +444,7 @@ test("a template family is shared only by its own templates", () => {
     ],
     [
       "src/templates/_refract/home.tsx",
-      'import x from "./lib/motion"; import y from "@/core/contracts";',
+      'import x from "./lib/motion"; import y from "@/extension";',
     ],
   ])
     assert.deepEqual(extensionImportViolations(filename, source), [], filename);

@@ -123,7 +123,9 @@ test("delivery reports success, refusals, outages and timeouts, and never retrie
   assert.equal(calls.at(-1).init.credentials, "omit");
 
   respond(
-    new Response('{"errors":[{"message":"Email non valida"}]}', { status: 422 }),
+    new Response('{"errors":[{"message":"Email non valida"}]}', {
+      status: 422,
+    }),
   );
   assert.deepEqual(await delivery.deliver(send, submission, {}), {
     ok: false,
@@ -132,10 +134,16 @@ test("delivery reports success, refusals, outages and timeouts, and never retrie
   });
 
   respond(new Response("down", { status: 503 }));
-  assert.equal((await delivery.deliver(send, submission, {})).reason, "network");
+  assert.equal(
+    (await delivery.deliver(send, submission, {})).reason,
+    "network",
+  );
 
   respond(new TypeError("Failed to fetch"));
-  assert.equal((await delivery.deliver(send, submission, {})).reason, "network");
+  assert.equal(
+    (await delivery.deliver(send, submission, {})).reason,
+    "network",
+  );
 
   respond(
     new Response('{"success":false,"message":"Invalid access key"}', {
@@ -144,7 +152,11 @@ test("delivery reports success, refusals, outages and timeouts, and never retrie
   );
   assert.deepEqual(
     await delivery.deliver(
-      { via: "web3forms", endpoint: "https://api.web3forms.com/submit", accessKey: "x" },
+      {
+        via: "web3forms",
+        endpoint: "https://api.web3forms.com/submit",
+        accessKey: "x",
+      },
       submission,
       {},
     ),
@@ -181,7 +193,10 @@ test("hand-offs use the site's own number or address unless another is named", a
 test("bots fill the trap or answer faster than people", () => {
   const opened = 1_000_000;
   assert.equal(delivery.looksAutomated("", opened, opened + 8000), false);
-  assert.equal(delivery.looksAutomated("http://spam", opened, opened + 8000), true);
+  assert.equal(
+    delivery.looksAutomated("http://spam", opened, opened + 8000),
+    true,
+  );
   assert.equal(delivery.looksAutomated("", opened, opened + 900), true);
 });
 
@@ -238,4 +253,116 @@ test("form plugins validate where messages go and allow only that origin", () =>
   );
   assert.deepEqual(contact.$defs.send, booking.$defs.send);
   assert.deepEqual(contact.$defs.localOrHttps, booking.$defs.localOrHttps);
+});
+
+const stay = await load("src/plugins/booking/stay.ts");
+const bookingCopy = await load("src/plugins/booking/copy.ts");
+
+test("a stay may arrive from the notice's day to the horizon, in the site's time zone", () => {
+  // 23:30 UTC on 31 December is already 1 January in Rome.
+  const now = new Date("2026-12-31T23:30:00Z");
+  assert.deepEqual(
+    stay.arrivalRange({ notice: 0, horizon: 3 }, "Europe/Rome", now),
+    { first: "2027-01-01", last: "2027-01-03" },
+  );
+  // A day of notice moves the first arrival on; it cannot pass the horizon.
+  assert.deepEqual(
+    stay.arrivalRange({ notice: 24 * 60, horizon: 3 }, "Europe/Rome", now),
+    { first: "2027-01-02", last: "2027-01-03" },
+  );
+  assert.equal(
+    stay.arrivalRange({ notice: 5 * 24 * 60, horizon: 3 }, "Europe/Rome", now),
+    null,
+  );
+});
+
+test("a stay's nights, departure days and closed nights", () => {
+  const nights = { min: 2, max: 5 };
+  assert.deepEqual(stay.departureRange("2027-02-27", nights), {
+    first: "2027-03-01",
+    last: "2027-03-04",
+  });
+  assert.equal(stay.nightsBetween("2027-02-27", "2027-03-01"), 2);
+  assert.equal(stay.nightsBetween("2027-03-28", "2027-03-29"), 1);
+  assert.equal(stay.nightsBetween("", "2027-03-29"), 0);
+  const rules = { notice: 0, horizon: 90, nights, closedDates: ["2027-03-02"] };
+  const arrivals = { first: "2027-02-01", last: "2027-04-30" };
+  const check = (arrival, departure) =>
+    stay.checkStay(arrival, departure, rules, arrivals);
+  assert.equal(check("2027-03-03", "2027-03-06"), null);
+  // The closed date is a night of this stay, but not of one leaving that day.
+  assert.deepEqual(check("2027-03-01", "2027-03-04"), {
+    field: "departure",
+    reason: "closed",
+    date: "2027-03-02",
+  });
+  assert.equal(check("2027-02-28", "2027-03-02"), null);
+  assert.equal(check("", "2027-03-06").reason, "missing");
+  assert.equal(check("2027-05-01", "2027-05-03").reason, "outside");
+  assert.equal(check("2027-03-03", "").reason, "missing");
+  assert.equal(check("2027-03-03", "2027-03-03").reason, "before");
+  assert.equal(check("2027-03-03", "2027-03-04").reason, "length");
+  assert.equal(check("2027-03-03", "2027-03-09").reason, "length");
+});
+
+test("stay wording in three languages, and the options a stay takes", () => {
+  for (const locale of ["it-IT", "en-GB", "zh-CN"]) {
+    const text = bookingCopy.bookingCopy(locale, "stay");
+    for (const key of [
+      "title",
+      "arrival",
+      "departure",
+      "guests",
+      "guestsMore",
+      "room",
+      "anyRoom",
+      "nights",
+      "oneNight",
+      "stayLength",
+      "arrivalOutside",
+      "departureBefore",
+      "closedOn",
+      "notesHint",
+    ])
+      assert.ok(text[key]?.trim(), `${locale} ${key}`);
+  }
+  assert.equal(
+    bookingCopy.bookingCopy("it-IT", "stay").title,
+    "Richiedi un soggiorno",
+  );
+  assert.match(bookingCopy.bookingCopy("it-IT", "stay").notesHint, /arrivo/);
+  const valid = {
+    kind: "stay",
+    horizon: 365,
+    nights: { min: 2, max: 21 },
+    party: { max: 6 },
+    rooms: [
+      { id: "fico", name: "Camera del fico", detail: "2 ospiti", guests: 2 },
+      { id: "torre", name: "Suite della torre", guests: 4 },
+    ],
+    closedDates: ["2027-11-15"],
+    send: { via: "whatsapp" },
+  };
+  assert.doesNotThrow(() =>
+    resolveExtensions(
+      { ...demo, plugins: { booking: { enabled: true, options: valid } } },
+      loadCatalog(root),
+    ),
+  );
+  for (const options of [
+    { ...valid, kind: "room" },
+    { ...valid, horizon: 401 },
+    { ...valid, nights: { min: 0 } },
+    { ...valid, rooms: [{ id: "Fico", name: "x" }] },
+    { ...valid, rooms: [{ id: "a", name: "x", guests: 0 }] },
+  ])
+    assert.throws(
+      () =>
+        resolveExtensions(
+          { ...demo, plugins: { booking: { enabled: true, options } } },
+          loadCatalog(root),
+        ),
+      /options are not valid/,
+      JSON.stringify(options),
+    );
 });

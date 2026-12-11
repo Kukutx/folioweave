@@ -16,6 +16,24 @@ same notes as a GitHub release.
   them keeps working). The demo deploy uses the same profile-owned test as
   the boundary check. Scripts and QA call the profile `profile`, not
   `portfolio`, and an unused blog helper is gone.
+- Extension API: templates and plugins import the contract types from
+  `@/extension` and the consent, analytics and floating-surface services from
+  `@/extension/<module>`; lint refuses imports from `src/core/`. Move
+  `@/core/contracts` imports to `@/extension` and `@/core/consent`,
+  `@/core/analytics` or `@/core/floating-surfaces` to `@/extension/...`.
+- Extension API: the version and the oldest version still loaded are declared
+  in `src/core/extension-points.json`, with a register of deprecated slots,
+  views, manifest fields and exports. A manifest for a newer API is refused
+  with a message to upgrade; `folio doctor`, `folio templates` and
+  `folio plugins` warn about deprecated use. The public surface is recorded in
+  `qa/extension-api.json` and checked by lint (`npm run api:record` after an
+  intended change). See `docs/EXTENSION-API.md`.
+- The browser's own colour (`theme-color`) follows the colour scheme: a
+  template names the colours of the pages it paints dark with a
+  `browserColors` export on its Layout entry ([TEMPLATES.md](docs/TEMPLATES.md)).
+  Pond, Stack (dark and automatic appearance), Refract Dark, Tavola's night
+  palette and Atelier's ink palette no longer show a white address bar over
+  a dark page. Pond's theme switch no longer leaves a second tag behind.
 - Sites: `site upgrade` keeps the site's own `site.json`, media and generated
   files when a release changes the example profile, and finishes the merge;
   only conflicts in framework code stop it. `folio upgrade` rebuilds the
@@ -69,6 +87,14 @@ same notes as a GitHub release.
   `src/app/[language]/`; a fork with its own pages follows
   [docs/UPGRADING.md](docs/UPGRADING.md). A site with one language renders the
   same pages as before.
+- Classic follows the page's language: its labels, buttons, screen-reader
+  names and greetings come from English, Italian and Chinese dictionaries, and
+  its content from the page's context instead of module constants. The shared
+  media components (gallery, carousel, resume preview, camera) and the global
+  error page take their wording the same way. Client code no longer imports
+  the profile: the home page sends about 10 KB less JavaScript (gzip) and
+  every other page about 4 KB less; the page itself carries the content it
+  shows.
 - Static export: folders left empty by unpublished pages are removed, not only
   the innermost one.
 - `language add` writes links and images by position with only their text,
@@ -196,6 +222,39 @@ same notes as a GitHub release.
   suggest the closest command, template or plugin; Studio tabs follow the
   keyboard tab pattern, its status bar can be dismissed and its start-up
   errors name the problem.
+- Plugins ask which page they are on without the language prefix
+  (`usePagePath()`): a map or badge set to the home page shows on every
+  language's home page, and in the prerendered HTML too, where the page sees
+  its `/it` route rather than the address the browser shows. The launcher's
+  home and page links stay in the page's language and mark the current page
+  in any language.
+- Notice bar plugin (`notice`): a line above the header for news with dates,
+  such as holiday closures or special opening hours. Each notice shows from
+  its first to its last day in the site's time zone, checked again in the
+  browser so it needs no rebuild; visitors can close it. It uses the new
+  `site.top` slot, which Tavola and Atelier offer.
+- Links in the profile and in plugin options may point to the template's and
+  plugins' pages and to what an enabled plugin opens in place (`#book`,
+  `#contact-form`, `#cookies`); the content build rejected them before.
+- Motion a visitor can stop (WCAG 2.2.2): Pond's navigation has a button
+  that holds the koi still, remembered on that device; Classic's project
+  carousels stop turning once someone uses their arrows or dots, and show
+  their arrows while keyboard focus is inside them.
+- Locanda, a template for B&Bs, guesthouses, agriturismi and small hotels:
+  the rooms with guests, beds, size, features and price, on the home page and
+  on a rooms page with a link to ask for each room; what the house offers,
+  with icons; arrival and departure times and house notes; places nearby,
+  guests' words and questions (also as schema.org `FAQPage`). Search engines
+  get the chosen lodging type with its check-in and check-out times,
+  amenities and rooms. The footer shows the VAT number and the national and
+  regional codes (CIN, CIR) Italian accommodation must display. Three
+  palettes and Italian, English and Chinese wording.
+- Booking requests for stays (`kind: "stay"`): arrival and departure days,
+  guests and, optionally, the room, with the shortest and longest stay and
+  closed nights checked before sending. Pages load only the booking button's
+  word; the form's wording loads with the form.
+- Plugin forms: fields side by side keep their own height when one shows a
+  message.
 
 ## 1.5.3 — 2026-12-11
 

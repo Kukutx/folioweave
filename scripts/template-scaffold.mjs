@@ -12,8 +12,9 @@ export async function scaffoldTemplate(root, id) {
   await fs.mkdir(directory);
   const views = {
     Layout: `({ children, context, slots }) => <div className={styles.site}>
+  {slots.top}
   <header><Link href="/">{context.site.identity.name}</Link>{context.capabilities.writing && <> · <Link href="/blogs">Writing</Link></>}</header>
-  {children}<footer>{slots.footer}</footer>{slots.floating}
+  {children}<footer>{slots.languages}{slots.footer}</footer>{slots.floating}
 </div>`,
     Home: `({ context }) => <main id="home">
   <h1>{String(context.options.heading ?? context.site.identity.name)}</h1>
@@ -33,7 +34,7 @@ export async function scaffoldTemplate(root, id) {
   };
   for (const [view, filename] of Object.entries(points.views)) {
     const imports = [
-      'import type { TemplateModule } from "@/core/contracts";',
+      'import type { TemplateModule } from "@/extension";',
       ...(["Layout", "BlogIndex", "BlogTag"].includes(view)
         ? ['import Link from "next/link";']
         : []),
@@ -77,7 +78,7 @@ export async function scaffoldTemplate(root, id) {
         name: id,
         description: "A new FolioWeave template.",
         version: "1.0.0",
-        apiVersion: 1,
+        apiVersion: points.api.version,
         entries: Object.fromEntries(
           Object.entries(points.views).map(([view, filename]) => [
             view,

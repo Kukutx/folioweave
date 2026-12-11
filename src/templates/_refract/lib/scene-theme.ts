@@ -7,6 +7,11 @@ const surfaces = {
   white: [255, 255, 255],
 } as const;
 const rgb = (channels: readonly number[]) => `rgb(${channels.join(" ")})`;
+
+/** The page behind the opening once it has played: what the browser's own
+ * colour (theme-color) matches. */
+export const openingBackground = (style: StylePreset) =>
+  `#${(style === "light" ? surfaces.white : surfaces.dark).map((value) => value.toString(16).padStart(2, "0")).join("")}`;
 const toolsDrawing = (progress: number) =>
   smooth(0.82, 0.84, progress) * (1 - smooth(0.94, 0.96, progress));
 
