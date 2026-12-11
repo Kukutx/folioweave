@@ -21,7 +21,8 @@ import {
   HINT, PANEL, PANEL_TXT, ROW_ICON, TOAST, PHONE, DIAMOND, HOLES, posesFor, roleOf, phoneCentres, phoneStart, type T4,
 } from "./geometry";
 import type { ClubData, IconName } from "./data";
-import { copyText, shortLink } from "./data";
+import { copyText, shortLink } from "./links";
+import type { QrData } from "./qr";
 import {
   ArrowNE, Asterisk, Backdrop, Barcode, Clip, ClipDefs, Diamond, Glyph, HookArrow, QrCard,
 } from "./parts";
@@ -159,7 +160,7 @@ export function TicketClub({ data }: { data: ClubData }) {
   const fitRef = useRef<Fit>({ phone: false, k: 1, x0: 0, y0: 0 });
   const [phone, setPhone] = useState(false);
   const [editing, setEditing] = useState(false);
-  const authored = C.tickets.map((t) => t.link);
+  const authored = useMemo(() => C.tickets.map((t) => t.link), [C.tickets]);
   const [links, setLinks] = useState(authored);
   const linksRef = useRef(links);
   const act = useRef<Act | null>(null);
@@ -179,6 +180,19 @@ export function TicketClub({ data }: { data: ClubData }) {
       if (Array.isArray(v) && v.length === N && v.every((x) => typeof x === "string")) setLinks(v);
     } catch { /* storage unavailable */ }
   }, [N, storeKey]);
+  // the authored links' QR codes come encoded from the server; the encoder only loads once a visitor types
+  // a link of their own
+  const [typedQr, setTypedQr] = useState<Record<string, QrData>>({});
+  useEffect(() => {
+    const todo = links.filter((l, i) => l !== authored[i] && !(l in typedQr));
+    if (!todo.length) return;
+    let live = true;
+    import("./qr").then(({ qrPath }) => {
+      if (live) setTypedQr((m) => Object.fromEntries([...Object.entries(m), ...todo.map((l) => [l, qrPath(l)] as const)]));
+    });
+    return () => { live = false; };
+  }, [links, authored, typedQr]);
+  const qrOf = (i: number) => (links[i] === authored[i] ? C.tickets[i].qr : (typedQr[links[i]] ?? null));
   const setLink = (i: number, v: string) => setLinks((ls) => {
     const n = ls.map((x, j) => (j === i ? v : x));
     try { localStorage.setItem(storeKey, JSON.stringify(n)); } catch { /* storage unavailable */ }
@@ -616,7 +630,7 @@ export function TicketClub({ data }: { data: ClubData }) {
                     <div className={s.icon} style={{ left: DIAMOND.u, top: DIAMOND.v, width: DIAMOND.w, height: DIAMOND.h }}><Diamond light={d.light} /></div>
                     <div className={s.icon} style={{ left: 263.5, top: 208, width: 19, height: 19 }}><Glyph name={d.icon} size={19} color={ICON_C} w={1.45} /></div>
                     <div className={s.rule} style={{ left: 21, top: 351, width: 261 }} />
-                    <div data-k={"qr" + i} className={s.qr} style={{ opacity: 0 }}><QrCard text={links[i]} /></div>
+                    <div data-k={"qr" + i} className={s.qr} style={{ opacity: 0 }}><QrCard q={qrOf(i)} /></div>
                     {T(CARD_TXT.tc, `${M} ${s.w500}`, "rgb(154,162,152)", `TC / ${d.n}`)}
                     {T(CARD_TXT.pass, `${M} ${s.w500} ${s.pass}`, "rgb(154,162,152)", L.pass)}
                     {T(CARD_TXT.club, `${B} ${s.w600} ${s.club}`, "rgb(232,236,222)", L.club)}
