@@ -3,7 +3,7 @@ import { getBlogIndexPosts, getBlogTags } from "@/blog";
 import { siteConfig } from "@/config/site";
 import { resolvePublishedRoutes } from "@/portfolio/publication-policy.mjs";
 import { pluginPageLinks } from "@/portfolio/plugin-page-links.generated";
-import { templatePages } from "@/portfolio/template-pages.generated";
+import { templatePageLinks } from "@/portfolio/template.generated";
 
 /** Built once from the profile, so static hosts can serve it as a file. */
 export const dynamic = "force-static";
@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       ...pluginPageLinks
         .filter((link) => link.kind === "page")
         .map((page) => page.href),
-      ...templatePages.map((page) => page.href),
+      ...templatePageLinks.map((page) => page.href),
     ],
   }).map((route) => ({
     // Tag slugs may be written in any script.
