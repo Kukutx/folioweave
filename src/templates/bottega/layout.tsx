@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { TemplateContext, TemplateModule } from "@/core/contracts";
+import { PluginFont } from "@/components/system/plugin-font";
 import { serializeJsonLd } from "@/lib/json-ld";
 import styles from "./bottega.module.css";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
@@ -101,6 +102,7 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
         className={`${sans.variable} ${serif.variable} ${sansExtended.variable} ${serifExtended.variable} ${styles.shell}`}
         data-bar={bar.length ? "" : undefined}
       >
+        <PluginFont template="bottega" family={sans.style.fontFamily} />
         <a href="#content" className={styles.skip}>
           {shop.copy.skipToContent}
         </a>
