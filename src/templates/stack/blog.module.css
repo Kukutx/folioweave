@@ -16,10 +16,10 @@
   font-size: 15px;
   font-weight: 400;
   line-height: 23px;
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .subtitle {
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .meta {
   display: flex;
@@ -40,14 +40,14 @@
     11px/16px var(--f-mono),
     monospace;
   letter-spacing: 0.6px;
-  color: #8e8e8e;
+  color: var(--st-muted);
 }
 .tags a {
   transition: color 0.2s;
 }
 .tags a:hover,
 .tags a[aria-current="page"] {
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .list {
   margin-top: 37px;
@@ -65,19 +65,19 @@
   font-size: 15px;
   font-weight: 400;
   line-height: 23px;
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .body :global(h2) {
   font:
     400 11px/16px var(--f-mono),
     monospace;
   letter-spacing: 0.6px;
-  color: var(--label);
+  color: var(--st-muted);
   text-transform: uppercase;
 }
 .body :global(.heading-anchor) {
   margin-left: 6px;
-  color: #b2b2b2;
+  color: var(--st-muted);
   text-decoration: none;
   opacity: 0;
   transition: opacity 0.2s;
@@ -93,12 +93,12 @@
 }
 .body :global(strong) {
   font-weight: 400;
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .body :global(a) {
-  color: var(--dark);
+  color: var(--st-ink);
   text-decoration: underline;
-  text-decoration-color: #d4d4d4;
+  text-decoration-color: color-mix(in srgb, var(--st-ink) 25%, transparent);
   text-underline-offset: 3px;
 }
 .body :global(:is(ul, ol)) {
@@ -121,7 +121,7 @@
 }
 .body :global(blockquote) {
   padding-left: 14px;
-  border-left: 2px solid #ececec;
+  border-left: 2px solid var(--st-line);
 }
 .body :global(:is(pre, code)) {
   font-family: var(--f-mono), monospace;
@@ -130,10 +130,10 @@
 .body :global(pre) {
   padding: 12px 14px;
   border-radius: 10px;
-  background: #f8f8f8;
+  background: var(--st-surface);
   overflow-x: auto;
   line-height: 20px;
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .body :global(table) {
   display: block;
@@ -143,12 +143,12 @@
 }
 .body :global(:is(th, td)) {
   padding: 6px 10px;
-  border: 1px solid #ececec;
+  border: 1px solid var(--st-line);
   text-align: left;
 }
 .body :global(hr) {
   border: 0;
-  border-top: 1px solid #ececec;
+  border-top: 1px solid var(--st-line);
 }
 .after:has(> :global(*)) {
   margin-top: 40px;
@@ -161,11 +161,11 @@
   letter-spacing: 0.6px;
 }
 .back a {
-  color: #8e8e8e;
+  color: var(--st-muted);
   transition: color 0.2s;
 }
 .back a:hover {
-  color: var(--dark);
+  color: var(--st-ink);
 }
 .foot {
   margin-top: 80px;
@@ -176,7 +176,7 @@
   transition: color 0.2s;
 }
 .footLink:hover {
-  color: var(--dark);
+  color: var(--st-ink);
 }
 @media (max-width: 640px) {
   .main {

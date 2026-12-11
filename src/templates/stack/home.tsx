@@ -211,43 +211,45 @@ const Home: TemplateModule["Home"] = ({ context }) => {
           <NavLinks nav={d.nav} />
         </nav>
 
-        <Hero
-          name={d.name}
-          role={d.role}
-          avatar={d.avatar}
-          photos={d.photos}
-          showLabel={d.labels.showPhotos}
-          hideLabel={d.labels.hidePhotos}
-        />
-        <Bio d={d} />
-
-        <Experience d={d} id={workAt === "experience" ? "work" : undefined} />
-        {hasWork && (
-          <Work
-            id={workAt === "stuff" ? "work" : undefined}
-            label={d.labels.stuff}
-            words={d.words}
-            cards={d.fan}
-            workLabel={d.labels.selectedWork}
+        <main id="main">
+          <Hero
+            name={d.name}
+            role={d.role}
+            avatar={d.avatar}
+            photos={d.photos}
+            showLabel={d.labels.showPhotos}
+            hideLabel={d.labels.hidePhotos}
           />
-        )}
-        {d.shuffle.length > 0 && <Shuffle cards={d.shuffle} />}
-        <Tools d={d} />
-        <Ventures d={d} id={workAt === "ventures" ? "work" : undefined} />
-        <Writing d={d} />
-        <Personal d={d} />
-        {d.chat.length > 0 && <Chat chat={d.chat} email={d.email} labels={d.labels} />}
+          <Bio d={d} />
 
-        {d.signature && <Signature {...d.signature} />}
-        {d.ending && (
-          <>
-            <p className={s.note}>{d.ending.note}</p>
-            <p className={s.quote}>
-              {`"${d.ending.quote}"`}
-              {d.ending.author && <span className={s.quoteBy}> — {d.ending.author}</span>}
-            </p>
-          </>
-        )}
+          <Experience d={d} id={workAt === "experience" ? "work" : undefined} />
+          {hasWork && (
+            <Work
+              id={workAt === "stuff" ? "work" : undefined}
+              label={d.labels.stuff}
+              words={d.words}
+              cards={d.fan}
+              workLabel={d.labels.selectedWork}
+            />
+          )}
+          {d.shuffle.length > 0 && <Shuffle cards={d.shuffle} />}
+          <Tools d={d} />
+          <Ventures d={d} id={workAt === "ventures" ? "work" : undefined} />
+          <Writing d={d} />
+          <Personal d={d} />
+          {d.chat.length > 0 && <Chat chat={d.chat} email={d.email} labels={d.labels} />}
+
+          {d.signature && <Signature {...d.signature} />}
+          {d.ending && (
+            <>
+              <p className={s.note}>{d.ending.note}</p>
+              <p className={s.quote}>
+                {`"${d.ending.quote}"`}
+                {d.ending.author && <span className={s.quoteBy}> — {d.ending.author}</span>}
+              </p>
+            </>
+          )}
+        </main>
 
         <footer className={s.foot}>
           <span>
