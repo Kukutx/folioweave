@@ -3,8 +3,12 @@
 import { useEffect, useState, type MouseEvent } from "react";
 import { Check, Copy } from "lucide-react";
 
-/** Copies the code block it sits next to. */
-export function CopyCodeButton() {
+/** Copies the code block it sits next to; `labels` are in the page's language. */
+export function CopyCodeButton({
+  labels,
+}: {
+  labels: { copy: string; copied: string };
+}) {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -31,7 +35,7 @@ export function CopyCodeButton() {
   return (
     <button type="button" className="code-copy-button" onClick={copy}>
       {copied ? <Check size={14} aria-hidden /> : <Copy size={14} aria-hidden />}
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{copied ? labels.copied : labels.copy}</span>
     </button>
   );
 }

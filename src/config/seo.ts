@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { siteConfig } from "./site";
-import { blogContent } from "@/site";
 import { templateCategory } from "@/site/template.generated";
 import type { SiteProfile } from "@/site/schema";
 import {
   defaultLanguage,
+  hasRoute,
   isDefaultLanguage,
   isMultilingual,
   languageAlternates,
@@ -18,12 +18,13 @@ const { origin } = siteConfig;
 const isStore = templateCategory === "store";
 
 /** Open Graph writes locales with an underscore: `it_IT`. */
-const openGraphLocale = (locale: string) => locale.replaceAll("-", "_");
+export const openGraphLocale = (locale: string) => locale.replaceAll("-", "_");
 
 /**
  * `hreflang` links for a page: every language that has it, plus `x-default`
- * for the default language's address. Nothing on a one-language site, so its
- * head stays as it was.
+ * for the default language's address when the default language has the page
+ * (a post written only in Italian and Chinese has none). Nothing on a
+ * one-language site, so its head stays as it was.
  */
 export function alternateLanguages(path: string) {
   if (!isMultilingual) return undefined;
@@ -31,7 +32,7 @@ export function alternateLanguages(path: string) {
   if (alternates.length < 2) return undefined;
   return Object.fromEntries([
     ...alternates.map(({ language, href }) => [language.locale, href]),
-    ["x-default", path],
+    ...(hasRoute(defaultLanguage, path) ? [["x-default", path]] : []),
   ]);
 }
 
@@ -191,9 +192,3 @@ export function createRouteMetadata({
       : {}),
   };
 }
-
-export const blogMetadata = createRouteMetadata({
-  title: `${blogContent.title} | ${siteConfig.identity.name}`,
-  description: blogContent.description,
-  path: "/blogs",
-});
