@@ -6,6 +6,15 @@ migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
 same notes as a GitHub release.
 
+## Unreleased
+
+- Languages: a profile can list more languages in `site.languages`, each
+  translated by `content/translations/<locale>.json`. Publication merges each
+  translation onto the profile, checks it like the profile itself and fails
+  on missing text, unknown keys or changed settings; drafts are checked but
+  not published. `npm run folio -- languages`, `language add` and
+  `language publish` manage them ([docs/LANGUAGES.md](docs/LANGUAGES.md)).
+
 ## 1.5.2 — 2026-12-07
 
 - Dependencies: glob 14, `@opennextjs/cloudflare` 1.20.19, wrangler 4.169.1,

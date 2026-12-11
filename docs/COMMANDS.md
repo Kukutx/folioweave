@@ -13,11 +13,13 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run folio -- template use <id>`  | Switches template. `--options file.json` sets its options; `--dry-run` only validates.                                                                               |
 | `npm run folio -- plugins`            | Lists the plugins and marks the enabled ones.                                                                                                                        |
 | `npm run folio -- plugin enable <id>` | Enables a plugin (`--options file.json`); `plugin disable <id>` turns it off.                                                                                        |
+| `npm run folio -- languages`          | Lists the site's languages with how much of each translation is missing or still worded as in the default language ([LANGUAGES.md](LANGUAGES.md)).                   |
+| `npm run folio -- language add <id>`  | Adds a draft language and writes its translation file with the current wording; `language publish <id>` publishes it once nothing is missing.                        |
 | `npm run folio -- doctor`             | Checks the selected template, plugins and published content without building. `--json` (also on `templates` and `plugins`) prints machine-readable output.           |
 | `npm run content:build`               | Publishes content and regenerates the profile-derived files after a manual edit; `dev` and `build` do this themselves.                                               |
 | `npm run content:check`               | Validates content and generated output; faster than a build.                                                                                                         |
 | `npm run resume:build`                | Renders the resume PDF and preview from `content/resume/resume.json`. `-- --adopt` takes over hand-made files once; `-- --force` renders again when nothing changed. |
-| `npm run studio`                      | The template and plugin tools as a local page: a gallery, a live preview of your content in any template, and plugin switches.                                       |
+| `npm run studio`                      | A local page to edit `portfolio.json` block by block, preview it in any template and switch templates and plugins.                                                   |
 | `npm run preview:template -- <id>`    | Previews a template with your profile (`--profile demo` for the sample) in a sandbox, without touching your files.                                                   |
 | `npm run deploy`                      | Builds for the host in `deployment.provider`; `-- <host>` picks another listed host and `--apply` publishes it (DEPLOYMENT.md).                                      |
 
