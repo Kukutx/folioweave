@@ -39,22 +39,41 @@ npm run folio -- site create ../client-site --tag v1.5.3
 It clones the framework into the new folder, puts `main` at the release, starts
 `personal` from it and keeps no other branch. It refuses a release older than
 the site commands, since a site made from it could not run `site upgrade`.
-Then, in the new folder:
+Then it installs the site's dependencies (`npm ci`) and runs the site's own
+guided setup, the release's version of it, which asks for:
+
+- the owner's identity, contact, location and links;
+- the template, with its sample content for a store template whose content
+  the new profile does not have yet (Tavola's menu, Bottega's shop), which the
+  owner then replaces in `site.json`;
+- the plugins;
+- the host (Vercel, Cloudflare or Firebase) and its project name or ids;
+- other languages besides the main one; each starts as a draft with a
+  translation file to fill in ([LANGUAGES.md](LANGUAGES.md)).
+
+The answers come from the terminal, or one per line from a file
+(`npm run folio -- site create ../client-site < answers.txt`; an empty line
+keeps the shown value). `--defaults` answers every question with its default
+and `--no-setup` stops after the repository; run `npm ci` and
+`npm run folio -- setup` there later. The setup is committed on `personal`
+once Git knows the author (`git config user.name` and `user.email`); otherwise
+it stays staged.
+
+Look at the site and publish it with one command:
 
 ```bash
-npm ci
-npm run folio -- setup          # identity, links, template and plugins
-npm run build
+cd ../client-site
+npm run folio -- launch          # build, preview locally, then publish when you say so
 ```
 
-`setup` asks its questions on the terminal, or reads the answers one per line
-from a file (`npm run folio -- setup < answers.txt`; an empty line keeps the
-shown value). A store template whose content the new profile does not have yet
-(Tavola's menu, Bottega's shop) starts from the template's sample content,
-which the owner then replaces in `site.json`.
+`launch` builds the site the way its host serves it (the content checks run as
+part of the build), serves that build at a local address and asks before
+publishing. The host's own command line asks for its sign-in the first time.
+`--preview` only looks; `--yes` publishes without asking, for scripts. A host
+other than the profile's `deployment.provider` can be named:
+`npm run folio -- launch firebase`. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
-Commit the result on `personal`, create the site's repository (private for a
-client) and push both branches:
+Create the site's repository (private for a client) and push both branches:
 
 ```bash
 git remote add origin git@github.com:OWNER/client-site.git
