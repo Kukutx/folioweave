@@ -8,6 +8,19 @@ same notes as a GitHub release.
 
 ## Unreleased
 
+- Languages: each published language has its own addresses (`/it`, `/zh`);
+  the default language keeps its own, and its prefix redirects to them. Pages
+  declare their other-language versions with `hreflang` in the head and in the
+  sitemap, `<html lang>` follows the page, and every template shows a language
+  menu once a site has more than one language. Plugins receive the page's
+  language with that language's site facts and options. Pages moved under
+  `src/app/[language]/`; a fork with its own pages follows
+  [docs/UPGRADING.md](docs/UPGRADING.md). A site with one language renders the
+  same pages as before.
+- Static export: folders left empty by unpublished pages are removed, not only
+  the innermost one.
+- `language add` writes links and images by position with only their text,
+  so their addresses stay in `portfolio.json` alone.
 - Templates, first paint: Classic's hero, Refract's intro and Stack's text
   paint with the first frame instead of after hydration; openings animate
   movement only. Mobile Lighthouse LCP on the demo profile: Classic 9.5 s →

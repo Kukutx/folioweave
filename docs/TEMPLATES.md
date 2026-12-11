@@ -109,8 +109,12 @@ project's `app/layout.tsx`, `next.config`, lockfile or content build over these.
 Declare additional routes in the existing route registry and use the publication
 guard. Template selection alone does not register new filesystem routes.
 
-The root supplies `slots.footer` and `slots.floating` to the persistent template
-layout. Place them in its footer and floating layer. Render `afterArticle`
+The root supplies `slots.footer`, `slots.floating` and `slots.languages` to the
+persistent template layout. Place the first two in its footer and floating
+layer, and the language menu where a visitor looks for it, usually the footer.
+The menu is empty on a site with one language. `context.language` is the
+page's language (its `locale`, address `path` and text direction `dir`), and
+`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)). Render `afterArticle`
 exactly once in `BlogPost`. Include a slot
 in the manifest only when the template actually supports it. Per-article plugins
 receive a stable id, title and canonical site-relative href; a template must not

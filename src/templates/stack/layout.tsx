@@ -7,6 +7,7 @@ import "./shell.css";
 const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => (
   <div className={`${s.shell} ${fontVariables}`} data-stack-appearance={appearanceOf(context)}>
     <div className={s.page}>{children}</div>
+    {slots.languages}
     {slots.footer}
     {slots.floating}
   </div>
