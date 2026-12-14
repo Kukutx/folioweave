@@ -1,11 +1,11 @@
 {
-  "fingerprint": "d252209c7824e98748d75c13aa05b05a1866b8a33b8797868ae4448bc3bb91f7",
+  "fingerprint": "788a9c031960824e949edc91901b192ac224292dc46b46719108f39870f091e6",
   "outputs": {
     "/portfolio/resume/liu-zhong-li-cv.pdf": {
-      "sha256": "1712db65173ace6b75858bfc8a6709ece12e4d48ae7014b62a777ac68d4330b4"
+      "sha256": "ff426ac33f5754cec5a41fc203ce924b58ced051b130c2e088dc623e5073ad2f"
     },
     "/portfolio/resume/liu-zhong-li-cv.png": {
-      "sha256": "6a3ba1fc0b8fb03c8edab5c349a3c7c863f5ddbb20d58c8204cf0a18dce9db3a"
+      "sha256": "8f9900b21e49d7e99ff5fe32517f9e5cd7544543f29c91afba5b69195cef559e"
     }
   },
   "generator": {
