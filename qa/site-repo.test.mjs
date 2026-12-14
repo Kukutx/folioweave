@@ -41,6 +41,8 @@ function framework(t) {
   );
   write(root, "site.json", '{"name":"demo"}\n');
   write(root, "app.txt", "0\n");
+  // Like the real repository: checkouts are LF whatever the host's autocrlf.
+  write(root, ".gitattributes", "* text=auto eol=lf\n");
   git(root, "add", ".");
   git(root, "commit", "--quiet", "-m", "before site repositories");
   git(root, "tag", "v1.8.0");
