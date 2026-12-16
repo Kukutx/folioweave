@@ -736,6 +736,15 @@ function menuLinks(plugins, describePage, importPath) {
   return `// Generated plugin page and action links for menus; no implementation is imported.\nimport 'server-only';\nimport type { PluginPageLink } from '@/core/contracts';\n${imports.join("\n")}${imports.length ? "\n" : ""}export const pluginPageLinks: PluginPageLink[] = [${links.map((link, i) => `\n  { ${link.fields}${link.icon ? `, icon: <Icon${i} />` : ""} },`).join("")}${links.length ? "\n" : ""}];\n`;
 }
 
+/** The layout entry may also name the template's browser colours, an
+ * optional export. It reads them from the module object at run time: naming
+ * an export the layout lacks (`Entry.browserColors`, or a named import) makes
+ * the bundler warn or fail, and the module object follows edits to the layout
+ * during development without regenerating this file. */
+function layoutOutput(from) {
+  return `// Generated route entry.\nimport 'server-only';\nimport View, * as Entry from ${JSON.stringify(from)};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = Reflect.get(Entry, "browserColors");\n`;
+}
+
 export function extensionOutputs(resolved) {
   const { template, options, plugins } = resolved;
   const entry = (kind, manifest, filename = manifest.entry) =>
@@ -753,8 +762,7 @@ export function extensionOutputs(resolved) {
       target: viewTarget(filename),
       contents:
         view === "Layout"
-          ? // The layout entry may also name the template's browser colours.
-            `// Generated route entry.\nimport 'server-only';\nimport View, * as Entry from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = (Entry as Pick<TemplateModule, "browserColors">).browserColors;\n`
+          ? layoutOutput(entry("templates", template, template.entries[view]))
           : `// Generated route entry.\nimport 'server-only';\nimport View from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule[${JSON.stringify(view)}] = View;\nexport default ActiveView;\n`,
     })),
     ...Object.entries(points.slots).map(([slot, filename]) => {

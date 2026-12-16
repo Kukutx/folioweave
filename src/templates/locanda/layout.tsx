@@ -80,3 +80,10 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
   );
 };
 export default Layout;
+
+/** The night palette's paper (locanda.module.css) in both colour schemes; the
+ * light palettes keep the author's colour. */
+export const browserColors: TemplateModule["browserColors"] = (context) =>
+  locandaOf(context).palette === "night"
+    ? { light: "#11151b", dark: "#11151b" }
+    : {};

@@ -809,6 +809,15 @@
   line-height: 1.75rem;
   font-weight: 600;
 }
+/* the badge's place while the time is worked out (none without JavaScript) */
+.status[data-pending] {
+  visibility: hidden;
+}
+@media (scripting: none) {
+  .status[data-pending] {
+    display: none;
+  }
+}
 .statusOpen,
 .statusClosed {
   margin-top: 0.5rem;
