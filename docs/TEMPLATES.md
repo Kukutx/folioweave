@@ -15,6 +15,7 @@ plugin settings are independent.
 | `bottega`       | store    | A small shop: locations, hours, products, prices and one-tap chat | `src/templates/bottega/`                    |
 | `tavola`        | store    | A restaurant or café: the menu with allergens, open now, hours    | `src/templates/tavola/`                     |
 | `atelier`       | store    | Work by appointment: services, team, finished work and booking    | `src/templates/atelier/`                    |
+| `scrittoio`     | store    | A professional practice: areas and fees, professionals, offices   | `src/templates/scrittoio/`                  |
 
 Stack has light, dark and automatic appearances (its `appearance` option). Pond
 follows the visitor's system theme and offers a switch. The other templates
@@ -241,7 +242,8 @@ carries what a real shop's site needs: a location's photo with `imageAlt` and
 an `imageCredit` its source requires ("Foto: Google Maps"), a sentence per page
 in `notes.catalog` and `notes.services`, the catalog's and services' shorter
 `cardTitle` and `cardText` for the home page and an `imageLabel` on their
-pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
+pictures ("Immagine illustrativa"), a `summary` of what each services group
+covers, and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
 

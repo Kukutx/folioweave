@@ -16,12 +16,6 @@ const pluginsDir = path.join(root, "src/plugins");
 /** Wording shared by several plugins' forms and dialogs. */
 const sharedDir = path.join(root, "src/components/plugin-ui");
 
-/** Plugins whose first paint still carries every language. Each one leaves
- * this list when its wording moves to its server entry. EmojiCut's wording
- * holds functions (plurals, links), which cannot cross from the server to
- * the browser as props; it needs one client module per language. */
-const PENDING = new Set(["emojicut"]);
-
 const sourceFiles = (dir) =>
   fs
     .readdirSync(dir, { recursive: true })
@@ -181,6 +175,16 @@ async function clientBundle(entryPoints) {
     .join("\n");
 }
 
+/** Whether a phrase is in the bundle as words of its own, not inside an
+ * identifier (Italian "Sticker" is not `extractSticker`). */
+function appears(bundle, text) {
+  const escaped = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `(?<![\\p{L}\\p{N}_$])${escaped}(?![\\p{L}\\p{N}_$])`,
+    "u",
+  ).test(bundle);
+}
+
 const plugins = fs
   .readdirSync(pluginsDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -197,21 +201,10 @@ for (const id of plugins)
     const wording = otherLanguageWording([...files, ...sourceFiles(sharedDir)]);
     if (!client.length || !wording.length) return;
     const bundle = await clientBundle(client);
-    const leaked = wording.filter((text) => bundle.includes(text));
-    if (PENDING.has(id)) {
-      assert.ok(
-        leaked.length,
-        `${id} no longer sends other languages to the browser; remove it from PENDING`,
-      );
-      return;
-    }
+    const leaked = wording.filter((text) => appears(bundle, text));
     assert.deepEqual(
       leaked,
       [],
       `${id}'s client components carry other languages' wording; pick it in the plugin's server entry and pass the page's wording down`,
     );
   });
-
-test("every pending plugin exists", () => {
-  for (const id of PENDING) assert.ok(plugins.includes(id), id);
-});
