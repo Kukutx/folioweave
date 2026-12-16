@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fsSync from "node:fs";
 import {
+  EXTENSION_NETWORK,
+  PROFILE_OUTPUTS,
+} from "../src/core/profile-files.mjs";
+import {
   cloudflareAssetHeaders,
   firebaseConfig,
   promoteDefaultLanguage,
@@ -16,7 +20,7 @@ import { securityHeaders } from "../src/config/security-headers.mjs";
 import { nextRedirects, profileRedirects } from "../src/config/redirects.mjs";
 
 const languages = JSON.parse(
-  fsSync.readFileSync(new URL("../src/site/languages.generated.json", import.meta.url), "utf8"),
+  fsSync.readFileSync(new URL(`../${PROFILE_OUTPUTS.languages}`, import.meta.url), "utf8"),
 );
 
 const profile = {
@@ -303,4 +307,14 @@ test("a static export moves the default language's pages to the root", async () 
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
+});
+
+test("next.config.ts reads only generated files the profile module names", () => {
+  // Its JSON imports must be literal paths; this keeps them in step with
+  // src/core/profile-files.mjs.
+  const config = fsSync.readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+  const imported = [...config.matchAll(/from "\.\/(src\/[^"]+\.generated\.json)"/g)].map((match) => match[1]);
+  assert.ok(imported.length >= 4, "next.config.ts imports the generated JSON it needs");
+  const named = new Set([EXTENSION_NETWORK, ...Object.values(PROFILE_OUTPUTS)]);
+  for (const file of imported) assert.ok(named.has(file), `${file} is not named in src/core/profile-files.mjs`);
 });

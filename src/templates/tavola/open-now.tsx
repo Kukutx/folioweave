@@ -9,7 +9,7 @@ import {
 import styles from "./tavola.module.css";
 
 /** "Open now · closes at 23:00": worked out in the visitor's browser against
- * the restaurant's own time zone, and shown only once the page is interactive. */
+ * the restaurant's own time zone, and shown once the page is interactive. */
 export function OpenNow({
   entries,
   timeZone,
@@ -28,7 +28,15 @@ export function OpenNow({
     minute === null
       ? null
       : statusAt(minute, entries, timeZone, locale, country, labels);
-  if (!status) return null;
+  // until the page is interactive, and on days with nothing to say (a public
+  // holiday), an invisible badge holds its line, so what follows never moves
+  // when the time is worked out (hidden without JavaScript)
+  if (!status)
+    return (
+      <p className={styles.status} data-pending="" aria-hidden="true">
+        {"\u00a0"}
+      </p>
+    );
   return (
     <p className={styles.status} data-open={status.open ? "" : undefined}>
       <span aria-hidden="true" className={styles.statusDot} />

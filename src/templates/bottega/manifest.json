@@ -38,7 +38,7 @@
       "requires": "store.services"
     }
   ],
-  "slots": ["site.floating", "site.footer", "article.after"],
+  "slots": ["site.top", "site.floating", "site.footer", "article.after"],
   "sections": [
     "home",
     "help",

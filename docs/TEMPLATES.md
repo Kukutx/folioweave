@@ -213,9 +213,11 @@ author's `site.themeColor`. A template that paints a dark page names its
 colours with a `browserColors(context)` export next to the Layout's default
 export, returning `{ light?, dark? }` CSS colours for each colour scheme; a
 scheme it leaves out keeps the author's colour. Pond returns both papers,
-Refract Dark its scene's background, and Stack, Tavola and Atelier their dark
-palette's background when that palette is chosen. `qa/extensions.test.mjs`
-checks that each colour appears in the template's own CSS. A theme switch that repaints the page at run time
+Refract Dark its scene's background, and Stack, Tavola, Atelier, Locanda and
+Scrittoio their dark palette's background when that palette is chosen. The
+generated layout entry reads the export from the module at run time, so a
+layout without it needs nothing. `qa/extensions.test.mjs` checks that each
+colour appears in the template's own CSS. A theme switch that repaints the page at run time
 adds a `theme-color` tag of its own first in the head (see
 `src/templates/pond/theme.ts`) instead of changing the tags React renders.
 

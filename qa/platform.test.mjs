@@ -469,13 +469,61 @@ test("every test file runs in an npm script", async () => {
   const { scripts } = JSON.parse(
     await fs.readFile(path.join(root, "package.json"), "utf8"),
   );
-  const commands = Object.values(scripts).join("\n");
+  const { readTestList } = await import("../scripts/run-tests.mjs");
+  // A script names a suite itself or through a list file it hands to
+  // scripts/run-tests.mjs (qa/content-tests.txt for content:test).
+  const listed = [];
+  for (const command of Object.values(scripts))
+    for (const [, list] of command.matchAll(/scripts\/run-tests\.mjs (\S+)/g)) {
+      const { entries, problems } = readTestList(list, root);
+      assert.deepEqual(
+        problems,
+        [],
+        `${list} must list existing suites in order`,
+      );
+      listed.push(...entries);
+    }
+  const commands = [...Object.values(scripts), ...listed].join("\n");
   const files = (await fs.readdir(path.join(root, "qa"))).filter((name) =>
     name.endsWith(".test.mjs"),
   );
   assert.ok(files.length > 0);
   const orphans = files.filter((name) => !commands.includes(`qa/${name}`));
-  assert.deepEqual(orphans, [], "add each test file to a script CI runs");
+  assert.deepEqual(
+    orphans,
+    [],
+    "add each test file to a script CI runs (content:test: qa/content-tests.txt)",
+  );
+});
+
+test("a test list in the wrong order or naming a missing suite is refused", async (t) => {
+  const { readTestList } = await import("../scripts/run-tests.mjs");
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "test-list-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  await fs.mkdir(path.join(sandbox, "qa"));
+  for (const name of ["a.test.mjs", "b.test.mjs"])
+    await fs.writeFile(path.join(sandbox, "qa", name), "");
+  const list = async (text) => {
+    await fs.writeFile(path.join(sandbox, "list.txt"), text);
+    return readTestList("list.txt", sandbox);
+  };
+  assert.deepEqual(await list("# suites\nqa/a.test.mjs\n\nqa/b.test.mjs\n"), {
+    entries: ["qa/a.test.mjs", "qa/b.test.mjs"],
+    problems: [],
+  });
+  assert.match(
+    (await list("qa/b.test.mjs\nqa/a.test.mjs\n")).problems.join(),
+    /comes before/,
+  );
+  assert.match(
+    (await list("qa/a.test.mjs\nqa/a.test.mjs\n")).problems.join(),
+    /listed twice/,
+  );
+  assert.match(
+    (await list("qa/a.test.mjs\nqa/c.test.mjs\n")).problems.join(),
+    /does not exist/,
+  );
+  assert.match((await list("# none\n")).problems.join(), /lists no suites/);
 });
 
 test("a project lock left by a stopped writer is taken over only when nothing needs recovery", async (t) => {

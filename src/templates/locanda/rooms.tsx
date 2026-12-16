@@ -137,9 +137,19 @@ const RoomsPage: TemplatePageModule["default"] = ({ context }) => {
 
       <Stay locanda={locanda} />
 
-      <div className={`${styles.container} ${styles.pageEnd}`}>
+      {/* the page ends where a guest who has chosen a room goes next */}
+      <section
+        className={`${styles.container} ${styles.pageEnd}`}
+        aria-labelledby="rooms-book-title"
+      >
+        <div className={styles.sectionHead}>
+          <h2 id="rooms-book-title" className={styles.sectionTitle}>
+            {copy.contactTitle}
+          </h2>
+          <p className={styles.lead}>{copy.contactText}</p>
+        </div>
         <BookingActions locanda={locanda} />
-      </div>
+      </section>
     </main>
   );
 };

@@ -107,6 +107,13 @@ async function build() {
     "--webpack",
   ]);
   console.log(output.slice(-1500));
+  // A generated entry that imports a name the extension does not export
+  // builds, with a warning: the extension's feature is silently missing.
+  const importErrors = output.match(/^.*Attempted import error.*$/gm);
+  if (importErrors)
+    throw new Error(
+      `The build warned:\n${[...new Set(importErrors)].join("\n")}`,
+    );
 }
 
 try {
