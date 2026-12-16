@@ -27,7 +27,7 @@ Step-by-step procedures live in `.claude/skills/<name>/SKILL.md`:
 - `resume`: change the resume, rebuild it and archive its dated copies.
 - `ship-shared-change`: take a reusable change through `develop` and `main` to `personal`.
 
-Release notes go in a new file under `changelog.d/` (changelog.d/README.md), not in `CHANGELOG.md`, and a new test suite goes in `qa/content-tests.txt` in alphabetical order, so parallel branches do not conflict.
+Release notes go in a new file under `changelog.d/` (changelog.d/README.md), not in `CHANGELOG.md`, and a new suite for `npm run content:test` goes in `qa/content-tests.txt` in alphabetical order, so parallel branches do not conflict.
 
 ## Motion
 

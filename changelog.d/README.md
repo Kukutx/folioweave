@@ -20,5 +20,5 @@ never touch the same lines, so they merge without changelog conflicts.
 runs the same check). A release runs
 `npm run changelog -- release <version>`, which writes the notes, after any
 entries still under "Unreleased" in `CHANGELOG.md`, as that version's section
-and removes these files ([docs/REPOSITORY-MODEL.md](../docs/REPOSITORY-MODEL.md),
-"Releases").
+dated today (or `--date YYYY-MM-DD`) and removes these files
+([docs/REPOSITORY-MODEL.md](../docs/REPOSITORY-MODEL.md), "Releases").

@@ -6,7 +6,7 @@ description: Ship a reusable FolioWeave change (src, scripts, qa, docs, schema) 
 # Ship a shared change
 
 Shared paths: `src/`, `scripts/`, `qa/` (except `qa/baselines/personal/`),
-`docs/`, `site.schema.json`, `resume.schema.json`,
+`docs/`, `changelog.d/`, `site.schema.json`, `resume.schema.json`,
 `governance/demo-site.json`. Profile paths stay on `personal`
 (docs/REPOSITORY-MODEL.md).
 
@@ -16,8 +16,8 @@ Shared paths: `src/`, `scripts/`, `qa/` (except `qa/baselines/personal/`),
 2. Make the change reusable: no personal names, media or copy, and no real
    product, brand or person in the example profile. Describe a change users or
    extension authors will notice in a new file under `changelog.d/`
-   (changelog.d/README.md), never in `CHANGELOG.md` itself; a new test suite
-   goes in `qa/content-tests.txt` in alphabetical order.
+   (changelog.d/README.md), never in `CHANGELOG.md` itself; a new suite for
+   `npm run content:test` goes in `qa/content-tests.txt` in alphabetical order.
 3. `npm run check`, then the suites the change touches (docs/COMMANDS.md), for
    example `npm run qa:all`, `npm run qa:visual-fixtures`, `npm run qa:profiles`.
    A motion change is also checked in a browser with motion on (AGENTS.md).

@@ -5,8 +5,9 @@
 //   npm run changelog -- check             refuses a malformed note
 //   npm run changelog -- release <x.y.z> [--date YYYY-MM-DD]
 //                                          writes those notes as that version's
-//                                          section of CHANGELOG.md and removes
-//                                          the files
+//                                          section of CHANGELOG.md (dated today
+//                                          in local time unless --date) and
+//                                          removes the files
 //
 // Entries still written under "## Unreleased" in CHANGELOG.md come first, then
 // the files in changelog.d/ in the order of their names.
@@ -21,23 +22,39 @@ const UNRELEASED = "## Unreleased";
 /** The note files waiting in changelog.d/, by name, and what is wrong with them. */
 export function readNotes(project = root) {
   const directory = path.join(project, NOTES_DIRECTORY);
-  const names = fs.existsSync(directory)
+  const files = fs.existsSync(directory)
     ? fs
         .readdirSync(directory)
-        .filter((name) => name.endsWith(".md") && name !== "README.md")
+        .filter((name) => name !== "README.md")
         .sort()
     : [];
   const problems = [];
-  const notes = names.map((name) => {
-    const text = fs.readFileSync(path.join(directory, name), "utf8").trim();
-    if (!text) problems.push(`${NOTES_DIRECTORY}/${name} is empty`);
-    else if (!text.startsWith("- "))
-      problems.push(
-        `${NOTES_DIRECTORY}/${name} must hold list entries that start with "- "`,
-      );
-    return { name, text };
-  });
+  // A note under another name would never be released.
+  for (const name of files.filter((name) => !name.endsWith(".md")))
+    problems.push(`${NOTES_DIRECTORY}/${name} must be a .md file`);
+  const notes = files
+    .filter((name) => name.endsWith(".md"))
+    .map((name) => {
+      const text = fs
+        .readFileSync(path.join(directory, name), "utf8")
+        .replace(/\r\n/g, "\n")
+        .trim();
+      if (!text) problems.push(`${NOTES_DIRECTORY}/${name} is empty`);
+      // Only list entries and their wrapped lines: anything else (a heading,
+      // a paragraph) would land in CHANGELOG.md as it is.
+      else if (!text.split("\n").every((line) => /^(?:- |  |$)/.test(line)))
+        problems.push(
+          `${NOTES_DIRECTORY}/${name} must hold list entries that start with "- " and continue with two spaces`,
+        );
+      return { name, text };
+    });
   return { notes, problems };
+}
+
+/** Today in this computer's time zone, as YYYY-MM-DD. */
+export function localDate(now = new Date()) {
+  const pad = (number) => String(number).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 /** Where the Unreleased section's entries start and end in CHANGELOG.md. */
@@ -75,7 +92,9 @@ export function release(project, version, date) {
   const file = path.join(project, "CHANGELOG.md");
   const changelog = fs.readFileSync(file, "utf8");
   if (
-    new RegExp(`^## ${version.replaceAll(".", "\\.")}\\b`, "m").test(changelog)
+    new RegExp(`^##\\s+${version.replaceAll(".", "\\.")}(?:\\s|$)`, "m").test(
+      changelog,
+    )
   )
     throw new Error(`CHANGELOG.md already has a section for ${version}.`);
   const { text, problems, files } = pendingNotes(project);
@@ -112,11 +131,10 @@ if (isEntry(import.meta)) {
     } else if (command === "release") {
       const [version] = rest;
       const at = rest.indexOf("--date");
-      const date =
-        at >= 0 ? rest[at + 1] : new Date().toISOString().slice(0, 10);
+      const date = at >= 0 ? rest[at + 1] : localDate();
       const done = release(root, version ?? "", date ?? "");
       console.log(
-        `CHANGELOG.md now has ${done.version} — ${done.date}; removed ${done.files.length} note(s) from ${NOTES_DIRECTORY}/. Bump "version" in package.json to match.`,
+        `CHANGELOG.md now has ${done.version} — ${done.date}; removed ${done.files.length} note(s) from ${NOTES_DIRECTORY}/. Set the version to match with \`npm version ${done.version} --no-git-tag-version\` (package.json and package-lock.json).`,
       );
     } else {
       throw new Error(
