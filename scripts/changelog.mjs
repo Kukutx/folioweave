@@ -25,7 +25,8 @@ export function readNotes(project = root) {
   const files = fs.existsSync(directory)
     ? fs
         .readdirSync(directory)
-        .filter((name) => name !== "README.md")
+        // Hidden files are the system's or an editor's (.DS_Store, swap files).
+        .filter((name) => name !== "README.md" && !name.startsWith("."))
         .sort()
     : [];
   const problems = [];
@@ -42,7 +43,7 @@ export function readNotes(project = root) {
       if (!text) problems.push(`${NOTES_DIRECTORY}/${name} is empty`);
       // Only list entries and their wrapped lines: anything else (a heading,
       // a paragraph) would land in CHANGELOG.md as it is.
-      else if (!text.split("\n").every((line) => /^(?:- |  |$)/.test(line)))
+      else if (!text.split("\n").every((line) => /^(?:- |  |\s*$)/.test(line)))
         problems.push(
           `${NOTES_DIRECTORY}/${name} must hold list entries that start with "- " and continue with two spaces`,
         );
