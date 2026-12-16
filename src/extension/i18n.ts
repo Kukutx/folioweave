@@ -2,7 +2,9 @@
 // browser. Text a visitor reads comes in the page's language: the profile's
 // text arrives already translated, and an extension's own wording (button
 // labels, headings) is picked from dictionaries kept beside its code. Links
-// inside the site keep the visitor in the language they are reading.
+// inside the site keep the visitor in the language they are reading:
+// `localizeHref` is for templates, which receive the page's
+// `context.language`; a plugin's context has the `locale` only.
 //
 // Keep dictionaries out of client components: pick the words on the server
 // and pass the strings down, so a page ships one language, not all of them.

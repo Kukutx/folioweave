@@ -5,3 +5,8 @@
   align-items: baseline;
   margin: 2rem 0;
 }
+
+/* An address shown to copy by hand breaks anywhere rather than overflow. */
+.share [role="status"] {
+  overflow-wrap: anywhere;
+}

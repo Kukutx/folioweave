@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { freePort } from "../scripts/free-port.mjs";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 import { copyProject } from "./project-sandbox.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -105,8 +106,13 @@ try {
     "src/plugins/share-link",
   );
 
-  const profilePath = path.join(sandbox, "site.json");
-  const profile = JSON.parse(fs.readFileSync(profilePath, "utf8"));
+  // The example profile, as qa:templates uses: the branch's own site.json
+  // (a site repository's, in another language or without a contact address)
+  // is not what the tutorial's pages are checked against.
+  const profilePath = path.join(sandbox, PROFILE_FILE);
+  const profile = JSON.parse(
+    fs.readFileSync(path.join(sandbox, DEMO_PROFILE), "utf8"),
+  );
   profile.template = {
     id: "postcard",
     settings: { postcard: { accent: "#7a3e12" } },
@@ -149,7 +155,7 @@ try {
     "the home page shows the site's name",
   );
   expect(
-    home.html.includes("Write to me"),
+    home.html.includes("<h2>Write to me</h2>"),
     "the home page shows the contact heading from copy.ts",
   );
   expect(
@@ -166,8 +172,9 @@ try {
     article.status === 200,
     `/blogs/smoke-article answered ${article.status}`,
   );
+  // The rendered link, not only the words in the page's script data.
   expect(
-    article.html.includes("Share this article"),
+    />Share this article<\/a>/.test(article.html),
     "Share link renders under the article",
   );
   expect(
@@ -182,9 +189,21 @@ try {
 } catch (error) {
   failures.push(error.message);
 } finally {
-  if (server && server.exitCode === null) server.kill();
+  // The server lets go of the build before the copy is removed (Windows
+  // refuses to delete files a running process holds).
+  if (server && server.exitCode === null) {
+    const exited = new Promise((resolve) => server.once("exit", resolve));
+    server.kill();
+    await exited;
+  }
   if (keep) console.log(`\nKept ${sandbox}`);
-  else fs.rmSync(sandbox, { recursive: true, force: true });
+  else
+    fs.rmSync(sandbox, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200,
+    });
 }
 
 if (failures.length) {

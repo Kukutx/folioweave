@@ -14,7 +14,8 @@ from `develop`: templates are shared code, so they are written in the
 framework and reach sites through a release ([SITES.md](../SITES.md)).
 
 ```bash
-git switch -c feature/postcard develop
+git fetch origin develop
+git switch -c feature/postcard origin/develop
 ```
 
 ## 1. Scaffold it
@@ -24,8 +25,10 @@ npm run folio -- template create postcard
 ```
 
 This writes `src/templates/postcard/` with a manifest, one file per view
-(Layout, Home, BlogIndex, BlogPost, BlogTag) and a CSS module. It already
-builds; the steps below replace each file with Postcard's own.
+(Layout, Home, BlogIndex, BlogPost, BlogTag) and a CSS module,
+`template.module.css`. It already builds; the steps below replace each file
+with Postcard's own, and the stylesheet becomes `postcard.module.css` (delete
+`template.module.css`).
 
 ## 2. The manifest
 
@@ -294,6 +297,15 @@ upgrade ([EXTENSION-API.md](../EXTENSION-API.md)). `afterArticle` is the
   --postcard-paper: #fbf8f3;
   --postcard-ink: #1f2328;
   --postcard-muted: #5b6168;
+  /* What plugins in this template's slots paint with (TEMPLATES.md). */
+  --fw-font: system-ui, sans-serif;
+  --fw-surface: #ffffff;
+  --fw-text: var(--postcard-ink);
+  --fw-border: #d8d2c8;
+  --fw-accent: var(--postcard-accent);
+  --fw-on-accent: #ffffff;
+  --fw-radius: 12px;
+  box-sizing: border-box;
   min-height: 100vh;
   padding: 1.5rem;
   color-scheme: light;
@@ -358,8 +370,11 @@ upgrade ([EXTENSION-API.md](../EXTENSION-API.md)). `afterArticle` is the
 
 A CSS module keeps the class names to this template. Postcard paints one light
 scheme and says so with `color-scheme`, so form controls and scroll bars match
-it. Text must keep a contrast of at least 4.5:1 against its background: the
-template checks in the next step measure it.
+it. The `--fw-*` properties are the plugin tokens: comments, forms and other
+plugins in Postcard's slots take its font, colours and corners from them
+instead of their own defaults ([TEMPLATES.md](../TEMPLATES.md)). Text must keep
+a contrast of at least 4.5:1 against its background: the template checks in
+the next step measure it.
 
 ## 8. Try it
 
@@ -378,8 +393,9 @@ npm run preview:template -- postcard --profile demo --merge accent.json
 ```
 
 `npm run studio` lists the template in its gallery and previews it with the
-author's own content. `npm run templates:previews` captures the gallery's
-preview image (`"preview"` in the manifest).
+author's own content. `npm run templates:previews -- postcard` captures the
+gallery's preview image (`"preview"` in the manifest); without an id it
+recaptures every template's.
 
 ## 9. Check it
 
@@ -397,8 +413,9 @@ CI runs it for every template in the catalog.
 
 ## 10. Ship it
 
-Commit the template on your feature branch, add a line to `CHANGELOG.md` under
-`## Unreleased`, and open a pull request into `develop`. It reaches sites in
+Commit the template on your feature branch with a release note in a new file
+under `changelog.d/` ([changelog.d/README.md](../../changelog.d/README.md)),
+and open a pull request into `develop`. It reaches sites in
 the next release; a site switches to it with
 `npm run folio -- template use postcard`.
 

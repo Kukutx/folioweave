@@ -2,6 +2,15 @@
   --postcard-paper: #fbf8f3;
   --postcard-ink: #1f2328;
   --postcard-muted: #5b6168;
+  /* What plugins in this template's slots paint with (TEMPLATES.md). */
+  --fw-font: system-ui, sans-serif;
+  --fw-surface: #ffffff;
+  --fw-text: var(--postcard-ink);
+  --fw-border: #d8d2c8;
+  --fw-accent: var(--postcard-accent);
+  --fw-on-accent: #ffffff;
+  --fw-radius: 12px;
+  box-sizing: border-box;
   min-height: 100vh;
   padding: 1.5rem;
   color-scheme: light;

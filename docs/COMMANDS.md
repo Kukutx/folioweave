@@ -86,7 +86,7 @@ default).
 
 ## How CI uses them
 
-A pull request runs seven suites side by side and one Windows job:
+A pull request runs eight suites side by side and one Windows job:
 
 | Job                 | Runs                                                                        |
 | ------------------- | --------------------------------------------------------------------------- |

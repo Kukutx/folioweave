@@ -32,12 +32,21 @@ function files(directory, base = directory) {
     );
 }
 
+/** Line endings as Git stores them, whatever the checkout wrote. */
+const lf = (text) => text.replace(/\r\n/g, "\n");
+
 /** The fenced blocks of a Markdown file that name an example file. */
-function shownFiles(markdown) {
+function shownFiles(markdown, name) {
   const blocks = [];
   const fence = /^```[a-z]+ file=(\S+)\n([\s\S]*?)^```$/gm;
   for (const match of markdown.matchAll(fence))
     blocks.push({ file: match[1], body: match[2] });
+  // A block that names a file in another form would be skipped unchecked.
+  assert.equal(
+    (markdown.match(/^.*```.*\bfile=.*$/gm) ?? []).length,
+    blocks.length,
+    `${name}: open every block that shows a file with \`\`\`<language> file=<path>`,
+  );
   return blocks;
 }
 
@@ -46,8 +55,8 @@ test("the tutorials show the example files exactly as CI builds them", () => {
   for (const name of fs
     .readdirSync(tutorials)
     .filter((item) => item.endsWith(".md"))) {
-    const markdown = fs.readFileSync(path.join(tutorials, name), "utf8");
-    for (const { file, body } of shownFiles(markdown)) {
+    const markdown = lf(fs.readFileSync(path.join(tutorials, name), "utf8"));
+    for (const { file, body } of shownFiles(markdown, name)) {
       const source = path.join(examples, file);
       assert.ok(
         fs.existsSync(source),
@@ -55,7 +64,7 @@ test("the tutorials show the example files exactly as CI builds them", () => {
       );
       assert.equal(
         body,
-        fs.readFileSync(source, "utf8"),
+        lf(fs.readFileSync(source, "utf8")),
         `${name}: the block for ${file} differs from the file`,
       );
       shown.add(file);

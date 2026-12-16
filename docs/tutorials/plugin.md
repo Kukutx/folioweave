@@ -43,9 +43,10 @@ Create `src/plugins/share-link/manifest.json`:
 ```
 
 - `entry` is the component the core renders; `slots` the places it can
-  appear. `article.after` is the space under an article. A plugin with several
-  slots mounts in the first one the template offers, and the author can pick
-  another with `plugins.<id>.slot` in `site.json`.
+  appear. `article.after` is the space under an article. A plugin mounts in
+  the first slot its manifest lists, and the author can pick another of them
+  with `plugins.<id>.slot` in `site.json`; a template that does not offer the
+  chosen slot refuses the plugin when the site is built.
 - `optionsSchema` validates what the author writes under
   `plugins.share-link.options`. Its `title` names the TypeScript type that
   `generateOptions` produces.
@@ -135,21 +136,31 @@ type Props = { href: string; title: string; label: string; copied: string };
  * menu or copies the address. Without JavaScript it stays a plain link the
  * visitor can copy. */
 export function ShareButton({ href, title, label, copied }: Props) {
-  const [done, setDone] = useState(false);
+  const [message, setMessage] = useState("");
 
   async function share() {
     const url = new URL(href, window.location.href).href;
-    try {
-      if (navigator.share) {
+    if (navigator.share) {
+      try {
         await navigator.share({ title, url });
         trackEvent("share", { method: "menu" });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setDone(true);
-        trackEvent("share", { method: "copy" });
+        return;
+      } catch (error) {
+        // The visitor closed the menu; any other refusal falls back to a copy.
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
       }
+    }
+    // Cleared first, so a second copy is announced again.
+    setMessage("");
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage(copied);
+      trackEvent("share", { method: "copy" });
     } catch {
-      // The visitor closed the share menu, or the browser refused the copy.
+      // No clipboard here (a page served without HTTPS) or the copy was
+      // refused: show the address, for the visitor to copy by hand.
+      setMessage(url);
     }
   }
 
@@ -164,7 +175,7 @@ export function ShareButton({ href, title, label, copied }: Props) {
       >
         {label}
       </a>
-      <span role="status">{done ? copied : ""}</span>
+      <span role="status">{message}</span>
     </p>
   );
 }
@@ -172,7 +183,11 @@ export function ShareButton({ href, title, label, copied }: Props) {
 
 - It starts as a plain link to the article, which works and can be copied
   without JavaScript; the script then adds the share menu or the copy.
-- `role="status"` announces "Link copied" to screen readers.
+- When the share menu is missing or fails for another reason than the
+  visitor closing it, the address is copied; where the browser cannot copy
+  either (a page without HTTPS), the address is shown to copy by hand.
+- `role="status"` announces "Link copied" to screen readers, again on every
+  copy, since the message is cleared first.
 - `trackEvent` from `@/extension/analytics` reports the share to whichever
   analytics plugin the site enables, once the visitor allows statistics, and
   goes nowhere otherwise. It never carries what a visitor typed.
@@ -185,9 +200,22 @@ export function ShareButton({ href, title, label, copied }: Props) {
   align-items: baseline;
   margin: 2rem 0;
 }
+
+/* An address shown to copy by hand breaks anywhere rather than overflow. */
+.share [role="status"] {
+  overflow-wrap: anywhere;
+}
 ```
 
 ## 5. Try it
+
+The link shows under articles, and the example profile has none. Put one in
+`content/blogs/` first, since the preview reads articles when it starts, and
+delete it before you commit: articles belong to sites, not to the framework.
+
+```bash
+cp qa/fixtures/smoke-article.md content/blogs/
+```
 
 Enable the plugin in a profile merged into a preview, so `site.json` stays as
 it is. Save this as `share.json`:
@@ -200,10 +228,8 @@ it is. Save this as `share.json`:
 npm run preview:template -- classic --profile demo --merge share.json
 ```
 
-Any template that offers `article.after` works, Postcard from the template
-tutorial included. The link shows under articles. The example profile has none: write one under
-`content/blogs/` for the preview, and delete it before you commit, since
-articles belong to sites, not to the framework.
+Open the article at `/blogs/smoke-article`. Any template that offers
+`article.after` works, Postcard from the template tutorial included.
 
 ## 6. Check it
 
@@ -220,7 +246,8 @@ does not belong in options: everything in `site.json` is public.
 
 ## 7. Ship it
 
-Add a line to `CHANGELOG.md` under `## Unreleased` and a section to
+Describe the plugin in a new release note under `changelog.d/`
+([changelog.d/README.md](../../changelog.d/README.md)) and add a section to
 [PLUGINS.md](../PLUGINS.md) describing the options, then open a pull request
 into `develop`. After the next release, a site turns it on with
 `npm run folio -- plugin enable share-link` or in Studio.

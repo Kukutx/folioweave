@@ -10,21 +10,31 @@ type Props = { href: string; title: string; label: string; copied: string };
  * menu or copies the address. Without JavaScript it stays a plain link the
  * visitor can copy. */
 export function ShareButton({ href, title, label, copied }: Props) {
-  const [done, setDone] = useState(false);
+  const [message, setMessage] = useState("");
 
   async function share() {
     const url = new URL(href, window.location.href).href;
-    try {
-      if (navigator.share) {
+    if (navigator.share) {
+      try {
         await navigator.share({ title, url });
         trackEvent("share", { method: "menu" });
-      } else {
-        await navigator.clipboard.writeText(url);
-        setDone(true);
-        trackEvent("share", { method: "copy" });
+        return;
+      } catch (error) {
+        // The visitor closed the menu; any other refusal falls back to a copy.
+        if (error instanceof DOMException && error.name === "AbortError")
+          return;
       }
+    }
+    // Cleared first, so a second copy is announced again.
+    setMessage("");
+    try {
+      await navigator.clipboard.writeText(url);
+      setMessage(copied);
+      trackEvent("share", { method: "copy" });
     } catch {
-      // The visitor closed the share menu, or the browser refused the copy.
+      // No clipboard here (a page served without HTTPS) or the copy was
+      // refused: show the address, for the visitor to copy by hand.
+      setMessage(url);
     }
   }
 
@@ -39,7 +49,7 @@ export function ShareButton({ href, title, label, copied }: Props) {
       >
         {label}
       </a>
-      <span role="status">{done ? copied : ""}</span>
+      <span role="status">{message}</span>
     </p>
   );
 }
