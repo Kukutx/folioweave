@@ -14,9 +14,12 @@ from `develop`: templates are shared code, so they are written in the
 framework and reach sites through a release ([SITES.md](../SITES.md)).
 
 ```bash
-git fetch origin develop
-git switch -c feature/postcard origin/develop
+git fetch https://github.com/Kukutx/folioweave.git develop
+git switch -c feature/postcard FETCH_HEAD
 ```
+
+The fetch names the framework's repository, so it works in a fork, which
+GitHub copies with `main` only.
 
 ## 1. Scaffold it
 
@@ -371,8 +374,12 @@ upgrade ([EXTENSION-API.md](../EXTENSION-API.md)). `afterArticle` is the
 A CSS module keeps the class names to this template. Postcard paints one light
 scheme and says so with `color-scheme`, so form controls and scroll bars match
 it. The `--fw-*` properties are the plugin tokens: comments, forms and other
-plugins in Postcard's slots take its font, colours and corners from them
-instead of their own defaults ([TEMPLATES.md](../TEMPLATES.md)). Text must keep
+plugins rendered in Postcard's slots take its font, colours and corners from
+them instead of their own defaults. Dialogs and banners that open over the
+page, such as the consent banner, sit outside `.site`; a template reaches them
+by setting the same tokens on `html[data-template="postcard"]` in a global
+stylesheet, as the bundled templates' `host.css` files do
+([TEMPLATES.md](../TEMPLATES.md)). Text must keep
 a contrast of at least 4.5:1 against its background: the template checks in
 the next step measure it.
 
