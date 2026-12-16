@@ -288,25 +288,17 @@ test("a template's layout entry names its browser colours, and they are colours 
     extensionOutputs(resolveExtensions({ ...demo, template: { id } })).find(
       (item) => item.target.endsWith("template-layout.generated.ts"),
     ).contents;
-  // The entry imports browserColors only from a layout that exports it:
-  // importing a missing name makes every production build warn.
+  // The entry reads browserColors from the layout's module object and never
+  // names the export: naming one a layout lacks makes webpack warn on every
+  // build and Turbopack fail, and most layouts do not export it.
   assert.match(
     layoutEntry("classic"),
-    /import View from "@\/templates\/classic\/layout";[\s\S]*export const browserColors: TemplateModule\["browserColors"\] = undefined;/,
+    /import View, \* as Entry from "@\/templates\/classic\/layout";[\s\S]*export const browserColors: TemplateModule\["browserColors"\] = Reflect\.get\(Entry, "browserColors"\);/,
   );
-  assert.match(
-    layoutEntry("pond"),
-    /import View, \{ browserColors as layoutBrowserColors \} from "@\/templates\/pond\/layout";[\s\S]*= layoutBrowserColors;/,
-  );
-  for (const { id, entries } of loadCatalog().templates)
-    assert.equal(
-      /\bbrowserColors as\b/.test(layoutEntry(id)),
-      /export (?:function|const) browserColors\b/.test(
-        await fs.readFile(
-          path.join(root, "src/templates", id, entries.Layout),
-          "utf8",
-        ),
-      ),
+  for (const { id } of loadCatalog().templates)
+    assert.doesNotMatch(
+      layoutEntry(id),
+      /Entry\.browserColors|\{\s*browserColors\b/,
       id,
     );
   // A colour written in a layout's browserColors must be one of the
