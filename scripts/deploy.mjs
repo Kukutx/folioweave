@@ -22,6 +22,7 @@ import { securityHeaders } from "../src/config/security-headers.mjs";
 import { WEATHER_ORIGIN } from "../src/lib/weather.mjs";
 import { isEntry } from "./entry.mjs";
 import { HOST_CLIS, npmCommand } from "./npm-command.mjs";
+import { lastPublication, removeUnusedPublicFiles } from "./public-files.mjs";
 import {
   EXTENSION_NETWORK,
   PROFILE_FILE,
@@ -288,6 +289,7 @@ export const hosts = {
       const config = path.join(root, "wrangler.generated.json");
       fs.writeFileSync(config, `${JSON.stringify(wranglerConfig(settings), null, 2)}\n`);
       run("npx", ["opennextjs-cloudflare", "build", "--config", config], cloudflareEnv(origin));
+      removeUnusedPublicFiles(path.join(root, ".open-next/assets"), lastPublication(root));
       fs.writeFileSync(path.join(root, ".open-next/assets/_headers"), cloudflareAssetHeaders());
     },
     publish({ origin }) {
@@ -319,6 +321,7 @@ export const hosts = {
     build({ settings, origin, redirects, weather }) {
       run("npm", ["run", "build"], firebaseEnv(origin));
       removeUnpublished(path.join(root, "out"));
+      removeUnusedPublicFiles(path.join(root, "out"), lastPublication(root));
       promoteDefaultLanguage(path.join(root, "out"));
       fs.writeFileSync(
         path.join(root, "firebase.generated.json"),

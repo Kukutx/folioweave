@@ -486,6 +486,9 @@ export function generatedOutputs(prepared, root = projectRoot) {
               ]),
             )
             .digest("hex"),
+          // What decides the framework files the site publishes
+          // (scripts/public-files.mjs).
+          template: prepared.extensions.template.id,
           routes: prepared.routes,
           media: prepared.media,
         },

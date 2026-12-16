@@ -68,7 +68,7 @@
     "content:check": "node scripts/site-check.mjs",
     "content:build": "node scripts/content-build.mjs",
     "resume:build": "node scripts/resume-build.mjs",
-    "prebuild": "npm run plugins:check && npm run content:build && npm run content:check",
+    "prebuild": "npm run plugins:check && npm run content:build && npm run content:check && node scripts/public-files.mjs",
     "qa:visual-baseline": "node qa/run-with-server.mjs qa:regression-capture",
     "qa:ownership": "node qa/browser-ownership.mjs",
     "qa:profiles": "node qa/visual-fixtures.mjs --minimal-home && node qa/template-samples.mjs",
