@@ -7,6 +7,7 @@ import { useOpening } from "@/hooks/use-opening";
 import type { Copy } from "../copy";
 import { safeFileName } from "../lib/files";
 import type { Sticker } from "../state";
+import { countText, format } from "../words";
 import controls from "./controls.module.css";
 import styles from "./tray.module.css";
 
@@ -88,7 +89,7 @@ function StickerCard({
             type="button"
             className={styles.name}
             data-naming={sticker.naming || undefined}
-            aria-label={copy.rename(sticker.name)}
+            aria-label={format(copy.rename, { name: sticker.name })}
             title={sticker.name}
             onClick={() => setEditing(true)}
           >
@@ -99,8 +100,8 @@ function StickerCard({
           className={styles.download}
           href={sticker.url}
           download={`${safeFileName(sticker.name)}.png`}
-          aria-label={copy.download(sticker.name)}
-          title={copy.download(sticker.name)}
+          aria-label={format(copy.download, { name: sticker.name })}
+          title={format(copy.download, { name: sticker.name })}
         >
           <Download size={16} aria-hidden />
         </a>
@@ -133,7 +134,7 @@ export function Tray({
     <section className={styles.tray} aria-label={copy.stickers}>
       <div className={styles.actions}>
         <p className={styles.count} aria-live="polite">
-          {copy.count(stickers.length)}
+          {countText(copy, stickers.length)}
         </p>
         <div className={styles.buttons}>
           <button

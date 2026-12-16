@@ -5,6 +5,7 @@ import { Check, Copy as CopyIcon, X } from "lucide-react";
 import { copyText } from "@/lib/clipboard";
 import type { StickerAI } from "../ai/provider";
 import type { Copy } from "../copy";
+import { format } from "../words";
 import { Modal } from "./modal";
 import { RichText } from "./rich";
 import controls from "./controls.module.css";
@@ -106,7 +107,7 @@ export function HelpDialog({
         <h3 className={styles.heading}>{copy.privacyTitle}</h3>
         <p className={styles.body}>
           {copy.privacyCut}
-          {ai && ` ${copy.privacyAi(ai.company)}`}
+          {ai && ` ${format(copy.privacyAi, { company: ai.company })}`}
         </p>
       </section>
 
