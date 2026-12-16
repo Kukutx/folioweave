@@ -519,7 +519,7 @@
 /* A grey band spans the page; the column inside it (.bandInner) carries the
    same side padding as a .block, so both start on one line at every width,
    also once the container stops growing and centres. A section scrolled to
-   lands 1rem below the fixed header, which html's scroll-padding already
+   lands 1rem below the sticky header, which html's scroll-padding already
    clears (host.css). */
 .band {
   scroll-margin-top: 1rem;
