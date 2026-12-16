@@ -113,6 +113,14 @@ framework's version, commit, and continue with the commands above.
 Open the upgrade as a pull request into `personal` when the branch is
 protected, and merge it when the checks pass.
 
+Dependencies arrive with releases too. A site's `package.json` and lock file
+are framework files, so a dependency or security fix reaches a site as the
+release it upgrades to, never as a change on `personal`, which the boundary
+check refuses. Keep Dependabot alerts on in the site's repository, so its owner
+sees what is affected, and leave Dependabot security updates off there: they
+open pull requests against `personal` that can never merge. The framework's
+repository keeps both on, and the release that follows carries the fix.
+
 ## Moving an existing site into its own repository
 
 The author's site still lives on `personal` in the framework repository. It

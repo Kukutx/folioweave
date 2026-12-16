@@ -32,6 +32,7 @@ qa/plugin-client-copy.test.mjs
 qa/publication-policy.test.mjs
 qa/resume-core.test.mjs
 qa/route-contract.test.mjs
+qa/scrittoio.test.mjs
 qa/setup-wizard.test.mjs
 qa/site-repo.test.mjs
 qa/studio.test.mjs
