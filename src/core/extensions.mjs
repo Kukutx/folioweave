@@ -4,6 +4,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { uniqueByKeyword } from "./unique-by.mjs";
 import points from "./extension-points.json" with { type: "json" };
 import { loadBlocks, requirableBlocks } from "./blocks.mjs";
+import { EXTENSION_NETWORK } from "./profile-files.mjs";
 import { isHttpsOrigin, isHttpsUrl } from "../config/security-headers.mjs";
 
 /** The extension API a manifest's `apiVersion` names. `version` is current;
@@ -660,7 +661,7 @@ const PAGES_TARGET = "src/site/plugin-pages.generated.tsx";
 const PAGE_LINKS_TARGET = "src/site/plugin-page-links.generated.tsx";
 const CAPABILITIES_TARGET = "src/site/plugin-capabilities.generated.ts";
 export const SELECTION_OUTPUTS = Object.freeze([
-  "src/site/security.generated.json",
+  EXTENSION_NETWORK,
   "src/site/template.generated.ts",
   ...Object.values(points.views).map(viewTarget),
   ...Object.values(points.slots).map(slotTarget),
@@ -735,13 +736,22 @@ function menuLinks(plugins, describePage, importPath) {
   return `// Generated plugin page and action links for menus; no implementation is imported.\nimport 'server-only';\nimport type { PluginPageLink } from '@/core/contracts';\n${imports.join("\n")}${imports.length ? "\n" : ""}export const pluginPageLinks: PluginPageLink[] = [${links.map((link, i) => `\n  { ${link.fields}${link.icon ? `, icon: <Icon${i} />` : ""} },`).join("")}${links.length ? "\n" : ""}];\n`;
 }
 
+/** The layout entry may also name the template's browser colours, an
+ * optional export. It reads them from the module object at run time: naming
+ * an export the layout lacks (`Entry.browserColors`, or a named import) makes
+ * the bundler warn or fail, and the module object follows edits to the layout
+ * during development without regenerating this file. */
+function layoutOutput(from) {
+  return `// Generated route entry.\nimport 'server-only';\nimport View, * as Entry from ${JSON.stringify(from)};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = Reflect.get(Entry, "browserColors");\n`;
+}
+
 export function extensionOutputs(resolved) {
   const { template, options, plugins } = resolved;
   const entry = (kind, manifest, filename = manifest.entry) =>
     `@/${kind}/${manifest.id}/${filename.replace(/\.tsx$/, "")}`;
   return [
     {
-      target: "src/site/security.generated.json",
+      target: EXTENSION_NETWORK,
       contents: JSON.stringify(resolvedNetwork(resolved), null, 2) + "\n",
     },
     {
@@ -752,8 +762,7 @@ export function extensionOutputs(resolved) {
       target: viewTarget(filename),
       contents:
         view === "Layout"
-          ? // The layout entry may also name the template's browser colours.
-            `// Generated route entry.\nimport 'server-only';\nimport View, * as Entry from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule["Layout"] = View;\nexport default ActiveView;\nexport const browserColors: TemplateModule["browserColors"] = (Entry as Pick<TemplateModule, "browserColors">).browserColors;\n`
+          ? layoutOutput(entry("templates", template, template.entries[view]))
           : `// Generated route entry.\nimport 'server-only';\nimport View from ${JSON.stringify(entry("templates", template, template.entries[view]))};\nimport type { TemplateModule } from '@/core/contracts';\nconst ActiveView: TemplateModule[${JSON.stringify(view)}] = View;\nexport default ActiveView;\n`,
     })),
     ...Object.entries(points.slots).map(([slot, filename]) => {
