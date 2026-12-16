@@ -38,6 +38,7 @@ qa/site-repo.test.mjs
 qa/studio.test.mjs
 qa/tavola.test.mjs
 qa/taxonomy.test.mjs
+qa/tutorial.test.mjs
 qa/unbound-content.test.mjs
 qa/visual-contract.test.mjs
 qa/weather.test.mjs

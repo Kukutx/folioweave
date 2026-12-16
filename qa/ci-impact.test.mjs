@@ -55,6 +55,8 @@ test("CI impact classification fails closed for runtime, author content and work
     "governance/branch-policy.json",
     "package.json",
     ".github/workflows/ci.yml",
+    // The tutorials' text is checked against the example code CI builds.
+    "docs/tutorials/template.md",
   ]) {
     assert.equal(requiresFullValidation([file], "pull_request"), true, file);
   }

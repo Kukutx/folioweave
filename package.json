@@ -73,6 +73,7 @@
     "qa:ownership": "node qa/browser-ownership.mjs",
     "qa:profiles": "node qa/visual-fixtures.mjs --minimal-home && node qa/template-samples.mjs",
     "qa:templates": "node qa/template-smoke.mjs",
+    "qa:tutorial": "node qa/tutorial-build.mjs",
     "qa:weather": "node qa/weather-states.mjs",
     "qa:gallery-loading": "node qa/gallery-loading.mjs",
     "qa:upstream": "node qa/run-with-server.mjs qa:upstream-check",

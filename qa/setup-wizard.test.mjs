@@ -3,11 +3,11 @@
 // the last question.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { PassThrough } from "node:stream";
-import { qaTempRoot } from "./temp-directory.mjs";
+import { projectSandbox } from "./project-sandbox.mjs";
 import { createPrompt } from "../scripts/prompt.mjs";
 import { configureExtensions } from "../scripts/extension-wizard.mjs";
 import {
@@ -164,39 +164,8 @@ test("setup takes the extra languages as tags and leaves out the main one", asyn
   assert.deepEqual(await chooseLanguages(null, profile), []);
 });
 
-/** The files Git tracks, copied into a sandbox: a project setup can change. */
-function sandboxProject(t) {
-  const sandbox = fs.mkdtempSync(path.join(qaTempRoot, "setup-"));
-  t.after(() => fs.rmSync(sandbox, { recursive: true, force: true }));
-  const files = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], {
-    cwd: root,
-    encoding: "utf8",
-  })
-    .split("\0")
-    .filter(Boolean);
-  for (const file of files) {
-    const from = path.join(root, file);
-    if (!fs.existsSync(from)) continue;
-    fs.mkdirSync(path.dirname(path.join(sandbox, file)), { recursive: true });
-    fs.copyFileSync(from, path.join(sandbox, file));
-  }
-  // Generated sources the build reads but Git does not track.
-  for (const file of fs.readdirSync(path.join(root, "src/site")))
-    if (!fs.existsSync(path.join(sandbox, "src/site", file)))
-      fs.copyFileSync(
-        path.join(root, "src/site", file),
-        path.join(sandbox, "src/site", file),
-      );
-  fs.symlinkSync(
-    path.join(root, "node_modules"),
-    path.join(sandbox, "node_modules"),
-    "junction",
-  );
-  return sandbox;
-}
-
 test("the guided setup runs to the end on a new site and leaves it ready to publish", (t) => {
-  const sandbox = sandboxProject(t);
+  const sandbox = projectSandbox(t, "setup-");
   const env = { ...process.env, BOUNDARY_TARGET: "personal" };
   for (const key of ["GITHUB_BASE_REF", "GITHUB_REF_NAME", "VERCEL_GIT_COMMIT_REF"])
     delete env[key];

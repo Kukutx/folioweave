@@ -799,6 +799,9 @@ and Scrittoio offer ([TEMPLATES.md](TEMPLATES.md)).
 
 ## Create another plugin
 
+[The plugin tutorial](tutorials/plugin.md) builds one step by step, with code
+that CI builds and serves on every change.
+
 A plugin directory contains a `manifest.json`, a component entry and local styles.
 Use the music/comments implementations as complete examples. The manifest declares
 `id`, `name`, `description`, `version`, `apiVersion` (the extension API version
@@ -845,7 +848,7 @@ and the dates and times a booking form can offer.
 A plugin's own wording lives in a dictionary beside it (`copy.ts`), in
 English, Italian and Chinese. The entry renders on the server, picks the
 page's wording with `pickMessages(dictionaries, context.locale)` from
-`@/i18n/format` and passes it to its client components as a prop, so a page
+`@/extension/i18n` and passes it to its client components as a prop, so a page
 carries one language; a `"use client"` file the page hydrates imports the
 dictionary's types only. A part that loads later on request, such as the
 booking form behind `lazy()`, may bring its own wording with it. Props
