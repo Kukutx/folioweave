@@ -111,13 +111,14 @@ test("a note holds only list entries, under a .md name", (t) => {
   const directory = project(t, CHANGELOG, {
     "heading.md": "- Fine first line.\n\n## Not a section\n",
     "paragraph.md": "- Entry.\nA line that is not wrapped.\n",
-    "crlf.md": "- Written on Windows,\r\n  wrapped.\r\n",
+    "crlf.md": "- Written on Windows,\r\n\r\n  wrapped.\r\n",
+    ".DS_Store": "",
     "other.markdown": "- Never released.\n",
   });
   const problems = readNotes(directory).problems.join("\n");
   assert.match(problems, /heading\.md must hold list entries/);
   assert.match(problems, /paragraph\.md must hold list entries/);
-  assert.doesNotMatch(problems, /crlf\.md/);
+  assert.doesNotMatch(problems, /crlf\.md|DS_Store/);
   assert.match(problems, /other\.markdown must be a \.md file/);
   assert.throws(() => release(directory, "1.0.1", "2026-12-11"), /\.md file/);
 });
@@ -135,6 +136,13 @@ test("a version's own heading blocks it, not a pre-release or another spacing", 
   assert.doesNotThrow(() => release(directory, "1.0.1", "2026-12-11"));
 });
 
-test("the default release date is the local calendar day", () => {
+test("the default release date is the local calendar day", (t) => {
+  // Ahead of UTC, so half past midnight is still the day before in UTC.
+  const zone = process.env.TZ;
+  process.env.TZ = "Europe/Rome";
+  t.after(() => {
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
   assert.equal(localDate(new Date(2026, 0, 2, 0, 30)), "2026-01-02");
 });
