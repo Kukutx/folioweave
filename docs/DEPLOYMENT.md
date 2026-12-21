@@ -103,14 +103,16 @@ sitemap) is marked `force-static`, which `qa/deploy.test.mjs` checks.
 
 Next copies `public/` whole into what each host serves, so the framework's
 own files a site does not use are left out (`scripts/public-files.mjs`): the
-example profile's files (`public/assets/demo/`, `public/assets/showcase/`,
-`public/media/`, `public/ogportfolio-logo.webp`) and the pictures of a
-template's sample unless the site's published content names them, and each
-template's own files (`public/templates/<id>/`, Classic's background and
-handwriting font) unless the site uses that template. `npm run deploy` removes
-them from the Firebase export and the Cloudflare assets after building; a
-Vercel build removes them from its own checkout's `public/` before
-`next build`. A file of the site's own in `public/` always stays.
+example profile's files (those `qa/assets-manifest.json` lists under
+`public/assets/demo/`, `public/assets/showcase/` and `public/media/`, and
+`public/ogportfolio-logo.webp`) and the pictures of a template's sample
+unless the site's published content names them, and each template's own files
+(`public/templates/<id>/`, Classic's background and handwriting font) unless
+the site uses that template. `npm run deploy` removes them from the Firebase
+export and the Cloudflare assets after building; Vercel's own build removes
+them from its checkout's `public/` before `next build`, which it does only on
+a CI machine, so `vercel build` on your computer and the local Vercel preview
+keep every file. A file of the site's own in `public/` always stays.
 
 ### Deploying from GitHub Actions
 
