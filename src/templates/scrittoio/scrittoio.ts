@@ -1,3 +1,4 @@
+import { tagHref } from "@/blog/taxonomy.mjs";
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
 import manifest from "./manifest.json";
@@ -88,6 +89,7 @@ export function scrittoioOf(context: TemplateContext) {
   const showReviews = options.reviews ?? !practice.health;
 
   const team = store.team ?? [];
+  const blogHref = local("/blogs");
   const nav: NavItem[] = [
     ...(servicesHref ? [{ href: servicesHref, label: copy.navServices }] : []),
     ...(team.length ? [{ href: local("/#team"), label: copy.navTeam }] : []),
@@ -96,7 +98,7 @@ export function scrittoioOf(context: TemplateContext) {
       : []),
     { href: local("/#contact"), label: copy.navContact },
     ...(context.capabilities.writing
-      ? [{ href: "/blogs", label: copy.navWriting }]
+      ? [{ href: blogHref, label: copy.navWriting }]
       : []),
   ];
 
@@ -120,6 +122,9 @@ export function scrittoioOf(context: TemplateContext) {
     pec: store.legal?.pec,
     links: contact.links ?? [],
     home: local("/"),
+    blogHref,
+    /** A topic's page in the page's language. */
+    topicHref: (label: string) => local(tagHref(label)),
     servicesHref,
     servicesPreview: options.servicesPreview ?? 4,
     steps: options.steps ?? [],

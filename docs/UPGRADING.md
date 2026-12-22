@@ -232,7 +232,8 @@ every language, so their translations are dropped.
 client quotes (`template.settings.<template>.quotes`, Tavola, Atelier and
 Locanda) to `store.reviews` and Atelier's team (`template.settings.atelier.team`)
 to `store.team`, the active template's first, with their translations. A team
-portrait without alternative text is described by the person's name.
+portrait without alternative text is described by the person's name, in each
+translation by the name it gives the person.
 
 ## Site names
 
