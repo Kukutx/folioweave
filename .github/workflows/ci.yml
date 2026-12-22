@@ -33,7 +33,7 @@ jobs:
       - name: Fetch boundary base
         run: git fetch --no-tags --depth=1 origin +refs/heads/main:refs/remotes/origin/main
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
       - name: Check pull-request patch whitespace
         if: github.event_name == 'pull_request'
         env:
@@ -55,7 +55,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: chromium
       - run: npm run build
@@ -81,7 +81,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: chromium
       # The fixtures render the profile's own published media. No build runs in
@@ -108,7 +108,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: chromium firefox webkit
           # A runner has no audio output, and Firefox then reports every track
@@ -140,7 +140,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: chromium firefox webkit
       - run: npm run build
@@ -160,7 +160,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: chromium
       - name: Verify Refract scene and template
@@ -186,7 +186,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: chromium
       - run: npm run qa:templates
@@ -209,7 +209,7 @@ jobs:
         with:
           persist-credentials: false
       - id: impact
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
       - run: npm run qa:tutorial
         if: steps.impact.outputs.full != 'false'
 

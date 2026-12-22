@@ -37,7 +37,7 @@ jobs:
         with:
           persist-credentials: false
       - id: prepare
-        uses: ./.github/actions/prepare
+        uses: $/.github/actions/prepare
         with:
           browsers: ${{ matrix.browsers }}
           packages: ${{ matrix.packages }}
