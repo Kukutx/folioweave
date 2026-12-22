@@ -6,17 +6,33 @@ import {
   assertProjectPublicationAllowed,
 } from "./content-build.mjs";
 import {
+  readTranslationSources,
+  TRANSLATIONS_DIRECTORY,
+} from "./languages.mjs";
+import {
   assertProjectLease,
   readOptional,
   withProjectWriteLock,
 } from "./project-lock.mjs";
 import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
-/** Validate first; failed publication restores exactly the prior author config. */
+/** Writes `contents` to `filename` through a staged file, so a reader sees
+ * the old file or the new one, never half of either. */
+async function replaceFile(filename, contents, staged) {
+  await fs.writeFile(staged, contents);
+  await fs.rename(staged, filename);
+}
+
+/**
+ * Validate first; failed publication restores exactly the prior author
+ * config. `translate(sources, profile)` may return new contents for some
+ * translation files (by file name), checked and written with the profile,
+ * for a change such as a migration that moves translated wording too.
+ */
 export async function updateProfile(
   root,
   transform,
-  { dryRun = false, expectedSource, publicationOptions, lease } = {},
+  { dryRun = false, expectedSource, publicationOptions, lease, translate } = {},
 ) {
   const update = async (lease) => {
     assertProjectLease(root, lease);
@@ -27,19 +43,49 @@ export async function updateProfile(
         "The profile changed while configuring it. Retry with the current file.",
       );
     const candidate = await transform(JSON.parse(previous));
-    const prepared = await prepareContent(root, candidate);
+    const sources = translate ? await readTranslationSources(root) : {};
+    const rewritten = translate ? translate(sources, JSON.parse(previous)) : {};
+    const prepared = await prepareContent(
+      root,
+      candidate,
+      Object.keys(rewritten).length
+        ? { translations: { ...sources, ...rewritten } }
+        : undefined,
+    );
     assertProjectPublicationAllowed(prepared, root, publicationOptions);
-    if (dryRun) return { candidate, prepared };
+    if (dryRun) return { candidate, prepared, translations: rewritten };
     if ((await fs.readFile(filename, "utf8")) !== previous)
       throw new Error(
         "The profile changed while configuring it. Retry with the current file.",
       );
     const next = JSON.stringify(candidate, null, 2) + "\n";
+    const translationFile = (name) =>
+      path.join(root, TRANSLATIONS_DIRECTORY, name);
     const journal = path.join(root, ".generated/profile-update.json");
     const staged = path.join(root, ".generated/profile-next.json");
-    await fs.writeFile(journal, JSON.stringify({ previous, next }, null, 2), {
-      flag: "wx",
-    });
+    await fs.writeFile(
+      journal,
+      JSON.stringify(
+        {
+          previous,
+          next,
+          ...(Object.keys(rewritten).length
+            ? {
+                translations: Object.fromEntries(
+                  Object.keys(rewritten).map((name) => [
+                    `${TRANSLATIONS_DIRECTORY}/${name}`,
+                    { previous: sources[name], next: rewritten[name] },
+                  ]),
+                ),
+              }
+            : {}),
+        },
+        null,
+        2,
+      ),
+      { flag: "wx" },
+    );
+    const written = [];
     try {
       await fs.writeFile(staged, next);
       if ((await fs.readFile(filename, "utf8")) !== previous)
@@ -47,6 +93,14 @@ export async function updateProfile(
           "The profile changed while configuring it. Retry with the current file.",
         );
       await fs.rename(staged, filename);
+      for (const [name, contents] of Object.entries(rewritten)) {
+        if ((await readOptional(translationFile(name))) !== sources[name])
+          throw new Error(
+            `${TRANSLATIONS_DIRECTORY}/${name} changed while configuring the profile. Retry with the current file.`,
+          );
+        await replaceFile(translationFile(name), contents, staged);
+        written.push(name);
+      }
       await publishContent(prepared, root, {
         ...publicationOptions,
         lease,
@@ -54,16 +108,17 @@ export async function updateProfile(
       });
     } catch (error) {
       // Never overwrite an author's concurrent edit during rollback.
-      if ((await readOptional(filename)) === next) {
-        await fs.writeFile(staged, previous);
-        await fs.rename(staged, filename);
-      }
+      if ((await readOptional(filename)) === next)
+        await replaceFile(filename, previous, staged);
+      for (const name of written)
+        if ((await readOptional(translationFile(name))) === rewritten[name])
+          await replaceFile(translationFile(name), sources[name], staged);
       await fs.rm(staged, { force: true });
       await fs.unlink(journal);
       throw error;
     }
     await fs.unlink(journal);
-    return { candidate, prepared };
+    return { candidate, prepared, translations: rewritten };
   };
   return lease ? update(lease) : withProjectWriteLock(root, update);
 }

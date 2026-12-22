@@ -14,6 +14,11 @@ const en = {
   siteNamePersonal: "{name} Portfolio",
   notFoundTitle: "Page Not Found",
   notFoundDescription: "The requested page could not be found.",
+  /** The core 404 page, for templates without their own. */
+  notFoundHeading: "This page wandered off.",
+  notFoundCopy:
+    "The link may be outdated, or the page may have moved somewhere else.",
+  viewWork: "View work",
   /** The page shown when the root layout itself fails (global-error). */
   errorPageTitle: "Something went wrong",
   errorTitle: "The site needs another try.",
@@ -31,6 +36,10 @@ const it: CoreMessages = {
   siteNamePersonal: "Portfolio di {name}",
   notFoundTitle: "Pagina non trovata",
   notFoundDescription: "La pagina che cerchi non esiste o è stata spostata.",
+  notFoundHeading: "Questa pagina non c'è.",
+  notFoundCopy:
+    "Il link potrebbe essere vecchio, oppure la pagina è stata spostata.",
+  viewWork: "Vedi i progetti",
   errorPageTitle: "Si è verificato un errore",
   errorTitle: "Il sito non si è caricato correttamente.",
   errorDescription:
@@ -45,6 +54,9 @@ const zh: CoreMessages = {
   siteNamePersonal: "{name}的作品集",
   notFoundTitle: "页面不存在",
   notFoundDescription: "你要找的页面不存在，或者已经换了地址。",
+  notFoundHeading: "这个页面找不到了。",
+  notFoundCopy: "链接可能已经过期，或者页面换了地址。",
+  viewWork: "看看作品",
   errorPageTitle: "出错了",
   errorTitle: "网站没能正常加载。",
   errorDescription: "页面加载时出了错。点重试会重新加载，当前地址不变。",

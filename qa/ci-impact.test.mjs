@@ -55,6 +55,8 @@ test("CI impact classification fails closed for runtime, author content and work
     "governance/branch-policy.json",
     "package.json",
     ".github/workflows/ci.yml",
+    // The tutorials' text is checked against the example code CI builds.
+    "docs/tutorials/template.md",
   ]) {
     assert.equal(requiresFullValidation([file], "pull_request"), true, file);
   }
@@ -259,6 +261,11 @@ test("workflow actions are GitHub-owned and pinned to immutable SHAs", () => {
   for (const action of actionUses) {
     const match = action.match(/^([^/]+)\/([^@]+)@([0-9a-f]{40})$/);
     assert.ok(match, `action must be pinned to a 40-character SHA: ${action}`);
-    assert.equal(match[1], "actions", `action must be GitHub-owned: ${action}`);
+    // GitHub publishes its actions under two organisations: actions/ (checkout, setup-node, ...)
+    // and github/ (codeql-action/upload-sarif, which uploads the security workflow's zizmor results).
+    assert.ok(
+      ["actions", "github"].includes(match[1]),
+      `action must be GitHub-owned: ${action}`,
+    );
   }
 });

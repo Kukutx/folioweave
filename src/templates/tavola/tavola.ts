@@ -1,5 +1,6 @@
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
+import { tagHref } from "@/blog/taxonomy.mjs";
 import manifest from "./manifest.json";
 import {
   tavolaCopy,
@@ -36,7 +37,6 @@ export type TavolaOptions = {
   reserveHref?: string;
   heroImage?: Image;
   story?: { title: string; text: string; signature?: string; image?: Image };
-  quotes?: { text: string; author: string; source?: string }[];
   menu?: {
     title?: string;
     intro?: string;
@@ -46,7 +46,6 @@ export type TavolaOptions = {
     sections: MenuSection[];
   };
   featuredLimit?: number;
-  legal?: { name?: string; vat?: string; registry?: string };
   labels?: Partial<TavolaCopy>;
 };
 
@@ -105,7 +104,7 @@ export function tavolaOf(context: TemplateContext) {
       : []),
     { href: local("/#contact"), label: copy.navContact },
     ...(context.capabilities.writing
-      ? [{ href: "/blogs", label: copy.navWriting }]
+      ? [{ href: local("/blogs"), label: copy.navWriting }]
       : []),
   ];
 
@@ -129,6 +128,9 @@ export function tavolaOf(context: TemplateContext) {
     email: contact.email,
     links: contact.links ?? [],
     home: local("/"),
+    /** The blog and a tag's page, in the page's language where it has them. */
+    blog: local("/blogs"),
+    tag: (label: string) => local(tagHref(label)),
     menuHref,
     sections,
     currency: options.menu?.currency ?? "EUR",

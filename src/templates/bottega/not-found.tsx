@@ -12,7 +12,7 @@ const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
   return (
     <main id="content" className={styles.notFound}>
       <Link
-        href="/"
+        href={shop.home}
         className={styles.notFoundBrand}
         aria-label={`${shop.name} — ${copy.backToHomeLabel}`}
       >
@@ -24,7 +24,7 @@ const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
         <p className={`${styles.lead} ${styles.notFoundText}`}>{copy.notFoundText}</p>
       )}
       <div className={styles.notFoundActions}>
-        <Link href="/" className={styles.btnPrimaryLg}>
+        <Link href={shop.home} className={styles.btnPrimaryLg}>
           {copy.notFoundHome}
         </Link>
         {whatsapp ? (

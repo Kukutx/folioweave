@@ -6,6 +6,10 @@
     "zh": {
       "name": "EmojiCut 贴纸打印机",
       "description": "一个贴纸打印机页面：在浏览器里把贴纸大图切成单独的透明 PNG，或用访客自己的密钥让 AI 设计整张贴纸。"
+    },
+    "it": {
+      "name": "EmojiCut, stampante di adesivi",
+      "description": "Una pagina che stampa adesivi: divide nel browser un foglio di adesivi in singoli PNG trasparenti, oppure lo fa disegnare all'IA con la chiave API del visitatore."
     }
   },
   "setupHelp": "Enable it to publish /tools/emojicut. Cutting runs entirely in the visitor's browser; AI design uses the visitor's own Gemini API key, kept only in their browser.",

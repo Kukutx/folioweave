@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { TemplateContext } from "@/extension";
+import { legalLabels, legalLine } from "@/lib/legal";
 import styles from "./bottega.module.css";
 import {
   external,
@@ -56,14 +57,14 @@ export function SubpageShell({
       <header className={styles.subHeader}>
         <div className={`${styles.container} ${styles.subHeaderInner}`}>
           <Link
-            href="/"
+            href={shop.home}
             aria-label={`${shop.name} — ${copy.backToHomeLabel}`}
             className={styles.subBrand}
           >
             <Wordmark shop={shop} />
           </Link>
           <div className={styles.subActions}>
-            <Link href="/" className={styles.homeLink}>
+            <Link href={shop.home} className={styles.homeLink}>
               {copy.backHome}
             </Link>
             <HeaderCta shop={shop} />
@@ -93,14 +94,26 @@ export function SubpageShell({
               </p>
             )}
             <PhoneLine shop={shop} />
+            <LegalLine shop={shop} year={context.site.copyrightYear} />
           </div>
-          <Link href="/" className={styles.subFooterLink}>
+          <Link href={shop.home} className={styles.subFooterLink}>
             {copy.backHomeFooter}
           </Link>
         </div>
       </footer>
     </div>
   );
+}
+
+/** The copyright with the registered name, then the VAT number and any
+ * other registration details from the store block. */
+export function LegalLine({ shop, year }: { shop: Shop; year: number }) {
+  const parts = legalLine(shop.store.legal, {
+    holder: shop.name,
+    copyright: `© ${year}`,
+    labels: legalLabels(shop.locale),
+  });
+  return <p className={styles.copyright}>{parts.join(" · ")}</p>;
 }
 
 /** The black button at the top right: WhatsApp, else call, else email. */
@@ -213,7 +226,7 @@ export function LocationStrip({
             </p>
           ) : location.highlights?.length ? (
             <p className={`${styles.lead} ${styles.stripNote}`}>
-              {location.highlights.join(" · ")}
+              {location.highlights.join("\u00a0· ")}
             </p>
           ) : (
             location.tagline && (

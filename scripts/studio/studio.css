@@ -347,6 +347,53 @@ button {
   color: var(--muted);
   cursor: pointer;
 }
+.block.group-start {
+  margin-top: 10px;
+}
+.block.group-start:first-child {
+  margin-top: 0;
+}
+.block[data-missing="true"] {
+  font-style: italic;
+}
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+.add-language {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.add-row {
+  display: flex;
+  gap: 6px;
+}
+.add-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--edge) inset;
+  color: var(--text);
+  font: inherit;
+}
+.add-row input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.editor-hint {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: pre-wrap;
+  max-width: 760px;
+}
 .block:hover {
   background: var(--card-hover);
   color: var(--text);
@@ -399,6 +446,9 @@ button {
   .blocks {
     display: flex;
     overflow-x: auto;
+  }
+  .block.group-start {
+    margin-top: 0;
   }
   .block {
     flex: none;

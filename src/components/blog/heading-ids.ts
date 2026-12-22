@@ -9,9 +9,13 @@ const STALE_OUTLINE =
 /**
  * Gives the article's sections the anchors the content build assigned, in
  * reading order, each with a link to itself, so the table of contents and the
- * headings can never disagree.
+ * headings can never disagree. `anchorLabel` names that link, in the article's
+ * language.
  */
-export function rehypeHeadingIds(headings: readonly BlogHeading[]) {
+export function rehypeHeadingIds(
+  headings: readonly BlogHeading[],
+  anchorLabel: string,
+) {
   return (tree: Root) => {
     let next = 0;
     const visit = (node: Root | RootContent) => {
@@ -30,7 +34,7 @@ export function rehypeHeadingIds(headings: readonly BlogHeading[]) {
             properties: {
               className: ["heading-anchor"],
               href: `#${heading.id}`,
-              ariaLabel: "Link to this section",
+              ariaLabel: anchorLabel,
             },
             children: [{ type: "text", value: "#" }],
           });

@@ -1,0 +1,13 @@
+# zizmor (the workflow audit in security.yml) reports these on purpose-built steps; each is safe here.
+rules:
+  dangerous-triggers:
+    ignore:
+      # deploy.yml runs on workflow_run but only deploys a successful CI run of a push (never a
+      # pull request) to personal, in an environment whose branch rule admits only personal and
+      # the default branch.
+      - deploy.yml
+  github-env:
+    ignore:
+      # deploy.yml writes a fixed path under RUNNER_TEMP (the Firebase key file) to GITHUB_ENV;
+      # no event or user value reaches it.
+      - deploy.yml

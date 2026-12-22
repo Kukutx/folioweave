@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 import { PluginDialog } from "@/components/plugin-ui/dialog";
 import type { ConsentCategory, ConsentChoices } from "@/extension/consent";
-import { categoryText, categoryTitle, type ConsentCopy } from "./copy";
+import type { ConsentCopy } from "./copy";
+import { categoryText, categoryTitle } from "./wording";
 import styles from "./consent.module.css";
 
 /** The second layer: every optional category with its own switch, off until

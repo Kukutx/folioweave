@@ -3,6 +3,9 @@
   "name": "Stack",
   "description": "A minimal one-column personal page: an avatar with a pile of portraits, experience, a perspective fan of work, link previews, prints, art and a chat-style contact.",
   "translations": {
+    "it": {
+      "description": "Una pagina personale minimale a colonna singola: l'avatar con una pila di ritratti, le esperienze, un ventaglio di lavori, le anteprime dei link, le foto, l'arte e un contatto in forma di chat."
+    },
     "zh": {
       "description": "极简的单栏个人页：叠放的头像、经历、扇形展开的作品、链接预览、相片和聊天式联系。"
     }
@@ -37,7 +40,7 @@
       "labels": {
         "type": "object",
         "additionalProperties": false,
-        "description": "Interface wording, in the original's words by default.",
+        "description": "Interface wording. Defaults to the original's words in the page's language (English, Italian or Chinese); an entry here replaces it in every language.",
         "properties": {
           "est": {
             "type": "string",
@@ -231,11 +234,29 @@
             "maxLength": 200,
             "default": "All writing"
           },
+          "topics": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "Topics"
+          },
           "home": {
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
             "default": "Home"
+          },
+          "signature": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "{name}'s signature"
+          },
+          "closeHint": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "default": "CLICK ANYWHERE OR PRESS ESC."
           },
           "notFoundTitle": {
             "type": "string",

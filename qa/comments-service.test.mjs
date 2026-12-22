@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 import {
   createWalineService,
@@ -9,7 +10,11 @@ import {
   validateExtensionOptions,
   extensionSources,
 } from "../src/core/extensions.mjs";
-import demo from "../governance/demo-site.json" with { type: "json" };
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
+
+const demo = JSON.parse(
+  fs.readFileSync(new URL(`../${DEMO_PROFILE}`, import.meta.url), "utf8"),
+);
 
 const source = {
   objectId: 1,

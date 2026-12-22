@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
+import { legalLabels, legalLine } from "@/lib/legal";
 import { fullAddress, hoursText, mapsUrl, weekOf } from "@/lib/places";
 import { allergenName, ALLERGENS, tagName, type TavolaCopy } from "./copy";
 import { MobileMenu } from "./mobile-menu";
@@ -75,15 +76,13 @@ const YEAR = String(new Date().getFullYear());
 
 export function Footer({ tavola }: { tavola: Tavola }) {
   const { copy } = tavola;
-  const legal = tavola.options.legal;
-  const year = YEAR;
   const primary = tavola.primary;
   const address = primary ? fullAddress(primary) : "";
-  const legalLine = [
-    `${copy.copyright.replace("{year}", year)} ${legal?.name || tavola.name}`,
-    legal?.vat && `${copy.vatLabel} ${legal.vat}`,
-    legal?.registry,
-  ].filter(Boolean);
+  const legal = legalLine(tavola.store.legal, {
+    holder: tavola.name,
+    copyright: copy.copyright.replace("{year}", YEAR),
+    labels: { ...legalLabels(tavola.locale), vat: copy.vatLabel },
+  });
   return (
     <footer className={styles.footer}>
       <div className={`${styles.container} ${styles.footerGrid}`}>
@@ -133,7 +132,7 @@ export function Footer({ tavola }: { tavola: Tavola }) {
       </div>
       <div className={styles.container}>
         <p className={styles.legal}>
-          {legalLine.map((part) => (
+          {legal.map((part) => (
             <span key={part}>{part}</span>
           ))}
         </p>
@@ -223,7 +222,7 @@ export function Price({
     <span className={styles.price}>
       {prices.map((text, index) => (
         <Fragment key={index}>
-          {index > 0 && " · "}
+          {index > 0 && "\u00a0· "}
           <span className={styles.priceSize}>{text}</span>
         </Fragment>
       ))}
@@ -262,7 +261,7 @@ export function Allergens({ dish, copy }: { dish: Dish; copy: TavolaCopy }) {
       </span>
       <span aria-hidden="true" title={names.join(", ")}>
         {copy.allergensOf}{" "}
-        {list.map((id) => ALLERGENS.indexOf(id) + 1).join(" · ")}
+        {list.map((id) => ALLERGENS.indexOf(id) + 1).join("\u00a0· ")}
       </span>
     </p>
   );

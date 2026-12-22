@@ -6,6 +6,10 @@
     "zh": {
       "name": "工牌",
       "description": "页面顶部垂下一个小工牌，点开后是一条立体挂绳和工牌，访客可以拖动、甩动、点一下翻面。"
+    },
+    "it": {
+      "name": "Badge",
+      "description": "In cima alla pagina pende un piccolo badge: aprendolo compare un cordino 3D con dei tesserini che il visitatore può trascinare, lanciare e girare."
     }
   },
   "setupHelp": "Give each card its front and back images in options.cards (see docs/PLUGINS.md).",

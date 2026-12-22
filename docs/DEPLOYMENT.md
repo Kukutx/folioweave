@@ -53,7 +53,14 @@ settings and address:
 npm run deploy                         # build for the default provider
 npm run deploy -- cloudflare           # build for another listed provider
 npm run deploy -- cloudflare --apply   # build, then publish
+npm run folio -- launch                # build, preview locally, publish when confirmed
 ```
+
+`npm run folio -- setup` asks for the host and writes this block; the other
+hosts can be added by hand. `launch` is the first deployment in one command:
+it builds for the host, serves that build at a local address (a Next server,
+or the static export for Firebase) and publishes only after you answer `y`.
+`--preview` stops after the look and `--yes` skips it.
 
 Without `--apply` nothing leaves the machine. A build for a host uses that
 host's `origin` (else `site.origin`) for canonical links, the sitemap, social
@@ -93,6 +100,19 @@ A route handler that answers live is named `route.server.ts` (such as the
 weather): hosts that run the app serve it, and the static export
 leaves it out. Every other handler and metadata route (manifest, robots,
 sitemap) is marked `force-static`, which `qa/deploy.test.mjs` checks.
+
+Next copies `public/` whole into what each host serves, so the framework's
+own files a site does not use are left out (`scripts/public-files.mjs`): the
+example profile's files (those `qa/assets-manifest.json` lists under
+`public/assets/demo/`, `public/assets/showcase/` and `public/media/`, and
+`public/ogportfolio-logo.webp`) and the pictures of a template's sample
+unless the site's published content names them, and each template's own files
+(`public/templates/<id>/`, Classic's background and handwriting font) unless
+the site uses that template. `npm run deploy` removes them from the Firebase
+export and the Cloudflare assets after building; Vercel's own build removes
+them from its checkout's `public/` before `next build`, which it does only on
+a CI machine, so `vercel build` on your computer and the local Vercel preview
+keep every file. A file of the site's own in `public/` always stays.
 
 ### Deploying from GitHub Actions
 
@@ -235,9 +255,11 @@ build, because it replaces `site.json`. Demo projects build `main` and
 
 ## Other Next.js hosts
 
-Any host with a current Next.js integration works the way Vercel does. A host
-that serves only files can take the static export the Firebase step builds
-(`FOLIO_HOSTING=firebase npm run build` writes `out/`).
+Any host with a current Next.js integration works the way Vercel does, but
+serves every file in `public/`. A host that serves only files can take the
+static export the Firebase step builds (`FOLIO_HOSTING=firebase npm run build`
+writes `out/`; `npm run deploy -- firebase` also leaves out the unpublished
+pages and files).
 
 ## Post-deploy checks
 

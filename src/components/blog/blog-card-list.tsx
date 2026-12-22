@@ -4,15 +4,24 @@ import { ArrowRight } from "lucide-react";
 import { formatBlogDate } from "@/blog/format";
 import type { BlogPostSummary } from "@/blog/types";
 import { SiteCalendarIcon, SiteClockIcon } from "@/components/site-icons";
-import { siteConfig } from "@/config/site";
+import { format } from "@/i18n/format";
+import type { SiteLanguage } from "@/i18n/site";
 import { BlogTags } from "./blog-tags";
+import { blogMessages } from "./messages";
 
 /**
  * The post cards of the blog index and of a tag page. The title link covers
  * the whole card, so the tags can be links of their own without nesting
- * anchors.
+ * anchors. `language` is the page's: dates, wording and tag links follow it.
  */
-export function BlogCardList({ posts }: { posts: readonly BlogPostSummary[] }) {
+export function BlogCardList({
+  posts,
+  language,
+}: {
+  posts: readonly BlogPostSummary[];
+  language: SiteLanguage;
+}) {
+  const messages = blogMessages(language.locale);
   return (
     <div className="blogs-grid">
       {posts.map((post) => (
@@ -32,12 +41,13 @@ export function BlogCardList({ posts }: { posts: readonly BlogPostSummary[] }) {
                 <SiteCalendarIcon size={14} />
                 <time dateTime={post.date}>
                   {post.displayDate ??
-                    formatBlogDate(post.date, siteConfig.identity.locale)}
+                    formatBlogDate(post.date, language.locale)}
                 </time>
               </span>
               <span className="blog-separator">•</span>
               <span className="blog-read-time">
-                <SiteClockIcon size={14} /> {post.readingMinutes} min read
+                <SiteClockIcon size={14} />{" "}
+                {format(messages.minRead, { n: post.readingMinutes })}
               </span>
             </div>
             <h2 className="blog-card-title">
@@ -48,10 +58,10 @@ export function BlogCardList({ posts }: { posts: readonly BlogPostSummary[] }) {
                 ) : null}
               </Link>
             </h2>
-            <BlogTags tags={post.tags} />
+            <BlogTags tags={post.tags} language={language} />
             <p className="blog-card-excerpt">{post.excerpt ?? post.description}</p>
             <span className="read-more" aria-hidden>
-              Read post <ArrowRight size={16} />
+              {messages.readPost} <ArrowRight size={16} />
             </span>
           </div>
         </article>

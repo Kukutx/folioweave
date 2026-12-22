@@ -129,14 +129,21 @@ function Lazy({ ratio, max, className, children }: { ratio: number; max: number;
 }
 
 /** The artwork: prints tucked in their pocket, and the stamps. */
-export function Art({ pocketLabel }: { pocketLabel?: { title?: string; tool?: string; date?: string } }) {
+export function Art({
+  pocketLabel,
+  closeHint,
+}: {
+  pocketLabel?: { title?: string; tool?: string; date?: string };
+  /** Under an enlarged stamp. */
+  closeHint: string;
+}) {
   return (
     <>
       <Lazy className={s.pocketBox} ratio={POCKET_STAGE.w / POCKET_STAGE.h} max={POCKET_STAGE.h}>
         <Pocket label={pocketLabel ? { ...DEFAULT_POCKET, ...pocketLabel } : undefined} />
       </Lazy>
       <Lazy className={s.stampsBox} ratio={STAMPS_STAGE.w / STAMPS_STAGE.h} max={STAMPS_STAGE.h}>
-        <Stamps />
+        <Stamps closeHint={closeHint} />
       </Lazy>
     </>
   );

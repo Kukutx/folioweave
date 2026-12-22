@@ -84,7 +84,7 @@ export function Hero({
           }}
           aria-expanded={open}
           aria-controls="stack-photos"
-          aria-label={`${open ? hideLabel : showLabel} ${name}`}
+          aria-label={open ? hideLabel : showLabel}
         >
           {face}
         </button>
