@@ -11,6 +11,11 @@ import {
   renameLegacyProfileFiles,
 } from "../src/core/migrations.mjs";
 import { prepareContent } from "../scripts/content-build.mjs";
+import { loadCatalog } from "../src/core/extensions.mjs";
+import {
+  applyTranslation,
+  createSchemaLookup,
+} from "../src/i18n/translations.mjs";
 import { demoProjectFixture, updateFixture } from "./project-fixture.mjs";
 import { qaTempRoot } from "./temp-directory.mjs";
 import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
@@ -56,7 +61,10 @@ test("Atelier's team moves into the store block, every portrait described", () =
             role: "Colore",
             image: { src: "/assets/elena.jpg", alt: "" },
           },
-          { name: "Sara Neri", image: { src: "/assets/sara.jpg", alt: "Sara" } },
+          {
+            name: "Sara Neri",
+            image: { src: "/assets/sara.jpg", alt: "Sara" },
+          },
         ],
       },
     },
@@ -75,9 +83,85 @@ test("Atelier's team moves into the store block, every portrait described", () =
     { name: "Sara Neri", image: { src: "/assets/sara.jpg", alt: "Sara" } },
   ]);
   assert.deepEqual(profile.template.settings, { atelier: { palette: "sage" } });
+  // The new description is text the translation must carry too.
   assert.deepEqual(JSON.parse(translations["en-GB.json"]), {
-    store: { team: { 0: { role: "Colour" } } },
+    store: {
+      team: { 0: { role: "Colour", image: { alt: "Elena Fabbri" } } },
+    },
   });
+});
+
+test("a complete translation of the team stays complete when its portraits are described", () => {
+  const older = structuredClone(demo);
+  older.store = { locations: [] };
+  const portrait = (src, alt) => ({ src, alt });
+  older.template = {
+    id: "atelier",
+    settings: {
+      atelier: {
+        team: [
+          {
+            name: "Elena Fabbri",
+            role: "Colore",
+            image: portrait("/assets/elena.jpg", ""),
+          },
+          {
+            name: "Sara Neri",
+            role: "Taglio",
+            image: portrait("/assets/sara.jpg", "Sara al lavoro"),
+          },
+        ],
+      },
+    },
+  };
+  // Keyed by position, as `folio language add` writes it, and written whole.
+  const byPosition = {
+    0: { name: "埃莱娜·法布里", role: "染发" },
+    1: { name: "萨拉·内里", role: "剪发", image: { alt: "萨拉在工作" } },
+  };
+  const whole = [
+    {
+      name: "Elena Fabbri",
+      role: "Colour",
+      image: portrait("/assets/elena.jpg", ""),
+    },
+    {
+      name: "Sara Neri",
+      role: "Cut",
+      image: portrait("/assets/sara.jpg", "Sara at work"),
+    },
+  ];
+  const team = (list) =>
+    JSON.stringify({ template: { settings: { atelier: { team: list } } } });
+  const { profile, translations } = migrateProfile(older, undefined, {
+    "zh-CN.json": team(byPosition),
+    "en-GB.json": team(whole),
+  });
+  const lookup = createSchemaLookup({
+    schema: JSON.parse(fs.readFileSync("site.schema.json", "utf8")),
+    catalog: loadCatalog(process.cwd()),
+  });
+  for (const [name, alts] of [
+    ["zh-CN.json", ["埃莱娜·法布里", "萨拉在工作"]],
+    ["en-GB.json", ["Elena Fabbri", "Sara at work"]],
+  ]) {
+    const merged = applyTranslation(
+      profile,
+      JSON.parse(translations[name]),
+      lookup,
+    );
+    assert.deepEqual(merged.errors, [], name);
+    assert.deepEqual(
+      merged.missing.filter((address) => address.startsWith("store.team")),
+      [],
+      name,
+    );
+    assert.deepEqual(
+      merged.profile.store.team.map((person) => person.image.alt),
+      alts,
+      name,
+    );
+  }
 });
 
 test("the content build names the upgrade when an older profile no longer validates", async () => {

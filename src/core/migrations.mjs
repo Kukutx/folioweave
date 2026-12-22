@@ -75,10 +75,30 @@ const legalOwners = (profile) =>
  * templates that had the option. */
 /** A picture beside a name needs words for readers who cannot see it; a
  * team picture without them is described by the person's name. */
+const undescribed = (person) => isObject(person?.image) && !person.image.alt;
 const describedPortrait = (person) =>
-  isObject(person?.image) && !person.image.alt
+  undescribed(person)
     ? { ...person, image: { ...person.image, alt: person.name } }
     : person;
+/** The same description in a translation, which must carry every text of
+ * the profile: a team written whole describes its own pictures; a team keyed
+ * by position gets each new description, in the name it gives the person. */
+const describedTranslatedPortraits = (translated, people) => {
+  if (Array.isArray(translated)) return translated.map(describedPortrait);
+  if (!isObject(translated)) return translated;
+  return Object.fromEntries(
+    Object.entries(translated).map(([position, entry]) => {
+      const person = people[Number(position)];
+      if (!isObject(entry) || !undescribed(person)) return [position, entry];
+      const name =
+        typeof entry.name === "string" && entry.name.trim()
+          ? entry.name
+          : person.name;
+      const image = isObject(entry.image) ? entry.image : {};
+      return [position, { ...entry, image: { ...image, alt: name } }];
+    }),
+  );
+};
 const STORE_LISTS = [
   { option: "faqs", field: "faqs", templates: ["atelier", "locanda"] },
   {
@@ -91,6 +111,7 @@ const STORE_LISTS = [
     field: "team",
     templates: ["atelier"],
     item: describedPortrait,
+    translatedItems: describedTranslatedPortraits,
   },
 ];
 const listOwners = (profile, { option, templates }) =>
@@ -127,11 +148,17 @@ function moveStoreLists(profile, target = profile) {
     if (value !== undefined) {
       if (target === profile) target.store ??= { locations: [] };
       else target.store ??= {};
-      // Only the profile's own list is reshaped; a translation's entries
-      // carry wording alone.
-      target.store[list.field] =
-        list.item && target === profile && Array.isArray(value)
-          ? value.map(list.item)
+      // The profile's own list is reshaped item by item; a translation
+      // follows with the wording that reshaping adds.
+      if (target === profile)
+        target.store[list.field] =
+          list.item && Array.isArray(value) ? value.map(list.item) : value;
+      else
+        target.store[list.field] = list.translatedItems
+          ? list.translatedItems(
+              value,
+              profile.template.settings[owner][list.option],
+            )
           : value;
     }
   }

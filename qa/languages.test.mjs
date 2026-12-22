@@ -443,6 +443,27 @@ test("routing: links, prefixes and alternates follow the routes each language ha
   assert.equal(routing.isMultilingual, true);
 });
 
+test("routing: templates write the site's own addresses through localizeHref", () => {
+  // A written-out address such as href="/blogs" or href={tagHref(tag)} leads
+  // a page in another language back to the default language's version.
+  const written = /\bhref(?:=\{?|:\s*)(?:["'`]\/|tagHref\()/;
+  const directory = path.join(root, "src/templates");
+  const found = [];
+  for (const file of fs.readdirSync(directory, { recursive: true }).map(String))
+    if (/\.(tsx?|mjs)$/.test(file)) {
+      const lines = fs
+        .readFileSync(path.join(directory, file), "utf8")
+        .split("\n");
+      lines.forEach((line, index) => {
+        if (written.test(line))
+          found.push(
+            `src/templates/${file.replaceAll("\\", "/")}:${index + 1}`,
+          );
+      });
+    }
+  assert.deepEqual(found, []);
+});
+
 test("wording: a dictionary serves its language's regions, not another script", () => {
   const dictionaries = { en: "en", it: "it", zh: "zh", "pt-BR": "pt-BR" };
   assert.equal(pickMessages(dictionaries, "it-IT"), "it");
