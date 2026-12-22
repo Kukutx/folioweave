@@ -17,15 +17,17 @@ Each page answers one kind of question. Pick the group that matches what you are
 
 ## Choosing or building a design
 
-| Page                                   | Read it when                                                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------------ |
-| [TEMPLATES.md](TEMPLATES.md)           | You are switching templates or integrating a new design.                             |
-| [REFRACT.md](REFRACT.md)               | You use Refract Light or Dark: its settings, content mapping and design contract.    |
-| [PLUGINS.md](PLUGINS.md)               | You are enabling music or comments, or writing a plugin.                             |
-| [CONTENT-BLOCKS.md](CONTENT-BLOCKS.md) | A template needs content the core profile does not have, such as a menu.             |
-| [EXTENDING.md](EXTENDING.md)           | You are adding pages, sections, styles or integrations to the shared code.           |
-| [EXTENSION-API.md](EXTENSION-API.md)   | Your template or plugin depends on the core: what is public, versions, deprecations. |
-| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)   | You are changing how something looks or moves.                                       |
+| Page                                           | Read it when                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [tutorials/template.md](tutorials/template.md) | You want to write a template from scratch, step by step.                             |
+| [tutorials/plugin.md](tutorials/plugin.md)     | You want to write a plugin from scratch, step by step.                               |
+| [TEMPLATES.md](TEMPLATES.md)                   | You are switching templates or integrating a new design.                             |
+| [REFRACT.md](REFRACT.md)                       | You use Refract Light or Dark: its settings, content mapping and design contract.    |
+| [PLUGINS.md](PLUGINS.md)                       | You are enabling music or comments, or writing a plugin.                             |
+| [CONTENT-BLOCKS.md](CONTENT-BLOCKS.md)         | A template needs content the core profile does not have, such as a menu.             |
+| [EXTENDING.md](EXTENDING.md)                   | You are adding pages, sections, styles or integrations to the shared code.           |
+| [EXTENSION-API.md](EXTENSION-API.md)           | Your template or plugin depends on the core: what is public, versions, deprecations. |
+| [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md)           | You are changing how something looks or moves.                                       |
 
 ## Maintaining FolioWeave
 

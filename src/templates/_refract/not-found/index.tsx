@@ -2,14 +2,16 @@ import type { TemplateContext } from "@/extension";
 import type { StylePreset } from "../lib/scene-theme";
 import { carrierWords } from "./content";
 import { Carrier } from "./carrier";
+import { localizeHref } from "@/i18n/site";
 
 /** Refract's 404: the carrier page, in the look the selected style fixes. */
 export function RefractNotFound({ context, style }: { context: TemplateContext; style: StylePreset }) {
   return (
     <Carrier
       look={style}
-      words={carrierWords(context.site.identity.locale)}
+      words={carrierWords(context.language.locale)}
       home={context.site.identity.name}
+      homeHref={localizeHref("/", context.language)}
     />
   );
 }

@@ -41,11 +41,14 @@ export function Carrier({
   look,
   words,
   home,
+  homeHref,
 }: {
   look: "light" | "dark";
   words: CarrierWords;
   /** the site's name, linking home, where the original had its theme switch */
   home: string;
+  /** the home page in the page's language */
+  homeHref: string;
 }) {
   const root = useRef<HTMLElement>(null);
   const seaCv = useRef<HTMLCanvasElement>(null);
@@ -200,7 +203,7 @@ export function Carrier({
         onKeyDown={onKey}
       />
       <header className={s.top}>
-        <Link className={s.home} href="/">
+        <Link className={s.home} href={homeHref}>
           {home}
         </Link>
         <span className={s.label}>{words.label}</span>
@@ -209,7 +212,7 @@ export function Carrier({
         <div ref={wordsRef} className={s.center}>
           <h1>{words.code}</h1>
           <p>{words.line}</p>
-          <Link href="/" className={s.back}>
+          <Link href={homeHref} className={s.back}>
             {words.back}
           </Link>
         </div>

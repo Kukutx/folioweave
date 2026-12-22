@@ -8,7 +8,7 @@ export function describe(context: TemplateContext) {
   const atelier = atelierOf(context);
   const services = atelier.store.services;
   return {
-    title: `${services?.title ?? atelier.copy.pricesEyebrow} · ${atelier.name}`,
+    title: services?.title ?? atelier.copy.pricesEyebrow,
     description: services?.intro,
   };
 }

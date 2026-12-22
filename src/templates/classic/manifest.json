@@ -3,6 +3,9 @@
   "name": "Classic",
   "description": "The original editorial portfolio with playful objects and scroll motion.",
   "translations": {
+    "it": {
+      "description": "Il portfolio editoriale delle origini: oggetti giocosi e animazioni allo scorrimento."
+    },
     "zh": { "description": "最初的编辑风格作品集：好玩的小物件和滚动动效。" }
   },
   "version": "1.0.0",

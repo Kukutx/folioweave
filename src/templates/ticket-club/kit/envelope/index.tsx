@@ -1,6 +1,7 @@
 "use client";
 
-// Tear-open envelope. The envelope drops in slightly tilted; dragging the perforated strip to the left
+// Tear-open envelope. The envelope drops in slightly tilted (a CSS opening that starts with the first paint,
+// over the resting pose the server HTML already has, so nothing waits for the script); dragging the perforated strip to the left
 // tears it off (the torn part folds back around the tear point, through the gap the envelope's inside
 // and the letter show); past a third it finishes on release, a tap (or Enter / Space) runs the whole
 // tear by itself. The strip flies off, the envelope straightens while whatever is inside (children)
@@ -46,10 +47,8 @@ export type EnvelopeProps = Partial<EnvelopeContent> & {
 // envelope geometry (design px)
 const EW = 638, EH = 371, STRIP_H = 35;
 const SW = 720, SH = 470, EX = 41, EY = 20; // stage that holds the envelope, the tag and the hint
-const ROT0 = -2.873;
-// recorded timing (frames)
-const IN = { f0: -0.62, dur: 56.5, ease: bezier(0.245, 0.943, 0.473, 0.979), dy: 39.3, dx: -3.1, rot: -4.58, fade0: 1.61, fadeDur: 56.7 };
-const HINT_IN = { f0: 74, dur: 18 };
+const ROT0 = -2.873; // (also the resting pose and the opening in envelope.module.css)
+// recorded timing (frames); the drop-in and the hint's fade-in are the opening in envelope.module.css
 const SWAP = { out: 6, gap: 9, in: 11 };
 const TEAR_START = 18;
 const PULL = 1.08;
@@ -88,6 +87,22 @@ const PAD = 14; // room around the strip for the arm's shadow
 const lin = (F: number, f0: number, f1: number) => clamp01((F - f0) / (f1 - f0));
 const tw = (F: number, f0: number, dur: number, ease: Ease) => ease((F - f0) / dur);
 
+/** Sizes the stage to its root (scaled down to fit, never up) and centres it there, as CSS variables that the
+ *  resting pose and the opening's pivot read (--env-k, --env-ox, --env-oy, --env-min-h). Self-contained: a
+ *  page can run its source in an inline script after the envelope, so the envelope is in place at the first
+ *  paint. */
+export function placeStage(R: HTMLElement, sw: number, sh: number) {
+  const k = Math.min(1, Math.max(0.3, (R.clientWidth - 24) / sw));
+  R.style.setProperty("--env-min-h", `${sh * k}px`);
+  const Rw = R.clientWidth, Rh = R.clientHeight, ox = (Rw - sw * k) / 2, oy = (Rh - sh * k) / 2;
+  R.style.setProperty("--env-k", String(k));
+  R.style.setProperty("--env-ox", `${ox}px`);
+  R.style.setProperty("--env-oy", `${oy}px`);
+  return { k, Rw, Rh };
+}
+/** The stage's design size, for placeStage. */
+export const STAGE = { width: SW, height: SH } as const;
+
 export function Envelope(props: EnvelopeProps) {
   const c = { ...envelopeContent, ...props };
   const { children, onOpen, className, style, paused = false } = props;
@@ -97,12 +112,29 @@ export function Envelope(props: EnvelopeProps) {
   const onOpenRef = useRef(onOpen);
   useLayoutEffect(() => { onOpenRef.current = onOpen; }, [onOpen]);
   const [open, setOpen] = useState(false);
+  // the CSS opening: on from the server HTML until its animations have run (at once when none runs: reduced
+  // motion, or the page became interactive after it ended), so a later change of preference never replays it
+  const [opening, setOpening] = useState(true);
   const hadFocus = useRef(false);
   const pausedRef = useRef(paused);
   useLayoutEffect(() => { pausedRef.current = paused; }, [paused]);
   const start = useRef<() => void>(() => {});
 
-  // the paper grain: a shared bitmap, painted once (before the first paint when it is ready already)
+  // in place before the first paint also when the page is not loaded from server HTML
+  useLayoutEffect(() => { placeStage(root.current!, SW, SH); }, []);
+
+  useEffect(() => {
+    const R = root.current;
+    if (!opening || !R) return;
+    let on = true;
+    const own = (a: Animation): a is CSSAnimation => typeof CSSAnimation !== "undefined" && a instanceof CSSAnimation && a.animationName.includes("env-");
+    void Promise.all((R.getAnimations?.({ subtree: true }) ?? []).filter(own).map((a) => a.finished.catch(() => undefined)))
+      .then(() => { if (on) setOpening(false); });
+    return () => { on = false; };
+  }, [opening]);
+
+  // the paper grain: a shared bitmap, painted once (before the first paint when it is ready already); until
+  // then the stylesheet's SVG filter draws the same noise
   useLayoutEffect(() => {
     const R = root.current!;
     let on = true;
@@ -124,9 +156,7 @@ export function Envelope(props: EnvelopeProps) {
     // sizes, read only when they change (never inside the frame loop)
     const box = { k: 1, Rw: 0, Rh: 0, cw: 1, ch: 1, cl: 0, ct: 0, kl: 0, kt: 0, Ch: 0 };
     const measure = () => {
-      box.Rw = R.clientWidth; box.Rh = R.clientHeight;
-      box.k = clamp((box.Rw - 24) / SW, 0.3, 1);
-      R.style.setProperty("--env-min-h", `${SH * box.k}px`);
+      Object.assign(box, placeStage(R, SW, SH));
       // the contents' own box: their single child when there is one (a stack narrower than the envelope's box)
       const C = E.content;
       if (C) {
@@ -220,19 +250,16 @@ export function Envelope(props: EnvelopeProps) {
       const { k, Rw, Rh } = box;
       const ox = (Rw - SW * k) / 2, oy = (Rh - SH * k) / 2;
 
-      // scene pose
-      const mv = reduced ? 1 : tw(F, IN.f0, IN.dur, IN.ease);
+      // scene pose (from the resting one; the drop-in before it is the CSS opening, on the root)
       const straight = Fu === NONE ? 0 : tw(after(STRAIGHT.f0), 0, STRAIGHT.dur, STRAIGHT.ease);
-      const rot = (ROT0 + IN.rot * (1 - mv)) * (1 - straight);
+      const rot = ROT0 * (1 - straight);
       const drop = tw(after(DROP.f0), 0, DROP.dur, DROP.ease);
       const dropA = 1 - DROP.fadeEase(lin(after(0), DROP.fade0, DROP.fade1));
-      const fade = reduced ? 1 : IN.ease(lin(F, IN.fade0, IN.fade0 + IN.fadeDur));
-      const inX = IN.dx * (1 - mv), inY = IN.dy * (1 - mv);
-      const sceneT = `translate(${ox}px, ${oy}px) scale(${k}) translate(${inX}px, ${inY + DROP.dy * drop}px) rotate(${rot}deg)`;
+      const sceneT = `translate(${ox}px, ${oy}px) scale(${k}) translate(0px, ${DROP.dy * drop}px) rotate(${rot}deg)`;
       const gone = Fu !== NONE && after(DROP.fade1) >= 0;
       for (const key of ["back", "front"]) {
         css(E[key], "transform", sceneT);
-        css(E[key], "opacity", String(fade * dropA));
+        css(E[key], "opacity", String(dropA));
         css(E[key], "visibility", gone ? "hidden" : "");
       }
       css(E.hints, "transform", `translate(${ox}px, ${oy}px) scale(${k})`);
@@ -261,7 +288,7 @@ export function Envelope(props: EnvelopeProps) {
         css(E.ring, "opacity", String(Math.min(1, rq * 6) * (1 - rq)));
       }
       const ts = st.tearF;
-      css(E.hint, "opacity", String((reduced ? 1 : lin(F, HINT_IN.f0, HINT_IN.f0 + HINT_IN.dur)) * (ts < 0 ? 1 : 1 - lin(F, ts, ts + SWAP.out))));
+      css(E.hint, "opacity", String(ts < 0 ? 1 : 1 - lin(F, ts, ts + SWAP.out)));
       css(E.tag, "opacity", String(ts < 0 ? 1 : 1 - lin(F, ts, ts + SWAP.out)));
       css(E.opening, "opacity", String((ts < 0 ? 0 : lin(F, ts + SWAP.gap, ts + SWAP.gap + SWAP.in)) * (1 - lin(after(OPEN_OUT.f0), 0, OPEN_OUT.dur))));
 
@@ -274,10 +301,10 @@ export function Envelope(props: EnvelopeProps) {
         const slide = tw(after(SLIDE.f0), 0, SLIDE.dur, SLIDE.ease);
         const grow = tw(after(GROW.f0), 0, GROW.dur, GROW.ease);
         const xs = EX + (EW - EW * foldScale) / 2, ys = EY + 9 - anchor * ch * sd - 244.8 * slide;
-        const m = new DOMMatrix().translate(ox - cl, oy - ct).scale(k).translate(inX, inY).rotate(rot).translate(xs, ys).scale(sd).translate(-kl, -kt);
+        const m = new DOMMatrix().translate(ox - cl, oy - ct).scale(k).rotate(rot).translate(xs, ys).scale(sd).translate(-kl, -kt);
         const g = grow, h = 1 - grow;
         css(C, "transform", `matrix(${m.a * h + g}, ${m.b * h}, ${m.c * h}, ${m.d * h + g}, ${m.e * h}, ${m.f * h})`);
-        css(C, "opacity", String(fade));
+        css(C, "opacity", "1");
         css(C, "z-index", Fu !== NONE && after(GROW.f0) >= 0 ? "4" : "2");
         // (template addition) a letter longer than the sample is taller, folded in three, than the envelope:
         // until it grows to its own place, nothing of it shows below the envelope's bottom edge (the clip
@@ -302,7 +329,7 @@ export function Envelope(props: EnvelopeProps) {
       if (held) { draw(1); return; }
       const F = 1 + ((now - t0) / 1000) * 60;
       draw(F);
-      const moving = !st.done && (F < Math.max(IN.f0 + IN.dur, HINT_IN.f0 + HINT_IN.dur) + 2 || st.anim || st.drag || st.Fu !== NONE
+      const moving = !st.done && (F < 3 || st.anim || st.drag || st.Fu !== NONE
         || F - st.ring.F < RING.dur + 1 || (st.tearF >= 0 && F - st.tearF < SWAP.gap + SWAP.in + 2));
       idle = moving ? 0 : idle + 1;
       if (idle < 3) raf = requestAnimationFrame(loop);
@@ -341,16 +368,18 @@ export function Envelope(props: EnvelopeProps) {
 
   const at = (x: number, y: number): CSSProperties => ({ left: x, top: y });
   return (
-    <div ref={root} className={`${s.root} ${open ? s.isOpen : ""} ${className ?? ""}`} style={style}>
+    // the root's style also carries the stage's variables, which an inline script may set before hydration
+    <div ref={root} className={`${s.root} ${open ? s.isOpen : ""} ${className ?? ""}`} style={style} data-env-root=""
+      data-opening={opening ? "" : undefined} data-paused={paused ? "" : undefined} suppressHydrationWarning>
       <div data-env="content" className={s.content} aria-hidden={!open} inert={!open} style={{ opacity: 0 }}>
         <EnvelopeClock.Provider value={clock}>{children}</EnvelopeClock.Provider>
       </div>
       {!open && (
         <>
-          <div data-env="back" className={s.layer} style={{ zIndex: 1, opacity: 0 }}>
+          <div data-env="back" className={`${s.layer} ${s.scene}`} style={{ zIndex: 1 }}>
             <div className={`${s.body} ${s.back}`} style={{ ...at(EX, EY), width: EW, height: EH }} />
           </div>
-          <div data-env="front" className={`${s.layer} ${s.front}`} style={{ zIndex: 3, opacity: 0 }}>
+          <div data-env="front" className={`${s.layer} ${s.scene} ${s.front}`} style={{ zIndex: 3 }}>
             <div className={`${s.body} ${s.face}`} style={{ ...at(EX, EY), width: EW, height: EH, clipPath: FACE_CLIP }}>
               <svg className={s.flaps} viewBox={`0 0 ${EW} ${EH}`} width={EW} height={EH} aria-hidden>
                 <path className={s.flapLine} d={`M96 266 L272 ${EH} M405 ${EH} L596 222`} />
@@ -384,9 +413,9 @@ export function Envelope(props: EnvelopeProps) {
             <div className={s.control} style={{ ...at(EX, EY), width: EW, height: EH }}
               role="button" tabIndex={paused ? -1 : 0} aria-label={c.hint} />
           </div>
-          <div data-env="hints" className={s.layer} style={{ zIndex: 3 }} aria-hidden>
+          <div data-env="hints" className={`${s.layer} ${s.hints}`} style={{ zIndex: 3 }} aria-hidden>
             <div data-env="ring" className={s.ring} style={{ visibility: "hidden" }} />
-            <div data-env="hint" className={s.hint} style={{ top: EY + EH + 26, opacity: 0 }}>{c.hint}</div>
+            <div data-env="hint" className={s.hint} style={{ top: EY + EH + 26 }}><span className={s.hintIn}>{c.hint}</span></div>
             <div data-env="opening" className={s.hint} style={{ top: EY + EH + 26, opacity: 0 }}>{c.opening}</div>
           </div>
         </>

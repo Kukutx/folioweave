@@ -1,14 +1,26 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getBlogIndexPosts } from "@/blog";
-import { blogMetadata } from "@/config/seo";
+import { createRouteMetadata } from "@/config/seo";
 import BlogIndex from "@/site/template-blog-index.generated";
 import { getTemplateContext } from "@/core/template-context";
 import { requireLanguageRoute } from "@/site/route-guard";
-export const metadata = blogMetadata;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { language, writing, site } = await getTemplateContext();
+  return createRouteMetadata({
+    title: `${writing.title} | ${site.identity.name}`,
+    description: writing.description,
+    path: "/blogs",
+    language,
+  });
+}
+
 export default async function BlogsPage() {
-  // Articles are written in the default language.
+  // A language publishes its blog when it has posts of its own.
   await requireLanguageRoute("/blogs");
-  const posts = getBlogIndexPosts();
+  const context = await getTemplateContext();
+  const posts = getBlogIndexPosts(context.language);
   if (!posts.length) notFound();
-  return <BlogIndex posts={posts} context={await getTemplateContext()} />;
+  return <BlogIndex posts={posts} context={context} />;
 }

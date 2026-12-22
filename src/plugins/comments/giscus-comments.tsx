@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { PluginProps } from "@/extension";
 import styles from "./comments.module.css";
-import { discussionLanguage } from "./language.mjs";
+import type { CommentCopy, CommentWords } from "./copy";
 
 type Options = {
   provider: "giscus";
@@ -19,10 +19,12 @@ function GiscusDiscussion({
   options,
   articleId,
   lang,
+  copy,
 }: {
   options: Options;
   articleId: string;
   lang: string;
+  copy: CommentCopy;
 }) {
   const container = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
@@ -115,17 +117,13 @@ function GiscusDiscussion({
   return (
     <section
       className={styles.comments}
-      aria-label="Comments"
+      aria-label={copy.heading}
       data-plugin="comments"
     >
-      <h2>Discussion</h2>
+      <h2>{copy.discussion}</h2>
       {(status === "idle" || status === "error") && (
         <>
-          <p>
-            {status === "error"
-              ? "Comments could not load. You can retry or open the discussions on GitHub."
-              : "Comments are hosted on GitHub. Load the discussion to read or reply."}
-          </p>
+          <p>{status === "error" ? copy.giscusFailed : copy.giscusIntro}</p>
           <button
             type="button"
             onClick={() => {
@@ -133,18 +131,18 @@ function GiscusDiscussion({
               setAttempt((value) => value + 1);
             }}
           >
-            {status === "error" ? "Retry comments" : "Load comments"}
+            {status === "error" ? copy.retryComments : copy.loadComments}
           </button>
         </>
       )}
-      {status === "loading" && <p role="status">Loading discussion…</p>}
+      {status === "loading" && <p role="status">{copy.loadingDiscussion}</p>}
       <div ref={container} />
       <a
         href={`https://github.com/${options.repo}/discussions`}
         target="_blank"
         rel="noopener noreferrer"
       >
-        Discussions on GitHub ↗
+        {copy.githubDiscussions} ↗
       </a>
     </section>
   );
@@ -153,14 +151,16 @@ function GiscusDiscussion({
 export default function GiscusComments({
   options,
   context,
-}: PluginProps<Options>) {
+  words,
+}: PluginProps<Options> & { words: CommentWords }) {
   if (!context.article) return null;
   return (
     <GiscusDiscussion
       key={context.article.id}
       options={options}
       articleId={context.article.id}
-      lang={options.lang ?? discussionLanguage(context.locale)}
+      lang={words.lang}
+      copy={words.copy}
     />
   );
 }

@@ -4,7 +4,213 @@ FolioWeave follows [Semantic Versioning](https://semver.org). A major version
 changes the profile schema or an extension contract in a way that needs a
 migration ([docs/UPGRADING.md](docs/UPGRADING.md)); a minor version adds
 features; a patch fixes behaviour. Every release is a tag on `main` with the
-same notes as a GitHub release.
+same notes as a GitHub release. Changes waiting for the next release are
+described in [changelog.d/](changelog.d/README.md), one file each, and written
+here when the release is made.
+
+## Unreleased
+
+## 2.0.1 — 2026-12-22
+
+- QA: the guided-setup test starts its new site from the example profile, so
+  `npm run content:test` (and `npm run check`) pass on a site's `personal`
+  branch; in 2.0.0 the test read the author's own profile there and failed.
+
+## 2.0.0 — 2026-12-22
+
+- Upgrading from 1.5: after merging this release, run
+  `npm run folio -- upgrade --dry-run`, then `npm run folio -- upgrade`. Two
+  profile migrations move a store's details out of the templates' settings
+  into the store block: `store-legal-and-rooms` (the registration details of
+  Tavola, Atelier and Locanda, and the rooms of Locanda or the booking
+  plugin) and `store-faqs-reviews-and-team` (questions, client quotes and
+  Atelier's team). A profile without these options needs no change; one with
+  them fails `npm run content:build`, which names the migrations, until it is
+  migrated ([docs/UPGRADING.md](docs/UPGRADING.md)). A site repository moves
+  to the release with `npm run folio -- site upgrade`.
+- Fixed: a site with more than one language no longer fails
+  `npm run content:check` (the known issue of 1.5.4). The check of the
+  example profile leaves out the author's translations and posts in other
+  languages, which belong to `site.json`'s languages.
+- CI: installing browsers no longer fails when `packages.microsoft.com`
+  refuses the runner; the jobs take every package from Ubuntu's archive.
+- Store block: `store.legal` (registered name, VAT number, registry details,
+  CIN and CIR) and `store.rooms` are the one place for a business's
+  registration details and rooms. Every store template's footer, Bottega's
+  included, shows the same legal line; Locanda's rooms page and the booking
+  form's room choice read the same rooms; plugins get them as
+  `context.site.rooms` (`PluginRoom` from `@/extension`). The schema rejects
+  two rooms with the same id. `npm run folio -- upgrade` moves the former
+  template and booking options there (`store-legal-and-rooms`), translated
+  room wording included, and the content build names it when an older
+  profile fails.
+- Store block: `store.faqs`, `store.reviews`, `store.ratings` and
+  `store.team` replace the templates' own questions, quotes and Atelier's team
+  (`store-faqs-reviews-and-team` moves them); team members may list their
+  credentials. `store.legal` adds the certified email (`pec`) and labelled
+  `details` such as a professional register entry, shown in every store
+  template's footer. Bottega and Tavola gain questions and reviews sections.
+  Reviews may carry stars, the site and the date; a rating shows its scale,
+  count and the day it was read, with a link to the reviews, and is not
+  marked up as review data. Bottega, Tavola, Atelier and Locanda publish
+  their locations through one schema.org builder, now with `legalName` and
+  `vatID`, and share one reviews section.
+- Templates: Scrittoio, for a professional practice such as a law firm, an
+  accountant, a notary or a medical, dental or therapy practice: areas of
+  work with their services and fees on their own page, the professionals with
+  role and credentials (`store.team`), how working together goes, questions,
+  offices and hours, the certified email and the register entries in the
+  footer. `practice` sets the schema.org type (LegalService, Notary,
+  AccountingService, MedicalClinic, Dentist and others). Health practices
+  leave reviews and ratings out unless `reviews` is true, since Italian
+  health information may not promote (L. 145/2018, art. 1 c. 525). Service
+  groups in the store block may carry a `summary`.
+- Template pages (Tavola's menu, Atelier's prices, Locanda's rooms) no
+  longer name the site twice in their title, such as "Le camere · Casa
+  Gelso | Casa Gelso".
+- Stack: the contact form names each field above it instead of only to
+  screen readers; the placeholders stay as examples.
+- Ticket Club: the edition page shows its envelope at the first paint
+  instead of a blank page until the scripts load. The server HTML has the
+  envelope at rest, an inline script fits it to the window while the page
+  is parsed, and the drop-in is a CSS opening; the paper grain is drawn by
+  an SVG filter until its bitmap is ready.
+- Refract, Stack, Pond and Ticket Club speak Italian and Chinese: their
+  navigation, section labels, buttons, screen-reader names, chat lines,
+  tickets and 404 pages come from English, Italian and Chinese dictionaries
+  picked by the page's language, as Classic's and the shop templates' do; a
+  `labels` option still replaces an entry in every language. Stack's
+  `showPhotos`, `hidePhotos` and `shotWith` may place the name or camera with
+  `{name}` or `{camera}`; Stack (`topics`, `signature`, `closeHint`) and Pond
+  (`topics`) gain labels for wording that was fixed in English. Ticket Club's
+  letter goes back to the line in the page's language on × and Escape.
+- Templates link within the page's language: the home page, navigation, the
+  template's own pages, the blog, tag pages and 404 links in Bottega, Tavola,
+  Atelier, Pond, Stack, Ticket Club and Refract go through `localizeHref`, so
+  `/it` leads to `/it/...` instead of the default language. A translated
+  profile carries the page's locale in `site.identity.locale`, so dates and
+  the wording templates pick by locale follow the page. The core 404 page has
+  English, Italian and Chinese wording.
+- Posts in every language: an additional language writes its posts in
+  `content/blogs/<locale>/`. A file named like a default-language post is its
+  translation (`hreflang`, language menu); a new name is a post in that
+  language alone. A language with posts gets its own blog, tag pages and
+  sitemap entries, and links in its posts stay in it; one without posts keeps
+  linking to the default language's; `folio languages` counts the posts each
+  language translates and lists the rest with `--json`. The shared blog
+  components (article, cards, tag pages, search, back-to-top, copy button)
+  take their wording from English, Italian and Chinese dictionaries; the
+  search no longer guesses Chinese from the locale on its own. Articles carry
+  their language in Open Graph and JSON-LD on a multilingual site, and
+  `x-default` is left out where the default language has no version.
+- Plugins speak Italian: the badge, tools menu, comments (Waline and the
+  Giscus panel, which had English only), music player and EmojiCut gain
+  Italian wording next to English and Chinese. Every plugin and template
+  dictionary picks its language by one rule (`messageLanguage` in
+  `src/i18n/format.ts`), so Traditional Chinese sites get English everywhere
+  instead of Simplified Chinese in some places, and `it_IT` reads like
+  `it-IT`. Every plugin's catalog name and description has an Italian
+  version.
+- Plugins send the browser one language: the music player, badge, tools
+  menu, map, consent banner, contact form, booking button and comments pick
+  their wording on the server and pass the page's language to their client
+  components, instead of shipping English, Italian and Chinese to every page
+  (0.4 to 2 KB gzip less per plugin; the consent banner's preference helpers
+  move to `wording.ts`). The booking form keeps loading its wording when it
+  first opens. `qa/plugin-client-copy.test.mjs` bundles each plugin's first
+  paint and fails when another language's wording is inside.
+- EmojiCut's page sends the browser one language too: its wording is plain
+  data with `{placeholders}` and a `{ one, other }` plural instead of
+  functions, picked by a server entry (`page.tsx`) and filled in the browser
+  by `words.ts`. The page's JS is 5.5 KB gzip smaller (20.9 to 15.3 KB).
+- Setup: `npm run folio -- site create <dir>` installs the new site and runs
+  its guided setup, then commits it on `personal` (`--defaults` answers
+  everything, `--no-setup` keeps the old behaviour). The setup also asks for
+  the host and its project name or ids, which it writes to `deployment`, and
+  for other languages, which start as drafts with their translation files.
+  `npm run folio -- setup --defaults` gives a profile without a host Vercel
+  as its host.
+- `npm run folio -- launch [host]`: builds the site as its host serves it,
+  previews that build on this computer and publishes it once confirmed
+  (`--preview`, `--yes`). `npm run deploy` is unchanged.
+- Studio: the Content section also edits the current template's settings, the
+  options of enabled plugins and each language's translation file (with its
+  coverage), adds a language and publishes a finished draft. A block the
+  current template needs or owns but the profile lacks is offered with the
+  template's sample or the block's empty value. Every save is checked like a
+  build; a failed translation save puts the file back.
+- CI: a `security` workflow runs a gitleaks secret scan, dependency review and
+  a zizmor audit of the workflows on pull requests, on pushes to `develop`,
+  `main` and `personal`, and weekly (CodeQL stays on the repository's default
+  setup); every checkout drops the token after cloning, and Dependabot waits
+  seven days after a release before proposing it. `github/` actions
+  (`codeql-action/upload-sarif`) count as GitHub-owned in the pinned-actions
+  check.
+- Bottega shows the notice bar: its home header is sticky instead of fixed,
+  so the `site.top` slot sits above it.
+- Bottega sets `--fw-content-width` and `--fw-content-gutter` from its own
+  page container, like the other store templates, so the notice bar, the map
+  and the contact form line up with its page sections (and, from 768px, with
+  its header).
+- Dependencies: `@opennextjs/cloudflare` 1.21.0 and Wrangler 4.173.1 for
+  Cloudflare deploys; ESLint 10.17, Prettier 3.10.3, axe-core 4.14.1 and
+  `@types/node` 24.19.5 in the tooling. Dependency and security fixes reach a
+  site repository only with a release it upgrades to
+  ([docs/SITES.md](docs/SITES.md)): keep Dependabot alerts on there and its
+  security updates off.
+- Extensions: the generated layout entry reads `browserColors` from the
+  layout's module at run time instead of naming the export, so a webpack
+  build of a template without it no longer warns "Attempted import error".
+  The extension browser check fails on that warning.
+- Contributing: release notes wait in `changelog.d/`, one file per change,
+  and `npm run changelog -- release <version>` writes them into
+  `CHANGELOG.md`; `npm run content:test` reads its suites from
+  `qa/content-tests.txt`, one per line in alphabetical order. Branches that
+  each add a note or a suite no longer conflict.
+- Dependencies: Next.js 16.5.3 and `eslint-config-next` 16.5.3, which close
+  the eight advisories published on 2026-12-15 for Next.js 16.0.0 to 16.5.1
+  (image optimization, streaming Route Handlers, `distDir`, Server Action
+  redirects, middleware query matchers, `<Link>` prefetch and
+  `next/font/google` certificates). FolioWeave sites have no Server Actions,
+  middleware, custom `distDir` or streaming handlers, and their links come
+  from the site's own content; the `next/font/google` fix covers the
+  emojicut plugin's fonts, which are downloaded at build time.
+- Internals: the deploy script, the generated-file allowlist, the visual
+  fixtures and the remaining tests also take the profile's file names from
+  `src/core/profile-files.mjs`, which now names the plugins' policy sources
+  as well; a test keeps `next.config.ts`'s imports in step with it.
+- Deploys leave out the framework's files a site does not use. The example
+  profile's files (`/assets/demo/`, such as `example-resume.pdf`,
+  `/assets/showcase/`, `/media/` and `/ogportfolio-logo.webp`) and the
+  pictures of a template's sample are published only when the site's content
+  uses them; a template's own files (`/templates/refract/` with its fonts and
+  credits, `/templates/stack/`, `/templates/ticket-club/`, and Classic's
+  `/assets/bird-cells-new.svg`, `/fonts/caveat-latin-400.woff2` and
+  `/fonts/Caveat-OFL.txt`) only with that template. A site's own files in
+  `public/` always stay, also in those folders. Before, every Firebase export,
+  Cloudflare Worker and Vercel build served all of them; the next deploy takes
+  them off a live site. Vercel leaves them out in its own builds, not in
+  `vercel build` on your computer.
+- Shop templates (Tavola, Atelier, Bottega): the "open now" badge keeps its
+  line while the page loads and on public holidays, so it no longer pushes
+  the opening's buttons down when it appears (Tavola's home page shifted by
+  0.03 on a phone). In Tavola, Bottega and Locanda, separators in lists of
+  details stay with the word before them.
+- Locanda: on a phone the arrival, departure and rooms strip is one row
+  each, a room's details never start a line with a separator, and the
+  check-in times stay on one line; the night palette sets the browser's
+  colour; the rooms page ends with a heading and a line above its booking
+  buttons. Atelier: the team row shares its width among the people shown
+  instead of leaving an empty column.
+- Docs: two step-by-step tutorials, [write a template](docs/tutorials/template.md)
+  (Postcard) and [write a plugin](docs/tutorials/plugin.md) (Share link). Their
+  code lives in `docs/tutorials/examples/`; `npm run qa:tutorial` (a new CI job,
+  `tutorial`) installs it in a copy of the project with the example profile,
+  builds and serves it, and a test keeps the tutorials' code blocks equal to
+  the files.
+- Extension API: `@/extension/i18n` makes `pickMessages` (an extension's own
+  wording in the page's language) and `localizeHref` (a template's internal
+  links in the page's language) public.
 
 ## 1.5.4 — 2026-12-11
 

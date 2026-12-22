@@ -22,6 +22,7 @@ export const siteLanguages: readonly SiteLanguage[] = routing.languages;
 export const defaultLanguage: SiteLanguage = routing.defaultLanguage;
 export const {
   isMultilingual,
+  exclusiveRoutes,
   isDefaultLanguage,
   languageByPath,
   hasRoute,

@@ -6,6 +6,8 @@
  * - `@/extension/consent`: a visitor's consent, read by any plugin
  * - `@/extension/analytics`: `trackEvent` for meaningful actions
  * - `@/extension/floating-surfaces`: positions floating plugin controls
+ * - `@/extension/i18n`: an extension's own wording and links in the page's
+ *   language
  *
  * Changes follow docs/EXTENSION-API.md: additions keep the API version, a
  * removal or an incompatible change needs a new one, and anything that goes
@@ -35,6 +37,7 @@ export type {
   PluginPageLink,
   PluginPageProps,
   PluginProps,
+  PluginRoom,
   PluginSite,
   PluginSlotName,
   StoreView,

@@ -15,6 +15,7 @@ plugin settings are independent.
 | `bottega`       | store    | A small shop: locations, hours, products, prices and one-tap chat | `src/templates/bottega/`                    |
 | `tavola`        | store    | A restaurant or café: the menu with allergens, open now, hours    | `src/templates/tavola/`                     |
 | `atelier`       | store    | Work by appointment: services, team, finished work and booking    | `src/templates/atelier/`                    |
+| `scrittoio`     | store    | A professional practice: areas and fees, professionals, offices   | `src/templates/scrittoio/`                  |
 
 Stack has light, dark and automatic appearances (its `appearance` option). Pond
 follows the visitor's system theme and offers a switch. The other templates
@@ -38,6 +39,9 @@ concrete template nor another family. `npm run lint` enforces both rules, so a
 family cannot turn into a library that unrelated templates depend on. Code that
 several unrelated templates need belongs in `src/components/`, `src/lib/` or
 `src/hooks/` instead.
+
+New to templates? [Write one step by step](tutorials/template.md): the tutorial
+builds a small template whose code CI builds and serves on every change.
 
 ## Use the CLI
 
@@ -143,10 +147,16 @@ and floating layer, and the language menu where a visitor looks for it,
 usually the footer.
 The menu is empty on a site with one language. `context.language` is the
 page's language (its `locale`, address `path` and text direction `dir`), and
-`context.site` already carries that language's text ([LANGUAGES.md](LANGUAGES.md)).
-Keep the template's own wording in a `messages.ts` beside it, one dictionary
-per language picked with `pickMessages` from `@/i18n/format`, and choose it on
-the server from `context.language.locale`. Client components receive what they
+`context.site` already carries that language's text, its links and, in
+`identity.locale`, the page's locale for dates and numbers
+([LANGUAGES.md](LANGUAGES.md)). Links the template writes in code (the home
+page, its own pages, the blog, tag pages) go through
+`localizeHref(href, context.language)` from `@/i18n/site`, which adds the
+language's prefix where that language has the page and keeps the default
+address otherwise. Keep the template's own wording in a module beside it
+(Classic's `messages.ts`), one dictionary per language picked with
+`pickMessages` from `@/i18n/format`, and choose it on the server from
+`context.language.locale`. Client components receive what they
 show as props or through a provider built from `context` (Classic's
 `content.ts` and `ClassicContentProvider`); they never import the profile
 (`@/site`, `@/config/site`), which would send the whole profile, in the
@@ -183,11 +193,14 @@ Classic navigation entries for unavailable sections are omitted from publication
 without deleting author input.
 
 Use `ArticleBody` from `@/components/blog/article-body` for Markdown content. It
-owns GFM, stable heading anchors, image geometry and external-link behavior; its
-`components` prop allows code-block presentation. The core article route emits
-BlogPosting JSON-LD exactly once. Use `context.capabilities.writing` to omit a
-Writing link when the published site has no articles. The scaffold demonstrates
-these contracts, including feature-aware work sections.
+owns GFM, stable heading anchors, image geometry and external-link behavior, and
+keeps a translated post's internal links in its language; its `components` prop
+allows code-block presentation. The core article route emits BlogPosting JSON-LD
+exactly once. Use `context.capabilities.writing` to omit a Writing link when the
+page has no blog to link to, and `getListedBlogPosts(context.language)` from
+`@/blog` for a list of recent posts: the page language's own, or the default
+language's while it has none. The scaffold demonstrates these contracts,
+including feature-aware work sections.
 
 ### Optional views, extra pages and stores
 
@@ -200,9 +213,11 @@ author's `site.themeColor`. A template that paints a dark page names its
 colours with a `browserColors(context)` export next to the Layout's default
 export, returning `{ light?, dark? }` CSS colours for each colour scheme; a
 scheme it leaves out keeps the author's colour. Pond returns both papers,
-Refract Dark its scene's background, and Stack, Tavola and Atelier their dark
-palette's background when that palette is chosen. `qa/extensions.test.mjs`
-checks that each colour appears in the template's own CSS. A theme switch that repaints the page at run time
+Refract Dark its scene's background, and Stack, Tavola, Atelier, Locanda and
+Scrittoio their dark palette's background when that palette is chosen. The
+generated layout entry reads the export from the module at run time, so a
+layout without it needs nothing. `qa/extensions.test.mjs` checks that each
+colour appears in the template's own CSS. A theme switch that repaints the page at run time
 adds a `theme-color` tag of its own first in the head (see
 `src/templates/pond/theme.ts`) instead of changing the tags React renders.
 
@@ -216,6 +231,7 @@ A template may also add pages of its own, served at `/<path>`:
 
 The entry default-exports a component taking `{ context }` and exports
 `describe(context)` returning `{ title, description? }` for the page's metadata.
+The title is the page's own, such as `"Rooms"`: the core appends the site name.
 `pathOption` names a string option in the template's own `optionsSchema`, so an
 author can give the page an address in their language (`"prodotti"`). Paths are
 lowercase single segments; `api`, `blogs`, `tools` and registered routes are
@@ -231,9 +247,26 @@ carries what a real shop's site needs: a location's photo with `imageAlt` and
 an `imageCredit` its source requires ("Foto: Google Maps"), a sentence per page
 in `notes.catalog` and `notes.services`, the catalog's and services' shorter
 `cardTitle` and `cardText` for the home page and an `imageLabel` on their
-pictures ("Immagine illustrativa"), and `hoursSummary`, one footer line when
+pictures ("Immagine illustrativa"), a `summary` of what each services group
+covers, and `hoursSummary`, one footer line when
 every location keeps the same hours. `seo.title` replaces the generated page
 title.
+
+The block is also the one place for what several store templates show, so
+switching template keeps it: `rooms` (Locanda, and the booking form's room
+choice), `team` (the people clients meet, with role, credentials, a short
+bio and a portrait), `faqs`, `reviews` (clients' words, optionally with stars,
+the site and the date), `ratings` (the overall rating on Google, Tripadvisor
+or Booking.com, copied by hand with the day it was read, `asOf`, and a link to
+the reviews) and `legal` (registered name, VAT number, registry details, the
+CIN and CIR Italian accommodation must show, a certified email address, `pec`,
+and `details`, labelled facts a profession's rules ask for, such as the
+professional register or a clinic's medical director). Every store template
+publishes its locations with the same schema.org data
+(`src/lib/business-data.ts`: address, hours, contacts, profiles, `legalName`,
+`vatID`) and adds its own type and facts. Ratings and reviews are not marked
+up as review data: Google shows no stars for reviews a business publishes
+about itself, and a third-party rating belongs to the site that collected it.
 
 `context.pluginLinks` lists the enabled plugins' pages and actions as menus
 show them. An action link (`kind: "action"`) opens what the plugin offers from
@@ -269,13 +302,28 @@ gallery card, previews any of them with the author's own content, switches the
 template and turns plugins on and off through the same validated profile update
 as the CLI. Restart `npm run dev` after a template or plugin change.
 
-Its Content section edits `site.json` one top-level block at a time (site,
-hero, projects, store and the rest; `template` and `plugins` stay with the
-gallery and the switches). Saving runs the same schema, asset and route checks
-as a build and publishes the result, so a running `npm run dev` updates without
-a restart; when a check fails nothing is written and the problems are listed one
-per line. The page refuses to save over a `site.json` that changed since it
-was loaded.
+Its Content section edits one part of the site at a time, as JSON:
+
+- each top-level block of `site.json` (site, hero, projects, store and the
+  rest), with the block's description from its schema. A block the current
+  template needs or owns but the profile lacks (a shop, an interlude) is listed
+  as well, starting from the template's sample or the block's empty value;
+  saving adds it;
+- the current template's settings (`template.settings.<id>`) and the options of
+  each enabled plugin (`plugins.<id>.options`), checked against their
+  `optionsSchema`;
+- each additional language's translation file
+  (`content/translations/<locale>.json`), with how many texts are missing or
+  still worded as in the default language. A form adds a language as a draft
+  and a button publishes a draft once its translation is complete, as
+  `folio language add` and `language publish` do ([LANGUAGES.md](LANGUAGES.md)).
+
+Turning templates and plugins on and off stays with the gallery and the
+switches. Saving runs the same schema, asset, route and language checks as a
+build and publishes the result, so a running `npm run dev` updates without a
+restart; when a check fails nothing is written (a translation file is put back)
+and the problems are listed one per line. The page refuses to save when
+`site.json` or a translation file changed since it was loaded.
 
 `preview:template` serves one template from a disposable sandbox in
 `.generated/template-preview-<id>/`. The sandbox copies the source and keeps it in
@@ -356,9 +404,13 @@ Module isolation is not a sandbox for untrusted third-party code.
 
 Author images and audio belong under `content/assets/portfolio/`, with public
 URLs under `/portfolio/`. Existing shared demo assets remain governed by the
-asset manifest. Namespace any additional static design assets to avoid collisions;
-static files placed directly in `public/` are publicly served independently of
-template selection and are not filtered by the author publication pipeline.
+asset manifest. A template's own static files go in `public/templates/<id>/`
+(templates that share files use the first part of their ids, as
+`public/templates/refract/` serves `refract-light` and `refract-dark`); a site
+publishes them only with that template. Pictures that only the template's
+`sample.json` names go in `public/templates/<id>/sample/`, published only while
+a site's content still uses them (`scripts/public-files.mjs`). Any other file
+placed directly in `public/` is served by every site, whatever its template.
 
 ## Verify an incoming template
 

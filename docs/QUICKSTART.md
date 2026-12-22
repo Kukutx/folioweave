@@ -1,25 +1,36 @@
 # FolioWeave in five minutes
 
-FolioWeave is a portfolio framework with three selectable templates. You customize content and media; each template provides its own layout and interactions, and plugins add independent features.
+FolioWeave builds websites for people and small businesses from one framework: templates give the design, plugins add features, and your content stays in a few files. You customize content and media; each template provides its own layout and interactions.
 
 ## 1. Install
 
-Requirements: Node.js 24 and npm. The repository carries an `.nvmrc`, so `nvm use` or `fnm use` selects the right version.
+Requirements: Node.js 24, npm and Git. The repository carries an `.nvmrc`, so `nvm use` or `fnm use` selects the right version.
 
 ```bash
 npm ci
+git fetch --tags
 ```
 
-## 2. Create your profile
+## 2. Create your site
 
-`main` and `develop` keep the canonical demo profile, and the content build refuses to publish anything else there. Your profile lives on its own branch:
+Every site lives in a repository of its own that follows FolioWeave's releases ([SITES.md](SITES.md)):
+
+```bash
+npm run folio -- site create ../my-site
+```
+
+It creates the repository from the latest release, installs it and asks for your identity, links and location, the template, the plugins, the host and any other languages, then commits the answers on the site's `personal` branch. Continue in the new folder:
+
+```bash
+cd ../my-site
+```
+
+To try FolioWeave without a new repository, personalize this checkout on its own branch instead: `main` and `develop` keep the canonical demo profile, and the content build refuses to publish anything else there.
 
 ```bash
 git switch -c personal
 npm run personalize
 ```
-
-The branch names come from `governance/branch-policy.json`. A copy of the project without Git history can be personalized in place.
 
 Then edit the authoring surfaces directly:
 
@@ -34,14 +45,15 @@ Do not edit `public/portfolio/` or `src/site/*.generated.ts`. They are generated
 
 ## 3. Choose a template and start development
 
-`npm run personalize` already asked for a template. To see the designs or switch later:
+The setup already asked for a template. To see the designs or switch later:
 
 ```bash
 npm run folio -- templates
 npm run folio -- template use refract-light
+npm run studio                 # the same choices, with previews, in the browser
 ```
 
-The template ids are `classic`, `refract-light`, and `refract-dark`. Classic is the default. The two Refract styles are separate choices made before building the site, with no visitor-facing switcher. Selection retains your content and each template's saved settings.
+Classic is the default. Each template is a separate choice made before building the site, with no visitor-facing switcher. Selection retains your content and each template's saved settings.
 
 ```bash
 npm run dev
@@ -65,14 +77,17 @@ The common edits are:
 
 Image dimensions are measured automatically. Use browser paths such as `/portfolio/projects/my-app/main.webp`; the source file belongs under `content/assets/portfolio/projects/my-app/main.webp`.
 
-## 5. Validate before deployment
+## 5. Validate and publish
 
 ```bash
-npm run build
+npm run folio -- launch
 ```
 
-The build publishes and validates your content, then compiles the site; if it
-passes, the site is deployable. `npm run folio -- doctor` checks the selected
+`launch` builds the site the way its host serves it, which publishes and
+validates your content first, serves that build at a local address for a last
+look and publishes it when you answer `y`; the host's command line asks for
+its sign-in the first time ([DEPLOYMENT.md](DEPLOYMENT.md)). `npm run build`
+alone validates and compiles; if it passes, the site is deployable. `npm run folio -- doctor` checks the selected
 template and plugins without building. `npm run check` is the maintainers' gate
 for changes to shared code and is not needed for a personal site.
 

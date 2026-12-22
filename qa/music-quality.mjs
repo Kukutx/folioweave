@@ -85,7 +85,7 @@ export async function checkMusicEngines(base, cover, fixtureFile) {
       });
       const page = await prepare(context, base, cover);
       assert.equal(requests, 0, "no preload before intent");
-      await button(page, "播放").click();
+      await button(page, "Play").click();
       await page.locator(musicSelector).getByRole("status").waitFor();
       await fs.rename(fixtureFile + ".unavailable", fixtureFile);
       unavailable = false;
@@ -114,7 +114,7 @@ export async function checkMusicEngines(base, cover, fixtureFile) {
             ),
           );
       });
-      await button(page, "播放").click();
+      await button(page, "Play").click();
       // One condition, not a wait followed by a read: a brief stall between
       // the two would report a player that is in fact playing.
       await page
@@ -161,10 +161,10 @@ export async function checkMusicEngines(base, cover, fixtureFile) {
           document.querySelector('[data-plugin="music"]').dataset.motion ===
           "true",
       );
-      await button(page, "播放列表").click();
+      await button(page, "Playlist").click();
       await page.keyboard.press("Escape");
       assert.ok(
-        await button(page, "播放列表").evaluate(
+        await button(page, "Playlist").evaluate(
           (el) => el === document.activeElement,
         ),
       );
@@ -199,7 +199,7 @@ export async function checkMusicEngines(base, cover, fixtureFile) {
                 b.y + b.height <= a.y,
               `${engine.name()} floating controls overlap`,
             );
-        await button(page, "播放列表").click();
+        await button(page, "Playlist").click();
         await page.evaluate(() => window.musicQA.claim());
         await page.waitForFunction(
           () => !document.querySelector('[data-plugin="music"]').dataset.panel,
@@ -208,7 +208,7 @@ export async function checkMusicEngines(base, cover, fixtureFile) {
           await page.locator('[data-qa-float="0"]').getAttribute("data-open"),
           "true",
         );
-        await button(page, "播放列表").click();
+        await button(page, "Playlist").click();
         await page.waitForFunction(
           () =>
             document.querySelector('[data-qa-float="0"]').dataset.open ===
@@ -222,8 +222,8 @@ export async function checkMusicEngines(base, cover, fixtureFile) {
           popup.y >= 0 && popup.y + popup.height <= viewport.height + 1,
         );
         await page.keyboard.press("Escape");
-        await button(page, "收起播放器").click();
-        await button(page, "展开播放器").click();
+        await button(page, "Collapse player").click();
+        await button(page, "Expand player").click();
         await page.evaluate(() => window.musicQA.remove());
         assert.equal(await page.locator("[data-qa-float]").count(), 0);
       }
@@ -269,18 +269,18 @@ export async function measureMusicRuntime(browser, base, cover) {
           ({ name, value }) => [name, value],
         ),
       );
-    await button(page, "播放").click();
+    await button(page, "Play").click();
     await page.waitForFunction(
       () => document.querySelector("audio").currentTime > 0.1,
     );
     const results = [];
     for (const mode of ["notes-off", "notes-on", "paused"]) {
-      await button(page, "播放列表").click();
+      await button(page, "Playlist").click();
       await page
-        .getByRole("switch", { name: "彩色音符" })
+        .getByRole("switch", { name: "Colored notes" })
         .setChecked(mode !== "notes-off");
       await page.keyboard.press("Escape");
-      if (mode === "paused") await button(page, "暂停").click();
+      if (mode === "paused") await button(page, "Pause").click();
       await page.waitForTimeout(450);
       const samples = [];
       for (let i = 0; i < 3; i++) {

@@ -1,6 +1,7 @@
-// Words on the carrier 404 page (547 recording), in the site's language as Refract's interface is (copy.ts):
-// English by default, Chinese for zh-* profiles. The flight-deck readout is built by deckLine() and stays as
-// recorded, like an instrument.
+import { pickMessages } from "@/i18n/format";
+
+// Words on the carrier 404 page (547 recording), in the page's language as Refract's interface is (copy.ts).
+// The flight-deck readout is built by deckLine() and stays as recorded, like an instrument.
 
 export type CarrierWords = {
   label: string;
@@ -18,6 +19,14 @@ const en: CarrierWords = {
   hint: "DRAG TO TURN",
 };
 
+const it: CarrierWords = {
+  label: "PORTAEREI",
+  code: "404",
+  line: "Questa pagina è decollata senza di te.",
+  back: "TORNA SUL PONTE",
+  hint: "TRASCINA PER RUOTARE",
+};
+
 const zh: CarrierWords = {
   label: "航空母舰",
   code: "404",
@@ -26,7 +35,7 @@ const zh: CarrierWords = {
   hint: "拖动旋转",
 };
 
-export const carrierWords = (locale: string): CarrierWords => (/^zh\b/i.test(locale) ? zh : en);
+export const carrierWords = (locale: string): CarrierWords => pickMessages({ en, it, zh }, locale);
 
 export function deckLine(deck: number, air: number, launch: number) {
   return `deck ${deck} · air ${air} · launch ${String(launch).padStart(2, "0")}s`;

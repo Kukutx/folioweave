@@ -1,3 +1,5 @@
+import { pickMessages } from "../../i18n/format.ts";
+
 const copy = {
   en: {
     label: "Tools",
@@ -5,6 +7,13 @@ const copy = {
     close: "Close %s",
     home: "Home",
     external: "opens in a new tab",
+  },
+  it: {
+    label: "Strumenti",
+    open: "Apri %s",
+    close: "Chiudi %s",
+    home: "Home",
+    external: "si apre in una nuova scheda",
   },
   zh: {
     label: "工具",
@@ -18,5 +27,5 @@ const copy = {
 export type LauncherCopy = (typeof copy)[keyof typeof copy];
 
 export function launcherCopy(locale: string): LauncherCopy {
-  return locale.toLowerCase().startsWith("zh") ? copy.zh : copy.en;
+  return pickMessages<LauncherCopy>(copy, locale);
 }

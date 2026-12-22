@@ -3,7 +3,7 @@ import 'server-only';
 import type { PluginContext } from '@/core/contracts';
 import { PluginBoundary } from '@/core/plugin-boundary';
 import { pluginOptions } from '@/i18n/server';
-import Plugin0 from "@/plugins/music/player";
+import Plugin0 from "@/plugins/music/music";
 import Plugin1 from "@/plugins/launcher/launcher";
 import Plugin2 from "@/plugins/badge/badge";
 export default function PluginSlot({ context }: { context: PluginContext }) {

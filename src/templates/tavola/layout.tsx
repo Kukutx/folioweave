@@ -2,74 +2,35 @@ import type { CSSProperties } from "react";
 import { PluginFont } from "@/components/system/plugin-font";
 import type { TemplateContext, TemplateModule } from "@/extension";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
-import { mapsUrl } from "@/lib/places";
+import { absoluteUrl, businessPlace } from "@/lib/business-data";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
 import { contactLinks, Footer, Header } from "./parts";
 import styles from "./tavola.module.css";
 import { external, tavolaOf } from "./tavola";
 import "./host.css";
 
-const absolute = (origin: string, href: string) =>
-  href.startsWith("/") ? `${origin}${href}` : href;
-
 /** Each location as a schema.org Restaurant: address, hours, cuisine, menu
  * and whether it takes bookings. */
 function structuredData(context: TemplateContext) {
   const tavola = tavolaOf(context);
-  const { site } = context;
-  const origin = site.origin;
-  const sameAs = tavola.links
-    .map((link) => link.href)
-    .filter((href) => href.startsWith("https://"));
-  const { cuisine, priceRange } = tavola.options;
+  const origin = context.site.origin;
+  const { cuisine, priceRange, heroImage } = tavola.options;
   return {
     "@context": "https://schema.org",
-    "@graph": tavola.locations.map((location) => {
-      const telephone = location.phone ?? tavola.phone;
-      const map = mapsUrl(location);
-      return {
-        "@type": "Restaurant",
-        name: location.name,
-        url: origin,
-        image: absolute(
-          origin,
-          location.image ??
-            tavola.options.heroImage?.src ??
-            site.assets.socialPreview,
-        ),
-        ...(telephone ? { telephone } : {}),
-        ...(tavola.email ? { email: tavola.email } : {}),
-        ...(cuisine?.length ? { servesCuisine: cuisine } : {}),
-        ...(priceRange ? { priceRange } : {}),
-        ...(tavola.menuHref
-          ? { hasMenu: absolute(origin, tavola.menuHref) }
-          : {}),
-        acceptsReservations: Boolean(tavola.reserveHref),
-        ...(map ? { hasMap: map } : {}),
-        ...(sameAs.length ? { sameAs } : {}),
-        ...(location.openingHours?.length
-          ? {
-              openingHoursSpecification: location.openingHours.map((entry) => ({
-                "@type": "OpeningHoursSpecification",
-                dayOfWeek: DAYS.filter((day) => entry.days.includes(day)).map(
-                  (day) => SCHEMA_DAYS[DAYS.indexOf(day)],
-                ),
-                opens: entry.opens,
-                closes: entry.closes,
-              })),
-            }
-          : {}),
-        address: {
-          "@type": "PostalAddress",
-          ...(location.street ? { streetAddress: location.street } : {}),
-          ...(location.postalCode ? { postalCode: location.postalCode } : {}),
-          addressLocality: location.city,
-          ...(location.region ? { addressRegion: location.region } : {}),
-          ...(location.country ? { addressCountry: location.country } : {}),
+    "@graph": tavola.locations.map((location) =>
+      businessPlace(context, location, {
+        type: "Restaurant",
+        image: heroImage?.src,
+        extra: {
+          ...(cuisine?.length ? { servesCuisine: cuisine } : {}),
+          ...(priceRange ? { priceRange } : {}),
+          ...(tavola.menuHref
+            ? { hasMenu: absoluteUrl(origin, tavola.menuHref) }
+            : {}),
+          acceptsReservations: Boolean(tavola.reserveHref),
         },
-      };
-    }),
+      }),
+    ),
   };
 }
 

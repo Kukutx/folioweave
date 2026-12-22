@@ -7,12 +7,13 @@ import { formatBlogDate } from "@/blog/format";
 import { tagHref } from "@/blog/taxonomy.mjs";
 import { refractCopy, type RefractCopy } from "@/templates/_refract/copy";
 import styles from "./writing.module.css";
+import { localizeHref } from "@/i18n/site";
 
 type Style = "light" | "dark";
 
 const copyFor = (context: TemplateContext) =>
   refractCopy(
-    context.site.identity.locale,
+    context.language.locale,
     (context.options as { labels?: Partial<RefractCopy> }).labels,
   );
 
@@ -32,12 +33,12 @@ function WritingShell({
         {copy.skipToContent}
       </a>
       <header className={styles.header}>
-        <Link className={styles.wordmark} href="/">
+        <Link className={styles.wordmark} href={localizeHref("/", context.language)}>
           {context.site.identity.name}
         </Link>
         <nav aria-label={copy.mainNavigation}>
-          <Link href="/">{copy.home}</Link>
-          <Link href="/blogs">{copy.writing}</Link>
+          <Link href={localizeHref("/", context.language)}>{copy.home}</Link>
+          <Link href={localizeHref("/blogs", context.language)}>{copy.writing}</Link>
         </nav>
       </header>
       {children}
@@ -55,21 +56,23 @@ function Tags({
   labels,
   active,
   copy,
+  language,
 }: {
   labels: readonly string[];
   active?: string;
   copy: RefractCopy;
+  language: TemplateContext["language"];
 }) {
   if (!labels.length) return null;
   return (
     <nav className={styles.tags} aria-label={copy.articleTopics}>
-      <Link href="/blogs" aria-current={!active ? "page" : undefined}>
+      <Link href={localizeHref("/blogs", language)} aria-current={!active ? "page" : undefined}>
         {copy.allTopics}
       </Link>
       {labels.map((label) => (
         <Link
           key={label}
-          href={tagHref(label)}
+          href={localizeHref(tagHref(label), language)}
           aria-current={active === label ? "page" : undefined}
         >
           {label}
@@ -138,7 +141,7 @@ export function RefractBlogIndex({
           <h1>{context.writing.heading ?? context.writing.title}</h1>
           <p>{context.writing.description}</p>
         </div>
-        <Tags labels={labels} copy={copy} />
+        <Tags labels={labels} copy={copy} language={context.language} />
         <PostList
           posts={posts}
           locale={context.site.identity.locale}
@@ -162,7 +165,7 @@ export function RefractBlogTag({
           <p className={styles.eyebrow}>{context.writing.title}</p>
           <h1>{tag.label}</h1>
         </div>
-        <Tags labels={tag.labels} active={tag.label} copy={copy} />
+        <Tags labels={tag.labels} active={tag.label} copy={copy} language={context.language} />
         <PostList
           posts={tag.posts}
           locale={context.site.identity.locale}
@@ -183,7 +186,7 @@ export function RefractBlogPost({
   return (
     <WritingShell context={context} style={style}>
       <main id="writing-main" className={styles.article}>
-        <Link className={styles.back} href="/blogs">
+        <Link className={styles.back} href={localizeHref("/blogs", context.language)}>
           ← {copy.allWriting}
         </Link>
         <article>
@@ -202,7 +205,7 @@ export function RefractBlogPost({
             {post.tags.length > 0 && (
               <div className={styles.articleTags}>
                 {post.tags.map((tag) => (
-                  <Link key={tag} href={tagHref(tag)}>
+                  <Link key={tag} href={localizeHref(tagHref(tag), context.language)}>
                     {tag}
                   </Link>
                 ))}
@@ -229,7 +232,7 @@ export function RefractBlogPost({
         </article>
         <div className={styles.after}>{afterArticle}</div>
         <nav className={styles.articleEnd} aria-label={copy.articleNavigation}>
-          <Link href="/blogs">← {copy.allWriting}</Link>
+          <Link href={localizeHref("/blogs", context.language)}>← {copy.allWriting}</Link>
           <a href="#writing-main">{copy.backToTop} ↑</a>
         </nav>
       </main>

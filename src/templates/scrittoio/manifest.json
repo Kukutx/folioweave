@@ -1,0 +1,213 @@
+{
+  "id": "scrittoio",
+  "name": "Scrittoio",
+  "description": "A sober site for a professional practice, such as a law firm, an accountant, a notary or a medical, dental or therapy practice: areas of work and fees, the professionals with their credentials, how working together goes, answers to common questions, offices and hours, and an appointment button on every page. Health practices show no reviews by default.",
+  "translations": {
+    "it": {
+      "description": "Un sito sobrio per uno studio professionale, come uno studio legale, un commercialista, un notaio o uno studio medico, dentistico o di fisioterapia: aree di attività e onorari, i professionisti con i loro titoli, come si lavora insieme, le domande frequenti, sedi e orari e il pulsante per fissare un appuntamento su ogni pagina. Gli studi sanitari non mostrano recensioni, salvo scelta diversa."
+    },
+    "zh": {
+      "description": "给专业事务所的稳重网站，如律师事务所、会计师、公证人，或医疗、牙科、理疗诊所：业务范围与收费、专业人员及其资质、合作流程、常见问题、地址与办公时间，每页都有预约按钮。医疗类默认不显示评价。"
+    }
+  },
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "store",
+  "requires": ["store"],
+  "entries": {
+    "Layout": "layout.tsx",
+    "Home": "home.tsx",
+    "BlogIndex": "blog-index.tsx",
+    "BlogPost": "blog-post.tsx",
+    "BlogTag": "blog-tag.tsx",
+    "NotFound": "not-found.tsx"
+  },
+  "pages": [
+    {
+      "id": "services",
+      "entry": "services.tsx",
+      "path": "services",
+      "pathOption": "servicesPath",
+      "requires": "store.services"
+    }
+  ],
+  "slots": ["site.top", "site.floating", "site.footer", "article.after"],
+  "sections": [
+    "home",
+    "services",
+    "team",
+    "steps",
+    "quotes",
+    "faq",
+    "stores",
+    "contact"
+  ],
+  "optionsSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "description": "Interface wording follows the site locale: Italian for it-*, Chinese for zh-*, English otherwise (see copy.ts). Every entry can be overridden under labels.",
+    "properties": {
+      "servicesPath": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "description": "Address of the services page (store.services), without slashes, such as servizi. Default: services."
+      },
+      "practice": {
+        "enum": [
+          "law",
+          "notary",
+          "accounting",
+          "consulting",
+          "clinic",
+          "physician",
+          "dentist",
+          "physiotherapy",
+          "psychology",
+          "veterinary"
+        ],
+        "description": "The kind of practice: it sets what search engines are told the business is (LegalService, Notary, AccountingService, LocalBusiness, MedicalClinic, Physician, Dentist, Physiotherapy, MedicalBusiness, VeterinaryCare) and, for the health practices, leaves reviews out unless reviews is true. Default: consulting."
+      },
+      "palette": {
+        "enum": ["navy", "forest", "night"],
+        "description": "navy: white paper and deep blue. forest: warm white and dark green. night: dark blue-grey with brass. Default: navy."
+      },
+      "reserveHref": {
+        "type": "string",
+        "pattern": "^(https://|tel:|mailto:|#[a-z][a-z0-9-]*$|/)",
+        "maxLength": 500,
+        "description": "Where \"Book an appointment\" leads. Default: the booking plugin's form when it is enabled, otherwise WhatsApp with a message already started, otherwise a call."
+      },
+      "reviews": {
+        "type": "boolean",
+        "description": "Whether the home page shows the store's reviews and ratings. Default: true, except for health practices, whose information may not promote them (in Italy, L. 145/2018, art. 1 c. 525)."
+      },
+      "priceRange": {
+        "type": "string",
+        "maxLength": 10,
+        "description": "Price level for search engines, such as €€."
+      },
+      "heroImage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["src", "alt"],
+        "properties": {
+          "src": {
+            "type": "string",
+            "pattern": "^/[^/]",
+            "maxLength": 300,
+            "description": "A picture under public/, such as /assets/studio/room.jpg."
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What the picture shows, for readers who cannot see it."
+          }
+        },
+        "description": "The picture beside the name on the home page. Without one, the opening shows today's hours instead."
+      },
+      "servicesPreview": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12,
+        "description": "How many services of each area the home page lists before \"All services\". 0 hides the section. Default: 4."
+      },
+      "steps": {
+        "type": "array",
+        "maxItems": 5,
+        "description": "How working with the practice goes, shown on the home page and the services page. An empty list hides them.",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title"],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 400
+            }
+          }
+        }
+      },
+      "labels": {
+        "type": "object",
+        "description": "Interface wording. {time} and {day} in the status lines and {year} in the copyright line are filled in.",
+        "propertyNames": {
+          "enum": [
+            "skipToContent",
+            "mainNavigation",
+            "mobileNavigation",
+            "footerNavigation",
+            "footerExplore",
+            "quickContact",
+            "openMenu",
+            "closeMenu",
+            "backToHomeLabel",
+            "navServices",
+            "navTeam",
+            "navVisit",
+            "navContact",
+            "navWriting",
+            "book",
+            "bookShort",
+            "bookMessage",
+            "call",
+            "whatsapp",
+            "email",
+            "pec",
+            "servicesEyebrow",
+            "allServices",
+            "moreServices",
+            "stepsEyebrow",
+            "stepsTitle",
+            "teamEyebrow",
+            "teamTitle",
+            "quotesEyebrow",
+            "faqEyebrow",
+            "visitEyebrow",
+            "visitTitle",
+            "hours",
+            "address",
+            "phone",
+            "closed",
+            "directions",
+            "addressPending",
+            "statusOpen",
+            "statusOpensLater",
+            "statusReopens",
+            "statusClosedToday",
+            "tomorrow",
+            "contactEyebrow",
+            "contactTitle",
+            "contactText",
+            "follow",
+            "servicesPageEyebrow",
+            "cookieSettings",
+            "writeToUs",
+            "vatLabel",
+            "copyright",
+            "allArticles",
+            "articleTopics",
+            "allTopics",
+            "noArticles",
+            "minRead",
+            "onThisPage",
+            "backToTop",
+            "notFoundEyebrow",
+            "notFoundTitle",
+            "notFoundText",
+            "notFoundHome"
+          ]
+        },
+        "additionalProperties": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    }
+  },
+  "preview": "preview.webp"
+}
