@@ -10,6 +10,12 @@ here when the release is made.
 
 ## Unreleased
 
+## 2.0.1 — 2026-12-22
+
+- QA: the guided-setup test starts its new site from the example profile, so
+  `npm run content:test` (and `npm run check`) pass on a site's `personal`
+  branch; in 2.0.0 the test read the author's own profile there and failed.
+
 ## 2.0.0 — 2026-12-22
 
 - Upgrading from 1.5: after merging this release, run
