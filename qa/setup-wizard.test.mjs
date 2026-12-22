@@ -166,6 +166,12 @@ test("setup takes the extra languages as tags and leaves out the main one", asyn
 
 test("the guided setup runs to the end on a new site and leaves it ready to publish", (t) => {
   const sandbox = projectSandbox(t, "setup-");
+  // A new site starts from the example profile, also when this checkout
+  // holds the author's own (on personal).
+  fs.copyFileSync(
+    path.join(root, DEMO_PROFILE),
+    path.join(sandbox, PROFILE_FILE),
+  );
   const env = { ...process.env, BOUNDARY_TARGET: "personal" };
   for (const key of ["GITHUB_BASE_REF", "GITHUB_REF_NAME", "VERCEL_GIT_COMMIT_REF"])
     delete env[key];
