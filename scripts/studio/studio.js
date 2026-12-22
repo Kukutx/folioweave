@@ -14,7 +14,7 @@ const text = zh
       discard: "放弃修改",
       save: "保存并发布",
       editing: (label, where) => `${label}（${where}），JSON 格式`,
-      invalidJson: (m) => `JSON 写法有误：${m}`,
+      invalidJson: (m) => `JSON 写法有误，没有保存：${m}。改好后再保存。`,
       contentSaved: (label) =>
         `${label} 已保存并发布。正在运行的 npm run dev 会自动更新。`,
       settingsOf: (n) => `${n} 模板设置`,
@@ -23,9 +23,8 @@ const text = zh
       draft: "草稿",
       missingBlock: (n) =>
         `你的资料里还没有${n}，下面是起始内容；保存后加入 site.json。`,
-      coverage: (total, missing, unchanged, locale) =>
-        `共 ${total} 段文字：还缺 ${missing} 段，${unchanged} 段仍和 ${locale} 原文一样。`,
-      missingList: (list) => `缺：${list}`,
+      coverage: (total, missing, list, unchanged, locale) =>
+        `共 ${total} 段文字：还缺 ${missing} 段${list && `（${list}）`}，${unchanged} 段仍和 ${locale} 原文一样。`,
       addLanguage: "添加语言",
       add: "添加",
       publishLanguage: "发布这种语言",
@@ -45,8 +44,10 @@ const text = zh
       stopPreview: "停止预览",
       dismiss: "关闭",
       saved: "已保存。重启 npm run dev 后，你的网站就会用上它。",
+      switched: (n) =>
+        `网站已换成 ${n}，内容和其他模板的设置都还在。重启 npm run dev 后生效。`,
       failed: "没有成功：",
-      confirmUse: (n) => `把网站换成 ${n}？内容和其他模板的设置都会保留。`,
+      offline: "工作台没有回应。请重新运行 npm run studio，再刷新这个页面。",
       confirmSample: (n) =>
         `${n} 需要店铺资料。先把示例资料填进你的 site.json，之后再改成你自己的？`,
     }
@@ -63,7 +64,8 @@ const text = zh
       discard: "Discard changes",
       save: "Save and publish",
       editing: (label, where) => `${label} (${where}), as JSON`,
-      invalidJson: (m) => `This is not valid JSON: ${m}`,
+      invalidJson: (m) =>
+        `Not saved, because this is not valid JSON: ${m}. Correct it and save again.`,
       contentSaved: (label) =>
         `${label} is saved and published. A running npm run dev picks it up on its own.`,
       settingsOf: (n) => `${n} settings`,
@@ -72,9 +74,8 @@ const text = zh
       draft: "draft",
       missingBlock: (n) =>
         `Your profile has no ${n} yet. This is a starting point; saving adds it to site.json.`,
-      coverage: (total, missing, unchanged, locale) =>
-        `${total} texts: ${missing} missing, ${unchanged} still worded as in ${locale}.`,
-      missingList: (list) => `Missing: ${list}`,
+      coverage: (total, missing, list, unchanged, locale) =>
+        `${total} texts: ${missing} missing${list && ` (${list})`}, ${unchanged} still worded as in ${locale}.`,
       addLanguage: "Add a language",
       add: "Add",
       publishLanguage: "Publish this language",
@@ -95,9 +96,11 @@ const text = zh
       stopPreview: "Stop preview",
       dismiss: "Dismiss",
       saved: "Saved. Restart npm run dev to see it on your site.",
+      switched: (n) =>
+        `The site now uses ${n}; your content and other templates' settings are kept. Restart npm run dev to see it.`,
       failed: "That did not work: ",
-      confirmUse: (n) =>
-        `Switch the site to ${n}? Your content and other templates' settings are kept.`,
+      offline:
+        "Studio does not answer. Start it again with npm run studio, then reload this page.",
       confirmSample: (n) =>
         `${n} needs shop details. Add the sample details to your site.json now, to replace with your own later?`,
     };
@@ -202,9 +205,7 @@ function say(message, { kind = "info", link } = {}) {
     stop.className = "stop";
     stop.textContent = text.stopPreview;
     stop.addEventListener("click", async () => {
-      state = localize(await post("/api/preview/stop"));
-      status.hidden = true;
-      render();
+      if (await run(() => post("/api/preview/stop"))) status.hidden = true;
     });
     parts.push(anchor, stop);
   } else {
@@ -225,20 +226,24 @@ document.addEventListener("keydown", (event) => {
     status.hidden = true;
 });
 
-async function post(path, body = {}) {
-  const response = await fetch(path, {
+async function request(path, options) {
+  const response = await fetch(path, options).catch(() => {
+    throw new Error(text.offline);
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(text.failed + result.error);
+  return result;
+}
+
+const post = (path, body = {}) =>
+  request(path, {
     method: "POST",
     headers: { "X-Studio-Token": token, "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error);
-  return result;
-}
 
 async function load() {
-  const response = await fetch("/api/state");
-  state = localize(await response.json());
+  state = localize(await request("/api/state"));
   render();
   followPreview();
 }
@@ -327,7 +332,7 @@ async function run(action) {
     state = localize(await action());
     return true;
   } catch (error) {
-    say(text.failed + error.message, { kind: "error" });
+    say(error.message, { kind: "error" });
     return false;
   } finally {
     busy = false;
@@ -335,18 +340,13 @@ async function run(action) {
   }
 }
 
+/** Switching back is one press, so only the sample shop's details, which stay
+ * in site.json, are asked about first. */
 async function useTemplate(template) {
   const withSample = template.missing.length > 0;
-  if (
-    !confirm(
-      withSample
-        ? text.confirmSample(template.name)
-        : text.confirmUse(template.name),
-    )
-  )
-    return;
+  if (withSample && !confirm(text.confirmSample(template.name))) return;
   if (await run(() => post(`/api/template/${template.id}/use`, { withSample }))) {
-    say(text.saved);
+    say(text.switched(template.name));
     await refreshContent();
   }
 }
@@ -390,8 +390,12 @@ function followPreview() {
   }
   say(text.starting(label(current.template)));
   watching = setTimeout(async () => {
-    state = localize(await (await fetch("/api/state")).json());
-    followPreview();
+    try {
+      state = localize(await request("/api/state"));
+      followPreview();
+    } catch (error) {
+      say(error.message, { kind: "error" });
+    }
   }, 1500);
 }
 
@@ -427,28 +431,16 @@ function partPlace(part) {
 }
 
 function partHint(part) {
-  if (part.kind === "translation") {
-    const lines = [
-      text.coverage(
-        part.total,
-        part.missing.length,
-        part.unchanged.length,
-        content.defaultLocale,
-      ),
-    ];
-    if (part.missing.length)
-      lines.push(
-        text.missingList(
-          part.missing.slice(0, 8).join(", ") +
-            (part.missing.length > 8 ? " …" : ""),
-        ),
-      );
-    return lines.join("\n");
-  }
-  if (part.missing)
-    return [text.missingBlock(name(part.key)), part.description]
-      .filter(Boolean)
-      .join("\n");
+  if (part.kind === "translation")
+    return text.coverage(
+      part.total,
+      part.missing.length,
+      part.missing.slice(0, 3).join(", ") +
+        (part.missing.length > 3 ? " …" : ""),
+      part.unchanged.length,
+      content.defaultLocale,
+    );
+  if (part.missing) return text.missingBlock(name(part.key));
   return part.description;
 }
 
@@ -514,7 +506,7 @@ function show(next, keep = selected) {
 }
 
 async function loadContent(keep = selected) {
-  show(await (await fetch("/api/content")).json(), keep);
+  show(await request("/api/content"), keep);
 }
 
 document.getElementById("blocks").addEventListener("keydown", (event) => {
@@ -547,7 +539,7 @@ document.getElementById("add-language").addEventListener("submit", async (event)
     input.value = "";
     say(text.languageAdded(added?.key ?? locale));
   } catch (error) {
-    say(text.failed + error.message, { kind: "error" });
+    say(error.message, { kind: "error" });
   }
 });
 
@@ -559,7 +551,7 @@ publishButton.addEventListener("click", async () => {
     showError(null);
     say(text.languagePublished(part.key));
   } catch (error) {
-    showError(text.failed + error.message);
+    showError(error.message);
   }
 });
 
@@ -589,7 +581,7 @@ document.getElementById("save").addEventListener("click", async (event) => {
     showError(null);
     say(text.contentSaved(partLabel(part).replace(/^\+ /, "")));
   } catch (error) {
-    showError(text.failed + error.message);
+    showError(error.message);
   } finally {
     button.disabled = false;
   }
@@ -636,4 +628,9 @@ for (const tab of document.querySelectorAll(".tabs [role=tab]")) {
   });
 }
 
-await Promise.all([load(), loadContent()]);
+// A site.json that cannot be read leaves nothing to show but the reason.
+try {
+  await Promise.all([load(), loadContent()]);
+} catch (error) {
+  say(error.message, { kind: "error" });
+}

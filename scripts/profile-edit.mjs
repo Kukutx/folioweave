@@ -27,7 +27,9 @@ async function replaceFile(filename, contents, staged) {
  * Validate first; failed publication restores exactly the prior author
  * config. `translate(sources, profile)` may return new contents for some
  * translation files (by file name), checked and written with the profile,
- * for a change such as a migration that moves translated wording too.
+ * for a change such as a migration that moves translated wording too. A file
+ * that changed since `sources` was read is never overwritten, by the write
+ * or by the rollback.
  */
 export async function updateProfile(
   root,
@@ -74,7 +76,10 @@ export async function updateProfile(
                 translations: Object.fromEntries(
                   Object.keys(rewritten).map((name) => [
                     `${TRANSLATIONS_DIRECTORY}/${name}`,
-                    { previous: sources[name], next: rewritten[name] },
+                    {
+                      previous: sources[name] ?? null,
+                      next: rewritten[name],
+                    },
                   ]),
                 ),
               }
@@ -94,10 +99,16 @@ export async function updateProfile(
         );
       await fs.rename(staged, filename);
       for (const [name, contents] of Object.entries(rewritten)) {
-        if ((await readOptional(translationFile(name))) !== sources[name])
+        if (
+          (await readOptional(translationFile(name))) !==
+          (sources[name] ?? null)
+        )
           throw new Error(
             `${TRANSLATIONS_DIRECTORY}/${name} changed while configuring the profile. Retry with the current file.`,
           );
+        await fs.mkdir(path.dirname(translationFile(name)), {
+          recursive: true,
+        });
         await replaceFile(translationFile(name), contents, staged);
         written.push(name);
       }
@@ -112,7 +123,8 @@ export async function updateProfile(
         await replaceFile(filename, previous, staged);
       for (const name of written)
         if ((await readOptional(translationFile(name))) === rewritten[name])
-          await replaceFile(translationFile(name), sources[name], staged);
+          if (sources[name] === undefined) await fs.rm(translationFile(name));
+          else await replaceFile(translationFile(name), sources[name], staged);
       await fs.rm(staged, { force: true });
       await fs.unlink(journal);
       throw error;

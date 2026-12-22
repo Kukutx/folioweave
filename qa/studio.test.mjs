@@ -75,7 +75,11 @@ test("schema errors read as one line per problem", () => {
 // in a copy of the project (a feature branch, where any profile publishes).
 import fs from "node:fs";
 import path from "node:path";
-import { contentParts, saveContentPart } from "../scripts/studio-content.mjs";
+import {
+  contentParts,
+  parseProfile,
+  saveContentPart,
+} from "../scripts/studio-content.mjs";
 import { addLanguage } from "../scripts/language-cli.mjs";
 import { updateProfile } from "../scripts/profile-edit.mjs";
 import { readTemplateSample } from "../scripts/template-sample.mjs";
@@ -191,5 +195,64 @@ test("a translation is edited with its coverage, and a broken one is put back", 
   await assert.rejects(
     saveContentPart(root, "translation", "fr-FR", { value: {}, version: content.version }),
     /not one of the site's languages/,
+  );
+});
+
+test("a translation edited elsewhere during a save is never overwritten", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  const file = path.join(root, "content/translations/it-IT.json");
+  const { version, parts } = await contentParts(root);
+  const italian = parts.find((part) => part.kind === "translation").value;
+  const elsewhere = `${JSON.stringify({ ...italian, seo: { description: "Da un altro editor." } }, null, 2)}\n`;
+  // Serialising the value is the last step before the file is written, so
+  // this is another editor saving after Studio's version check.
+  const value = {
+    toJSON: () => {
+      fs.writeFileSync(file, elsewhere);
+      return italian;
+    },
+  };
+  await assert.rejects(
+    saveContentPart(root, "translation", "it-IT", { value, version }),
+    /changed/,
+  );
+  assert.equal(fs.readFileSync(file, "utf8"), elsewhere);
+  assert.equal(fs.existsSync(path.join(root, ".generated/project.lock")), false);
+});
+
+test("a language without a file gets one, and loses it when the save fails", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  const file = path.join(root, "content/translations/it-IT.json");
+  const { value } = find(await contentParts(root), "translation", "it-IT");
+  fs.rmSync(path.dirname(file), { recursive: true });
+  const { version } = await contentParts(root);
+  await assert.rejects(
+    saveContentPart(root, "translation", "it-IT", {
+      value: { ...value, notAField: "x" },
+      version,
+    }),
+  );
+  assert.equal(fs.existsSync(file), false, "refused before anything is written");
+  // Another publication holds the content lock: this one fails after the
+  // translation is written, and takes the new file away again.
+  const contentLock = path.join(root, ".generated/content.lock");
+  fs.writeFileSync(contentLock, "");
+  await assert.rejects(
+    saveContentPart(root, "translation", "it-IT", { value, version }),
+    /lock/i,
+  );
+  fs.rmSync(contentLock);
+  assert.equal(fs.existsSync(file), false, "taken away after a failed publication");
+  await saveContentPart(root, "translation", "it-IT", { value, version });
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), value);
+});
+
+test("a site.json that is not JSON is named, not just its broken place", () => {
+  assert.deepEqual(parseProfile('{"site": {}}'), { site: {} });
+  assert.throws(
+    () => parseProfile('{"site": {'),
+    /^Error: site\.json is not valid JSON: .+ Correct the file, then reload this page\.$/,
   );
 });
