@@ -22,6 +22,10 @@ here when the release is made.
   them fails `npm run content:build`, which names the migrations, until it is
   migrated ([docs/UPGRADING.md](docs/UPGRADING.md)). A site repository moves
   to the release with `npm run folio -- site upgrade`.
+- Fixed: a site with more than one language no longer fails
+  `npm run content:check` (the known issue of 1.5.4). The check of the
+  example profile leaves out the author's translations and posts in other
+  languages, which belong to `site.json`'s languages.
 - CI: installing browsers no longer fails when `packages.microsoft.com`
   refuses the runner; the jobs take every package from Ubuntu's archive.
 - Store block: `store.legal` (registered name, VAT number, registry details,
