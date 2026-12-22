@@ -2,16 +2,62 @@
 
 import { useCallback } from "react";
 import { layoutFloating } from "../core/floating-layout.ts";
+import { coverOf } from "../core/page-cover.ts";
 
-type Entry = { element: HTMLElement; priority: number; x: number; y: number };
+type Entry = {
+  element: HTMLElement;
+  priority: number;
+  x: number;
+  y: number;
+  /** Text or buttons pass under the surface as the page scrolls. */
+  passing: boolean;
+};
 const entries = new Map<HTMLElement, Entry>();
 let observer: ResizeObserver | undefined;
 let frame = 0;
 let panel: { element: HTMLElement; close: () => void } | undefined;
+/** The page is read once it has stood still this long, and again when what
+ * fades in after a scroll, late fonts and pictures have settled. */
+const STILL = [240, 1400];
+let still: ReturnType<typeof setTimeout>[] = [];
+
+function mark({ element }: Entry, over: boolean) {
+  if (element.dataset.floatingOver === String(over)) return;
+  element.dataset.floatingOver = String(over);
+  element.dispatchEvent(new Event("floatingover"));
+}
+
+/** Say which surfaces lie on the page's text or buttons. `moving`: judge by
+ * everything that can pass under them. */
+function readPage(moving = false) {
+  const members = [...entries.values()];
+  const covers = coverOf(
+    members.map(({ element }) => element.getBoundingClientRect()),
+  );
+  members.forEach((entry, index) => {
+    entry.passing = covers[index].passing;
+    mark(entry, moving ? entry.passing : covers[index].over);
+  });
+}
+
+function readPageWhenStill() {
+  still.forEach(clearTimeout);
+  still = STILL.map((delay) => setTimeout(readPage, delay));
+}
+
+/** While the page moves nothing is measured: a surface in the way of the
+ * text steps aside at once and returns, if there is room, when it stops. */
+function onScroll() {
+  for (const entry of entries.values()) if (entry.passing) mark(entry, true);
+  readPageWhenStill();
+}
 
 function layout() {
   frame = 0;
   const members = [...entries.values()];
+  const arrived = members.some(
+    ({ element }) => element.dataset.floatingOver === undefined,
+  );
   // Read all geometry before writing styles, including during capsule expansion.
   const anchors = members.map(({ element, priority, x, y }) => {
     const rect = element.getBoundingClientRect();
@@ -43,6 +89,9 @@ function layout() {
     entry.element.style.setProperty("--fw-float-y", `${y}px`);
     entry.element.dispatchEvent(new Event("floatinglayout"));
   });
+  // A new surface never flashes over text that is still fading in.
+  if (arrived) readPage(true);
+  readPageWhenStill();
 }
 
 /** Coalesced, event-driven; no idle animation loop or React progress updates. */
@@ -57,10 +106,13 @@ export function registerFloatingSurface(element: HTMLElement, priority = 0) {
     );
   if (entries.has(element))
     throw new Error("Floating surface is already registered");
-  const entry = { element, priority, x: 0, y: 0 };
+  const entry = { element, priority, x: 0, y: 0, passing: false };
   entries.set(element, entry);
   if (!observer) {
     observer = new ResizeObserver(refreshFloatingLayout);
+    // The page's own growth moves text under the surfaces.
+    observer.observe(document.body);
+    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", refreshFloatingLayout);
     window.visualViewport?.addEventListener("resize", refreshFloatingLayout);
     window.visualViewport?.addEventListener("scroll", refreshFloatingLayout);
@@ -75,10 +127,14 @@ export function registerFloatingSurface(element: HTMLElement, priority = 0) {
     element.style.removeProperty("--fw-float-x");
     element.style.removeProperty("--fw-float-y");
     delete element.dataset.floatingCrowded;
+    delete element.dataset.floatingOver;
     if (entries.size) refreshFloatingLayout();
     else {
       observer?.disconnect();
       observer = undefined;
+      still.forEach(clearTimeout);
+      still = [];
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", refreshFloatingLayout);
       window.visualViewport?.removeEventListener(
         "resize",

@@ -187,10 +187,24 @@ there is no permanent animation loop. After programmatically changing only a CSS
 anchor, call `refreshFloatingLayout()`. A displaced surface receives a
 `floatinglayout` event so its popovers can reposition.
 
+The coordinator also says whether a surface lies on the page's text or on one
+of its buttons: `data-floating-over` is `true` or `false` on it, and a
+`floatingover` event follows each change. It looks at lines of text and at
+controls smaller than 160px one way (a picture or a card stays readable and easy
+to press around a corner), leaves out plugin roots and dialogs, and reads the
+page only once it stands still. While the page moves, a surface that any text
+passes under already counts as over it. A collapsed control should then give the
+place back to the page: the launcher's drop and the record step to the edge of
+the window, keep 18px of themselves in sight, which still opens them, and take
+no press on the space they leave. They return where there is room, and keyboard
+focus brings them out at once. Where a surface stands beside the text, as on a
+wide window, nothing moves. `qa/floating-cover.mjs` checks this on every
+template's home page.
+
 For a nonmodal panel, acquire `claimFloatingPanel(element, close)` when it opens
 and call the returned release function when it closes. A new owner closes the
 previous panel without moving focus. Modal dialogs retain their own focus rules.
-Unmounting the last registered surface releases observers, viewport listeners
+Unmounting the last registered surface releases observers, listeners, timers
 and pending frames. The optional notes and media progress do not trigger layout.
 
 Only registered controls participate; arbitrary external widgets are not scanned
@@ -482,7 +496,8 @@ item; arrows, Home and End move between items; Escape, a press outside, opening
 another floating panel or navigating closes it. The drop is drawn in the shade's
 opposite: it reads `--fw-page-shade` (else `--fw-surface`) and turns near-white
 on dark sections. It runs a 30 fps canvas only while visible, holds still under
-reduced motion, and fades out with the other controls while a phone reader
+reduced motion, steps to the edge of the window while it would cover text or a
+button ("Shared floating surfaces"), and fades out with the other controls while a phone reader
 scrolls down. The character is the Ink Bot from the replicas kit.
 
 The launcher keeps the same place and size on every page. It is the only ink
