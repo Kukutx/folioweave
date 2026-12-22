@@ -29,6 +29,7 @@ qa/places.test.mjs
 qa/platform.test.mjs
 qa/plugin-budget.test.mjs
 qa/plugin-client-copy.test.mjs
+qa/public-files.test.mjs
 qa/publication-policy.test.mjs
 qa/resume-core.test.mjs
 qa/route-contract.test.mjs

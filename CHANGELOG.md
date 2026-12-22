@@ -10,6 +10,22 @@ here when the release is made.
 
 ## Unreleased
 
+## 2.0.0 — 2026-12-22
+
+- Upgrading from 1.5: after merging this release, run
+  `npm run folio -- upgrade --dry-run`, then `npm run folio -- upgrade`. Two
+  profile migrations move a store's details out of the templates' settings
+  into the store block: `store-legal-and-rooms` (the registration details of
+  Tavola, Atelier and Locanda, and the rooms of Locanda or the booking
+  plugin) and `store-faqs-reviews-and-team` (questions, client quotes and
+  Atelier's team). A profile without these options needs no change; one with
+  them fails `npm run content:build`, which names the migrations, until it is
+  migrated ([docs/UPGRADING.md](docs/UPGRADING.md)). A site repository moves
+  to the release with `npm run folio -- site upgrade`.
+- Fixed: a site with more than one language no longer fails
+  `npm run content:check` (the known issue of 1.5.4). The check of the
+  example profile leaves out the author's translations and posts in other
+  languages, which belong to `site.json`'s languages.
 - CI: installing browsers no longer fails when `packages.microsoft.com`
   refuses the runner; the jobs take every package from Ubuntu's archive.
 - Store block: `store.legal` (registered name, VAT number, registry details,
@@ -124,6 +140,71 @@ here when the release is made.
   seven days after a release before proposing it. `github/` actions
   (`codeql-action/upload-sarif`) count as GitHub-owned in the pinned-actions
   check.
+- Bottega shows the notice bar: its home header is sticky instead of fixed,
+  so the `site.top` slot sits above it.
+- Bottega sets `--fw-content-width` and `--fw-content-gutter` from its own
+  page container, like the other store templates, so the notice bar, the map
+  and the contact form line up with its page sections (and, from 768px, with
+  its header).
+- Dependencies: `@opennextjs/cloudflare` 1.21.0 and Wrangler 4.173.1 for
+  Cloudflare deploys; ESLint 10.17, Prettier 3.10.3, axe-core 4.14.1 and
+  `@types/node` 24.19.5 in the tooling. Dependency and security fixes reach a
+  site repository only with a release it upgrades to
+  ([docs/SITES.md](docs/SITES.md)): keep Dependabot alerts on there and its
+  security updates off.
+- Extensions: the generated layout entry reads `browserColors` from the
+  layout's module at run time instead of naming the export, so a webpack
+  build of a template without it no longer warns "Attempted import error".
+  The extension browser check fails on that warning.
+- Contributing: release notes wait in `changelog.d/`, one file per change,
+  and `npm run changelog -- release <version>` writes them into
+  `CHANGELOG.md`; `npm run content:test` reads its suites from
+  `qa/content-tests.txt`, one per line in alphabetical order. Branches that
+  each add a note or a suite no longer conflict.
+- Dependencies: Next.js 16.5.3 and `eslint-config-next` 16.5.3, which close
+  the eight advisories published on 2026-12-15 for Next.js 16.0.0 to 16.5.1
+  (image optimization, streaming Route Handlers, `distDir`, Server Action
+  redirects, middleware query matchers, `<Link>` prefetch and
+  `next/font/google` certificates). FolioWeave sites have no Server Actions,
+  middleware, custom `distDir` or streaming handlers, and their links come
+  from the site's own content; the `next/font/google` fix covers the
+  emojicut plugin's fonts, which are downloaded at build time.
+- Internals: the deploy script, the generated-file allowlist, the visual
+  fixtures and the remaining tests also take the profile's file names from
+  `src/core/profile-files.mjs`, which now names the plugins' policy sources
+  as well; a test keeps `next.config.ts`'s imports in step with it.
+- Deploys leave out the framework's files a site does not use. The example
+  profile's files (`/assets/demo/`, such as `example-resume.pdf`,
+  `/assets/showcase/`, `/media/` and `/ogportfolio-logo.webp`) and the
+  pictures of a template's sample are published only when the site's content
+  uses them; a template's own files (`/templates/refract/` with its fonts and
+  credits, `/templates/stack/`, `/templates/ticket-club/`, and Classic's
+  `/assets/bird-cells-new.svg`, `/fonts/caveat-latin-400.woff2` and
+  `/fonts/Caveat-OFL.txt`) only with that template. A site's own files in
+  `public/` always stay, also in those folders. Before, every Firebase export,
+  Cloudflare Worker and Vercel build served all of them; the next deploy takes
+  them off a live site. Vercel leaves them out in its own builds, not in
+  `vercel build` on your computer.
+- Shop templates (Tavola, Atelier, Bottega): the "open now" badge keeps its
+  line while the page loads and on public holidays, so it no longer pushes
+  the opening's buttons down when it appears (Tavola's home page shifted by
+  0.03 on a phone). In Tavola, Bottega and Locanda, separators in lists of
+  details stay with the word before them.
+- Locanda: on a phone the arrival, departure and rooms strip is one row
+  each, a room's details never start a line with a separator, and the
+  check-in times stay on one line; the night palette sets the browser's
+  colour; the rooms page ends with a heading and a line above its booking
+  buttons. Atelier: the team row shares its width among the people shown
+  instead of leaving an empty column.
+- Docs: two step-by-step tutorials, [write a template](docs/tutorials/template.md)
+  (Postcard) and [write a plugin](docs/tutorials/plugin.md) (Share link). Their
+  code lives in `docs/tutorials/examples/`; `npm run qa:tutorial` (a new CI job,
+  `tutorial`) installs it in a copy of the project with the example profile,
+  builds and serves it, and a test keeps the tutorials' code blocks equal to
+  the files.
+- Extension API: `@/extension/i18n` makes `pickMessages` (an extension's own
+  wording in the page's language) and `localizeHref` (a template's internal
+  links in the page's language) public.
 
 ## 1.5.4 — 2026-12-11
 

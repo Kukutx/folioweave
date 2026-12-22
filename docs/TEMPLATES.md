@@ -404,9 +404,13 @@ Module isolation is not a sandbox for untrusted third-party code.
 
 Author images and audio belong under `content/assets/portfolio/`, with public
 URLs under `/portfolio/`. Existing shared demo assets remain governed by the
-asset manifest. Namespace any additional static design assets to avoid collisions;
-static files placed directly in `public/` are publicly served independently of
-template selection and are not filtered by the author publication pipeline.
+asset manifest. A template's own static files go in `public/templates/<id>/`
+(templates that share files use the first part of their ids, as
+`public/templates/refract/` serves `refract-light` and `refract-dark`); a site
+publishes them only with that template. Pictures that only the template's
+`sample.json` names go in `public/templates/<id>/sample/`, published only while
+a site's content still uses them (`scripts/public-files.mjs`). Any other file
+placed directly in `public/` is served by every site, whatever its template.
 
 ## Verify an incoming template
 
