@@ -19,11 +19,11 @@ const en = {
   notFoundCopy:
     "The link may be outdated, or the page may have moved somewhere else.",
   viewWork: "View work",
-  /** The page shown when the root layout itself fails (global-error). */
+  /** What a page that failed says (components/system/error-view.tsx). */
   errorPageTitle: "Something went wrong",
   errorTitle: "The site needs another try.",
   errorDescription:
-    "A top-level error interrupted the page. Retry to rebuild the app shell without losing the current URL.",
+    "An error kept this page from loading. Try again: the address stays the same.",
   retry: "Try again",
   backHome: "Back home",
 };

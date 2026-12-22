@@ -15,6 +15,7 @@ import {
   type FormEvent,
 } from "react";
 import type { PluginProps } from "@/extension";
+import { format } from "@/i18n/format";
 import { prefersReducedMotion } from "@/lib/motion";
 import { optionDefaults, type CommentsOptions } from "./options.generated";
 import type { CommentCopy, CommentWords } from "./copy";
@@ -299,7 +300,7 @@ function Discussion({
       !authored.name.trim() || !authored.body.trim()
         ? copy.required
         : authored.body.length > maxLength
-          ? copy.tooLong
+          ? format(copy.tooLong, { max: maxLength })
           : authored.email.trim() &&
               !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(authored.email.trim())
             ? copy.invalidEmail
