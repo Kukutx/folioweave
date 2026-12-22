@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { languageAlternates, splitPathname } from "@/i18n/site";
+import { usePagePath } from "@/hooks/use-page-path";
+import { languageAlternates } from "@/i18n/site";
 import styles from "./language-menu.module.css";
 
 /**
@@ -10,7 +10,7 @@ import styles from "./language-menu.module.css";
  * is another document, with its own `lang` and metadata.
  */
 export default function LanguageMenu({ label }: { label: string }) {
-  const { language, pathname } = splitPathname(usePathname() ?? "/");
+  const { language, pathname } = usePagePath();
   return (
     <nav className={styles.menu} aria-label={label}>
       <ul className={styles.list}>

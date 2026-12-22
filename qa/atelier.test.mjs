@@ -75,7 +75,7 @@ test("the sample's settings are valid options and publish the price list", () =>
   assert.deepEqual(pagesFor({}, { ...sample.store, services: undefined }), []);
 });
 
-function context({ links = [], contact = {}, options = {} } = {}) {
+function context({ links = [], contact = {}, options = {}, team } = {}) {
   return {
     site: {
       identity: { name: "Studio", locale: "it-IT" },
@@ -85,6 +85,7 @@ function context({ links = [], contact = {}, options = {} } = {}) {
       contact,
       services: sample.store.services,
       locations: [{ id: "a", name: "Studio", city: "Valfiorita" }],
+      team,
     },
     pluginLinks: links,
     language: {
@@ -152,9 +153,9 @@ test("navigation follows the content; plugin actions use the site's words", () =
     context({
       options: {
         pricesPath: "listino",
-        team: [{ name: "Elena Fabbri" }],
         gallery: [{ src: "/a.jpg", alt: "A" }],
       },
+      team: [{ name: "Elena Fabbri" }],
     }),
   );
   assert.deepEqual(

@@ -10,7 +10,6 @@ import {
   type CSSProperties,
 } from "react";
 import { createPortal } from "react-dom";
-import type { PluginProps } from "@/extension";
 import { prefersReducedMotion, reducedMotionQuery } from "@/lib/motion";
 import {
   registerFloatingSurface,
@@ -19,51 +18,13 @@ import {
 } from "@/extension/floating-surfaces";
 import { createMusicController, type MusicController } from "./controller";
 import { bindMediaSession } from "./media-session";
+import type { MusicCopy } from "./copy";
 import type { MusicOptions } from "./types";
 import { optionDefaults, themeAccents } from "./options.generated";
 import { MusicIcon } from "./icons";
 import styles from "./player.module.css";
 
-const messages = {
-  en: {
-    label: "Music player",
-    expand: "Expand player",
-    collapse: "Collapse player",
-    play: "Play",
-    pause: "Pause",
-    previous: "Previous track",
-    next: "Next track",
-    queue: "Playlist",
-    volume: "Volume",
-    repeat: "Repeat track",
-    notes: "Colored notes",
-    progress: "Playback progress",
-    buffering: "Buffering — press to pause",
-    playback: "Playback could not start. Press play to retry.",
-    unavailable:
-      "This track is unavailable. Try another track or press play to retry.",
-    seek: "This audio cannot seek yet. Try again shortly.",
-  },
-  zh: {
-    label: "音乐播放器",
-    expand: "展开播放器",
-    collapse: "收起播放器",
-    play: "播放",
-    pause: "暂停",
-    previous: "上一首",
-    next: "下一首",
-    queue: "播放列表",
-    volume: "音量",
-    repeat: "单曲循环",
-    notes: "彩色音符",
-    progress: "播放进度",
-    buffering: "正在缓冲，点击暂停",
-    playback: "无法开始播放，请点击播放重试。",
-    unavailable: "这首音乐暂时无法播放，请重试或切换歌曲。",
-    seek: "当前音频暂时无法跳转，请稍后重试。",
-  },
-};
-type Text = typeof messages.en;
+type Text = MusicCopy;
 type Panel = "queue" | "volume" | null;
 const emptySubscribe = () => () => {};
 const clientReady = () => true;
@@ -140,8 +101,9 @@ function Cover({ src }: { src?: string }) {
   );
 }
 
-function Player({ options, context }: PluginProps<MusicOptions>) {
-  const text = /^zh(?:-|$)/i.test(context.locale) ? messages.zh : messages.en;
+type PlayerProps = { options: MusicOptions; text: Text };
+
+function Player({ options, text }: PlayerProps) {
   const [controller] = useState(() =>
     createMusicController(options.tracks, options.volume),
   );
@@ -553,7 +515,7 @@ function Player({ options, context }: PluginProps<MusicOptions>) {
   );
 }
 
-export default function MusicPlayer(props: PluginProps<MusicOptions>) {
+export default function MusicPlayer(props: PlayerProps) {
   const ready = useSyncExternalStore(emptySubscribe, clientReady, serverReady);
   // A body portal avoids fixed-position containment and clipping by template transforms.
   return ready && props.options.tracks.length

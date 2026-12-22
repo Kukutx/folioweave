@@ -6,7 +6,7 @@ const BlogTag: TemplateModule["BlogTag"] = ({ tag, context }) => {
   return (
     <Shell context={context}>
       <Heading tagline={L.writing} title={tag.label.toLocaleUpperCase(context.site.identity.locale)} />
-      <Tags labels={tag.labels} active={tag.label} all={L.allPosts} />
+      <Tags labels={tag.labels} active={tag.label} all={L.allPosts} language={context.language} />
       <PostTickets posts={tag.posts} context={context} labels={L} />
     </Shell>
   );

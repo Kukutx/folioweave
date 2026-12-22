@@ -328,7 +328,7 @@ export type SiteProfile = {
     images: MediaAsset[];
   };
   /**
-   * A shop or small business: its locations, how to reach it, what it sells and its service prices. Optional; store templates require it and personal templates ignore it.
+   * A shop or small business: its locations, how to reach it, what it sells, its service prices, its rooms, common questions, what clients say and its registration details. Optional; store templates require it and personal templates ignore it.
    */
   store?: {
     /**
@@ -498,6 +498,10 @@ export type SiteProfile = {
           id: string;
           name: string;
           /**
+           * A sentence on what the group covers, such as the matters an area of practice takes on.
+           */
+          summary?: string;
+          /**
            * @minItems 1
            */
           items: [
@@ -517,6 +521,10 @@ export type SiteProfile = {
           id: string;
           name: string;
           /**
+           * A sentence on what the group covers, such as the matters an area of practice takes on.
+           */
+          summary?: string;
+          /**
            * @minItems 1
            */
           items: [
@@ -533,6 +541,71 @@ export type SiteProfile = {
           ];
         }[]
       ];
+    };
+    /**
+     * Rooms, apartments or other units guests can stay in. A lodging template shows them, and the booking form offers them for stays.
+     */
+    rooms?: StoreRoom[];
+    /**
+     * The people clients meet, such as stylists, lawyers or doctors, with their role and credentials. Without a picture, their initials stand in.
+     */
+    team?: StoreMember[];
+    /**
+     * Questions clients ask, each with its answer. Templates that have a questions section show them and publish them as schema.org FAQPage data.
+     */
+    faqs?: {
+      question: string;
+      answer: string;
+    }[];
+    /**
+     * What clients say, in their words and with their permission: a quote from a review on Google or elsewhere, or a message.
+     */
+    reviews?: StoreReview[];
+    /**
+     * The overall rating on review sites, such as Google, copied by hand with the day it was read. Pages show it as it was on that day, with a link to the reviews.
+     */
+    ratings?: StoreRating[];
+    /**
+     * The business's registration details, shown at the foot of every page. Italian businesses show their VAT number (P.IVA) on their website; Italian accommodation shows its national code (CIN, DL 145/2023 art. 13-ter) wherever it is advertised, and the regional code (CIR) where the region has one.
+     */
+    legal?: {
+      /**
+       * The registered business, such as Trattoria Rossi S.n.c. di Rossi Anna & C. The site name when omitted.
+       */
+      name?: string;
+      /**
+       * VAT number, such as 01234567890.
+       */
+      vat?: string;
+      /**
+       * Further registration details, such as REA GE-123456.
+       */
+      registry?: string;
+      /**
+       * Codice Identificativo Nazionale of Italian accommodation, such as IT012345C2ABCDEF12.
+       */
+      cin?: string;
+      /**
+       * Codice Identificativo Regionale, in the form the region gives it.
+       */
+      cir?: string;
+      /**
+       * Certified email address (PEC) of an Italian business or professional.
+       */
+      pec?: string;
+      /**
+       * Further facts a profession's rules ask the site to show, each with its label, such as the professional register and number, a health authorisation or a clinic's medical director.
+       */
+      details?: {
+        /**
+         * Such as Albo or Direttore sanitario.
+         */
+        label: string;
+        /**
+         * Such as Ordine degli Avvocati di Milano n. 12345.
+         */
+        value: string;
+      }[];
     };
   };
 };
@@ -785,6 +858,123 @@ export interface ProjectStory {
 export interface StoreLink {
   label: string;
   href: string;
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema
+ * via the `definition` "storeRoom".
+ */
+export interface StoreRoom {
+  /**
+   * Also the room's anchor on a rooms page, such as /camere#fico, and what the booking form sends.
+   */
+  id: string;
+  name: string;
+  /**
+   * One or two sentences about the room.
+   */
+  summary?: string;
+  /**
+   * How many guests it sleeps; the booking form offers no more when it is chosen.
+   */
+  guests?: number;
+  /**
+   * Such as “a double bed and a sofa bed”.
+   */
+  beds?: string;
+  /**
+   * Floor area in square metres.
+   */
+  size?: number;
+  /**
+   * Short facts, such as “Private bathroom” or “Garden view”.
+   */
+  features?: string[];
+  /**
+   * As guests should read it, such as “from €95 a night”.
+   */
+  price?: string;
+  /**
+   * Such as “breakfast included, tourist tax excluded”.
+   */
+  priceNote?: string;
+  /**
+   * Pictures under public/; the first is the room's main picture.
+   */
+  images?: MediaAsset[];
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema
+ * via the `definition` "storeMember".
+ */
+export interface StoreMember {
+  name: string;
+  /**
+   * Such as Senior stylist or Avvocata.
+   */
+  role?: string;
+  /**
+   * Qualifications and register entries, such as Iscritta all'Ordine degli Avvocati di Milano dal 2009.
+   */
+  credentials?: string;
+  bio?: string;
+  image?: MediaAsset;
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema
+ * via the `definition` "storeReview".
+ */
+export interface StoreReview {
+  text: string;
+  /**
+   * As the client signs, such as Giulia R.
+   */
+  author: string;
+  /**
+   * Where it was written, such as Google.
+   */
+  source?: string;
+  /**
+   * The stars the client gave, out of five.
+   */
+  rating?: number;
+  /**
+   * When it was written, as YYYY-MM-DD.
+   */
+  date?: string;
+  /**
+   * The review itself, where it can be linked.
+   */
+  href?: string;
+}
+/**
+ * This interface was referenced by `undefined`'s JSON-Schema
+ * via the `definition` "storeRating".
+ */
+export interface StoreRating {
+  /**
+   * The review site, such as Google, Tripadvisor or Booking.com.
+   */
+  source: string;
+  /**
+   * The average, such as 4.8.
+   */
+  value: number;
+  /**
+   * The top of the scale: 5, or 10 on sites such as Booking.com.
+   */
+  best?: number;
+  /**
+   * How many reviews the average counts.
+   */
+  count?: number;
+  /**
+   * The page with the reviews, such as the business on Google Maps.
+   */
+  href?: string;
+  /**
+   * The day the rating was read, as YYYY-MM-DD; pages say so.
+   */
+  asOf: string;
 }
 /**
  * This interface was referenced by `undefined`'s JSON-Schema

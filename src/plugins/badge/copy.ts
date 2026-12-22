@@ -1,3 +1,5 @@
+import { pickMessages } from "../../i18n/format.ts";
+
 const copy = {
   en: {
     open: "Open badge",
@@ -7,6 +9,15 @@ const copy = {
     dialog: "Badge",
     cards: "Badge",
     flip: "Press Enter to flip",
+  },
+  it: {
+    open: "Apri il badge",
+    close: "Chiudi il badge",
+    hint: "Trascinalo, lancialo o toccalo per girarlo",
+    hintStill: "Tocca per girarlo",
+    dialog: "Badge",
+    cards: "Badge",
+    flip: "Premi Invio per girarlo",
   },
   zh: {
     open: "打开工牌",
@@ -26,6 +37,6 @@ export function badgeCopy(
   locale: string,
   overrides: Partial<Pick<BadgeCopy, "open" | "close" | "hint">> = {},
 ): BadgeCopy {
-  const base = locale.toLowerCase().startsWith("zh") ? copy.zh : copy.en;
+  const base = pickMessages<BadgeCopy>(copy, locale);
   return { ...base, ...overrides };
 }

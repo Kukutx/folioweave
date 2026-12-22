@@ -1,10 +1,19 @@
 import Image from "next/image";
 import type { TemplateModule } from "@/extension";
+import { FaqSection } from "@/components/business/faq-section";
+import { ReviewsSection } from "@/components/business/reviews-section";
 import styles from "./bottega.module.css";
 import { fill } from "@/lib/opening-hours/days";
 import { MobileMenu } from "./mobile-menu";
 import { OpenNow } from "./open-now";
-import { ContactButtons, HeaderCta, HoursLine, PhoneLine, Wordmark } from "./parts";
+import {
+  ContactButtons,
+  HeaderCta,
+  HoursLine,
+  LegalLine,
+  PhoneLine,
+  Wordmark,
+} from "./parts";
 import {
   cities,
   external,
@@ -42,7 +51,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
   const sameHours = Boolean(sharedHours);
   const footerNav = [
     ...shop.nav,
-    ...(context.capabilities.writing ? [{ href: "/blogs", label: copy.navWriting }] : []),
+    ...(context.capabilities.writing ? [{ href: shop.blog, label: copy.navWriting }] : []),
     ...shop.links.map((link) => ({ href: link.href, label: link.label })),
   ];
   const offer = [
@@ -117,7 +126,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
               </p>
             )}
             {locations.length > 0 && (
-              <p className={styles.heroDetail}>{cities(locations).join(" · ")}</p>
+              <p className={styles.heroDetail}>{cities(locations).join("\u00a0· ")}</p>
             )}
             {summary && <p className={styles.heroIntro}>{summary}</p>}
             <div className={styles.heroActions}>
@@ -194,6 +203,22 @@ const Home: TemplateModule["Home"] = ({ context }) => {
           </section>
         )}
 
+        <ReviewsSection
+          reviews={store.reviews}
+          ratings={store.ratings}
+          title={copy.reviewsTitle}
+          locale={shop.locale}
+          classes={{
+            section: `${styles.container} ${styles.block}`,
+            container: styles.reviews,
+            head: styles.reviewsHead,
+            title: styles.sectionTitle,
+            ratings: styles.ratings,
+            list: styles.quotes,
+            item: styles.quote,
+          }}
+        />
+
         {locations.length > 0 && (
           <section id="stores" className={`${styles.container} ${styles.block}`}>
             <h2
@@ -216,6 +241,19 @@ const Home: TemplateModule["Home"] = ({ context }) => {
             </div>
           </section>
         )}
+
+        <FaqSection
+          faqs={store.faqs}
+          title={copy.faqTitle}
+          classes={{
+            section: `${styles.container} ${styles.block}`,
+            container: styles.faqGrid,
+            head: styles.faqHead,
+            title: styles.sectionTitle,
+            list: styles.faqs,
+            item: styles.faq,
+          }}
+        />
 
         <section id="contact" className={`${styles.band} ${styles.contact}`}>
           <h2 className={styles.sectionTitle}>{copy.contactTitle}</h2>
@@ -277,9 +315,7 @@ const Home: TemplateModule["Home"] = ({ context }) => {
               </p>
             )}
             <PhoneLine shop={shop} />
-            <p className={styles.copyright}>
-              © {context.site.copyrightYear} {shop.name}
-            </p>
+            <LegalLine shop={shop} year={context.site.copyrightYear} />
           </div>
           <nav className={styles.footerNav} aria-label={copy.footerNavigation}>
             {footerNav.map((item) => (

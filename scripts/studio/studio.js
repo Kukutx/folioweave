@@ -10,13 +10,28 @@ const text = zh
       plugins: "插件",
       content: "内容",
       contentIntro:
-        "一次改 site.json 的一部分。保存时会用和构建一样的规则检查并发布；检查不过就什么都不写。",
+        "一次改网站的一部分：site.json 里的一块、模板设置、插件选项或某种语言的译文。保存时会用和构建一样的规则检查并发布；检查不过就什么都不写。",
       discard: "放弃修改",
       save: "保存并发布",
-      editing: (k) => `${blockName(k)}（${k}），JSON 格式`,
+      editing: (label, where) => `${label}（${where}），JSON 格式`,
       invalidJson: (m) => `JSON 写法有误：${m}`,
-      contentSaved: (k) =>
-        `${blockName(k)} 已保存并发布。正在运行的 npm run dev 会自动更新。`,
+      contentSaved: (label) =>
+        `${label} 已保存并发布。正在运行的 npm run dev 会自动更新。`,
+      settingsOf: (n) => `${n} 模板设置`,
+      optionsOf: (n) => `${n} 插件选项`,
+      translationOf: (n) => `译文：${n}`,
+      draft: "草稿",
+      missingBlock: (n) =>
+        `你的资料里还没有${n}，下面是起始内容；保存后加入 site.json。`,
+      coverage: (total, missing, unchanged, locale) =>
+        `共 ${total} 段文字：还缺 ${missing} 段，${unchanged} 段仍和 ${locale} 原文一样。`,
+      missingList: (list) => `缺：${list}`,
+      addLanguage: "添加语言",
+      add: "添加",
+      publishLanguage: "发布这种语言",
+      languageAdded: (k) =>
+        `已添加 ${k}（草稿），译文从现在的文字开始。翻译完后点“发布这种语言”。`,
+      languagePublished: (k) => `${k} 已发布。`,
       unsaved: "当前部分有没保存的修改，确定放弃吗？",
       current: "当前",
       preview: "用我的内容预览",
@@ -44,13 +59,28 @@ const text = zh
       plugins: "Plugins",
       content: "Content",
       contentIntro:
-        "Edit one part of site.json at a time. Saving checks it with the same validation as a build and publishes it; nothing is written if it fails.",
+        "Edit one part of the site at a time: a block of site.json, the template's settings, a plugin's options or a translation. Saving checks it with the same validation as a build and publishes it; nothing is written if it fails.",
       discard: "Discard changes",
       save: "Save and publish",
-      editing: (k) => `${blockName(k)} (${k}), as JSON`,
+      editing: (label, where) => `${label} (${where}), as JSON`,
       invalidJson: (m) => `This is not valid JSON: ${m}`,
-      contentSaved: (k) =>
-        `${blockName(k)} is saved and published. A running npm run dev picks it up on its own.`,
+      contentSaved: (label) =>
+        `${label} is saved and published. A running npm run dev picks it up on its own.`,
+      settingsOf: (n) => `${n} settings`,
+      optionsOf: (n) => `${n} options`,
+      translationOf: (n) => `Translation: ${n}`,
+      draft: "draft",
+      missingBlock: (n) =>
+        `Your profile has no ${n} yet. This is a starting point; saving adds it to site.json.`,
+      coverage: (total, missing, unchanged, locale) =>
+        `${total} texts: ${missing} missing, ${unchanged} still worded as in ${locale}.`,
+      missingList: (list) => `Missing: ${list}`,
+      addLanguage: "Add a language",
+      add: "Add",
+      publishLanguage: "Publish this language",
+      languageAdded: (k) =>
+        `${k} is added as a draft; its translation starts from the current wording. Publish it once it is translated.`,
+      languagePublished: (k) => `${k} is published.`,
       unsaved: "This part has unsaved changes. Discard them?",
       current: "Current",
       preview: "Preview with my content",
@@ -315,14 +345,26 @@ async function useTemplate(template) {
     )
   )
     return;
-  if (await run(() => post(`/api/template/${template.id}/use`, { withSample })))
+  if (await run(() => post(`/api/template/${template.id}/use`, { withSample }))) {
     say(text.saved);
+    await refreshContent();
+  }
+}
+
+/** The template and plugins decide which settings and blocks the editor
+ * offers; an edit in progress is kept. */
+async function refreshContent() {
+  const pending = dirty() ? editor.value : null;
+  await loadContent();
+  if (pending !== null && currentPart()) editor.value = pending;
 }
 
 async function setPlugin(plugin) {
   const verb = plugin.enabled ? "disable" : "enable";
-  if (await run(() => post(`/api/plugin/${plugin.id}/${verb}`)))
+  if (await run(() => post(`/api/plugin/${plugin.id}/${verb}`))) {
     say(text.saved);
+    await refreshContent();
+  }
 }
 
 async function openPreview(template) {
@@ -353,15 +395,62 @@ function followPreview() {
   }, 1500);
 }
 
-/* Content: one block of the profile at a time, as JSON. */
+/* Content: one part of the site at a time, as JSON. */
 let content = null;
 let selected = null;
 const editor = document.getElementById("editor");
 const editorError = document.getElementById("editor-error");
+const editorHint = document.getElementById("editor-hint");
+const publishButton = document.getElementById("publish-language");
 const pretty = (value) => JSON.stringify(value, null, 2);
-const original = () =>
-  pretty(content.blocks.find((block) => block.key === selected)?.value);
+const partId = (part) => `${part.kind}:${part.key}`;
+const currentPart = () => content?.parts.find((part) => partId(part) === selected);
+const original = () => pretty(currentPart()?.value);
 const dirty = () => content && selected && editor.value !== original();
+
+function partLabel(part) {
+  if (part.kind === "settings") return text.settingsOf(part.name);
+  if (part.kind === "options") return text.optionsOf(part.name);
+  if (part.kind === "translation")
+    return `${text.translationOf(part.name)}${part.draft ? ` · ${text.draft}` : ""}`;
+  return `${part.missing ? "+ " : ""}${blockName(part.key)}`;
+}
+
+/** Where the part lives, as the author would find it in the files. */
+function partPlace(part) {
+  return {
+    block: `site.json › ${part.key}`,
+    settings: `site.json › template › settings › ${part.key}`,
+    options: `site.json › plugins › ${part.key} › options`,
+    translation: `content/translations/${part.key}.json`,
+  }[part.kind];
+}
+
+function partHint(part) {
+  if (part.kind === "translation") {
+    const lines = [
+      text.coverage(
+        part.total,
+        part.missing.length,
+        part.unchanged.length,
+        content.defaultLocale,
+      ),
+    ];
+    if (part.missing.length)
+      lines.push(
+        text.missingList(
+          part.missing.slice(0, 8).join(", ") +
+            (part.missing.length > 8 ? " …" : ""),
+        ),
+      );
+    return lines.join("\n");
+  }
+  if (part.missing)
+    return [text.missingBlock(name(part.key)), part.description]
+      .filter(Boolean)
+      .join("\n");
+  return part.description;
+}
 
 function showError(message) {
   editorError.hidden = !message;
@@ -370,55 +459,108 @@ function showError(message) {
 
 function renderContent() {
   const list = document.getElementById("blocks");
+  let previousKind = null;
   list.replaceChildren(
-    ...content.blocks.map((block) => {
+    ...content.parts.map((part) => {
+      const id = partId(part);
       const tab = document.createElement("button");
       tab.type = "button";
-      tab.className = "block";
+      tab.className = `block${part.kind !== previousKind ? " group-start" : ""}`;
+      previousKind = part.kind;
+      tab.dataset.missing = String(Boolean(part.missing === true));
       tab.setAttribute("role", "tab");
-      tab.id = `block-${block.key}`;
+      tab.id = `part-${id.replace(/[^A-Za-z0-9-]/g, "-")}`;
       tab.setAttribute("aria-controls", "editor-panel");
-      tab.setAttribute("aria-selected", String(block.key === selected));
-      tab.tabIndex = block.key === selected ? 0 : -1;
-      tab.textContent = blockName(block.key);
-      tab.addEventListener("click", () => select(block.key));
+      tab.setAttribute("aria-selected", String(id === selected));
+      tab.tabIndex = id === selected ? 0 : -1;
+      tab.textContent = partLabel(part);
+      tab.addEventListener("click", () => select(id));
       return tab;
     }),
   );
+  const part = currentPart();
+  if (!part) return;
   document
     .getElementById("editor-panel")
-    .setAttribute("aria-labelledby", `block-${selected}`);
-  document.getElementById("editor-label").textContent = text.editing(selected);
+    .setAttribute(
+      "aria-labelledby",
+      `part-${selected.replace(/[^A-Za-z0-9-]/g, "-")}`,
+    );
+  document.getElementById("editor-label").textContent = text.editing(
+    partLabel(part).replace(/^\+ /, ""),
+    partPlace(part),
+  );
+  const hint = partHint(part);
+  editorHint.hidden = !hint;
+  editorHint.textContent = hint ?? "";
+  publishButton.hidden = !(part.kind === "translation" && part.draft);
 }
 
-function select(key) {
-  if (key !== selected && dirty() && !confirm(text.unsaved)) return;
-  selected = key;
+function select(id) {
+  if (id !== selected && dirty() && !confirm(text.unsaved)) return;
+  selected = id;
   editor.value = original();
   showError(null);
   renderContent();
 }
 
-async function loadContent(keep = selected) {
-  content = await (await fetch("/api/content")).json();
-  selected = content.blocks.some((block) => block.key === keep)
+function show(next, keep = selected) {
+  content = next;
+  selected = content.parts.some((part) => partId(part) === keep)
     ? keep
-    : content.blocks[0]?.key;
+    : content.parts[0] && partId(content.parts[0]);
   editor.value = original();
   renderContent();
 }
 
+async function loadContent(keep = selected) {
+  show(await (await fetch("/api/content")).json(), keep);
+}
+
 document.getElementById("blocks").addEventListener("keydown", (event) => {
-  const keys = content.blocks.map((block) => block.key);
+  const ids = content.parts.map(partId);
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[
     event.key
   ];
   if (!step) return;
   event.preventDefault();
-  const next =
-    keys[(keys.indexOf(selected) + step + keys.length) % keys.length];
+  const next = ids[(ids.indexOf(selected) + step + ids.length) % ids.length];
   select(next);
-  document.getElementById(`block-${next}`)?.focus();
+  document
+    .getElementById(`part-${next.replace(/[^A-Za-z0-9-]/g, "-")}`)
+    ?.focus();
+});
+
+document.getElementById("add-language").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const input = document.getElementById("new-language");
+  const locale = input.value.trim();
+  if (!locale || (dirty() && !confirm(text.unsaved))) return;
+  try {
+    const next = await post("/api/language/add", { locale });
+    const added = next.parts.find(
+      (part) =>
+        part.kind === "translation" &&
+        part.key.toLowerCase() === locale.toLowerCase().replace("_", "-"),
+    );
+    show(next, added ? partId(added) : selected);
+    input.value = "";
+    say(text.languageAdded(added?.key ?? locale));
+  } catch (error) {
+    say(text.failed + error.message, { kind: "error" });
+  }
+});
+
+publishButton.addEventListener("click", async () => {
+  const part = currentPart();
+  if (!part || (dirty() && !confirm(text.unsaved))) return;
+  try {
+    show(await post(`/api/language/${part.key}/publish`));
+    showError(null);
+    say(text.languagePublished(part.key));
+  } catch (error) {
+    showError(text.failed + error.message);
+  }
 });
 
 document.getElementById("discard").addEventListener("click", () => {
@@ -435,15 +577,17 @@ document.getElementById("save").addEventListener("click", async (event) => {
     return;
   }
   const button = event.currentTarget;
+  const part = currentPart();
   button.disabled = true;
   try {
-    content = await post(`/api/content/${selected}`, {
-      value,
-      version: content.version,
-    });
-    editor.value = original();
+    show(
+      await post(`/api/content/${part.kind}/${part.key}`, {
+        value,
+        version: content.version,
+      }),
+    );
     showError(null);
-    say(text.contentSaved(selected));
+    say(text.contentSaved(partLabel(part).replace(/^\+ /, "")));
   } catch (error) {
     showError(text.failed + error.message);
   } finally {

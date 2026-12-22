@@ -1,11 +1,16 @@
+import { messageLanguage } from "../i18n/format.ts";
+
 /** The interface languages the business plugins ship copy for. */
 export type SiteLanguage = "en" | "it" | "zh";
 
-/** The plugin copy for a BCP 47 site locale: Italian for it-*, Chinese for
- * zh-*, English otherwise. Options can still replace every string. */
+const LANGUAGES: readonly SiteLanguage[] = ["en", "it", "zh"];
+
+/** The plugin copy for a BCP 47 site locale, chosen like every other
+ * dictionary (`messageLanguage`): Italian for it-*, Simplified Chinese for
+ * zh-CN and zh-SG, English otherwise, including Traditional Chinese. Options
+ * can still replace every string. */
 export function siteLanguage(locale: string): SiteLanguage {
-  const language = locale.toLowerCase().split(/[-_]/)[0];
-  return language === "it" || language === "zh" ? language : "en";
+  return messageLanguage(locale, LANGUAGES);
 }
 
 /** A list in the site's language, such as "maps and videos". */

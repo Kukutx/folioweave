@@ -284,13 +284,23 @@ test("plugin policy sources are exact HTTPS origins on a real host name", async 
 });
 
 test("a template's layout entry names its browser colours, and they are colours it paints", async () => {
-  const layoutEntry = extensionOutputs(resolveExtensions(demo)).find((item) =>
-    item.target.endsWith("template-layout.generated.ts"),
-  ).contents;
+  const layoutEntry = (id) =>
+    extensionOutputs(resolveExtensions({ ...demo, template: { id } })).find(
+      (item) => item.target.endsWith("template-layout.generated.ts"),
+    ).contents;
+  // The entry reads browserColors from the layout's module object and never
+  // names the export: naming one a layout lacks makes webpack warn on every
+  // build and Turbopack fail, and most layouts do not export it.
   assert.match(
-    layoutEntry,
-    /import View, \* as Entry from "@\/templates\/classic\/layout";[\s\S]*export const browserColors/,
+    layoutEntry("classic"),
+    /import View, \* as Entry from "@\/templates\/classic\/layout";[\s\S]*export const browserColors: TemplateModule\["browserColors"\] = Reflect\.get\(Entry, "browserColors"\);/,
   );
+  for (const { id } of loadCatalog().templates)
+    assert.doesNotMatch(
+      layoutEntry(id),
+      /Entry\.browserColors|\{\s*browserColors\b/,
+      id,
+    );
   // A colour written in a layout's browserColors must be one of the
   // template's own paints, so the two cannot drift apart unnoticed.
   for (const id of await fs.readdir(path.join(root, "src/templates"))) {

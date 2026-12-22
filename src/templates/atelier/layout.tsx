@@ -2,26 +2,17 @@ import type { CSSProperties } from "react";
 import { PluginFont } from "@/components/system/plugin-font";
 import type { TemplateContext, TemplateModule } from "@/extension";
 import { serializeJsonLd } from "@/lib/json-ld";
-import { DAYS, SCHEMA_DAYS } from "@/lib/opening-hours/days";
-import { mapsUrl } from "@/lib/places";
+import { businessPlace } from "@/lib/business-data";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
 import { contactLinks, Footer, Header } from "./parts";
 import styles from "./atelier.module.css";
 import { atelierOf, external } from "./atelier";
 import "./host.css";
 
-const absolute = (origin: string, href: string) =>
-  href.startsWith("/") ? `${origin}${href}` : href;
-
 /** Each location as a schema.org business of the chosen type, with its
  * address, hours and services. The home page adds its questions. */
 function structuredData(context: TemplateContext) {
   const atelier = atelierOf(context);
-  const { site } = context;
-  const origin = site.origin;
-  const sameAs = atelier.links
-    .map((link) => link.href)
-    .filter((href) => href.startsWith("https://"));
   const { businessType, priceRange, heroImage } = atelier.options;
   const services = atelier.store.services;
   const catalog = services && {
@@ -36,48 +27,18 @@ function structuredData(context: TemplateContext) {
       })),
     })),
   };
-  const places = atelier.locations.map((location) => {
-    const telephone = location.phone ?? atelier.phone;
-    const map = mapsUrl(location);
-    return {
-      "@type": businessType ?? "HealthAndBeautyBusiness",
-      name: location.name,
-      url: origin,
-      image: absolute(
-        origin,
-        location.image ?? heroImage?.src ?? site.assets.socialPreview,
-      ),
-      ...(telephone ? { telephone } : {}),
-      ...(atelier.email ? { email: atelier.email } : {}),
-      ...(priceRange ? { priceRange } : {}),
-      ...(catalog ? { hasOfferCatalog: catalog } : {}),
-      ...(map ? { hasMap: map } : {}),
-      ...(sameAs.length ? { sameAs } : {}),
-      ...(location.openingHours?.length
-        ? {
-            openingHoursSpecification: location.openingHours.map((entry) => ({
-              "@type": "OpeningHoursSpecification",
-              dayOfWeek: DAYS.filter((day) => entry.days.includes(day)).map(
-                (day) => SCHEMA_DAYS[DAYS.indexOf(day)],
-              ),
-              opens: entry.opens,
-              closes: entry.closes,
-            })),
-          }
-        : {}),
-      address: {
-        "@type": "PostalAddress",
-        ...(location.street ? { streetAddress: location.street } : {}),
-        ...(location.postalCode ? { postalCode: location.postalCode } : {}),
-        addressLocality: location.city,
-        ...(location.region ? { addressRegion: location.region } : {}),
-        ...(location.country ? { addressCountry: location.country } : {}),
-      },
-    };
-  });
   return {
     "@context": "https://schema.org",
-    "@graph": places,
+    "@graph": atelier.locations.map((location) =>
+      businessPlace(context, location, {
+        type: businessType ?? "HealthAndBeautyBusiness",
+        image: heroImage?.src,
+        extra: {
+          ...(priceRange ? { priceRange } : {}),
+          ...(catalog ? { hasOfferCatalog: catalog } : {}),
+        },
+      }),
+    ),
   };
 }
 

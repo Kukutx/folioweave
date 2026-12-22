@@ -34,12 +34,45 @@ html[data-template="bottega"] {
   --fw-accent: #050505;
   --fw-on-accent: #ffffff;
   --fw-radius: 0px;
+  /* Plugin sections (the notice bar, the map, the contact form) line up with
+     the page container (.container in bottega.module.css: full width, then
+     40, 48, 64, 80 and 96rem) less the home page sections' side padding
+     (1.25rem, then 2.5rem from 48rem, as on every page); the steps below
+     follow the container's. */
+  --fw-content-width: 100%;
+  --fw-content-gutter: 1.25rem;
   background: #ffffff;
   color-scheme: light;
   scroll-behavior: smooth;
   /* Thin monochrome scrollbar that is still easy to grab. */
   scrollbar-width: thin;
   scrollbar-color: rgb(0 0 0 / 0.25) transparent;
+}
+@media (min-width: 40rem) {
+  html[data-template="bottega"] {
+    --fw-content-width: 37.5rem;
+  }
+}
+@media (min-width: 48rem) {
+  html[data-template="bottega"] {
+    --fw-content-width: 43rem;
+    --fw-content-gutter: 2.5rem;
+  }
+}
+@media (min-width: 64rem) {
+  html[data-template="bottega"] {
+    --fw-content-width: 59rem;
+  }
+}
+@media (min-width: 80rem) {
+  html[data-template="bottega"] {
+    --fw-content-width: 75rem;
+  }
+}
+@media (min-width: 96rem) {
+  html[data-template="bottega"] {
+    --fw-content-width: 91rem;
+  }
 }
 html[data-template="bottega"] body {
   margin: 0;

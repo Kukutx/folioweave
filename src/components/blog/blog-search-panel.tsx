@@ -18,11 +18,13 @@ import {
   type BlogSearchDocument,
 } from "@/blog/search";
 import { lockPageScroll } from "@/lib/scroll-lock";
+import { format } from "@/i18n/format";
+import type { BlogSearchMessages } from "./messages";
 import styles from "./blog-search-panel.module.css";
 
 export type BlogSearchPanelProps = {
   posts: BlogSearchDocument[];
-  locale: string;
+  messages: BlogSearchMessages;
   query: string;
   trigger: RefObject<HTMLButtonElement | null>;
   onQueryChange: (query: string) => void;
@@ -31,14 +33,13 @@ export type BlogSearchPanelProps = {
 
 export default function BlogSearchPanel({
   posts,
-  locale,
+  messages,
   query,
   trigger,
   onQueryChange,
   onClose,
 }: BlogSearchPanelProps) {
-  const zh = /^zh(?:-|$)/i.test(locale);
-  const title = zh ? "搜索文章" : "Search posts";
+  const title = messages.searchPosts;
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -115,7 +116,7 @@ export default function BlogSearchPanel({
         <button
           type="button"
           className={styles.icon}
-          aria-label={zh ? "关闭搜索" : "Close search"}
+          aria-label={messages.closeSearch}
           onClick={onClose}
         >
           <X size={18} aria-hidden="true" />
@@ -129,7 +130,7 @@ export default function BlogSearchPanel({
           value={query}
           maxLength={200}
           aria-label={title}
-          placeholder={zh ? "搜索标题、摘要或标签…" : "Title, summary or tag…"}
+          placeholder={messages.searchPlaceholder}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="search"
@@ -139,7 +140,7 @@ export default function BlogSearchPanel({
           <button
             type="button"
             className={styles.icon}
-            aria-label={zh ? "清空搜索" : "Clear search"}
+            aria-label={messages.clearSearch}
             onClick={() => {
               changeQuery("");
               input.current?.focus();
@@ -150,9 +151,7 @@ export default function BlogSearchPanel({
         )}
       </div>
       <p className={styles.hint} id={`${id}-hint`}>
-        {zh
-          ? "按标题、摘要和标签查找文章"
-          : "Find articles by title, summary and tags"}
+        {messages.searchHint}
       </p>
       <p
         className={styles.count}
@@ -161,12 +160,11 @@ export default function BlogSearchPanel({
         aria-atomic="true"
       >
         {query.trim()
-          ? zh
-            ? `找到 ${matches.length} 篇文章`
-            : `${matches.length} ${matches.length === 1 ? "result" : "results"}`
-          : zh
-            ? "最近发布"
-            : "Recent posts"}
+          ? format(
+              matches.length === 1 ? messages.resultsOne : messages.resultsMany,
+              { count: matches.length },
+            )
+          : messages.recentPosts}
       </p>
       <ul ref={list} className={styles.results}>
         {matches.slice(0, limit).map((post) => (
@@ -199,12 +197,8 @@ export default function BlogSearchPanel({
       </ul>
       {matches.length === 0 && (
         <div className={styles.empty}>
-          <p>{zh ? "没有找到匹配的文章" : "No matching posts"}</p>
-          <span>
-            {zh
-              ? "试试更短的关键词，或清空搜索。"
-              : "Try a shorter keyword, or clear your search."}
-          </span>
+          <p>{messages.noMatches}</p>
+          <span>{messages.noMatchesHint}</span>
         </div>
       )}
       {matches.length > limit && (
@@ -213,7 +207,7 @@ export default function BlogSearchPanel({
           className={styles.more}
           onClick={() => setLimit(limit + 12)}
         >
-          {zh ? "显示更多" : "Show more"}
+          {messages.showMore}
         </button>
       )}
     </dialog>,

@@ -16,7 +16,10 @@ const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
       <h1 className={styles.pageTitle}>{copy.notFoundTitle}</h1>
       <p className={styles.lead}>{copy.notFoundText}</p>
       <div className={styles.actions}>
-        <Link href="/" className={`${styles.button} ${styles.buttonLarge}`}>
+        <Link
+          href={atelier.home}
+          className={`${styles.button} ${styles.buttonLarge}`}
+        >
           {copy.notFoundHome}
         </Link>
         {atelier.pricesHref && (

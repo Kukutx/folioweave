@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { FormEvent } from "react";
 import type { StickerAI } from "../ai/provider";
 import type { Copy } from "../copy";
+import { format, formatRich } from "../words";
 import { RichText } from "./rich";
 import controls from "./controls.module.css";
 import styles from "./printer.module.css";
@@ -31,7 +32,7 @@ export function KeyForm({
   return (
     <form className={`${styles.screen} ${styles.form}`} data-mode="ai" onSubmit={submit}>
       <label htmlFor={id} className={controls.label}>
-        {copy.keyLabel(ai.name)}
+        {format(copy.keyLabel, { vendor: ai.name })}
       </label>
       <div className={styles.formRow}>
         <input
@@ -50,8 +51,11 @@ export function KeyForm({
         </button>
       </div>
       <p id={`${id}-note`} className={controls.note}>
-        <RichText value={copy.keyGet(ai.keyUrl)} linkClassName={controls.link} />{" "}
-        {copy.keyPrivate(ai.company)}
+        <RichText
+          value={formatRich(copy.keyGet, { url: ai.keyUrl })}
+          linkClassName={controls.link}
+        />{" "}
+        {format(copy.keyPrivate, { company: ai.company })}
       </p>
       {onCancel && (
         <button type="button" className={controls.text} onClick={onCancel}>

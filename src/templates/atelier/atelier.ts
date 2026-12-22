@@ -1,5 +1,6 @@
 import type { StoreView, TemplateContext } from "@/extension";
 import { localizeHref } from "@/i18n/site";
+import { tagHref } from "@/blog/taxonomy.mjs";
 import manifest from "./manifest.json";
 import { atelierCopy, type AtelierCopy } from "./copy";
 
@@ -16,11 +17,7 @@ export type AtelierOptions = {
   heroImage?: Image;
   servicesPreview?: number;
   steps?: { title: string; detail?: string }[];
-  team?: { name: string; role?: string; bio?: string; image?: Image }[];
   gallery?: (Image & { caption?: string })[];
-  quotes?: { text: string; author: string; source?: string }[];
-  faqs?: { question: string; answer: string }[];
-  legal?: { name?: string; vat?: string; registry?: string };
   labels?: Partial<AtelierCopy>;
 };
 
@@ -68,7 +65,7 @@ export function atelierOf(context: TemplateContext) {
     whatsapp(copy.bookMessage) ||
     (phone ? `tel:${phone}` : undefined);
 
-  const team = options.team ?? [];
+  const team = store.team ?? [];
   const gallery = options.gallery ?? [];
   const nav: NavItem[] = [
     ...(pricesHref ? [{ href: pricesHref, label: copy.navPrices }] : []),
@@ -79,7 +76,7 @@ export function atelierOf(context: TemplateContext) {
       : []),
     { href: local("/#contact"), label: copy.navContact },
     ...(context.capabilities.writing
-      ? [{ href: "/blogs", label: copy.navWriting }]
+      ? [{ href: local("/blogs"), label: copy.navWriting }]
       : []),
   ];
 
@@ -100,13 +97,15 @@ export function atelierOf(context: TemplateContext) {
     email: contact.email,
     links: contact.links ?? [],
     home: local("/"),
+    /** The blog and a tag's page, in the page's language where it has them. */
+    blog: local("/blogs"),
+    tag: (label: string) => local(tagHref(label)),
     pricesHref,
     servicesPreview: options.servicesPreview ?? 4,
     steps: options.steps ?? [],
     team,
     gallery,
-    quotes: options.quotes ?? [],
-    faqs: options.faqs ?? [],
+    faqs: store.faqs ?? [],
     reserveHref,
     /** Footer links to what the enabled plugins open, in the site's words. */
     actions: actions.map((link) => ({

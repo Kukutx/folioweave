@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
+import { DEMO_PROFILE } from "../src/core/profile-files.mjs";
 import { fileURLToPath } from "node:url";
 import {
   DEMO_ART_DIRECTORY,
@@ -125,7 +126,7 @@ test("canonical demo placeholders stay minimal and isolated", () => {
   }
 
   const demo = JSON.parse(
-    fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
+    fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"),
   );
   assert.equal(demo.site.identity.name, "Your Name");
   assert.equal(demo.site.contact.email, "hello@example.com");
@@ -191,7 +192,7 @@ test("example artwork is exactly what its generator draws", async () => {
     );
   }
   const demo = JSON.parse(
-    fs.readFileSync(path.join(root, "governance", "demo-site.json"), "utf8"),
+    fs.readFileSync(path.join(root, DEMO_PROFILE), "utf8"),
   );
   const showcase = `/${DEMO_ART_DIRECTORY.replace(/^public\//, "")}/`;
   for (const project of demo.projects)

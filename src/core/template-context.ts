@@ -14,7 +14,7 @@ import {
   type SiteLanguage,
 } from "@/i18n/site";
 import type { TemplateContext } from "./contracts";
-import { getBlogIndexPosts } from "@/blog";
+import { getListedBlogPosts } from "@/blog";
 
 function contextOf(
   profile: SiteProfile,
@@ -43,7 +43,7 @@ function contextOf(
     options: isDefaultLanguage(language)
       ? templateOptions
       : (profile.template?.settings?.[templateId] ?? templateOptions),
-    capabilities: { writing: getBlogIndexPosts().length > 0 },
+    capabilities: { writing: getListedBlogPosts(language).length > 0 },
     language: { ...language, default: isDefaultLanguage(language) },
     languages: siteLanguages,
   };

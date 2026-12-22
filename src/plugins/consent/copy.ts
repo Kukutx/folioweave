@@ -1,5 +1,4 @@
-import type { ConsentCategory } from "@/extension/consent";
-import { listOf, siteLanguage } from "@/lib/site-language";
+import { siteLanguage } from "@/lib/site-language";
 import type { ConsentOptions } from "./options.generated";
 
 const copy = {
@@ -95,24 +94,4 @@ export function consentCopy(
   overrides: ConsentOptions["copy"] = {},
 ): ConsentCopy {
   return { ...copy[siteLanguage(locale)], ...overrides };
-}
-
-export function categoryTitle(text: ConsentCopy, category: ConsentCategory) {
-  return text[`${category}Title`];
-}
-
-export function categoryText(text: ConsentCopy, category: ConsentCategory) {
-  return text[`${category}Text`];
-}
-
-/** The banner's sentence with the category names in the site's language. */
-export function bannerText(
-  text: ConsentCopy,
-  categories: readonly ConsentCategory[],
-  locale: string,
-) {
-  const names = categories.map((category) =>
-    categoryTitle(text, category).toLocaleLowerCase(locale),
-  );
-  return text.text.replace("{categories}", listOf(names, locale));
 }

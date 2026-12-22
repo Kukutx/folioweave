@@ -3,6 +3,10 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fsSync from "node:fs";
 import {
+  EXTENSION_NETWORK,
+  PROFILE_OUTPUTS,
+} from "../src/core/profile-files.mjs";
+import {
   cloudflareAssetHeaders,
   firebaseConfig,
   promoteDefaultLanguage,
@@ -16,7 +20,7 @@ import { securityHeaders } from "../src/config/security-headers.mjs";
 import { nextRedirects, profileRedirects } from "../src/config/redirects.mjs";
 
 const languages = JSON.parse(
-  fsSync.readFileSync(new URL("../src/site/languages.generated.json", import.meta.url), "utf8"),
+  fsSync.readFileSync(new URL(`../${PROFILE_OUTPUTS.languages}`, import.meta.url), "utf8"),
 );
 
 const profile = {
@@ -186,7 +190,7 @@ test("a static export keeps only what the site publishes", async () => {
   const fs = await import("node:fs");
   const os = await import("node:os");
   const path = await import("node:path");
-  const { exportableParams, UNPUBLISHED } = await import("../src/lib/static-params.mjs");
+  const { exportableParams, languageParams, UNPUBLISHED } = await import("../src/lib/static-params.mjs");
   const before = process.env.FOLIO_HOSTING;
   try {
     process.env.FOLIO_HOSTING = "firebase";
@@ -194,6 +198,11 @@ test("a static export keeps only what the site publishes", async () => {
     assert.deepEqual(exportableParams([{ slug: "a" }], "slug"), [{ slug: "a" }]);
     delete process.env.FOLIO_HOSTING;
     assert.deepEqual(exportableParams([], "slug"), [], "hosts that run the app need none");
+    // A language without posts names the placeholder while another has some,
+    // or Next prerenders none of the route's pages.
+    assert.deepEqual(languageParams([], "slug", true), [{ slug: UNPUBLISHED }]);
+    assert.deepEqual(languageParams([{ slug: "a" }], "slug", true), [{ slug: "a" }]);
+    assert.deepEqual(languageParams([], "slug", false), []);
   } finally {
     if (before === undefined) delete process.env.FOLIO_HOSTING;
     else process.env.FOLIO_HOSTING = before;
@@ -298,4 +307,14 @@ test("a static export moves the default language's pages to the root", async () 
   } finally {
     fs.rmSync(out, { recursive: true, force: true });
   }
+});
+
+test("next.config.ts reads only generated files the profile module names", () => {
+  // Its JSON imports must be literal paths; this keeps them in step with
+  // src/core/profile-files.mjs.
+  const config = fsSync.readFileSync(new URL("../next.config.ts", import.meta.url), "utf8");
+  const imported = [...config.matchAll(/from "\.\/(src\/[^"]+\.generated\.json)"/g)].map((match) => match[1]);
+  assert.ok(imported.length >= 4, "next.config.ts imports the generated JSON it needs");
+  const named = new Set([EXTENSION_NETWORK, ...Object.values(PROFILE_OUTPUTS)]);
+  for (const file of imported) assert.ok(named.has(file), `${file} is not named in src/core/profile-files.mjs`);
 });

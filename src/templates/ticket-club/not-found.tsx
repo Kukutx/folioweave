@@ -1,6 +1,7 @@
 import type { TemplateModule } from "@/extension";
 import { Shell, TicketLink, clubLabels } from "./blog";
 import b from "./blog.module.css";
+import { localizeHref } from "@/i18n/site";
 
 /** A ticket that is not on the line: its stub takes you back to it. */
 const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
@@ -9,7 +10,7 @@ const NotFound: NonNullable<TemplateModule["NotFound"]> = ({ context }) => {
   return (
     <Shell context={context} className={b.lost}>
       <TicketLink
-        href="/"
+        href={localizeHref("/", context.language)}
         n="404"
         corner={L.pass}
         club={L.club}

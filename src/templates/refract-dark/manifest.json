@@ -3,6 +3,9 @@
   "name": "Refract Dark",
   "description": "A cinematic dark portfolio with a geometric globe, scroll chapters and editorial writing.",
   "translations": {
+    "it": {
+      "description": "Un portfolio cinematografico scuro: un globo geometrico, capitoli allo scorrimento e articoli."
+    },
     "zh": { "description": "电影感的深色作品集：几何地球、分章滚动和文章。" }
   },
   "version": "1.0.0",

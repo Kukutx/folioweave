@@ -5,12 +5,11 @@ import test from "node:test";
 import { execFileSync, spawnSync } from "node:child_process";
 import { qaTempRoot } from "./temp-directory.mjs";
 import {
-  seedProjectDefinitions,
+  demoProjectFixture,
   updateFixture as updateProfile,
   publishFixture as publishContent,
 } from "./project-fixture.mjs";
 import {
-  collectAssets,
   publishedProfile,
   validatePublicationLinks,
 } from "../src/site/content-policy.mjs";
@@ -31,40 +30,7 @@ const demo = JSON.parse(
   await fs.readFile(path.join(root, DEMO_PROFILE), "utf8"),
 );
 
-async function fixture(t) {
-  const target = await fs.mkdtemp(path.join(qaTempRoot, "platform-"));
-  t.after(async () => {
-    assert.equal(path.dirname(target), qaTempRoot);
-    await fs.rm(target, { recursive: true, force: true });
-  });
-  await seedProjectDefinitions(target);
-  await fs.copyFile(
-    path.join(root, "site.schema.json"),
-    path.join(target, "site.schema.json"),
-  );
-  const profile = structuredClone(demo);
-  profile.features.work = false;
-  profile.projects = [];
-  for (const asset of collectAssets(profile)) {
-    const relative = path.join(
-      asset.startsWith("/portfolio/") ? "content/assets" : "public",
-      asset.slice(1),
-    );
-    await fs.mkdir(path.dirname(path.join(target, relative)), {
-      recursive: true,
-    });
-    await fs.copyFile(path.join(root, relative), path.join(target, relative));
-  }
-  for (const relative of ["src/blog/custom-posts.json"]) {
-    await fs.mkdir(path.dirname(path.join(target, relative)), {
-      recursive: true,
-    });
-    await fs.writeFile(path.join(target, relative), "[]");
-  }
-  await fs.mkdir(path.join(target, "content/blogs"), { recursive: true });
-  await fs.writeFile(path.join(target, PROFILE_FILE), JSON.stringify(profile));
-  return { target, profile };
-}
+const fixture = (t) => demoProjectFixture(t);
 
 test("a shop may publish the phone links its schema allows", async () => {
   const sample = JSON.parse(
@@ -503,13 +469,61 @@ test("every test file runs in an npm script", async () => {
   const { scripts } = JSON.parse(
     await fs.readFile(path.join(root, "package.json"), "utf8"),
   );
-  const commands = Object.values(scripts).join("\n");
+  const { readTestList } = await import("../scripts/run-tests.mjs");
+  // A script names a suite itself or through a list file it hands to
+  // scripts/run-tests.mjs (qa/content-tests.txt for content:test).
+  const listed = [];
+  for (const command of Object.values(scripts))
+    for (const [, list] of command.matchAll(/scripts\/run-tests\.mjs (\S+)/g)) {
+      const { entries, problems } = readTestList(list, root);
+      assert.deepEqual(
+        problems,
+        [],
+        `${list} must list existing suites in order`,
+      );
+      listed.push(...entries);
+    }
+  const commands = [...Object.values(scripts), ...listed].join("\n");
   const files = (await fs.readdir(path.join(root, "qa"))).filter((name) =>
     name.endsWith(".test.mjs"),
   );
   assert.ok(files.length > 0);
   const orphans = files.filter((name) => !commands.includes(`qa/${name}`));
-  assert.deepEqual(orphans, [], "add each test file to a script CI runs");
+  assert.deepEqual(
+    orphans,
+    [],
+    "add each test file to a script CI runs (content:test: qa/content-tests.txt)",
+  );
+});
+
+test("a test list in the wrong order or naming a missing suite is refused", async (t) => {
+  const { readTestList } = await import("../scripts/run-tests.mjs");
+  const sandbox = await fs.mkdtemp(path.join(qaTempRoot, "test-list-"));
+  t.after(() => fs.rm(sandbox, { recursive: true, force: true }));
+  await fs.mkdir(path.join(sandbox, "qa"));
+  for (const name of ["a.test.mjs", "b.test.mjs"])
+    await fs.writeFile(path.join(sandbox, "qa", name), "");
+  const list = async (text) => {
+    await fs.writeFile(path.join(sandbox, "list.txt"), text);
+    return readTestList("list.txt", sandbox);
+  };
+  assert.deepEqual(await list("# suites\nqa/a.test.mjs\n\nqa/b.test.mjs\n"), {
+    entries: ["qa/a.test.mjs", "qa/b.test.mjs"],
+    problems: [],
+  });
+  assert.match(
+    (await list("qa/b.test.mjs\nqa/a.test.mjs\n")).problems.join(),
+    /comes before/,
+  );
+  assert.match(
+    (await list("qa/a.test.mjs\nqa/a.test.mjs\n")).problems.join(),
+    /listed twice/,
+  );
+  assert.match(
+    (await list("qa/a.test.mjs\nqa/c.test.mjs\n")).problems.join(),
+    /does not exist/,
+  );
+  assert.match((await list("# none\n")).problems.join(), /lists no suites/);
 });
 
 test("a project lock left by a stopped writer is taken over only when nothing needs recovery", async (t) => {

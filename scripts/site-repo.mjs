@@ -8,9 +8,10 @@
 // so every check of the framework's own repository (the profile boundary,
 // visual baselines, the deploy workflow on `personal`) works unchanged.
 // `upstream` points at the framework. See docs/SITES.md.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { npmCommand } from "./npm-command.mjs";
 import { isProfileOwnedPath, loadBranchPolicy } from "./profile-boundary.mjs";
 
 const RELEASE_TAG = /^v\d+\.\d+\.\d+$/;
@@ -125,6 +126,54 @@ export function createSite(root, directory, { tag, dryRun = false } = {}) {
   // Upstream is read-only from a site: nothing is ever pushed back to it.
   git(target, ["remote", "set-url", "--push", "upstream", "no-push"]);
   return plan;
+}
+
+/** Runs a command in `cwd` with the terminal attached; true when it succeeded. */
+function runAttached(cwd, command, args) {
+  const result = spawnSync(command, args, { cwd, stdio: "inherit" });
+  return result.status === 0;
+}
+
+/**
+ * Finishes a site created by createSite: installs its dependencies, runs the
+ * site's own guided setup (the release's version, so its questions match its
+ * profile) and commits the result on the site branch. `defaults` answers
+ * every question with its default; `run` is for tests. Returns what it did:
+ * `committed` is false when setup changed nothing or Git has no author yet.
+ */
+export function setUpSite(
+  directory,
+  { defaults = false, run = runAttached } = {},
+) {
+  const target = path.resolve(directory);
+  const policy = loadBranchPolicy(target);
+  const [npm, npmArgs] = npmCommand("npm", ["ci", "--no-audit", "--no-fund"]);
+  console.log("\nInstalling the site's dependencies (npm ci)…");
+  if (!run(target, npm, npmArgs))
+    throw new Error(
+      `npm ci failed in ${target}. Fix what it reports, then run npm ci and npm run folio -- setup there.`,
+    );
+  console.log("\nSetting up the site:");
+  if (
+    !run(target, process.execPath, [
+      path.join(target, "scripts/folio.mjs"),
+      "setup",
+      ...(defaults ? ["--defaults"] : []),
+    ])
+  )
+    throw new Error(
+      `Setup did not finish. Run it again in ${target}: npm run folio -- setup`,
+    );
+  if (!git(target, ["status", "--porcelain"]))
+    return { committed: false, branch: policy.personalBranch };
+  git(target, ["add", "--all"]);
+  try {
+    git(target, ["commit", "--quiet", "-m", "Set up the site"]);
+  } catch {
+    // Usually no user.name/user.email yet; the changes stay staged.
+    return { committed: false, branch: policy.personalBranch, staged: true };
+  }
+  return { committed: true, branch: policy.personalBranch };
 }
 
 /**

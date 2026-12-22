@@ -39,7 +39,7 @@
       "kind": {
         "enum": ["table", "appointment", "stay"],
         "default": "table",
-        "description": "table asks how many people and when; appointment asks which service and when; stay asks for arrival and departure days, how many guests and, with rooms, which room."
+        "description": "table asks how many people and when; appointment asks which service and when; stay asks for arrival and departure days, how many guests and, when the store block lists rooms, which room."
       },
       "title": {
         "type": "string",
@@ -177,39 +177,6 @@
               "type": "string",
               "maxLength": 80,
               "description": "Shown with the name, such as a price."
-            }
-          }
-        }
-      },
-      "rooms": {
-        "type": "array",
-        "maxItems": 40,
-        "uniqueBy": "id",
-        "description": "For stays: the rooms or units a guest may ask for. Without them the form asks only for dates and guests.",
-        "items": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["id", "name"],
-          "properties": {
-            "id": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9-]*$"
-            },
-            "name": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 80
-            },
-            "detail": {
-              "type": "string",
-              "maxLength": 80,
-              "description": "Shown beside the name, such as “2 guests · garden view”."
-            },
-            "guests": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 50,
-              "description": "The most guests the room takes; fewer are offered when it is chosen."
             }
           }
         }

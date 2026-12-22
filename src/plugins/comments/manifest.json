@@ -6,6 +6,10 @@
     "zh": {
       "name": "评论",
       "description": "访客无需登录即可评论，基于 Waline，可选登录，也可改用 Giscus。"
+    },
+    "it": {
+      "name": "Commenti",
+      "description": "Commenti dei visitatori, indipendenti e personalizzabili, tramite Waline, con accesso facoltativo e, in alternativa, Giscus."
     }
   },
   "setupHelp": "For guest comments, set provider to waline and serverURL to your HTTPS Waline service. Giscus configuration remains supported. See docs/PLUGINS.md.",
