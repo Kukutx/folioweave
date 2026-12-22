@@ -265,20 +265,28 @@ test("optimised images keep Next's caching on Cloudflare", async () => {
 
 test("unprefixed addresses are the default language's, its prefixed ones redirect", () => {
   const manifest = { languages: [{ path: "it" }, { path: "en" }, { path: "zh-tw" }] };
-  const { afterFiles } = languageRewrites(manifest);
-  assert.deepEqual(afterFiles[0], { source: "/", destination: "/it" });
-  const pattern = new RegExp(`^/${afterFiles[1].source.slice("/:path(".length, -1)}$`);
+  const { beforeFiles, afterFiles } = languageRewrites(manifest);
+  // Before files: Vercel's router data for the home page is a file name by
+  // the time the later rewrites run.
+  assert.deepEqual(beforeFiles, [{ source: "/", destination: "/it" }]);
+  const pattern = new RegExp(`^/${afterFiles[0].source.slice("/:path(".length, -1)}$`);
   for (const address of ["/products", "/blogs/x", "/english", "/zh"])
     assert.ok(pattern.test(address), `${address} is the default language's`);
   for (const address of ["/en", "/en/products", "/zh-tw/x"])
     assert.ok(!pattern.test(address), `${address} has its own language`);
-  assert.equal(afterFiles[1].destination, "/it/:path");
+  // `next start` runs both lists on one request: the home page's destination
+  // must not get a second prefix.
+  assert.ok(!pattern.test(beforeFiles[0].destination), "/it stays /it");
+  assert.equal(afterFiles[0].destination, "/it/:path");
   assert.deepEqual(languageRedirects(manifest), [
     { source: "/it", destination: "/", permanent: true },
     { source: "/it/:path*", destination: "/:path*", permanent: true },
   ]);
-  // One language: everything is the default language's.
-  assert.equal(languageRewrites({ languages: [{ path: "en" }] }).afterFiles[1].source, "/:path(.*)");
+  // One language: everything but its own prefix.
+  assert.equal(
+    languageRewrites({ languages: [{ path: "en" }] }).afterFiles[0].source,
+    "/:path((?!(?:en)(?:/|$)).*)",
+  );
 });
 
 test("a static export moves the default language's pages to the root", async () => {
