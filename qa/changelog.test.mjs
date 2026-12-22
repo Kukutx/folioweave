@@ -9,6 +9,7 @@ import {
   pendingNotes,
   readNotes,
   release,
+  releaseNotes,
 } from "../scripts/changelog.mjs";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -134,6 +135,46 @@ test("a version's own heading blocks it, not a pre-release or another spacing", 
   );
   assert.throws(() => release(directory, "1.0.0", "2026-12-11"), /already has/);
   assert.doesNotThrow(() => release(directory, "1.0.1", "2026-12-11"));
+});
+
+test("a version's notes for GitHub link to its files at its tag", (t) => {
+  const directory = project(
+    t,
+    `# Changelog
+
+See [upgrading](docs/UPGRADING.md).
+
+## Unreleased
+
+## 1.1.0 — 2026-02-01
+
+- One ([docs/SITES.md](docs/SITES.md)), wrapped
+  ([PLUGINS.md](docs/PLUGINS.md#business-plugins)).
+- [Kept](https://example.com/a), [kept](#here), [root](./README.md).
+
+## 1.0.0 — 2026-01-01
+
+- First ([docs](docs/OLD.md)).
+`,
+  );
+  fs.writeFileSync(
+    path.join(directory, "package.json"),
+    JSON.stringify({
+      repository: { url: "git+https://github.com/Kukutx/folioweave.git" },
+    }),
+  );
+  const files = "https://github.com/Kukutx/folioweave/blob";
+  assert.equal(
+    releaseNotes(directory, "1.1.0"),
+    `- One ([docs/SITES.md](${files}/v1.1.0/docs/SITES.md)), wrapped
+  ([PLUGINS.md](${files}/v1.1.0/docs/PLUGINS.md#business-plugins)).
+- [Kept](https://example.com/a), [kept](#here), [root](${files}/v1.1.0/README.md).`,
+  );
+  assert.equal(
+    releaseNotes(directory, "1.0.0"),
+    `- First ([docs](${files}/v1.0.0/docs/OLD.md)).`,
+  );
+  assert.throws(() => releaseNotes(directory, "1.1"), /no section for "1\.1"/);
 });
 
 test("the default release date is the local calendar day", (t) => {
