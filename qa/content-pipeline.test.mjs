@@ -525,6 +525,18 @@ test("a missing referenced asset names the file and how it is produced", async (
   });
 });
 
+test("a missing asset is named on a site without a resume too", async () => {
+  const config = structuredClone(personal);
+  config.features.resume = false;
+  delete config.site.resume;
+  config.site.assets.socialPreview = "/portfolio/no-such-picture.png";
+  await assert.rejects(prepareContent(root, config), {
+    code: "ENOENT",
+    message:
+      "Referenced asset /portfolio/no-such-picture.png does not exist at content/assets/portfolio/no-such-picture.png.",
+  });
+});
+
 test("profile image fields reject non-images and ambiguous path aliases", async () => {
   for (const image of [
     "/portfolio/resume/document.pdf",

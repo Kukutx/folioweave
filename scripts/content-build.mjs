@@ -301,7 +301,7 @@ export async function prepareContent(
       if (error.code !== "ENOENT") throw error;
       throw Object.assign(
         new Error(
-          `Referenced asset ${asset} does not exist at ${path.relative(root, source).replaceAll("\\", "/")}.${asset === config.site.resume.pdf || asset === config.site.resume.image ? " If the resume is generated, run npm run resume:build first." : ""}`,
+          `Referenced asset ${asset} does not exist at ${path.relative(root, source).replaceAll("\\", "/")}.${[config.site.resume?.pdf, config.site.resume?.image].includes(asset) ? " If the resume is generated, run npm run resume:build first." : ""}`,
           { cause: error },
         ),
         { code: "ENOENT" },
