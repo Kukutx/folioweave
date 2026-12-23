@@ -42,8 +42,8 @@ export type Copy = {
 
   keyLabel: string;
   keyPlaceholder: string;
-  keyGet: Rich;
   keyPrivate: string;
+  keyGet: Rich;
   keySave: string;
   keySaved: string;
   keyChange: string;
@@ -133,12 +133,8 @@ const en: Copy = {
 
   keyLabel: "{vendor} API key",
   keyPlaceholder: "Paste your key",
-  keyGet: [
-    "AI design uses your own key. ",
-    { link: "Get a key", href: "{url}" },
-    ".",
-  ],
-  keyPrivate: "It is kept only in this browser and sent only to {company}.",
+  keyPrivate: "Kept only in this browser and sent only to {company}.",
+  keyGet: [{ link: "Get a key", href: "{url}" }],
   keySave: "Save key",
   keySaved: "{vendor} key saved in this browser.",
   keyChange: "Change key",
@@ -200,17 +196,19 @@ const en: Copy = {
 
   errors: {
     noStickers: "No stickers found. Use a sheet with a white background.",
-    read: "This file could not be read as an image.",
-    tooLarge: "This image is too large to cut here. Try a smaller one.",
+    read: "This file could not be read as an image. Choose a PNG, JPG or WebP.",
+    tooLarge: "This image is larger than {limit}. Choose a smaller one.",
     process: "Something went wrong while cutting. Try again.",
     zip: "The ZIP could not be made. Try again.",
     badKey: "This API key is not valid. Check it and save it again.",
-    permission: "This API key may not use this model.",
+    permission:
+      "This API key has no access to the image model. Use another key.",
     quota:
       "The API quota is used up or there were too many requests. Try again later.",
     safety: "Blocked by safety filters. Try another image or style.",
     noImage: "The model returned no image. Try again.",
-    model: "Model {model} was not found. Please tell the site owner.",
+    model:
+      "The AI model of this page was not found. Please tell the site owner.",
     network: "Network error. Check your connection and try again.",
     server: "The AI service is unavailable right now. Try again later.",
     generic: "Generation failed. Try again.",
@@ -243,13 +241,9 @@ const it: Copy = {
 
   keyLabel: "Chiave API di {vendor}",
   keyPlaceholder: "Incolla la tua chiave",
-  keyGet: [
-    "La progettazione con l'IA usa la tua chiave. ",
-    { link: "Ottieni una chiave", href: "{url}" },
-    ".",
-  ],
   keyPrivate:
     "Resta solo in questo browser e viene inviata soltanto a {company}.",
+  keyGet: [{ link: "Ottieni una chiave", href: "{url}" }],
   keySave: "Salva la chiave",
   keySaved: "Chiave di {vendor} salvata in questo browser.",
   keyChange: "Cambia chiave",
@@ -310,21 +304,20 @@ const it: Copy = {
 
   errors: {
     noStickers: "Nessuno sticker trovato. Usa una tavola con lo sfondo bianco.",
-    read: "Non è stato possibile leggere questo file come immagine.",
-    tooLarge:
-      "L'immagine è troppo grande per essere ritagliata qui. Provane una più piccola.",
+    read: "Non è stato possibile leggere questo file come immagine. Scegli un PNG, JPG o WebP.",
+    tooLarge: "L'immagine supera {limit}. Scegline una più piccola.",
     process: "Si è verificato un errore durante il ritaglio. Riprova.",
     zip: "Non è stato possibile creare lo ZIP. Riprova.",
     badKey: "La chiave API non è valida. Controllala e salvala di nuovo.",
     permission:
-      "Questa chiave API potrebbe non avere accesso a questo modello.",
+      "Questa chiave API non ha accesso al modello di immagini. Usane un'altra.",
     quota:
       "La quota API è esaurita o ci sono state troppe richieste. Riprova più tardi.",
     safety:
       "Bloccato dai filtri di sicurezza. Prova con un'altra immagine o un altro stile.",
     noImage: "Il modello non ha restituito alcuna immagine. Riprova.",
     model:
-      "Il modello {model} non è stato trovato. Avvisa il proprietario del sito.",
+      "Il modello di IA di questa pagina non è stato trovato. Avvisa il proprietario del sito.",
     network: "Errore di rete. Controlla la connessione e riprova.",
     server:
       "Il servizio di IA al momento non è disponibile. Riprova più tardi.",
@@ -358,12 +351,8 @@ const zh: Copy = {
 
   keyLabel: "{vendor} API Key",
   keyPlaceholder: "粘贴你的 Key",
-  keyGet: [
-    "AI 设计使用你自己的 Key。",
-    { link: "获取 Key", href: "{url}" },
-    "。",
-  ],
-  keyPrivate: "Key 只保存在这个浏览器里，只发送给 {company}。",
+  keyPrivate: "只保存在这个浏览器里，只发送给 {company}。",
+  keyGet: [{ link: "获取 Key", href: "{url}" }],
   keySave: "保存",
   keySaved: "{vendor} Key 已保存在这个浏览器里。",
   keyChange: "更换 Key",
@@ -422,16 +411,16 @@ const zh: Copy = {
 
   errors: {
     noStickers: "没有找到贴纸。请使用白色背景的大图。",
-    read: "这个文件无法作为图片读取。",
-    tooLarge: "这张图片太大，无法在这里切图。请换一张小一些的。",
+    read: "这个文件无法作为图片读取。请换成 PNG、JPG 或 WebP 图片。",
+    tooLarge: "这张图片超过了 {limit}。请换一张小一些的。",
     process: "切图时出错，请重试。",
     zip: "ZIP 打包失败，请重试。",
     badKey: "API Key 无效，请检查后重新保存。",
-    permission: "这个 API Key 没有使用该模型的权限。",
+    permission: "这个 API Key 没有使用图片模型的权限。请换一个 Key。",
     quota: "API 配额已用完或请求太频繁，请稍后再试。",
     safety: "内容被安全策略拦截，请换一张图片或换个风格再试。",
     noImage: "模型没有返回图片，请重试。",
-    model: "找不到模型 {model}，请联系站点作者。",
+    model: "找不到这个页面使用的 AI 模型。请告诉站点作者。",
     network: "网络连接失败，请检查网络后重试。",
     server: "AI 服务暂时不可用，请稍后再试。",
     generic: "生成失败，请重试。",

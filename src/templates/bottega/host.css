@@ -37,8 +37,8 @@ html[data-template="bottega"] {
   /* Plugin sections (the notice bar, the map, the contact form) line up with
      the page container (.container in bottega.module.css: full width, then
      40, 48, 64, 80 and 96rem) less the home page sections' side padding
-     (1.25rem, then 2.5rem from 48rem, as on every page); the steps below
-     follow the container's. */
+     (1.25rem, then 2.5rem from 48rem). The inner pages' own sections sit 4px
+     further in below 48rem. The steps below follow the container's. */
   --fw-content-width: 100%;
   --fw-content-gutter: 1.25rem;
   background: #ffffff;

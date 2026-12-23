@@ -21,8 +21,8 @@ For author content only; shared code, schema, QA or docs follow
 2. Edit `site.json` and add media under `content/assets/portfolio/`.
 3. `npm run content:build`: regenerates the profile files and validates references.
 4. `npm run check`: lint, branch boundary, content tests and the production build.
-5. Look at the page at 360, 390, 768, 820 and 1440 px with motion on: wait on
-   the hero, scroll every section into view (Work into Photography, where the
+5. Look at the page at 320, 360, 390, 768, 820 and 1440 px with motion on: wait
+   on the hero, scroll every section into view (Work into Photography, where the
    background turns dark) and hover the cards.
 6. Visible copy or media changes pixels. On Windows, `npm run qa:visual-baseline`,
    open every replaced image, then `npm run qa:visual-compare`. Commit the

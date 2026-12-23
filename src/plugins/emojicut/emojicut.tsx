@@ -7,7 +7,7 @@ import { AIError, type StickerAI } from "./ai/provider";
 import type { Copy } from "./copy";
 import { format, sheetPrompt } from "./words";
 import { createCutSession, CutError, type CutResult, type CutSession } from "./cut/cutter";
-import { MAX_SHEET_BYTES } from "./cut/protocol";
+import { MAX_SHEET_BYTES, MAX_SHEET_PIXELS } from "./cut/protocol";
 import type { Rect } from "./cut/segment";
 import { fontStack } from "./fonts";
 import { saveBlob, uniqueFileNames } from "./lib/files";
@@ -43,10 +43,12 @@ const MAX_REFERENCE_BYTES = 15 * 1024 * 1024;
 type Run = { id: number; session: CutSession | null; abort: AbortController | null };
 
 function errorText(copy: Copy, error: PageError): string {
-  if (error.kind !== "ai") return copy.errors[error.kind];
-  if (error.ai === "model") return format(copy.errors.model, { model: error.model ?? "" });
-  return copy.errors[error.ai];
+  if (error.kind === "ai") return copy.errors[error.ai];
+  if (error.kind === "tooLarge") return format(copy.errors.tooLarge, { limit: error.limit });
+  return copy.errors[error.kind];
 }
+
+const megabytes = (bytes: number) => `${bytes / 1024 / 1024} MB`;
 
 const newId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -143,9 +145,13 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
       else console.warn("EmojiCut: unusable image", error);
       dispatch({
         type: "fail",
-        error: {
-          kind: code === "decode" ? "read" : code === "too-large" ? "tooLarge" : "process",
-        },
+        error:
+          code === "too-large"
+            ? {
+                kind: "tooLarge",
+                limit: `${MAX_SHEET_PIXELS / 1e6} MP`,
+              }
+            : { kind: code === "decode" ? "read" : "process" },
       });
       return;
     }
@@ -162,7 +168,10 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
 
   const cutFile = (file: Blob) => {
     if (file.size > MAX_SHEET_BYTES) {
-      dispatch({ type: "fail", error: { kind: "tooLarge" } });
+      dispatch({
+        type: "fail",
+        error: { kind: "tooLarge", limit: megabytes(MAX_SHEET_BYTES) },
+      });
       return;
     }
     const id = begin();
@@ -190,7 +199,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
         type: "fail",
         error:
           error instanceof AIError
-            ? { kind: "ai", ai: error.kind, model: error.model }
+            ? { kind: "ai", ai: error.kind }
             : { kind: "ai", ai: "generic" },
       });
       return;
@@ -206,7 +215,10 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
       return;
     }
     if (file.size > MAX_REFERENCE_BYTES) {
-      dispatch({ type: "fail", error: { kind: "tooLarge" } });
+      dispatch({
+        type: "fail",
+        error: { kind: "tooLarge", limit: megabytes(MAX_REFERENCE_BYTES) },
+      });
       return;
     }
     inputs.revoke(reference?.url);
