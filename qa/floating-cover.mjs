@@ -172,7 +172,10 @@ export async function floatingCover(page) {
     await page.evaluate(() => window.scrollBy(0, -12));
     await stop(at);
   }
+  // Leaves the page settled at its top: a template that paints by scroll
+  // position still shows the end of the page until its next frame.
   await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(STOP);
   return {
     seen: [...seen],
     peeked,
