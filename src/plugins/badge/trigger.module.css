@@ -14,11 +14,19 @@
   height: calc(var(--badge-strap) + 120px);
   pointer-events: none;
 }
+/* The card's own half width (29px at full size) stays clear of the safe area;
+   the box around it may reach past the edge. */
 .root[data-side="right"] {
-  right: max(var(--badge-inline), env(safe-area-inset-right));
+  right: max(
+    var(--badge-inline),
+    calc(env(safe-area-inset-right, 0px) + 29px * var(--badge-scale) - 32px)
+  );
 }
 .root[data-side="left"] {
-  left: max(var(--badge-inline), env(safe-area-inset-left));
+  left: max(
+    var(--badge-inline),
+    calc(env(safe-area-inset-left, 0px) + 29px * var(--badge-scale) - 32px)
+  );
 }
 
 .swing {
@@ -166,11 +174,16 @@
   background: rgb(0 0 0 / 0.22);
 }
 
-/* Phones: the hardware and card at the size placement.ts assumes
-   (COMPACT), so the badge fits beside a header pill. */
+/* Phones: the hardware and card at the sizes placement.ts assumes
+   (COMPACT, NARROW), so the badge fits beside a header pill. */
 @media (max-width: 560px) {
   .root {
     --badge-scale: 0.72;
+  }
+}
+@media (max-width: 380px) {
+  .root {
+    --badge-scale: 0.62;
   }
 }
 
