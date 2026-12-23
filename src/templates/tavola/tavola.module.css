@@ -772,12 +772,31 @@
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   }
+  /* Beside the text the photo is as tall as the card. */
+  .places[data-count="1"] .placeFigure {
+    aspect-ratio: auto;
+  }
 }
 .placeFigure {
   position: relative;
+  /* The least height would otherwise ask for 24rem of width, and push the
+     card's text out of a phone's window. */
+  width: 100%;
   min-height: 15rem;
   aspect-ratio: 16 / 10;
   background: var(--card);
+}
+.placeCredit {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  max-width: calc(100% - 1rem);
+  padding: 0.25rem 0.5rem;
+  border-radius: min(var(--radius), 6px);
+  background: color-mix(in srgb, var(--raised) 92%, transparent);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.35;
 }
 .placeBody {
   display: grid;

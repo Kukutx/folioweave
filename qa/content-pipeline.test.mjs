@@ -367,6 +367,47 @@ test("unsafe paths and unpublished links fail before writing", async () => {
   await assert.rejects(prepareContent(root, config), /Invalid site profile/);
 });
 
+test("a plugin's policy page is on the site and its places are the store's", () => {
+  const check = (options, { posts = [], ...profile } = {}) =>
+    validatePublicationLinks(
+      {
+        ...structuredClone(personal),
+        ...profile,
+        plugins: { fixture: { enabled: true, options } },
+      },
+      posts,
+    );
+  const missing = /plugins\.fixture\.options\.policyUrl: the site has no page at \/privacy/;
+  assert.throws(() => check({ policyUrl: "/privacy" }), missing);
+  assert.throws(
+    () => check({ send: {}, privacyUrl: "/privacy?from=form" }),
+    /privacyUrl: the site has no page/,
+  );
+  check({ policyUrl: "https://example.com/privacy" });
+  check({ policyUrl: "/blogs/privacy" }, { posts: ["/blogs/privacy"] });
+  check(
+    { policyUrl: "/privacy" },
+    { deployment: { redirects: [{ from: "/privacy", to: "/blogs/privacy" }] } },
+  );
+  check(
+    { policyUrl: "/legal/privacy" },
+    { deployment: { redirects: [{ from: "/legal", to: "/", subpaths: true }] } },
+  );
+
+  const store = { locations: [{ id: "milano" }, { id: "roma" }] };
+  check({ places: [{ location: "roma" }], location: "milano" }, { store });
+  check({ copy: { location: "Our shop" } }, { store });
+  assert.throws(
+    () => check({ places: [{ location: "torino" }] }, { store }),
+    /no location "torino" in store\.locations\. Its ids are milano, roma\./,
+  );
+  assert.throws(() => check({ location: "milano" }), /no location "milano"/);
+  // A plugin that is off is not on the site.
+  const off = structuredClone(personal);
+  off.plugins = { fixture: { enabled: false, options: { policyUrl: "/privacy" } } };
+  validatePublicationLinks(off);
+});
+
 test("the site origin and contact email are canonical before they are published", () => {
   // The sitemap and canonical URLs append paths to the origin.
   for (const origin of [

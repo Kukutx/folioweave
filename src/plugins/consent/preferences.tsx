@@ -3,6 +3,8 @@
 import { useId, useState } from "react";
 import { PluginDialog } from "@/components/plugin-ui/dialog";
 import type { ConsentCategory, ConsentChoices } from "@/extension/consent";
+import { usePagePath } from "@/hooks/use-page-path";
+import { localizeHref } from "@/i18n/site";
 import type { ConsentCopy } from "./copy";
 import { categoryText, categoryTitle } from "./wording";
 import styles from "./consent.module.css";
@@ -25,6 +27,7 @@ export default function Preferences({
   onClose: () => void;
 }) {
   const id = useId();
+  const { language } = usePagePath();
   const [choices, setChoices] = useState<Partial<ConsentChoices>>(() =>
     Object.fromEntries(
       categories.map((name) => [name, initial?.[name] ?? false]),
@@ -36,13 +39,13 @@ export default function Preferences({
     <PluginDialog
       plugin="consent"
       title={text.preferencesTitle}
-      closeLabel={text.close}
+      closeLabel={text.closePreferences}
       onClose={onClose}
       intro={
         <p>
           {text.preferencesIntro}{" "}
           <a
-            href={policyUrl}
+            href={localizeHref(policyUrl, language)}
             {...(/^https:\/\//.test(policyUrl)
               ? { target: "_blank", rel: "noopener noreferrer" }
               : {})}

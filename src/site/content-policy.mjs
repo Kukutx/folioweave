@@ -237,4 +237,46 @@ export function validatePublicationLinks(
     Object.values(value).forEach(inspect);
   };
   inspect(publishedProfile(config, sections, blocks));
+  for (const [id, plugin] of Object.entries(config.plugins ?? {}))
+    if (plugin.enabled) checkPluginOptions(config, id, plugin.options, routes);
+}
+
+/**
+ * What the options schema cannot know: a policy page a plugin links to is on
+ * the site, as a page, a file or the start of a redirect, and a place it
+ * names is one of the store's.
+ */
+function checkPluginOptions(config, id, options, routes) {
+  const places = (config.store?.locations ?? []).map((place) => place.id);
+  const moved = (pathname) =>
+    (config.deployment?.redirects ?? []).some(
+      ({ from, subpaths }) =>
+        pathname === from || (subpaths && pathname.startsWith(`${from}/`)),
+    );
+  const inspect = (value, key) => {
+    if (value && typeof value === "object") {
+      // The author's wording, not addresses or ids.
+      if (key !== "copy")
+        for (const [name, item] of Object.entries(value))
+          inspect(item, Array.isArray(value) ? key : name);
+      return;
+    }
+    if (typeof value !== "string") return;
+    if (["policyUrl", "privacyUrl"].includes(key) && value.startsWith("/")) {
+      const pathname = value.split(/[?#]/)[0];
+      if (
+        !localAssetPath(pathname) &&
+        !routes.has(pathname) &&
+        !moved(pathname)
+      )
+        throw new Error(
+          `plugins.${id}.options.${key}: the site has no page at ${value}. Publish it, for example as an article (/blogs/<name>), or link the policy's HTTPS address.`,
+        );
+    }
+    if (key === "location" && !places.includes(value))
+      throw new Error(
+        `plugins.${id}.options: there is no location "${value}" in store.locations.${places.length ? ` Its ids are ${places.join(", ")}.` : ""}`,
+      );
+  };
+  inspect(options, "");
 }

@@ -21,6 +21,8 @@ import {
 } from "@/extension/consent";
 import { useFloatingSurface } from "@/extension/floating-surfaces";
 import { clearActionHash, useActionHash } from "@/hooks/use-action-hash";
+import { usePagePath } from "@/hooks/use-page-path";
+import { localizeHref } from "@/i18n/site";
 import type { ConsentCopy } from "./copy";
 import CookieIcon from "./icon";
 import { bannerText } from "./wording";
@@ -59,6 +61,8 @@ function Consent({
       consentStarted() ? (currentConsent() ? "decided" : "ask") : "starting",
     () => "starting",
   );
+
+  const { language } = usePagePath();
 
   // Read the stored choice once the page runs; the server has none, so the
   // static HTML never carries a banner a returning visitor would see flash.
@@ -116,7 +120,10 @@ function Consent({
           <p className={styles.text}>
             {bannerText(text, categories, locale)}{" "}
             {text.closeNote && <>{text.closeNote} </>}
-            <a href={settings.policyUrl} {...external(settings.policyUrl)}>
+            <a
+              href={localizeHref(settings.policyUrl, language)}
+              {...external(settings.policyUrl)}
+            >
               {text.policy}
             </a>
           </p>

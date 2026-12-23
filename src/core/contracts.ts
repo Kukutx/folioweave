@@ -88,7 +88,6 @@ export type PluginProps<Options> = { options: Options; context: PluginContext };
 /** A plugin page fills the content area under the template's layout. */
 export type PluginPageProps<Options> = PluginProps<Options>;
 export type PluginPageEntry = Omit<PluginPageLink, "icon" | "kind"> & {
-  name: string;
   // Options are validated against the manifest before generation.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   Page: ComponentType<PluginPageProps<any>>;

@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import type { PluginProps } from "@/extension";
 import { TRACK_EVENT, type TrackDetail } from "@/extension/analytics";
 import { useConsent } from "@/extension/consent";
+import { splitPathname } from "@/i18n/site";
 import {
   cleanReferrer,
   cleanUrl,
@@ -72,7 +73,8 @@ function Analytics({ options, context }: PluginProps<AnalyticsOptions>) {
       const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
       if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return false;
     }
-    const path = window.location.pathname;
+    // Without the language prefix: /tools is /it/tools too.
+    const path = splitPathname(window.location.pathname).pathname;
     return !settings.exclude.some(
       (prefix) => path === prefix || path.startsWith(`${prefix}/`),
     );

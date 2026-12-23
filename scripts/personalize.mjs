@@ -124,6 +124,29 @@ function initialsFor(name) {
   );
 }
 
+/** Rich text as the plain words a prompt can show. */
+const plainText = (segments) =>
+  segments.map((segment) => segment.text ?? segment.brand?.name ?? "").join("");
+
+const introFor = ({ role, company, country }) =>
+  `${role}${company ? ` at ${company}` : ""}, based in ${country}.`;
+
+/** The wording setup writes from the answers, by its place in the profile. */
+const wordingFor = ({ name, firstName, role, company, country }) => ({
+  "site.contact.helloSubject": `Hello ${firstName}!`,
+  "site.contact.hiSubject": `Hi ${firstName}`,
+  "hero.roleLine": [{ text: company ? `${role} at ${company}` : role }],
+  "seo.description": `${name} — ${role}${company ? ` at ${company}` : ""}, based in ${country}. Portfolio, selected work, and experiments.`,
+  "seo.keywords": [
+    name,
+    role,
+    `${role} portfolio`,
+    `${role} ${country}`,
+    "portfolio",
+  ],
+  "seo.knowsAbout": [role],
+});
+
 console.log("\nFolioWeave personalization\n");
 console.log(
   "Choose your profile, template, plugins, languages and host.\n",
@@ -238,13 +261,16 @@ const locale = await askRequired(
   cleanStart ? "" : defaults.locale,
   defaults.locale,
 );
-const intro = await askRequired(
-  "Short intro",
-  cleanStart
-    ? ""
-    : `${role}${company ? ` at ${company}` : ""}, based in ${country}.`,
-  `${role}${company ? ` at ${company}` : ""}, based in ${country}.`,
-);
+// A later run offers the intro as it is, unless setup wrote it itself: then it
+// follows the answers.
+const answers = { name, firstName, role, company, country };
+const currentIntro = plainText(profile.hero.summary);
+const intro = cleanStart
+  ? await askRequired("Short intro", "", introFor(answers))
+  : await askOptional(
+      "Short intro",
+      currentIntro === introFor(defaults) ? introFor(answers) : currentIntro,
+    );
 
 console.log(
   "\nSocial links — press Enter to keep the shown value; type - to remove it.",
@@ -255,8 +281,22 @@ const instagram = await askOptional("Instagram URL", defaults.instagram);
 const github = await askOptional("GitHub URL", defaults.github);
 const website = await askOptional("Other website URL", defaults.website);
 
-const geo = await resolveLocation(city, country);
-if (geo) {
+// The same city keeps its coordinates and time zone, which the author may have
+// set by hand; the UTC placeholder of a run without a match is looked up again.
+const { location } = profile.site;
+const placed =
+  !cleanStart &&
+  city === location.city &&
+  country === location.country &&
+  !(
+    location.latitude === 0 &&
+    location.longitude === 0 &&
+    location.timeZone === "Etc/UTC"
+  );
+const geo = placed ? null : await resolveLocation(city, country);
+if (placed) {
+  console.log("\nSame city: keeping its coordinates and time zone.");
+} else if (geo) {
   console.log(
     `\nLocation matched: ${geo.name}, ${geo.country} (${geo.timezone})`,
   );
@@ -280,12 +320,8 @@ profile.site.identity = {
   locale,
 };
 profile.site.origin = origin;
-profile.site.contact = {
-  email,
-  helloSubject: `Hello ${firstName}!`,
-  hiSubject: `Hi ${firstName}`,
-};
-profile.site.copyrightYear = new Date().getFullYear();
+profile.site.contact = { ...profile.site.contact, email };
+if (cleanStart) profile.site.copyrightYear = new Date().getFullYear();
 profile.site.location = {
   ...profile.site.location,
   city,
@@ -308,49 +344,64 @@ profile.site.location = {
       : {}),
 };
 
-const socialLinks = [
-  twitter && {
-    label: "Twitter",
-    icon: "twitter",
-    href: twitter,
-    brand: "#000000",
-  },
-  linkedin && {
-    label: "LinkedIn",
-    icon: "linkedin",
-    href: linkedin,
-    brand: "#0A66C2",
-  },
-  instagram && {
-    label: "Instagram",
-    icon: "instagram",
-    href: instagram,
-    brand: "#E1306C",
-  },
-  github && { label: "GitHub", icon: "github", href: github, brand: "#181717" },
-  website && {
-    label: "Website",
-    icon: "website",
-    href: website,
-    brand: "#111827",
-  },
-  { label: "Email", icon: "email", href: `mailto:${email}`, brand: "#EA4335" },
-].filter(Boolean);
+// Each asked link changes in place, so a later run keeps the order, the labels
+// and the links it does not ask about.
+const socialLinks = cleanStart
+  ? [
+      {
+        label: "Email",
+        icon: "email",
+        href: `mailto:${email}`,
+        brand: "#EA4335",
+      },
+    ]
+  : profile.site.socialLinks.map((link) =>
+      link.href === `mailto:${defaults.email}`
+        ? { ...link, href: `mailto:${email}` }
+        : link,
+    );
+for (const link of [
+  { label: "Twitter", icon: "twitter", href: twitter, brand: "#000000" },
+  { label: "LinkedIn", icon: "linkedin", href: linkedin, brand: "#0A66C2" },
+  { label: "Instagram", icon: "instagram", href: instagram, brand: "#E1306C" },
+  { label: "GitHub", icon: "github", href: github, brand: "#181717" },
+  { label: "Website", icon: "website", href: website, brand: "#111827" },
+]) {
+  const at = socialLinks.findIndex((item) => item.icon === link.icon);
+  if (at >= 0) {
+    if (link.href) socialLinks[at] = { ...socialLinks[at], href: link.href };
+    else socialLinks.splice(at, 1);
+  } else if (link.href) {
+    const last = socialLinks.findIndex((item) => item.icon === "email");
+    socialLinks.splice(last < 0 ? socialLinks.length : last, 0, link);
+  }
+}
 profile.site.socialLinks = socialLinks;
 
-profile.hero.roleLine = [{ text: company ? `${role} at ${company}` : role }];
-profile.hero.summary = [{ text: intro }];
-profile.seo.description = `${name} — ${role}${company ? ` at ${company}` : ""}, based in ${country}. Portfolio, selected work, and experiments.`;
-profile.seo.keywords = [
-  name,
-  role,
-  `${role} portfolio`,
-  `${role} ${country}`,
-  "portfolio",
-];
-profile.seo.knowsAbout = [role];
-delete profile.seo.award;
+if (cleanStart || intro !== currentIntro)
+  profile.hero.summary = intro ? [{ text: intro }] : [];
+// Wording an earlier run wrote follows the new answers; the author's own stays.
+const previousWording = wordingFor(defaults);
+const keptWording = [];
+for (const [place, wording] of Object.entries(wordingFor(answers))) {
+  const keys = place.split(".");
+  const key = keys.pop();
+  const parent = keys.reduce((node, step) => node[step], profile);
+  if (
+    cleanStart ||
+    parent[key] === undefined ||
+    isDeepStrictEqual(parent[key], previousWording[place])
+  )
+    parent[key] = wording;
+  else if (!isDeepStrictEqual(wording, previousWording[place]))
+    keptWording.push(place);
+}
+if (keptWording.length)
+  console.log(
+    `\nYour own wording stays: ${keptWording.join(", ")}. Edit it in ${PROFILE_FILE} if it should follow the new answers.`,
+  );
 if (cleanStart) {
+  delete profile.seo.award;
   profile.blog = {
     title: "Blogs",
     description: `Notes from ${firstName} about building software, products, and systems.`,

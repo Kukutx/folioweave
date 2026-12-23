@@ -154,6 +154,40 @@ test("invalid ids, incompatible slots, options and API versions fail before publ
   );
 });
 
+test("a plugin the template has no place for is refused in plain words, before its options", () => {
+  const refusal = (plugins) => {
+    try {
+      resolveExtensions({ ...demo, plugins });
+    } catch (error) {
+      return error;
+    }
+    return assert.fail("the plugin was accepted");
+  };
+  // No notices are written yet: the place is what decides.
+  const notice = refusal({ notice: { enabled: true } });
+  assert.match(
+    notice.message,
+    /^Classic has no place for Notice bar\. Turn Notice bar off, or use a template that has one: .*Tavola/,
+  );
+  assert.deepEqual(
+    { ...notice.problem, templates: notice.problem.templates.includes("tavola") },
+    { kind: "slot", plugin: "notice", template: "classic", templates: true },
+  );
+  assert.ok(!notice.problem.templates.includes("classic"));
+  // Here the slot written in site.json is wrong; Classic does have a place.
+  const slot = refusal({ comments: { ...comments, slot: "site.floating" } });
+  assert.equal(slot.problem, undefined);
+  assert.doesNotMatch(slot.message, /no place/);
+
+  const options = refusal({
+    analytics: { enabled: true, options: { provider: "", host: "" } },
+  });
+  assert.equal(options.problem.kind, "options");
+  assert.equal(options.problem.extension, "analytics");
+  assert.match(options.message, /provider: .*\(plausible, umami, goatcounter, matomo\)/);
+  assert.match(options.message, /npm run studio/);
+});
+
 test("disabled plugin settings and other template settings never enter publication", () => {
   const profile = {
     ...demo,
@@ -173,6 +207,28 @@ test("disabled plugin settings and other template settings never enter publicati
       .join(""),
     /giscus|do not publish|@\/plugins\/comments/,
   );
+});
+
+test("a failed plugin says so in the page, in its language, and leaves nothing around it", () => {
+  const outputs = extensionOutputs(
+    resolveExtensions({
+      ...demo,
+      plugins: {
+        comments,
+        launcher: { enabled: true },
+        map: { enabled: true },
+      },
+    }),
+  );
+  const slot = (name) =>
+    outputs.find((item) => item.target.endsWith(`plugins-${name}.generated.tsx`))
+      .contents;
+  for (const name of ["site-footer", "article-after"]) {
+    assert.match(slot(name), /coreMessages\(context\.locale\)/, name);
+    assert.match(slot(name), /<PluginBoundary [^>]+ words=\{/, name);
+  }
+  assert.match(slot("site-floating"), /<PluginBoundary /);
+  assert.doesNotMatch(slot("site-floating"), /words|coreMessages/);
 });
 
 test("enabled comments have scoped network policy and a stable article slot", () => {

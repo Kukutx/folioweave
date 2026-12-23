@@ -1,3 +1,5 @@
+import { listedParts, partId } from "./parts.mjs";
+
 const token = document.querySelector('meta[name="studio-token"]').content;
 const zh = navigator.language.toLowerCase().startsWith("zh");
 const text = zh
@@ -13,6 +15,7 @@ const text = zh
         "一次改网站的一部分：site.json 里的一块、模板设置、插件选项或某种语言的译文。保存时会用和构建一样的规则检查并发布；检查不过就什么都不写。",
       discard: "放弃修改",
       save: "保存并发布",
+      saveAndEnable: "保存并开启",
       editing: (label, where) => `${label}（${where}），JSON 格式`,
       invalidJson: (m) => `JSON 写法有误，没有保存：${m}。改好后再保存。`,
       contentSaved: (label) =>
@@ -32,6 +35,14 @@ const text = zh
         `已添加 ${k}（草稿），译文从现在的文字开始。翻译完后点“发布这种语言”。`,
       languagePublished: (k) => `${k} 已发布。`,
       unsaved: "当前部分有没保存的修改，确定放弃吗？",
+      gone:
+        "网站不再用这一部分。换回它的模板或重新打开它的插件才能保存这段文字，也可以放弃修改。",
+      needsOptions: (n) =>
+        `“${n}”要先填好选项才能打开。在下面的“内容”里填写，再点“保存并开启”。`,
+      pluginHasNoPlace: (plugin, template, others) =>
+        `“${plugin}”没有打开：${template} 模板没有放它的位置。想用它，请先换成 ${others}。`,
+      templateHasNoPlace: (plugin, template, others) =>
+        `模板没有换：${template} 没有放“${plugin}”的位置，而它现在开着。请先关掉它，或者改选 ${others}。`,
       current: "当前",
       preview: "用我的内容预览",
       use: "使用这个模板",
@@ -63,6 +74,7 @@ const text = zh
         "Edit one part of the site at a time: a block of site.json, the template's settings, a plugin's options or a translation. Saving checks it with the same validation as a build and publishes it; nothing is written if it fails.",
       discard: "Discard changes",
       save: "Save and publish",
+      saveAndEnable: "Save and switch on",
       editing: (label, where) => `${label} (${where}), as JSON`,
       invalidJson: (m) =>
         `Not saved, because this is not valid JSON: ${m}. Correct it and save again.`,
@@ -83,6 +95,14 @@ const text = zh
         `${k} is added as a draft; its translation starts from the current wording. Publish it once it is translated.`,
       languagePublished: (k) => `${k} is published.`,
       unsaved: "This part has unsaved changes. Discard them?",
+      gone:
+        "The site no longer uses this part. Bring its template or plugin back to save this text, or discard it.",
+      needsOptions: (n) =>
+        `${n} needs its options before it can be switched on. Fill them in under Content below, then press “Save and switch on”.`,
+      pluginHasNoPlace: (plugin, template, others) =>
+        `${plugin} stays off: the ${template} template has no place for it. To use it, first switch to ${others}.`,
+      templateHasNoPlace: (plugin, template, others) =>
+        `The template was not changed: ${template} has no place for ${plugin}, which is on. Turn ${plugin} off first, or choose ${others}.`,
       current: "Current",
       preview: "Preview with my content",
       use: "Use this template",
@@ -231,7 +251,10 @@ async function request(path, options) {
     throw new Error(text.offline);
   });
   const result = await response.json();
-  if (!response.ok) throw new Error(text.failed + result.error);
+  if (!response.ok)
+    throw Object.assign(new Error(text.failed + result.error), {
+      problem: result.problem,
+    });
   return result;
 }
 
@@ -325,14 +348,16 @@ function render() {
   );
 }
 
-async function run(action) {
+/** `explain` may put a problem Studio names into the page's own words. */
+async function run(action, explain) {
   busy = true;
   render();
   try {
     state = localize(await action());
     return true;
   } catch (error) {
-    say(error.message, { kind: "error" });
+    const words = error.problem && explain?.(error.problem);
+    say(words || error.message, { kind: "error" });
     return false;
   } finally {
     busy = false;
@@ -340,31 +365,68 @@ async function run(action) {
   }
 }
 
+/** A plugin the template has no place for, said with the names on the page. */
+function noPlace(words, problem) {
+  const named = (items, id) => items.find((item) => item.id === id)?.name ?? id;
+  const others = problem.templates.map((id) => named(state.templates, id));
+  return (
+    others.length > 0 &&
+    words(
+      named(state.plugins, problem.plugin),
+      named(state.templates, problem.template),
+      new Intl.ListFormat(zh ? "zh" : "en", { type: "disjunction" }).format(
+        others,
+      ),
+    )
+  );
+}
+
 /** Switching back is one press, so only the sample shop's details, which stay
  * in site.json, are asked about first. */
 async function useTemplate(template) {
   const withSample = template.missing.length > 0;
   if (withSample && !confirm(text.confirmSample(template.name))) return;
-  if (await run(() => post(`/api/template/${template.id}/use`, { withSample }))) {
+  const done = await run(
+    () => post(`/api/template/${template.id}/use`, { withSample }),
+    (problem) =>
+      problem.kind === "slot" && noPlace(text.templateHasNoPlace, problem),
+  );
+  if (done) {
     say(text.switched(template.name));
-    await refreshContent();
+    await loadContent();
   }
-}
-
-/** The template and plugins decide which settings and blocks the editor
- * offers; an edit in progress is kept. */
-async function refreshContent() {
-  const pending = dirty() ? editor.value : null;
-  await loadContent();
-  if (pending !== null && currentPart()) editor.value = pending;
 }
 
 async function setPlugin(plugin) {
   const verb = plugin.enabled ? "disable" : "enable";
-  if (await run(() => post(`/api/plugin/${plugin.id}/${verb}`))) {
+  let needsOptions = false;
+  const done = await run(
+    () => post(`/api/plugin/${plugin.id}/${verb}`),
+    (problem) => {
+      needsOptions =
+        problem.kind === "options" && problem.extension === plugin.id;
+      if (needsOptions) return text.needsOptions(plugin.name);
+      return (
+        problem.kind === "slot" &&
+        problem.plugin === plugin.id &&
+        noPlace(text.pluginHasNoPlace, problem)
+      );
+    },
+  );
+  if (done) {
     say(text.saved);
-    await refreshContent();
-  }
+    await loadContent();
+  } else if (needsOptions) await openOptions(plugin);
+}
+
+/** Opens the options a plugin needs; saving them switches it on. */
+async function openOptions(plugin) {
+  const id = partId({ kind: "options", key: plugin.id });
+  const next = await request("/api/content");
+  if (id !== selected && dirty() && !confirm(text.unsaved)) return;
+  asked = id;
+  show(next, id, id === selected ? unsaved() : null);
+  editor.focus();
 }
 
 async function openPreview(template) {
@@ -402,19 +464,23 @@ function followPreview() {
 /* Content: one part of the site at a time, as JSON. */
 let content = null;
 let selected = null;
+/** The options opened for a plugin that is off (a part id). */
+let asked = null;
 const editor = document.getElementById("editor");
 const editorError = document.getElementById("editor-error");
 const editorHint = document.getElementById("editor-hint");
 const publishButton = document.getElementById("publish-language");
+const saveButton = document.getElementById("save");
 const pretty = (value) => JSON.stringify(value, null, 2);
-const partId = (part) => `${part.kind}:${part.key}`;
 const currentPart = () => content?.parts.find((part) => partId(part) === selected);
 const original = () => pretty(currentPart()?.value);
 const dirty = () => content && selected && editor.value !== original();
+const unsaved = () => (dirty() ? editor.value : null);
 
 function partLabel(part) {
   if (part.kind === "settings") return text.settingsOf(part.name);
-  if (part.kind === "options") return text.optionsOf(part.name);
+  if (part.kind === "options")
+    return `${part.off ? "+ " : ""}${text.optionsOf(part.name)}`;
   if (part.kind === "translation")
     return `${text.translationOf(part.name)}${part.draft ? ` · ${text.draft}` : ""}`;
   return `${part.missing ? "+ " : ""}${blockName(part.key)}`;
@@ -431,6 +497,8 @@ function partPlace(part) {
 }
 
 function partHint(part) {
+  // A block can be saved with any template.
+  if (part.gone && part.kind !== "block") return text.gone;
   if (part.kind === "translation")
     return text.coverage(
       part.total,
@@ -459,7 +527,7 @@ function renderContent() {
       tab.type = "button";
       tab.className = `block${part.kind !== previousKind ? " group-start" : ""}`;
       previousKind = part.kind;
-      tab.dataset.missing = String(Boolean(part.missing === true));
+      tab.dataset.missing = String(part.missing === true || part.off === true);
       tab.setAttribute("role", "tab");
       tab.id = `part-${id.replace(/[^A-Za-z0-9-]/g, "-")}`;
       tab.setAttribute("aria-controls", "editor-panel");
@@ -486,27 +554,35 @@ function renderContent() {
   editorHint.hidden = !hint;
   editorHint.textContent = hint ?? "";
   publishButton.hidden = !(part.kind === "translation" && part.draft);
+  saveButton.textContent = part.off ? text.saveAndEnable : text.save;
 }
 
 function select(id) {
-  if (id !== selected && dirty() && !confirm(text.unsaved)) return;
-  selected = id;
-  editor.value = original();
+  if (id === selected || (dirty() && !confirm(text.unsaved))) return;
   showError(null);
-  renderContent();
+  show(content, id);
 }
 
-function show(next, keep = selected) {
-  content = next;
-  selected = content.parts.some((part) => partId(part) === keep)
+/** Shows the part `keep`, or the first when the site does not have it. With
+ * `pending`, the editor's unsaved text, `keep` is the part it belongs to. */
+function show(next, keep = selected, pending = null) {
+  const parts = listedParts(next.parts, {
+    asked,
+    unsaved: pending === null ? null : currentPart(),
+  });
+  content = { ...next, parts };
+  selected = parts.some((part) => partId(part) === keep)
     ? keep
-    : content.parts[0] && partId(content.parts[0]);
-  editor.value = original();
+    : parts[0] && partId(parts[0]);
+  editor.value = pending ?? original();
   renderContent();
 }
 
-async function loadContent(keep = selected) {
-  show(await request("/api/content"), keep);
+/** The template and plugins decide which settings and blocks the editor
+ * offers; an edit in progress stays with its part. */
+async function loadContent() {
+  const next = await request("/api/content");
+  show(next, selected, unsaved());
 }
 
 document.getElementById("blocks").addEventListener("keydown", (event) => {
@@ -556,11 +632,11 @@ publishButton.addEventListener("click", async () => {
 });
 
 document.getElementById("discard").addEventListener("click", () => {
-  editor.value = original();
   showError(null);
+  show(content);
 });
 
-document.getElementById("save").addEventListener("click", async (event) => {
+saveButton.addEventListener("click", async () => {
   let value;
   try {
     value = JSON.parse(editor.value);
@@ -568,22 +644,28 @@ document.getElementById("save").addEventListener("click", async (event) => {
     showError(text.invalidJson(error.message));
     return;
   }
-  const button = event.currentTarget;
   const part = currentPart();
-  button.disabled = true;
+  const sent = editor.value;
+  saveButton.disabled = true;
   try {
-    show(
-      await post(`/api/content/${part.kind}/${part.key}`, {
-        value,
-        version: content.version,
-      }),
-    );
+    const next = await post(`/api/content/${part.kind}/${part.key}`, {
+      value,
+      version: content.version,
+      enable: part.off === true,
+    });
+    // What was typed while it saved is a new unsaved edit.
+    const saved = selected === partId(part) && editor.value === sent;
+    show(next, selected, saved ? null : unsaved());
     showError(null);
-    say(text.contentSaved(partLabel(part).replace(/^\+ /, "")));
+    if (part.off) {
+      state = localize(await request("/api/state"));
+      render();
+      say(text.saved);
+    } else say(text.contentSaved(partLabel(part).replace(/^\+ /, "")));
   } catch (error) {
     showError(error.message);
   } finally {
-    button.disabled = false;
+    saveButton.disabled = false;
   }
 });
 

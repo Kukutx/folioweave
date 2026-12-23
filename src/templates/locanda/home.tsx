@@ -375,6 +375,11 @@ function Visit({ locanda }: { locanda: Locanda }) {
                       unoptimized
                       sizes="(max-width: 56rem) 100vw, 50vw"
                     />
+                    {location.imageCredit && (
+                      <figcaption className={styles.placeCredit}>
+                        {location.imageCredit}
+                      </figcaption>
+                    )}
                   </figure>
                 )}
                 <div className={styles.placeBody}>

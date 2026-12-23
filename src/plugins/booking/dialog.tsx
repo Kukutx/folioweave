@@ -89,7 +89,12 @@ export default function BookingDialog({
     party:
       settings.kind === "appointment"
         ? ""
-        : String(Math.min(2, settings.party?.max ?? 8)),
+        : String(
+            Math.max(
+              settings.party?.min ?? 1,
+              Math.min(2, settings.party?.max ?? 8),
+            ),
+          ),
     service: "",
     room: "",
     date: "",
@@ -520,7 +525,7 @@ export default function BookingDialog({
           />
         ) : null}
         {!stay &&
-          (location || settings.hours?.length) &&
+          (location || settings.hours?.length || !locations.length) &&
           (days.length ? (
             <div>
               <ChoiceGroup

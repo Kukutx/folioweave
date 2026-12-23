@@ -71,6 +71,8 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
   const [results] = useState(() => new ObjectUrls());
   const [inputs] = useState(() => new ObjectUrls());
   const run = useRef<Run>({ id: 0, session: null, abort: null });
+  /** The stickers last downloaded all together; they may go without asking. */
+  const downloaded = useRef<typeof stickers>(null);
 
   const busy = isBusy(phase);
 
@@ -254,10 +256,14 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
     return () => window.removeEventListener("paste", listener);
   }, []);
 
-  const startOver = () => {
+  const cancel = () => {
     begin();
     setCropOpen(false);
     dispatch({ type: "reset" });
+  };
+  const startOver = () => {
+    const kept = !stickers.length || downloaded.current === stickers;
+    if (kept || window.confirm(copy.startOverQuestion)) cancel();
   };
 
   const addCrop = async (rect: Rect) => {
@@ -291,6 +297,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
         })),
       );
       saveBlob(createZip(entries), "stickers.zip");
+      downloaded.current = stickers;
     } catch (error) {
       console.error("EmojiCut: ZIP failed", error);
       dispatch({ type: "fail", error: { kind: "zip" } });
@@ -330,7 +337,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
                   <>
                     <ProgressScreen copy={copy} mode={mode} phase={phase} />
                     <div className={printer.controls}>
-                      <button type="button" className={controls.secondary} onClick={startOver}>
+                      <button type="button" className={controls.secondary} onClick={cancel}>
                         {copy.cancel}
                       </button>
                     </div>

@@ -608,7 +608,7 @@ phones.
 `consent` capability the other plugins read.
 
 ```json
-{ "policyUrl": "/privacy", "categories": ["analytics", "media"] }
+{ "policyUrl": "/blogs/privacy", "categories": ["analytics", "media"] }
 ```
 
 It follows the GDPR and the Italian Garante's cookie guidelines (10 June
@@ -688,7 +688,7 @@ section above the footer.
 {
   "send": { "via": "formspree", "endpoint": "https://formspree.io/f/abcdwxyz" },
   "topics": ["Preventivo", "Informazioni"],
-  "privacyUrl": "/privacy"
+  "privacyUrl": "/blogs/privacy"
 }
 ```
 
@@ -941,8 +941,11 @@ use) does not count. A plugin in a site-wide slot should declare one.
 Keep styles in CSS Modules and consume the `--fw-*` tokens documented in
 [TEMPLATES.md](TEMPLATES.md). Do not import template components, install a scroller,
 or modify another component's DOM. Clean up listeners, timers, media and embedded
-frames on unmount. `PluginBoundary` contains client render errors and offers a
-retry that remounts the failed plugin; a new article gets fresh boundary state. Plugins must
+frames on unmount. `PluginBoundary` contains client render errors. In the footer,
+after an article and on a plugin's own page the visitor reads, in the page's
+language, that this part could not be shown, with a retry that remounts the plugin;
+in `site.top` and `site.floating` a failed plugin leaves nothing behind. A new
+article gets fresh boundary state. Plugins must
 handle their own async failures. Server failures require server-side handling.
 
 When a template omits a needed slot, enabling the plugin fails before any profile

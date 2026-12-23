@@ -11,6 +11,7 @@ const copy = {
     customize: "Customise",
     save: "Save choices",
     close: "Close and continue with technical cookies only",
+    closePreferences: "Close without saving",
     policy: "Cookie policy",
     preferencesTitle: "Cookie preferences",
     preferencesIntro:
@@ -40,6 +41,7 @@ const copy = {
     customize: "Personalizza",
     save: "Salva le scelte",
     close: "Chiudi e continua solo con i cookie tecnici",
+    closePreferences: "Chiudi senza salvare",
     policy: "Informativa sui cookie",
     preferencesTitle: "Preferenze sui cookie",
     preferencesIntro:
@@ -68,6 +70,7 @@ const copy = {
     customize: "自定义",
     save: "保存选择",
     close: "关闭，仅使用技术性 Cookie",
+    closePreferences: "关闭，不保存",
     policy: "Cookie 政策",
     preferencesTitle: "Cookie 设置",
     preferencesIntro:
