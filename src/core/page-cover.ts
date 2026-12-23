@@ -3,7 +3,8 @@ export type Area = { left: number; top: number; right: number; bottom: number };
 export type Cover = {
   /** The area lies on a line of the page's text or on one of its buttons. */
   over: boolean;
-  /** Some line or button of the page passes under the area as it scrolls. */
+  /** Some line or button of the page passes under the area as it scrolls.
+   * What is fixed to the window does not: it is there or it is not. */
   passing: boolean;
   /** How far what the area lies on stays from the window's edge, on the side
    * the area is nearest to: the room for a strip that covers none of it. */
@@ -23,11 +24,10 @@ const LARGE = 160;
  * area, not under it. */
 const LEADING = 4;
 
-/** The boxes that cut what is inside `box`: an ellipsis, a carousel, a
- * collapsed panel. `position` is that of the content: a box does not cut what
- * is positioned outside it. */
-function clipsOf(box: Element | null, position: string): Area[] {
-  const clips: Area[] = [];
+/** What is left of `areas` inside `box`: an ellipsis, a carousel or a collapsed
+ * panel cuts the rest. `position` is that of the content: a box does not cut
+ * what is positioned outside it. `moves`: they scroll with the page. */
+function cut(areas: Area[], box: Element | null, position: string) {
   for (; box && box !== document.body; box = box.parentElement) {
     if (position === "fixed") break;
     const style = getComputedStyle(box);
@@ -41,27 +41,16 @@ function clipsOf(box: Element | null, position: string): Area[] {
     const x = style.overflowX !== "visible";
     const y = style.overflowY !== "visible";
     if (!x && !y) continue;
-    const rect = box.getBoundingClientRect();
-    clips.push({
-      left: x ? rect.left : -Infinity,
-      right: x ? rect.right : Infinity,
-      top: y ? rect.top : -Infinity,
-      bottom: y ? rect.bottom : Infinity,
-    });
+    const clip = box.getBoundingClientRect();
+    areas = areas.map(({ left, top, right, bottom }) => ({
+      left: x ? Math.max(left, clip.left) : left,
+      top: y ? Math.max(top, clip.top) : top,
+      right: x ? Math.min(right, clip.right) : right,
+      bottom: y ? Math.min(bottom, clip.bottom) : bottom,
+    }));
   }
-  return clips;
+  return { areas, moves: position !== "fixed" };
 }
-
-const cut = (rect: Area, clips: readonly Area[]): Area =>
-  clips.reduce(
-    (left, clip) => ({
-      left: Math.max(left.left, clip.left),
-      right: Math.min(left.right, clip.right),
-      top: Math.max(left.top, clip.top),
-      bottom: Math.min(left.bottom, clip.bottom),
-    }),
-    rect,
-  );
 
 /**
  * What the page shows under each area of a window `width` wide: lines of text,
@@ -83,11 +72,11 @@ export function coverOf(areas: readonly Area[], width: number): Cover[] {
   const shown = (element: Element, opacityProperty: boolean) =>
     element.checkVisibility?.({ opacityProperty, visibilityProperty: true }) ??
     true;
-  const note = (rect: Area, visible: boolean) =>
+  const note = (rect: Area, visible: boolean, moves: boolean) =>
     areas.forEach((area, index) => {
       if (rect.left >= area.right || rect.right <= area.left) return;
       const cover = result[index];
-      cover.passing = true;
+      cover.passing ||= moves;
       if (
         !visible ||
         rect.top + LEADING >= area.bottom ||
@@ -110,11 +99,9 @@ export function coverOf(areas: readonly Area[], width: number): Cover[] {
     if (!lines.length || parent.closest(OUTSIDE) || !shown(parent, false))
       continue;
     const visible = shown(parent, true);
-    const clips = clipsOf(parent, "static");
-    for (const line of lines) {
-      const part = cut(line, clips);
-      if (beside(part)) note(part, visible);
-    }
+    const left = cut(lines, parent, "static");
+    for (const line of left.areas)
+      if (beside(line)) note(line, visible, left.moves);
   }
   for (const control of document.querySelectorAll(CONTROLS)) {
     const rect = control.getBoundingClientRect();
@@ -122,8 +109,9 @@ export function coverOf(areas: readonly Area[], width: number): Cover[] {
     if (!beside(rect) || control.closest(OUTSIDE) || !shown(control, false))
       continue;
     const { position } = getComputedStyle(control);
-    const part = cut(rect, clipsOf(control.parentElement, position));
-    if (beside(part)) note(part, shown(control, true));
+    const left = cut([rect], control.parentElement, position);
+    const [part] = left.areas;
+    if (beside(part)) note(part, shown(control, true), left.moves);
   }
   return result;
 }

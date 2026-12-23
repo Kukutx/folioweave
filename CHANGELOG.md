@@ -23,7 +23,8 @@ here when the release is made.
   `data-floating-over` and the `floatingover` event say when a registered
   surface lies on the page's text, and `--fw-floating-room` how wide the
   margin beside that text is
-  ([docs/PLUGINS.md](docs/PLUGINS.md#shared-floating-surfaces)).
+  ([docs/PLUGINS.md](docs/PLUGINS.md#shared-floating-surfaces)). The script
+  budgets of the launcher and the consent banner are 500 bytes higher for it.
 - On Vercel, a link to the home page opens it in place again. The home page's
   data request was answered with a page (its prefetch with a 404), so the
   browser loaded the whole page anew, which also stopped the music.

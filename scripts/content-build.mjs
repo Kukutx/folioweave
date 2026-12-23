@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import sharp from "sharp";
 import {
   requireProfileBlocks,
@@ -523,8 +524,7 @@ export async function publishContent(prepared, root = projectRoot, options) {
       if (
         source !== (options?.profileSource ?? prepared.profileSource) ||
         publication !== prepared.publicationSource ||
-        JSON.stringify(translations) !==
-          JSON.stringify(prepared.translationSources)
+        !isDeepStrictEqual(translations, prepared.translationSources)
       )
         throw new Error(
           "Content changed after preparation. Retry with the current source and publication.",

@@ -5,6 +5,7 @@ import {
   refreshFloatingLayout,
   claimFloatingPanel,
 } from "../src/extension/floating-surfaces.ts";
+import { coverOf } from "../src/core/page-cover.ts";
 
 test("floating registry coalesces work, restores anchors and releases its last observer/listeners", () => {
   const originals = new Map();
@@ -207,6 +208,71 @@ test("floating registry coalesces work, restores anchors and releases its last o
       else delete globalThis[key];
     }
   }
+});
+
+test("what is fixed to the window is under a surface or not, and never passes", (t) => {
+  const box = (left, top, width, height) => ({
+    left,
+    top,
+    width,
+    height,
+    right: left + width,
+    bottom: top + height,
+  });
+  const element = (rect, style = {}, parentElement = null) => ({
+    style: {
+      position: "static",
+      transform: "none",
+      overflowX: "visible",
+      overflowY: "visible",
+      ...style,
+    },
+    parentElement,
+    getBoundingClientRect: () => rect,
+    closest: () => null,
+    checkVisibility: () => true,
+  });
+  const area = box(300, 400, 56, 56);
+  const elsewhere = box(300, 700, 56, 40);
+  const bar = element(box(0, 690, 390, 60), { position: "fixed" });
+  let controls = [];
+  const globals = {
+    getComputedStyle: (item) => item.style,
+    NodeFilter: { SHOW_TEXT: 4 },
+    document: {
+      body: element(box(0, 0, 390, 844)),
+      createTreeWalker: () => ({ nextNode: () => null }),
+      createRange: () => ({}),
+      querySelectorAll: () => controls,
+    },
+  };
+  for (const [key, value] of Object.entries(globals)) {
+    const before = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { configurable: true, value });
+    t.after(() =>
+      before
+        ? Object.defineProperty(globalThis, key, before)
+        : delete globalThis[key],
+    );
+  }
+  const cover = (...items) => {
+    controls = items;
+    const [{ over, passing }] = coverOf([area], 390);
+    return { over, passing };
+  };
+  const still = { over: false, passing: false };
+  assert.deepEqual(cover(element(elsewhere)), { over: false, passing: true });
+  assert.deepEqual(cover(element(elsewhere, { position: "fixed" })), still);
+  assert.deepEqual(cover(element(elsewhere, {}, bar)), still, "in a fixed bar");
+  assert.deepEqual(
+    cover(element(elsewhere, { position: "absolute" }, bar)),
+    still,
+  );
+  assert.deepEqual(
+    cover(element(area, { position: "fixed" })),
+    { over: true, passing: false },
+    "under the surface for good",
+  );
 });
 
 test("late panel cleanup cannot release a newer plugin's panel", () => {

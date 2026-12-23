@@ -18,7 +18,7 @@
   "entry": "consent.tsx",
   "slots": ["site.floating"],
   "provides": ["consent"],
-  "budget": { "jsGzipBytes": 7000, "cssGzipBytes": 2000 },
+  "budget": { "jsGzipBytes": 7500, "cssGzipBytes": 2000 },
   "action": {
     "hash": "cookies",
     "title": "Cookie preferences",

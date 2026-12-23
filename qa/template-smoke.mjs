@@ -434,8 +434,11 @@ async function check(template, base, directory, browser) {
       }
       if (view.floating && route === "/") {
         const floating = await floatingCover(page);
-        if (!floating.seen)
-          failures.add("the floating plugins never showed", "", name, route);
+        for (const plugin of ["music", "launcher"])
+          if (!floating.seen.includes(plugin)) {
+            failures.add(`${plugin} never showed`, "", name, route);
+            failed = true;
+          }
         for (const problem of floating.problems) {
           failures.add(problem, "", name, route);
           failed = true;
