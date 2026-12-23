@@ -8,6 +8,9 @@
 //                                          section of CHANGELOG.md (dated today
 //                                          in local time unless --date) and
 //                                          removes the files
+//   npm run --silent changelog -- notes <x.y.z>
+//                                          that version's section, for the
+//                                          GitHub release
 //
 // Entries still written under "## Unreleased" in CHANGELOG.md come first, then
 // the files in changelog.d/ in the order of their names.
@@ -116,6 +119,32 @@ export function release(project, version, date) {
   return { version, date, files };
 }
 
+/**
+ * `version`'s section of CHANGELOG.md, as its GitHub release shows it: a
+ * release page has no folder to resolve a relative link from, so those point
+ * to the files at that version's tag.
+ */
+export function releaseNotes(project, version) {
+  const changelog = fs
+    .readFileSync(path.join(project, "CHANGELOG.md"), "utf8")
+    .replace(/\r\n/g, "\n");
+  const [, ...sections] = changelog.split(/^## /m);
+  const section = sections.find((text) => text.split(/\s/, 1)[0] === version);
+  if (!section)
+    throw new Error(`CHANGELOG.md has no section for "${version}".`);
+  const { repository } = JSON.parse(
+    fs.readFileSync(path.join(project, "package.json"), "utf8"),
+  );
+  const files = `${repository.url.replace(/^git\+|\.git$/g, "")}/blob/v${version}/`;
+  return section
+    .slice(section.indexOf("\n"))
+    .trim()
+    .replace(
+      /\]\((?!#|[a-z][a-z\d+.-]*:)([^)\s]+)\)/gi,
+      (_, target) => `](${new URL(target, files)})`,
+    );
+}
+
 if (isEntry(import.meta)) {
   const [command, ...rest] = process.argv.slice(2);
   try {
@@ -137,9 +166,11 @@ if (isEntry(import.meta)) {
       console.log(
         `CHANGELOG.md now has ${done.version} — ${done.date}; removed ${done.files.length} note(s) from ${NOTES_DIRECTORY}/. Set the version to match with \`npm version ${done.version} --no-git-tag-version\` (package.json and package-lock.json).`,
       );
+    } else if (command === "notes") {
+      console.log(releaseNotes(root, rest[0] ?? ""));
     } else {
       throw new Error(
-        `Unknown command "${command}". Use check or release <version>.`,
+        `Unknown command "${command}". Use check, release <version> or notes <version>.`,
       );
     }
   } catch (error) {

@@ -10,6 +10,41 @@ here when the release is made.
 
 ## Unreleased
 
+## 2.0.3 — 2026-12-23
+
+- A page that fails says so in the page's language; it was always in English.
+  EmojiCut and the comments name the limit that was passed and what to do
+  about it, and EmojiCut no longer shows visitors the AI model's id.
+- The launcher's drop and the music record no longer cover text or buttons.
+  Where either would, on phones above all, it steps to the edge of the window
+  and keeps a strip of itself in the page's margin; that strip still opens it,
+  keyboard focus brings it out, and it returns by itself where there is room.
+  The space it leaves takes no press meant for the page. Extension authors:
+  `data-floating-over` and the `floatingover` event say when a registered
+  surface lies on the page's text, and `--fw-floating-room` how wide the
+  margin beside that text is
+  ([docs/PLUGINS.md](docs/PLUGINS.md#shared-floating-surfaces)). The script
+  budgets of the launcher and the consent banner are 500 bytes higher for it.
+- On Vercel, a link to the home page opens it in place again. The home page's
+  data request was answered with a page (its prefetch with a 404), so the
+  browser loaded the whole page anew, which also stopped the music.
+- `/blogs` on a site without articles answers 404 with the "not found" title
+  instead of the blog's.
+- A missing file on a site without a resume is reported by name again; the
+  content build stopped with "Cannot read properties of undefined" instead.
+- Every template is checked at 320 pixels as well, the narrowest width a page
+  has to fit without scrolling sideways, and the launcher and the music player
+  are followed down its home page: covering text or a button fails the check.
+- `npm run changelog -- notes <version>` prints a version's notes for its GitHub
+  release, with links that work there.
+- Studio: when it has been stopped, when `site.json` cannot be read (the page
+  stayed empty before) or when a part is too large, it says what happened and
+  what to do next. Switching the template no longer asks first, since
+  switching back is one press; adding a sample shop's details still does.
+- Studio: a translation changed elsewhere while it is being saved is no longer
+  overwritten. The save stops and asks to reload, and a save that fails leaves
+  no half-written language file behind.
+
 ## 2.0.2 — 2026-12-23
 
 - Work badge: on phones the small badge no longer disappears for several

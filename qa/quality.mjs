@@ -3,12 +3,15 @@ import { chromium } from "playwright-core";
 import fs from "node:fs/promises";
 import { installServiceFixtures } from "./service-fixtures.mjs";
 import { publicationRoutes, unpublishedRoutes } from "./blog-routes.mjs";
+import { pageOverflow } from "./page-width.mjs";
+import { loadQaProfile } from "./profile.mjs";
 import { qaTemplate } from "./template.mjs";
 
 const base = process.env.BASE_URL || "http://127.0.0.1:4181";
 const chrome = resolveChromePath();
 const routes = await publicationRoutes();
-const template = qaTemplate();
+const profile = loadQaProfile();
+const template = qaTemplate(profile);
 // Classic's hero and gallery keep a scroll model of their own, and its 404
 // carries its own sentence; other templates are held to the shared contract.
 const homeScrollModelOk = (item) =>
@@ -146,8 +149,6 @@ for (const viewport of viewports) {
           ...document.querySelectorAll("script[src]"),
         ].filter((script) => script.getAttribute("src")?.includes("index-1153efcc"))
           .length,
-        horizontalOverflow:
-          document.documentElement.scrollWidth > window.innerWidth + 1,
         canonical,
         description,
         manifest,
@@ -161,6 +162,7 @@ for (const viewport of viewports) {
       route,
       status: response?.status() || 0,
       ...data,
+      horizontalOverflow: Boolean(await pageOverflow(page)),
       consoleErrors,
       pageErrors,
       badResponses,
@@ -221,7 +223,12 @@ const unpublishedRouteStatuses = Object.fromEntries(
   await Promise.all(
     absentRoutes.map(async (route) => {
       const response = await fetch(base + route, { redirect: "manual" });
-      return [route, response.status];
+      // The page's own title, in the markup or in the data the browser takes
+      // it from once the page runs, would name a page that is not there.
+      const named = (await response.text()).includes(
+        `${profile.blog.title} | ${profile.site.identity.name}`,
+      );
+      return [route, named ? `${response.status}, titled as a page` : response.status];
     }),
   ),
 );

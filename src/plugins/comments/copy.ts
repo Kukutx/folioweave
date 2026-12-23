@@ -32,12 +32,12 @@ const en = {
   pending: "Awaiting moderation",
   sent: "Posted.",
   review: "Your comment was submitted for moderation.",
-  failed: "Could not post your comment. Your text has been kept.",
+  failed: "Could not post your comment. Your text is still here: try again.",
   unknown:
     "The request timed out. Refresh comments before retrying; it may have been received.",
   required: "Enter your name and a comment.",
   invalidEmail: "Enter a valid email or leave it blank.",
-  tooLong: "Your comment exceeds the length limit.",
+  tooLong: "Your comment is too long. Shorten it to {max} characters.",
   loginFailed:
     "Sign-in could not be completed. You can still comment as a guest.",
   loginUnavailable:
@@ -88,12 +88,12 @@ const it: typeof en = {
   sent: "Pubblicato.",
   review: "Il tuo commento è stato inviato e comparirà dopo la moderazione.",
   failed:
-    "Non è stato possibile pubblicare il commento. Il testo è stato conservato.",
+    "Non è stato possibile pubblicare il commento. Il testo è ancora qui: riprova.",
   unknown:
     "La richiesta è scaduta. Aggiorna i commenti prima di riprovare: potrebbe essere già arrivata.",
   required: "Inserisci il tuo nome e un commento.",
   invalidEmail: "Inserisci un'email valida o lascia vuoto il campo.",
-  tooLong: "Il commento supera la lunghezza massima.",
+  tooLong: "Il commento è troppo lungo. Accorcialo a {max} caratteri.",
   loginFailed:
     "Non è stato possibile completare l'accesso. Puoi comunque commentare come ospite.",
   loginUnavailable:
@@ -142,11 +142,11 @@ const zh: typeof en = {
   pending: "等待审核",
   sent: "已发表",
   review: "留言已提交，审核后公开显示。",
-  failed: "发表失败，输入的内容已保留。",
+  failed: "发表失败，输入的内容还在，请重试。",
   unknown: "请求超时。留言可能已送达，请先刷新评论再决定是否重试。",
   required: "请填写称呼和留言内容。",
   invalidEmail: "请输入有效邮箱，或留空。",
-  tooLong: "留言超过了字数限制。",
+  tooLong: "留言太长了，请缩短到 {max} 个字符以内。",
   loginFailed: "登录未完成，你仍可直接以访客身份留言。",
   loginUnavailable: "登录需要浏览器会话存储，你仍可直接以访客身份留言。",
   comments: "条评论",

@@ -11,20 +11,21 @@ const escape = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /**
  * Next.js `rewrites()`: unprefixed addresses are the default language's.
  * They run after files and static routes (`afterFiles`), so public files, the
- * sitemap and API routes are served as they are.
+ * sitemap and API routes are served as they are. The home page goes first
+ * (`beforeFiles`), before a host turns the router's data requests into file
+ * names: Vercel asks for the home page's as `/index.rsc` and
+ * `/index.segments/…`, which no later rewrite of `/` matches, and answers a
+ * link to the home page with a whole new page. What already names a language,
+ * the default one included, is never prefixed again.
  * @param {LanguageManifest} manifest
  */
 export function languageRewrites({ languages }) {
-  const [defaultLanguage, ...others] = languages;
-  const prefix = `/${defaultLanguage.path}`;
-  const otherPrefixes = others.map((language) => escape(language.path));
-  const unprefixed = otherPrefixes.length
-    ? `(?!(?:${otherPrefixes.join("|")})(?:/|$)).*`
-    : ".*";
+  const prefix = `/${languages[0].path}`;
+  const prefixes = languages.map((language) => escape(language.path));
+  const unprefixed = `(?!(?:${prefixes.join("|")})(?:/|$)).*`;
   return {
-    beforeFiles: [],
+    beforeFiles: [{ source: "/", destination: prefix }],
     afterFiles: [
-      { source: "/", destination: prefix },
       { source: `/:path(${unprefixed})`, destination: `${prefix}/:path` },
     ],
     fallback: [],

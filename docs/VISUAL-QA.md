@@ -9,8 +9,10 @@ shared application behavior; profile content and artwork remain separate.
 
 ## Repeatable checks
 
-- `npm run build && npm run qa:all` checks the production site, including six
-  widths: 360, 390, 767, 768, 820, and 1440 pixels.
+- `npm run build && npm run qa:all` checks the production site, including seven
+  widths: 320, 360, 390, 767, 768, 820, and 1440 pixels. At each, the launcher
+  and the music player, where the site has them, may cover no text or button
+  of the home page (`qa/floating-cover.mjs`).
   It also checks a desktop browser with classic scrollbars exposed, so a
   zero-width overlay scrollbar cannot accidentally make the scroll-lock test pass.
 - `npm run qa:visual-fixtures` checks reusable components in a disposable,
@@ -57,13 +59,19 @@ its pages (`qa/template.mjs`), never one profile's shape:
   and a sample Markdown article (`qa/fixtures/smoke-article.md`). Each page the
   template publishes (home, writing, a tag, the article and its own pages, but
   not the demo's own routes) must answer 200 and a missing address 404. At
-  360, 390, 768 and 1440 pixels no page may scroll sideways or log a console
-  error; at 390 and 1440, in light and dark color schemes, axe-core may find no
-  serious or critical WCAG 2.2 A/AA violation (moderate findings and best
-  practices are listed in `qa/template-smoke-report.json`); and with
-  JavaScript off, at least 80% of each page's text must be visible once the
-  CSS openings end. A template no profile selects is therefore still built and
-  checked on every pull request.
+  320, 360, 390, 768 and 1440 pixels no page may log a console error or reach
+  past the window, whether it then scrolls sideways or is cut off
+  (`qa/page-width.mjs`); 320 is the narrowest width a page has to fit without
+  scrolling both ways (WCAG 1.4.10, Reflow), a 1280px window at 400% zoom.
+  The launcher and the music player are enabled in every template, and at 320,
+  390 and 768 the home page is followed from top to bottom: at no stop may the
+  drop or the record cover a line of text or a button
+  (`qa/floating-cover.mjs`). At 390 and 1440, in light and dark color
+  schemes, axe-core may find no serious or critical WCAG 2.2 A/AA violation
+  (moderate findings and best practices are listed in
+  `qa/template-smoke-report.json`); and with JavaScript off, at least 80% of
+  each page's text must be visible once the CSS openings end. A template no
+  profile selects is therefore still built and checked on every pull request.
 
 Install the lockfile-pinned browsers with
 `node node_modules/playwright-core/cli.js install chromium firefox webkit`.

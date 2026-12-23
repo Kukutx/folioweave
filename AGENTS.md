@@ -31,5 +31,5 @@ Release notes go in a new file under `changelog.d/` (changelog.d/README.md), not
 
 ## Motion
 
-- Scroll reveals use `useViewReveal` and on-screen openings use CSS keyframes with `useOpening` (`docs/ARCHITECTURE.md`).
+- Scroll reveals use `useViewReveal` and on-screen openings use CSS keyframes with `useOpening` (`docs/ARCHITECTURE.md`). A template's `kit/` imports nothing from the app, so its parts do the same themselves: the opening starts with the first paint in CSS, and the script carries on from it and never hides or replays what is already on screen.
 - Visual baselines are captured with reduced motion. Check a motion change in a browser with motion enabled, over time (sample opacity and transform while scrolling and hovering, or record), plus reduced motion and JavaScript disabled.

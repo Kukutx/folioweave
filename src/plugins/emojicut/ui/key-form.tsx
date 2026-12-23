@@ -51,11 +51,11 @@ export function KeyForm({
         </button>
       </div>
       <p id={`${id}-note`} className={controls.note}>
+        {format(copy.keyPrivate, { company: ai.company })}{" "}
         <RichText
           value={formatRich(copy.keyGet, { url: ai.keyUrl })}
           linkClassName={controls.link}
-        />{" "}
-        {format(copy.keyPrivate, { company: ai.company })}
+        />
       </p>
       {onCancel && (
         <button type="button" className={controls.text} onClick={onCancel}>

@@ -21,7 +21,11 @@ import {
   missingProfileBlocks,
 } from "../src/core/extensions.mjs";
 import { updateProfile } from "./profile-edit.mjs";
-import { contentParts, saveContentPart } from "./studio-content.mjs";
+import {
+  contentParts,
+  parseProfile,
+  saveContentPart,
+} from "./studio-content.mjs";
 import { addLanguage, publishLanguage } from "./language-cli.mjs";
 import { startPreview } from "./template-preview.mjs";
 import {
@@ -91,7 +95,7 @@ async function stopPreview() {
 }
 
 async function readProfile() {
-  return JSON.parse(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
+  return parseProfile(await fs.readFile(path.join(root, PROFILE_FILE), "utf8"));
 }
 
 async function state() {
@@ -196,7 +200,10 @@ async function readBody(request, limit = 10_000) {
   let text = "";
   for await (const chunk of request) {
     text += chunk;
-    if (text.length > limit) throw new Error("Request too large");
+    if (text.length > limit)
+      throw new Error(
+        `This is more than ${limit / 1000} KB, the most Studio saves at once. Edit the file itself instead.`,
+      );
   }
   return text ? JSON.parse(text) : {};
 }
