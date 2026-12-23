@@ -838,6 +838,13 @@
   font-style: italic;
   letter-spacing: 0.05em;
 }
+/* The right page lies over the inner edge of the left one: on the narrowest
+   phones the title keeps clear of it instead of losing its last letter. */
+@media (max-width: 374px) {
+  .footer-book-page-text--left-title {
+    padding-right: 30px;
+  }
+}
 @media (max-width: 991px) {
   .footer-book-scene {
     height: clamp(240px, 56vw, 460px);

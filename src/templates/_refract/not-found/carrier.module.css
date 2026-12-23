@@ -113,6 +113,9 @@
 }
 .bottom {
   bottom: max(8px, calc(13 * var(--s)));
+  /* Two lines where the two notes do not fit in one, on the narrowest phones. */
+  flex-wrap: wrap;
+  column-gap: 12px;
 }
 /* the site's name, home, where the original had its theme switch: Refract's wordmark (its typeface, width,
    weight and size), in the page's ink */

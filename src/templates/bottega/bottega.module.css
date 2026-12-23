@@ -224,6 +224,13 @@
   font-size: 1.125rem;
   line-height: calc(1.75 / 1.125);
 }
+/* On the narrowest phones a button's words keep to one line. */
+@media (max-width: 22.4rem) {
+  .btnPrimaryLg,
+  .btnOutlineLg {
+    padding-inline: 1.25rem;
+  }
+}
 .btnPrimary,
 .btnPrimaryLg {
   background-color: var(--fg);
