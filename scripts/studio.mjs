@@ -27,6 +27,7 @@ import {
   saveContentPart,
 } from "./studio-content.mjs";
 import { addLanguage, publishLanguage } from "./language-cli.mjs";
+import { readBody } from "./request-body.mjs";
 import { startPreview } from "./template-preview.mjs";
 import {
   fillFromSample,
@@ -197,18 +198,6 @@ function send(response, status, body, type = "application/json") {
   );
 }
 
-async function readBody(request, limit = 10_000) {
-  let text = "";
-  for await (const chunk of request) {
-    text += chunk;
-    if (text.length > limit)
-      throw new Error(
-        `This is more than ${limit / 1000} KB, the most Studio saves at once. Edit the file itself instead.`,
-      );
-  }
-  return text ? JSON.parse(text) : {};
-}
-
 const origin = `http://127.0.0.1:${port}`;
 const server = http.createServer(async (request, response) => {
   try {
@@ -261,11 +250,13 @@ const server = http.createServer(async (request, response) => {
     }
     if (request.method !== "POST")
       return send(response, 405, { error: "Method not allowed" });
-    if (
-      request.headers.origin !== `http://${host}` ||
-      request.headers["x-studio-token"] !== token
-    )
+    if (request.headers.origin !== `http://${host}`)
       return send(response, 403, { error: "Forbidden" });
+    if (request.headers["x-studio-token"] !== token)
+      return send(response, 403, {
+        error:
+          "Studio was started again since this page was opened. Copy any unsaved text, then reload this page.",
+      });
     const part = url.pathname.match(
       /^\/api\/content\/(block|settings|options|translation)\/([A-Za-z][A-Za-z0-9-]*)$/,
     );

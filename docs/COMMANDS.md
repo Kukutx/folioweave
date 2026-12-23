@@ -38,7 +38,8 @@ Everything runs through `npm run`. Most people need only the first table.
 | `npm run qa:refract`                              | Refract's scene and contract tests, then both styles in a browser. `-- --style=light` runs one; `--retain` keeps the built fixture and `--fixture=<path>` reuses it.                                                                         |
 | `npm run qa:templates`                            | Builds every template with the demo profile and checks its pages: status codes, console errors, sideways scrolling, axe-core accessibility and text without JavaScript. `-- --template=<id>` runs one; `--keep` keeps the built sandbox.     |
 | `npm run qa:tutorial`                             | Installs the tutorials' example template and plugin (`docs/tutorials/examples/`) in a copy of the project, builds and serves it, and checks their pages. `-- --write` updates the example's generated options type; `--keep` keeps the copy. |
-| `npm run qa:music-quality`, `npm run qa:comments` | The plugins: controller and option tests, the design sample, and isolated builds with each plugin enabled.                                                                                                                                   |
+| `npm run qa:music-quality`, `npm run qa:comments` | The plugins: controller and option tests, the design sample, and isolated builds with each plugin enabled. `npm run qa:floating` runs the floating controls' own check alone, on small pages, without a build.                               |
+| `npm run qa:studio`                               | Studio in a browser: what an author has typed is kept when files change, a save fails or Studio restarts.                                                                                                                                    |
 | `npm run qa:maintainer`                           | `qa:all`, the fixture and profile suites, the visual comparison, all three browser engines and the plugin suites in one command. Not `check`, `audit:prod` or `qa:refract`.                                                                  |
 | `npm run qa:visual-compare`                       | Compares the home page with the approved baselines for this platform.                                                                                                                                                                        |
 | `npm run qa:visual-baseline`                      | Captures new baselines. Review the images before committing them.                                                                                                                                                                            |
@@ -93,7 +94,7 @@ A pull request runs eight suites side by side and one Windows job:
 | `check`             | `npm run check`, `npm run audit:prod`                                       |
 | `site`              | `npm run qa:all` with the strict runtime gate                               |
 | `fixtures`          | `npm run qa:visual-fixtures`, `npm run qa:profiles`                         |
-| `extensions`        | `npm run qa:music-quality`, `npm run qa:comments`                           |
+| `extensions`        | `npm run qa:music-quality`, `npm run qa:comments`, `npm run qa:studio`      |
 | `browsers`          | Chromium, Firefox and WebKit against the production build                   |
 | `refract-templates` | `npm run qa:refract` for each style                                         |
 | `templates`         | `npm run qa:templates`: every template, built and checked                   |
