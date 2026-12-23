@@ -178,17 +178,21 @@ test("setup takes the extra languages as tags and leaves out the main one", asyn
 
 const TOKYO = { name: "Tokyo", country: "Japan", latitude: 35.7, longitude: 139.7, timezone: "Asia/Tokyo" };
 
+/** The geocoder of a setup run: it answers with the place in QA_PLACE. */
+const GEOCODER = `globalThis.fetch = async () => {
+  if (!process.env.QA_PLACE) throw new Error("offline");
+  return Response.json({ results: [JSON.parse(process.env.QA_PLACE)] });
+};`;
+
 /** Runs the setup command in a copy of the project and returns the profile.
  * The geocoder answers with `place`, or not at all when it is null: a city
  * that is looked up without need ends up in Tokyo. */
 function setUp(sandbox, args, { branch = "personal", input, place = TOKYO } = {}) {
-  const geocoder = place
-    ? `async () => Response.json(${JSON.stringify({ results: [place] })})`
-    : `async () => { throw new Error("offline"); }`;
   const env = {
     ...process.env,
     BOUNDARY_TARGET: branch,
-    NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(`globalThis.fetch = ${geocoder};`)}`,
+    NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(GEOCODER)}`,
+    QA_PLACE: place ? JSON.stringify(place) : "",
   };
   for (const key of ["GITHUB_BASE_REF", "GITHUB_REF_NAME", "VERCEL_GIT_COMMIT_REF"])
     delete env[key];
