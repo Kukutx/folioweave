@@ -37,6 +37,15 @@
   font-family: var(--fw-font, system-ui, sans-serif);
   line-height: 1.2;
   translate: var(--fw-float-x, 0px) var(--fw-float-y, 0px);
+  /* How far the drop steps back to peek: the drawing is the middle 55% of its
+     canvas, and `--launcher-peek` of it stays in the page's margin, less
+     where the margin is narrower (--fw-floating-room). */
+  --launcher-peek: clamp(6px, var(--fw-floating-room, 20px) - 2px, 18px);
+  --launcher-away: calc(
+    var(--launcher-inline-gap) + var(--launcher-column, 56px) / 2 + 0.275 *
+      var(--launcher-size, 88px) - var(--launcher-peek)
+  );
+  pointer-events: none;
 }
 .launcher[data-position="right"] {
   right: var(--launcher-inline-gap);
@@ -51,10 +60,15 @@
   }
 }
 .launcher[data-position="left"] {
-  left: max(
+  --launcher-inline-gap: max(
     var(--fw-floating-right, var(--launcher-edge)),
     env(safe-area-inset-left)
   );
+  --launcher-away: calc(
+    var(--launcher-peek) - var(--launcher-inline-gap) -
+      var(--launcher-column, 56px) / 2 - 0.275 * var(--launcher-size, 88px)
+  );
+  left: var(--launcher-inline-gap);
   bottom: max(
     var(--launcher-bottom, var(--fw-floating-bottom-center, 24px)),
     env(safe-area-inset-bottom)
@@ -94,10 +108,33 @@
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  pointer-events: auto;
+  transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .trigger:focus-visible {
   outline: 2px solid var(--inkbot-ink);
   outline-offset: 2px;
+}
+/* On the page's text or a button (data-floating-over, docs/PLUGINS.md) the
+   closed drop steps back and peeks round the edge of the window. Only the
+   part in sight, and a finger's margin beside it, takes a press: the page
+   under the rest stays its own. */
+.launcher[data-open="false"][data-floating-over="true"]
+  .trigger:not(:focus-visible) {
+  translate: calc(-50% + var(--launcher-away)) 0;
+  pointer-events: none;
+}
+.launcher[data-open="false"][data-floating-over="true"]
+  .trigger:not(:focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 12% calc(22.5% - 8px);
+  pointer-events: auto;
+}
+:global(:root[data-fw-floating="tucked"])
+  .launcher[data-open="false"]
+  .trigger::after {
+  content: none;
 }
 .bot {
   pointer-events: none;
@@ -239,6 +276,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .trigger {
+    transition: none;
+  }
   .slot,
   .launcher[data-open="true"] .slot {
     transform: translate(var(--x), var(--y));

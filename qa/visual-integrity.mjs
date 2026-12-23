@@ -5,6 +5,8 @@ import { resolveChromePath } from "./chrome.mjs";
 import { PNG } from "pngjs";
 import { installServiceFixtures } from "./service-fixtures.mjs";
 import { verifyVisualBaseline } from "./visual-contract.mjs";
+import { floatingCover } from "./floating-cover.mjs";
+import { pageOverflow } from "./page-width.mjs";
 import { firstPhotograph } from "./profile.mjs";
 import { qaTemplate } from "./template.mjs";
 
@@ -55,7 +57,8 @@ const browser = await chromium.launch({
 try {
   for (const width of classicScrollbars
     ? [1440]
-    : [360, 390, 767, 768, 820, 1440]) {
+    : // 320 is checked, not photographed: the reviewed baselines start at 360.
+      [...(regression ? [] : [320]), 360, 390, 767, 768, 820, 1440]) {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       reducedMotion: "reduce",
@@ -114,7 +117,6 @@ try {
         ),
         work: [...document.querySelectorAll(".work-image-container")].map(box),
         photos: [...document.querySelectorAll(".captures-grid > *")].map(box),
-        overflow: document.documentElement.scrollWidth > innerWidth + 1,
         scrollbarWidth: innerWidth - document.documentElement.clientWidth,
         broken: [...document.images]
           .filter(
@@ -125,6 +127,7 @@ try {
           .map((img) => img.src),
       };
     });
+    geometry.overflow = await pageOverflow(page);
     await page.screenshot({
       path: `${directory}/${width}-home.png`,
       fullPage: true,
@@ -144,6 +147,9 @@ try {
       await page.waitForTimeout(1200);
       await stableScreenshot(page, `${directory}/${width}-${id}.png`);
     }
+    // What the site's own floating plugins cover, where it has any.
+    const floating =
+      regression || classicScrollbars ? null : await floatingCover(page);
     const photo = await firstPhotograph(page);
     let lightbox = null;
     if (photo) {
@@ -311,7 +317,6 @@ try {
           width: document.documentElement.scrollWidth,
           height: document.documentElement.scrollHeight,
         },
-        overflow: document.documentElement.scrollWidth > innerWidth + 1,
         broken: [...document.images]
           .filter(
             (img) =>
@@ -321,13 +326,13 @@ try {
           .map((img) => img.src),
       }));
       geometry.pages[target.id] = state.box;
-      geometry.overflow ||= state.overflow;
+      geometry.overflow ??= await pageOverflow(page);
       geometry.broken.push(...state.broken);
       await page.screenshot({
         path: `${directory}/${width}-page-${target.id}.png`,
       });
     }
-    const item = { width, geometry, lightbox, errors };
+    const item = { width, geometry, floating, lightbox, errors };
     report.push(item);
     console.log(
       `${width}: ${geometry.photos.length} photos, ${geometry.broken.length} broken; lightbox ${JSON.stringify(lightbox)}`,
@@ -343,10 +348,16 @@ try {
 }
 let passed = false;
 try {
-  for (const { width, geometry, lightbox, errors } of report) {
+  for (const { width, geometry, floating, lightbox, errors } of report) {
     assert.deepEqual(errors, [], `${width}: browser errors`);
-    assert.equal(geometry.overflow, false, `${width}: horizontal overflow`);
+    assert.equal(geometry.overflow, null, `${width}: wider than the window`);
     assert.deepEqual(geometry.broken, [], `${width}: broken images`);
+    if (floating)
+      assert.deepEqual(
+        floating.problems,
+        [],
+        `${width}: floating controls cover the page`,
+      );
     if (classicScrollbars)
       assert.ok(
         geometry.scrollbarWidth > 0,

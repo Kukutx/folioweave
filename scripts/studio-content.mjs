@@ -20,14 +20,13 @@ import { loadCatalog } from "../src/core/extensions.mjs";
 import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 import { canonicalLocale } from "../src/i18n/locales.mjs";
 import { languageStatus } from "./language-cli.mjs";
-import { readTranslationSources, TRANSLATIONS_DIRECTORY } from "./languages.mjs";
+import { readTranslationSources } from "./languages.mjs";
 import {
   editableBlocks,
   readableError,
   replaceBlock,
   updateProfile,
 } from "./profile-edit.mjs";
-import { readOptional, withProjectWriteLock } from "./project-lock.mjs";
 import { readTemplateSample } from "./template-sample.mjs";
 
 export const PART_KINDS = Object.freeze([
@@ -37,19 +36,37 @@ export const PART_KINDS = Object.freeze([
   "translation",
 ]);
 
+const CHANGED =
+  "The site's files changed since this page loaded them. Reload to edit the current files.";
+
+function versionOf(source, translations) {
+  const hash = createHash("sha256").update(source);
+  for (const name of Object.keys(translations).sort())
+    hash.update(`\0${name}\0${translations[name]}`);
+  return hash.digest("hex");
+}
+
+/** The author edits site.json by hand too: say which file is broken. */
+export function parseProfile(source) {
+  try {
+    return JSON.parse(source);
+  } catch (error) {
+    throw new Error(
+      `${PROFILE_FILE} is not valid JSON: ${error.message}. Correct the file, then reload this page.`,
+    );
+  }
+}
+
 async function snapshot(root) {
   const [source, translations] = await Promise.all([
     fs.readFile(path.join(root, PROFILE_FILE), "utf8"),
     readTranslationSources(root),
   ]);
-  const hash = createHash("sha256").update(source);
-  for (const name of Object.keys(translations).sort())
-    hash.update(`\0${name}\0${translations[name]}`);
   return {
     source,
-    profile: JSON.parse(source),
+    profile: parseProfile(source),
     translations,
-    version: hash.digest("hex"),
+    version: versionOf(source, translations),
   };
 }
 
@@ -151,7 +168,9 @@ function profileEdit(kind, key, value) {
   return (candidate) => {
     if (kind === "block") return replaceBlock(candidate, key, value);
     if (value === null || typeof value !== "object" || Array.isArray(value))
-      throw new Error(`${kind === "settings" ? "Settings" : "Options"} are a JSON object.`);
+      throw new Error(
+        `${kind === "settings" ? "Settings" : "Options"} must be a JSON object. Put them between { and }.`,
+      );
     if (kind === "settings") {
       if ((candidate.template?.id ?? "classic") !== key)
         throw new Error(`${key} is not the current template.`);
@@ -170,29 +189,25 @@ function profileEdit(kind, key, value) {
 }
 
 /**
- * Writes a translation file, then publishes as a build would; a failure puts
- * the previous file back. The profile itself is unchanged.
+ * Writes a translation file with an unchanged profile, in the profile's own
+ * transaction: the version is checked again under the project lock, so an
+ * edit made in another editor since the page loaded is never overwritten, and
+ * a failed publication puts the previous file back.
  */
-async function saveTranslation(root, locale, value, expectedSource) {
+async function saveTranslation(root, locale, value, current) {
   const canonical = canonicalLocale(locale);
   if (canonical !== locale) throw new Error(`Not a language tag: ${locale}`);
   if (value === null || typeof value !== "object" || Array.isArray(value))
-    throw new Error("A translation is a JSON object.");
-  const file = path.join(root, TRANSLATIONS_DIRECTORY, `${locale}.json`);
-  await withProjectWriteLock(root, async (lease) => {
-    const previous = await readOptional(file);
-    await fs.mkdir(path.dirname(file), { recursive: true });
-    await fs.writeFile(file, `${JSON.stringify(value, null, 2)}\n`);
-    try {
-      await updateProfile(root, (candidate) => candidate, {
-        lease,
-        expectedSource,
-      });
-    } catch (error) {
-      if (previous === null) await fs.rm(file, { force: true });
-      else await fs.writeFile(file, previous);
-      throw error;
-    }
+    throw new Error(
+      "A translation must be a JSON object. Put it between { and }.",
+    );
+  await updateProfile(root, (candidate) => candidate, {
+    expectedSource: current.source,
+    translate: (sources) => {
+      if (versionOf(current.source, sources) !== current.version)
+        throw new Error(CHANGED);
+      return { [`${locale}.json`]: `${JSON.stringify(value, null, 2)}\n` };
+    },
   });
 }
 
@@ -200,10 +215,7 @@ async function saveTranslation(root, locale, value, expectedSource) {
 export async function saveContentPart(root, kind, key, { value, version }) {
   if (!PART_KINDS.includes(kind)) throw new Error(`Not a part: ${kind}`);
   const current = await snapshot(root);
-  if (version !== current.version)
-    throw new Error(
-      "The site's files changed since this page loaded them. Reload to edit the current files.",
-    );
+  if (version !== current.version) throw new Error(CHANGED);
   if (kind === "translation") {
     const listed = (current.profile.site?.languages ?? []).some(
       (entry) => canonicalLocale(entry.locale) === key,
@@ -212,7 +224,7 @@ export async function saveContentPart(root, kind, key, { value, version }) {
   }
   try {
     if (kind === "translation")
-      await saveTranslation(root, key, value, current.source);
+      await saveTranslation(root, key, value, current);
     else
       await updateProfile(root, profileEdit(kind, key, value), {
         expectedSource: current.source,

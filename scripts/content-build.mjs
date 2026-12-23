@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import sharp from "sharp";
 import {
   requireProfileBlocks,
@@ -301,7 +302,7 @@ export async function prepareContent(
       if (error.code !== "ENOENT") throw error;
       throw Object.assign(
         new Error(
-          `Referenced asset ${asset} does not exist at ${path.relative(root, source).replaceAll("\\", "/")}.${asset === config.site.resume.pdf || asset === config.site.resume.image ? " If the resume is generated, run npm run resume:build first." : ""}`,
+          `Referenced asset ${asset} does not exist at ${path.relative(root, source).replaceAll("\\", "/")}.${[config.site.resume?.pdf, config.site.resume?.image].includes(asset) ? " If the resume is generated, run npm run resume:build first." : ""}`,
           { cause: error },
         ),
         { code: "ENOENT" },
@@ -523,8 +524,7 @@ export async function publishContent(prepared, root = projectRoot, options) {
       if (
         source !== (options?.profileSource ?? prepared.profileSource) ||
         publication !== prepared.publicationSource ||
-        JSON.stringify(translations) !==
-          JSON.stringify(prepared.translationSources)
+        !isDeepStrictEqual(translations, prepared.translationSources)
       )
         throw new Error(
           "Content changed after preparation. Retry with the current source and publication.",

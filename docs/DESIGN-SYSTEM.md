@@ -68,7 +68,7 @@ Motion communicates state and texture; it must not own layout correctness. Entra
 
 Breakpoints are visual contracts, not opportunities to redesign content independently. Art-directed mobile media is explicit in `site.json`; otherwise the same content adapts through the shared layout.
 
-When changing responsive behavior, test the established matrix: 360, 390, 767, 768, 820, and 1440 where relevant.
+When changing responsive behavior, test the established matrix: 320, 360, 390, 767, 768, 820, and 1440 where relevant.
 
 ## Extension rule
 

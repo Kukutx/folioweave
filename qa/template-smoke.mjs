@@ -9,12 +9,16 @@
 // template-preview.mjs) with the demo profile, its sample when it has one and
 // a sample Markdown article, built with `next build` and served with
 // `next start`. Every page it publishes (home, writing, a tag, the article
-// and its own pages) must answer 200 and a missing address 404; at 360, 390,
-// 768 and 1440 pixels no page may scroll sideways or log an error; axe-core
-// must find no serious or critical WCAG 2.2 A/AA violation at 390 and 1440 in
-// light and dark color schemes; and with JavaScript off the text must be
-// readable as the server sent it. Demo-only routes are the demo's own pages,
-// not the template's, and are left out.
+// and its own pages) must answer 200 and a missing address 404; at 320, 360,
+// 390, 768 and 1440 pixels no page may reach past the window, whether that
+// scrolls or is cut off (qa/page-width.mjs), or log an error;
+// axe-core must find no serious or critical WCAG 2.2 A/AA violation at 390 and
+// 1440 in light and dark color schemes; and with JavaScript off the text must
+// be readable as the server sent it. The site also enables the floating
+// plugins (qa/fixtures/floating-plugins.json), which must leave the home
+// page's text and buttons uncovered while a reader scrolls at 320, 390 and
+// 768 pixels. Demo-only routes are the demo's own pages, not the template's,
+// and are left out.
 //
 // --keep (or QA_KEEP_SANDBOX=1) leaves each built sandbox in place and prints
 // its path; `npm run preview:template -- --clean <id>` removes it later.
@@ -35,6 +39,8 @@ import {
   removeSandbox,
 } from "../scripts/template-preview.mjs";
 import { resolveChromePath } from "./chrome.mjs";
+import { floatingCover } from "./floating-cover.mjs";
+import { pageOverflow } from "./page-width.mjs";
 import { installServiceFixtures } from "./service-fixtures.mjs";
 import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
@@ -85,12 +91,15 @@ const templates = catalog.filter(
   (template) => !wanted.length || wanted.includes(template.id),
 );
 
-/** The widths of the responsive contract; axe runs where `axe` is set. */
+/** The widths of the responsive contract; axe runs where `axe` is set, and
+ * the floating plugins are followed down the home page where `floating` is.
+ * 320 is the narrowest a page has to fit (WCAG 1.4.10, Reflow). */
 const VIEWS = [
+  { width: 320, scheme: "light", floating: true },
   { width: 360, scheme: "light" },
-  { width: 390, scheme: "light", axe: true },
+  { width: 390, scheme: "light", axe: true, floating: true },
   { width: 390, scheme: "dark", axe: true },
-  { width: 768, scheme: "light" },
+  { width: 768, scheme: "light", floating: true },
   { width: 1440, scheme: "light", axe: true },
   { width: 1440, scheme: "dark", axe: true },
 ];
@@ -102,6 +111,7 @@ const axeSource = readFileSync(
   "utf8",
 );
 const nextBin = path.join(root, "node_modules/next/dist/bin/next");
+const FLOATING_PLUGINS = path.join(root, "qa/fixtures/floating-plugins.json");
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -162,7 +172,7 @@ async function stage(template) {
   const directory = await prepareSandbox({
     template: template.id,
     profile: "demo",
-    merges: hasSample ? [sample] : [],
+    merges: [...(hasSample ? [sample] : []), FLOATING_PLUGINS],
   });
   await fs.writeFile(
     path.join(directory, LOCK),
@@ -253,35 +263,6 @@ async function readThrough(page) {
     window.scrollTo(0, 0);
   });
   await page.waitForTimeout(300);
-}
-
-/** How far the page scrolls sideways, and the elements that reach past it. */
-function overflow(page) {
-  return page.evaluate(() => {
-    const width = document.documentElement.clientWidth;
-    const excess = document.documentElement.scrollWidth - width;
-    if (excess <= 0) return null;
-    const describe = (element) =>
-      element.tagName.toLowerCase() +
-      (element.id ? `#${element.id}` : "") +
-      [...element.classList]
-        .slice(0, 2)
-        .map((name) => `.${name}`)
-        .join("");
-    const offenders = [...document.body.querySelectorAll("*")]
-      .filter((element) => {
-        const box = element.getBoundingClientRect();
-        return box.width > 0 && box.right > width + 1;
-      })
-      // The outermost elements that overflow say where to look.
-      .filter(
-        (element, _index, all) =>
-          !all.some((other) => other !== element && other.contains(element)),
-      )
-      .slice(0, 3)
-      .map(describe);
-    return { excess, offenders };
-  });
 }
 
 async function axeViolations(page) {
@@ -441,15 +422,27 @@ async function check(template, base, directory, browser) {
         failures.add(`console error: ${text.slice(0, 200)}`, "", name, route);
         failed = true;
       }
-      const wide = await overflow(page);
+      const wide = await pageOverflow(page);
       if (wide) {
         failures.add(
-          `sideways scrolling from ${wide.offenders.join(", ") || "an unknown element"}`,
-          `${wide.excess}px wider than the viewport`,
+          `wider than the window: ${wide.offenders.join(", ") || "an unknown element"}`,
+          `${wide.excess}px past the edge, scrolled to or cut off`,
           name,
           route,
         );
         failed = true;
+      }
+      if (view.floating && route === "/") {
+        const floating = await floatingCover(page);
+        for (const plugin of ["music", "launcher"])
+          if (!floating.seen.includes(plugin)) {
+            failures.add(`${plugin} never showed`, "", name, route);
+            failed = true;
+          }
+        for (const problem of floating.problems) {
+          failures.add(problem, "", name, route);
+          failed = true;
+        }
       }
       if (view.axe) {
         for (const violation of await axeViolations(page)) {

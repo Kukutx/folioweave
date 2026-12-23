@@ -8,6 +8,8 @@ import { requireLanguageRoute } from "@/site/route-guard";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { language, writing, site } = await getTemplateContext();
+  // Without posts the address is a missing page, title and all.
+  if (!getBlogIndexPosts(language).length) notFound();
   return createRouteMetadata({
     title: `${writing.title} | ${site.identity.name}`,
     description: writing.description,

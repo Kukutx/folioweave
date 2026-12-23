@@ -26,8 +26,10 @@ export type Sticker = {
 };
 
 export type PageError =
-  | { kind: "noStickers" | "read" | "tooLarge" | "process" | "zip" }
-  | { kind: "ai"; ai: AIErrorKind; model?: string };
+  | { kind: "noStickers" | "read" | "process" | "zip" }
+  /** `limit`: the size it went over, as shown. */
+  | { kind: "tooLarge"; limit: string }
+  | { kind: "ai"; ai: AIErrorKind };
 
 export type Phase =
   | { kind: "idle" }

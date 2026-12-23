@@ -1,0 +1,22 @@
+{
+  "plugins": {
+    "music": {
+      "enabled": true,
+      "options": {
+        "tracks": [
+          {
+            "id": "fixture",
+            "title": "Fixture track",
+            "src": "https://audio.example/fixture.mp3"
+          }
+        ]
+      }
+    },
+    "launcher": {
+      "enabled": true,
+      "options": {
+        "items": [{ "label": "Home", "href": "/", "icon": "home" }]
+      }
+    }
+  }
+}

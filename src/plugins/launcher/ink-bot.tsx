@@ -1,7 +1,8 @@
 "use client";
 
 // Ported from the replicas kit (src/kit/ink-bot) unchanged, except that a drop without `onPress` leaves pointer
-// presses to its host, which then makes it react through the `react` prop.
+// presses to its host, which then makes it react through the `react` prop, and that a host can say where it looks
+// while no pointer is about (`rest`).
 //
 // <InkBot />: the ink-drop character, drawn as a 1-bit ordered-dither pixel image (8 × 8 Bayer matrix) on a canvas.
 // Every frame (30 fps) the drop, its eyes, the ink it sheds, the sparkles and the dotted floor shadow are computed as
@@ -34,6 +35,8 @@ import s from "./ink-bot.module.css";
 export type InkBotProps = {
   /** Change this value to make the bot react (squash, shut eyes, happy eyes and sparkles). */
   react?: number;
+  /** Where the eyes rest while no pointer is about: yaw and pitch in degrees, left and up negative. */
+  rest?: readonly [number, number];
   /** Ink colour, any CSS colour (var() works). Default: --inkbot-ink, else --ink, else #2b2b2b. */
   ink?: string;
   /** Smallest dither cell in CSS px (default 2). */
@@ -388,6 +391,7 @@ type Spark = { x: number; y: number; vx: number; vy: number };
 
 export function InkBot({
   react = 0,
+  rest,
   ink,
   minCell = 2,
   cell = 4,
@@ -398,10 +402,10 @@ export function InkBot({
 }: InkBotProps) {
   const root = useRef<HTMLDivElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
-  const opts = useRef({ minCell, cell, onPress });
+  const opts = useRef({ minCell, cell, onPress, rest });
   // The frame loop reads the latest props without restarting.
   useEffect(() => {
-    opts.current = { minCell, cell, onPress };
+    opts.current = { minCell, cell, onPress, rest };
   });
   const kick = useRef<(() => void) | null>(null);
   const tint = useRef<(() => void) | null>(null);
@@ -520,8 +524,7 @@ export function InkBot({
       f++;
       const calm = still.matches;
       // gaze
-      let ty = REST[0],
-        tp = REST[1];
+      let [ty, tp] = opts.current.rest ?? REST;
       if (hasPtr) {
         const dx = toX(px) - B.cx,
           dy = toY(py) - B.cy;
