@@ -10,6 +10,49 @@ here when the release is made.
 
 ## Unreleased
 
+## 2.0.4 — 2026-12-23
+
+- Forms and the cookie notice link the privacy or cookie policy in the
+  reader's language, and the build stops when that page is not on the site
+  (a page, a file or the start of a redirect), or when the map or the booking
+  form names a location the store does not have.
+- Cookie preferences: closing them says it closes without saving. Screen
+  readers heard that only technical cookies stayed on, whatever was chosen
+  before. A notice worded entirely by its owner in a language FolioWeave does
+  not speak has one new text to add: `copy.closePreferences`.
+- Booking: the party size shown and sent is always one of those offered; with a
+  smallest size above two it was sent as two, with none chosen. A form with no place to
+  book says that booking is not open. `closedOnHolidays` says which holidays
+  it knows: Italy's.
+- Contact form: with an optional email and no phone field, the email is
+  required, so every message can be answered.
+- Analytics: `exclude` also leaves out the page in the site's other languages.
+- EmojiCut asks before stickers that were not downloaded are dropped: by "Start
+  over", by cancelling while they are named, or by a new sheet or design.
+- Atelier, Locanda, Scrittoio and Tavola show a location's photo credit
+  (`imageCredit`), as Bottega does. In Atelier, Scrittoio and Tavola the photo
+  of a single location fills its side of the card, and no longer pushes the
+  card's text past the edge of a phone.
+- A plugin that fails in the page says so in the visitor's language, without
+  its internal name; one that floats over the page or sits on top of it leaves
+  nothing behind.
+- Comments: the options that only Waline uses say so.
+- A plugin's `budget` is checked against the code the browser receives; what its
+  entry does on the server no longer counts. The cookie notice's is 7000 again.
+- Setup run again keeps your own role line, intro, search wording, email
+  subjects, social links, coordinates and copyright year: Enter keeps each one,
+  and `--defaults` changes nothing you wrote. Wording that setup itself wrote
+  still follows a changed answer. A plugin placed by hand (`slot`) stays there.
+  A new city that cannot be looked up gets UTC until the next run finds it,
+  instead of the previous city's clock and weather.
+- Studio: a plugin that needs options, such as the music player or the notice
+  bar, is filled in and switched on under Content, without editing `site.json`.
+- When a template has no place for a plugin, Studio and the command line name
+  both, say what to do and list the templates that have one.
+- Studio: unsaved text stays with its own part when its plugin is turned off or
+  the template changes, instead of appearing in another part's editor, and
+  saving it is refused when that part was changed elsewhere meanwhile.
+
 ## 2.0.3 — 2026-12-23
 
 - A page that fails says so in the page's language; it was always in English.

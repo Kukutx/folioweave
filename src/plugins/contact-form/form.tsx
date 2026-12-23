@@ -78,6 +78,10 @@ export default function ContactForm({
     if (errors[key]) setErrors((current) => ({ ...current, [key]: undefined }));
   };
 
+  // Without a phone field the address is the only way to answer.
+  const emailRequired =
+    settings.email === "required" || settings.phone === "hidden";
+
   function check(): Errors {
     const found: Errors = {};
     if (!values.name.trim()) found.name = shared.required;
@@ -85,15 +89,9 @@ export default function ContactForm({
     const phone = values.phone.trim();
     if (email && !validEmail(email)) found.email = shared.invalidEmail;
     if (phone && !validPhone(phone)) found.phone = shared.invalidPhone;
-    if (settings.email === "required" && !email) found.email = shared.required;
+    if (emailRequired && !email) found.email = shared.required;
     if (settings.phone === "required" && !phone) found.phone = shared.required;
-    if (
-      settings.email === "optional" &&
-      settings.phone !== "hidden" &&
-      !email &&
-      !phone
-    )
-      found.email = text.contactNeeded;
+    if (!emailRequired && !email && !phone) found.email = text.contactNeeded;
     if (!values.message.trim()) found.message = shared.required;
     else if (values.message.length > settings.maxLength)
       found.message = fill(shared.tooLong, { max: String(settings.maxLength) });
@@ -233,7 +231,7 @@ export default function ContactForm({
           type="email"
           inputMode="email"
           autoComplete="email"
-          required={settings.email === "required"}
+          required={emailRequired}
           optionalLabel={shared.optional}
           value={values.email}
           onChange={(event) => set("email")(event.target.value)}

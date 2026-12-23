@@ -2,7 +2,7 @@
 
 export interface ConsentOptions {
   /**
-   * The cookie policy: a page of this site, such as /privacy, or an HTTPS address. The banner and the preferences link to it.
+   * The cookie policy: a page of this site, such as an article, or an HTTPS address. The banner and the preferences link to it.
    */
   policyUrl: string;
   /**
@@ -58,6 +58,7 @@ export interface ConsentOptions {
     marketingTitle?: string;
     marketingText?: string;
     alwaysOn?: string;
+    closePreferences?: string;
     reopen?: string;
     saved?: string;
   };

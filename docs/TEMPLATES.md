@@ -300,7 +300,10 @@ npm run preview:template -- <template-id> [--profile author|demo|file.json] [--f
 `studio` opens a local page (127.0.0.1 only) that shows every template as a
 gallery card, previews any of them with the author's own content, switches the
 template and turns plugins on and off through the same validated profile update
-as the CLI. Restart `npm run dev` after a template or plugin change.
+as the CLI. Restart `npm run dev` after a template or plugin change. A plugin
+that cannot run without options, such as the music player, opens its options
+under Content instead, with the required fields to fill in; saving them switches
+it on.
 
 Its Content section edits one part of the site at a time, as JSON:
 
@@ -310,17 +313,18 @@ Its Content section edits one part of the site at a time, as JSON:
   as well, starting from the template's sample or the block's empty value;
   saving adds it;
 - the current template's settings (`template.settings.<id>`) and the options of
-  each enabled plugin (`plugins.<id>.options`), checked against their
-  `optionsSchema`;
+  each enabled plugin, or one being switched on (`plugins.<id>.options`),
+  checked against their `optionsSchema`;
 - each additional language's translation file
   (`content/translations/<locale>.json`), with how many texts are missing or
   still worded as in the default language. A form adds a language as a draft
   and a button publishes a draft once its translation is complete, as
   `folio language add` and `language publish` do ([LANGUAGES.md](LANGUAGES.md)).
 
-Turning templates and plugins on and off stays with the gallery and the
-switches. Saving runs the same schema, asset, route and language checks as a
-build and publishes the result, so a running `npm run dev` updates without a
+Otherwise, turning templates and plugins on and off stays with the gallery and
+the switches. Unsaved text stays with its part, also when a switch takes that
+part out of use, until it is saved or discarded. Saving runs the same schema,
+asset, route and language checks as a build and publishes the result, so a running `npm run dev` updates without a
 restart; when a check fails nothing is written (a translation file is put back)
 and the problems are listed one per line. The page refuses to save when
 `site.json` or a translation file changed since it was loaded.

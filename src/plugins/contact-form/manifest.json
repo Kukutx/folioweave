@@ -54,7 +54,7 @@
       "email": {
         "enum": ["optional", "required"],
         "default": "required",
-        "description": "Whether an email address is required. With optional, a phone number or an email is required."
+        "description": "Whether an email address is required. With optional, a phone number or an email is required; without a phone field, the email."
       },
       "topics": {
         "type": "array",
