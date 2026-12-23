@@ -1,6 +1,6 @@
 {
   "name": "folioweave",
-  "version": "2.0.4",
+  "version": "2.0.5",
   "private": true,
   "type": "module",
   "description": "A Next.js website framework for individuals and small businesses: selectable templates, shared plugins and a validated content pipeline.",
