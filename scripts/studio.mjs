@@ -72,6 +72,7 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".webp": "image/webp",
   ".png": "image/png",
   ".jpg": "image/jpeg",
@@ -227,7 +228,7 @@ const server = http.createServer(async (request, response) => {
           ),
           types[".html"],
         );
-      if (/^\/(studio\.css|studio\.js)$/.test(url.pathname))
+      if (/^\/(studio\.css|studio\.js|parts\.mjs)$/.test(url.pathname))
         return send(
           response,
           200,
@@ -308,7 +309,10 @@ const server = http.createServer(async (request, response) => {
     else return send(response, 404, { error: "Not found" });
     return send(response, 200, await state());
   } catch (error) {
-    return send(response, 400, { error: error.message });
+    return send(response, 400, {
+      error: error.message,
+      problem: error.problem,
+    });
   }
 });
 

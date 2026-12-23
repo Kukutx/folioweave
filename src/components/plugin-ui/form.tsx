@@ -8,6 +8,8 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from "react";
+import { usePagePath } from "@/hooks/use-page-path";
+import { localizeHref } from "@/i18n/site";
 import type { FormCopy } from "./form-copy";
 import styles from "./form.module.css";
 
@@ -231,9 +233,10 @@ export function PrivacyNotice({
   error?: string;
 }) {
   const id = useId();
+  const { language } = usePagePath();
   const link = url && (
     <a
-      href={url}
+      href={localizeHref(url, language)}
       {...(/^https:\/\//.test(url)
         ? { target: "_blank", rel: "noopener noreferrer" }
         : {})}

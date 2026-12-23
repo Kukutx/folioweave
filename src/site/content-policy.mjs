@@ -1,5 +1,6 @@
 import { implementationRoot } from "../core/extensions.mjs";
 import { loadBlocks, withBlockValues } from "../core/blocks.mjs";
+import { siteLanguages } from "../i18n/locales.mjs";
 import {
   HOME_SECTIONS,
   resolveNavigation,
@@ -237,4 +238,72 @@ export function validatePublicationLinks(
     Object.values(value).forEach(inspect);
   };
   inspect(publishedProfile(config, sections, blocks));
+  for (const [id, plugin] of Object.entries(config.plugins ?? {}))
+    if (plugin.enabled) checkPluginOptions(config, id, plugin.options, routes);
+}
+
+/** The options that name a page of the site or a place of the store. Only
+ * these: another plugin may call anything it likes `location`. */
+const PAGE_OPTIONS = {
+  booking: ["privacyUrl"],
+  consent: ["policyUrl"],
+  "contact-form": ["privacyUrl"],
+};
+const PLACE_OPTIONS = { booking: ["location"], map: ["location"] };
+
+/**
+ * What the options schema cannot know: a policy page a plugin links to is on
+ * the site, as a page, a file or the start of a redirect, and a place it
+ * names is one of the store's. `problem` says the same in data, as
+ * validateExtensionOptions does.
+ */
+function checkPluginOptions(config, id, options, routes) {
+  const refuse = (key, words) => {
+    throw Object.assign(new Error(`plugins.${id}.options.${key}: ${words}`), {
+      problem: { kind: "options", extension: id, details: [`${key}: ${words}`] },
+    });
+  };
+  const places = (config.store?.locations ?? []).map((place) => place.id);
+  const moved = (pathname) =>
+    (config.deployment?.redirects ?? []).some(
+      ({ from, subpaths }) =>
+        pathname === from || (subpaths && pathname.startsWith(`${from}/`)),
+    );
+  // An article may be written in one additional language only, and which ones
+  // are is not known here: /it/blogs/<name> is taken at its word.
+  const published = (pathname) => {
+    if (/\.[a-z0-9]+$/i.test(pathname)) return true;
+    if (routes.has(pathname) || moved(pathname)) return true;
+    const [, prefix, ...rest] = pathname.split("/");
+    return (
+      siteLanguages(config).languages.some(
+        (language) => !language.default && language.path === prefix,
+      ) &&
+      (rest[0] === "blogs" || routes.has(`/${rest.join("/")}`))
+    );
+  };
+  const inspect = (value, key) => {
+    if (value && typeof value === "object") {
+      // The author's wording, not addresses or ids.
+      if (key !== "copy")
+        for (const [name, item] of Object.entries(value))
+          inspect(item, Array.isArray(value) ? key : name);
+      return;
+    }
+    if (typeof value !== "string") return;
+    if (PAGE_OPTIONS[id]?.includes(key) && value.startsWith("/")) {
+      const pathname = value.split(/[?#]/)[0].replace(/(?<=.)\/+$/, "");
+      if (!published(pathname))
+        refuse(
+          key,
+          `the site has no page at ${value}. Publish it, for example as an article (/blogs/<name>), or link the policy's HTTPS address.`,
+        );
+    }
+    if (PLACE_OPTIONS[id]?.includes(key) && !places.includes(value))
+      refuse(
+        key,
+        `there is no location "${value}" in store.locations.${places.length ? ` Its ids are ${places.join(", ")}.` : ""}`,
+      );
+  };
+  inspect(options, "");
 }

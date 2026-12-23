@@ -71,6 +71,8 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
   const [results] = useState(() => new ObjectUrls());
   const [inputs] = useState(() => new ObjectUrls());
   const run = useRef<Run>({ id: 0, session: null, abort: null });
+  /** The stickers last downloaded all together; they may go without asking. */
+  const downloaded = useRef<typeof stickers>(null);
 
   const busy = isBusy(phase);
 
@@ -166,6 +168,13 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
     if (withNames) await nameStickers(list, id);
   };
 
+  /** Asks before stickers that were not downloaded are gone: a new sheet, a
+   * new design and a cancelled run all replace the tray. */
+  const mayDropStickers = () =>
+    !stickers.length ||
+    downloaded.current === stickers ||
+    window.confirm(copy.startOverQuestion);
+
   const cutFile = (file: Blob) => {
     if (file.size > MAX_SHEET_BYTES) {
       dispatch({
@@ -174,12 +183,13 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
       });
       return;
     }
+    if (!mayDropStickers()) return;
     const id = begin();
     void cut(file, false, id);
   };
 
   const generate = async () => {
-    if (!ai || !reference || !apiKey) return;
+    if (!ai || !reference || !apiKey || !mayDropStickers()) return;
     const id = begin();
     const abort = new AbortController();
     run.current.abort = abort;
@@ -255,6 +265,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
   }, []);
 
   const startOver = () => {
+    if (!mayDropStickers()) return;
     begin();
     setCropOpen(false);
     dispatch({ type: "reset" });
@@ -291,6 +302,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
         })),
       );
       saveBlob(createZip(entries), "stickers.zip");
+      downloaded.current = stickers;
     } catch (error) {
       console.error("EmojiCut: ZIP failed", error);
       dispatch({ type: "fail", error: { kind: "zip" } });
