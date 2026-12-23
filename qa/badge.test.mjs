@@ -114,6 +114,31 @@ test("the narrowest phones still have room beside the header pill", () => {
   assert.ok(centre + 29 * NARROW.scale <= viewport.width, "all of it on screen");
 });
 
+test("phones have room beside the widest header pill", () => {
+  // Classic's pill as measured with the weather at -12°, before margins; the
+  // hero's photo starts 143 px down.
+  for (const [width, right] of [
+    [360, 300.2],
+    [375, 307.7],
+    [390, 315.2],
+  ]) {
+    const footprint = footprintFor(width);
+    const { gap } = footprint;
+    const pill = {
+      left: width - right - gap,
+      right: right + gap,
+      top: 0,
+      bottom: 72 + gap,
+    };
+    const photo = { left: 26, right: width, top: 143 - gap, bottom: 486 };
+    const viewport = { width, height: 740 };
+    const spot = findSpot([pill, photo], viewport, "right", 0, footprint);
+    assert.ok(spot, `${width} px: the badge finds room`);
+    const spare = width - spot.inset - footprint.half - pill.right;
+    assert.ok(spare >= 2, `${width} px: only ${spare.toFixed(1)} px to spare`);
+  }
+});
+
 test("only passing notices above the badge may cover it", (t) => {
   // Just enough of an element for the check: its style, parent and contents.
   const body = { parentElement: null };

@@ -19,25 +19,34 @@ export type Spot = {
 };
 
 /** The small badge's footprint around its centre line, with a margin for
- * its sway: hardware and card below the strap, the strap's V above. */
-export const FOOTPRINT = { half: 38, height: 124, strapHalf: 14, edge: 8 };
+ * its sway: hardware and card below the strap, the strap's V above. `gap` is
+ * the room to leave between that and the page's own content. */
+export const FOOTPRINT = {
+  half: 38,
+  height: 124,
+  strapHalf: 14,
+  edge: 8,
+  gap: 12,
+};
 export type Footprint = typeof FOOTPRINT;
 
 /** On phones the small badge is drawn smaller (the stylesheet's
  * --badge-scale), so it fits beside a header pill; on the narrowest ones
- * smaller still, and closer to the edge. */
-export const COMPACT = { below: 560, scale: 0.72, edge: 8 };
-export const NARROW = { below: 380, scale: 0.62, edge: 4 };
+ * smaller still, and closer to the edge. The gap is small too: a pill that
+ * shows the time and the weather is wider at some times than at others. */
+export const COMPACT = { below: 560, scale: 0.72, edge: 8, gap: 6 };
+export const NARROW = { below: 380, scale: 0.62, edge: 4, gap: 4 };
 
 /** The footprint at the badge's size for this viewport width. */
 export function footprintFor(width: number): Footprint {
   if (width > COMPACT.below) return FOOTPRINT;
-  const { scale, edge } = width > NARROW.below ? COMPACT : NARROW;
+  const { scale, edge, gap } = width > NARROW.below ? COMPACT : NARROW;
   return {
     half: FOOTPRINT.half * scale,
     height: FOOTPRINT.height * scale,
     strapHalf: FOOTPRINT.strapHalf * scale,
     edge,
+    gap,
   };
 }
 const STEP = 4;
@@ -128,14 +137,17 @@ export function noticeAbove(layer: number) {
  * the width (a full-width bar counts by its contents, so the strap may cross
  * its empty middle). Decorations hidden from assistive technology, very
  * large backgrounds, other plugins and passing notices above the badge's
- * `layer` are not obstacles.
+ * `layer` are not obstacles. Each box is `gap` larger on every side, text and
+ * painted surfaces at most 8 px.
  */
 export function pageObstacles(
   band: number,
   side: "left" | "right",
   layer = Infinity,
+  gap = FOOTPRINT.gap,
 ): Box[] {
   const inNotice = noticeAbove(layer);
+  const near = Math.min(gap, 8);
   const width = window.innerWidth;
   const height = window.innerHeight;
   const huge = width * height * 0.4;
@@ -179,7 +191,7 @@ export function pageObstacles(
     if (rect.top >= band || rect.bottom <= 0 || !shown(element)) continue;
     if (element.matches(BARS) && rect.width > width * 0.7) continue;
     if (inNotice(element)) continue;
-    add(rect, 12);
+    add(rect, gap);
   }
   // Painted surfaces (cards, pills, bars, rules) in the strip, whatever
   // their markup: a background, a border or a shadow.
@@ -212,7 +224,7 @@ export function pageObstacles(
         0 ||
       parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth) >
         0;
-    if (painted && shown(element) && !inNotice(element)) add(rect, 8);
+    if (painted && shown(element) && !inNotice(element)) add(rect, near);
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -234,7 +246,7 @@ export function pageObstacles(
     )
       continue;
     range.selectNodeContents(node);
-    for (const rect of range.getClientRects()) add(rect, 8);
+    for (const rect of range.getClientRects()) add(rect, near);
   }
   return boxes;
 }

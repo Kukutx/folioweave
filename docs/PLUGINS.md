@@ -563,7 +563,8 @@ links, buttons, pictures, painted surfaces, and header or navigation bars
 narrower than 70% of the width) and hangs in the first free column from its
 side, as high as it can; its strap must cross nothing either. On phones (560 px
 and narrower) it is drawn at 0.72 times its size so it fits beside a header
-pill, and at 0.62 times on the narrowest (380 px and narrower). A passing
+pill, and at 0.62 times on the narrowest (380 px and narrower), and it hangs
+closer to what is beside it. A passing
 notice in a layer above it (Classic's greeting; fixed, without controls)
 covers it for a moment instead of sending it away; while anything else holds
 its place it looks again every second for the first twelve. Where no column is free it does not show. It retracts while the page is scrolled, while the badge
