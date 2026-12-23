@@ -34,7 +34,7 @@ export interface ContactFormOptions {
    */
   phone?: "hidden" | "optional" | "required";
   /**
-   * Whether an email address is required. With optional, a phone number or an email is required.
+   * Whether an email address is required. With optional, a phone number or an email is required; without a phone field, the email.
    */
   email?: "optional" | "required";
   /**

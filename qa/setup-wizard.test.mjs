@@ -65,6 +65,18 @@ test("answers that end early stop the wizard instead of looping", async () => {
   prompt.close();
 });
 
+test("setup run again keeps the place an enabled plugin was given", async () => {
+  const profile = demo();
+  const form = {
+    enabled: true,
+    slot: "site.footer",
+    options: { send: { via: "email" } },
+  };
+  profile.plugins = { "contact-form": form };
+  await configureExtensions({ question: async () => "" }, profile, root);
+  assert.deepEqual(profile.plugins["contact-form"], form);
+});
+
 test("a sample fills only what the profile lacks", () => {
   const sample = readTemplateSample(root, "tavola");
   assert.ok(sample?.store, "Tavola has a sample with a store");
@@ -164,6 +176,113 @@ test("setup takes the extra languages as tags and leaves out the main one", asyn
   assert.deepEqual(await chooseLanguages(null, profile), []);
 });
 
+const TOKYO = { name: "Tokyo", country: "Japan", latitude: 35.7, longitude: 139.7, timezone: "Asia/Tokyo" };
+
+/** The geocoder of a setup run: it answers with the place in QA_PLACE. */
+const GEOCODER = `globalThis.fetch = async () => {
+  if (!process.env.QA_PLACE) throw new Error("offline");
+  return Response.json({ results: [JSON.parse(process.env.QA_PLACE)] });
+};`;
+
+/** Runs the setup command in a copy of the project and returns the profile.
+ * The geocoder answers with `place`, or not at all when it is null: a city
+ * that is looked up without need ends up in Tokyo. */
+function setUp(sandbox, args, { branch = "personal", input, place = TOKYO } = {}) {
+  const env = {
+    ...process.env,
+    BOUNDARY_TARGET: branch,
+    NODE_OPTIONS: `--import=data:text/javascript,${encodeURIComponent(GEOCODER)}`,
+    QA_PLACE: place ? JSON.stringify(place) : "",
+  };
+  for (const key of ["GITHUB_BASE_REF", "GITHUB_REF_NAME", "VERCEL_GIT_COMMIT_REF"])
+    delete env[key];
+  const result = spawnSync(
+    process.execPath,
+    [path.join(sandbox, "scripts/personalize.mjs"), ...args],
+    { cwd: sandbox, env, input, encoding: "utf8", timeout: 120_000 },
+  );
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  const profile = JSON.parse(
+    fs.readFileSync(path.join(sandbox, PROFILE_FILE), "utf8"),
+  );
+  return { profile, output: result.stdout };
+}
+
+test("setup run again keeps what the owner wrote", (t) => {
+  const sandbox = projectSandbox(t, "setup-again-");
+  // A feature branch, where the example's links may be published.
+  const branch = "setup-test";
+  const own = demo();
+  own.site.copyrightYear = 2019;
+  own.site.identity.role = "Baker";
+  own.site.contact.email = "orders@example.com";
+  own.site.contact.helloSubject = "An order for the bakery";
+  own.site.location = { ...own.site.location, latitude: 37.76, longitude: -122.42 };
+  own.site.socialLinks = [
+    { label: "Write to us", icon: "email", href: "mailto:Orders@example.com?subject=Bread", brand: "#111111" },
+    { label: "Our wall", icon: "instagram", href: "https://example.com/wall", brand: "#222222" },
+    { label: "Recipes", icon: "website", href: "https://example.com/recipes", brand: "#333333" },
+    { label: "Suppliers", icon: "website", href: "https://example.com/suppliers", brand: "#444444" },
+  ];
+  own.seo.description = "Bread, baked at night.";
+  own.seo.keywords = ["bread", "bakery"];
+  own.seo.knowsAbout = ["sourdough"];
+  own.seo.award = "Best loaf 2025";
+  own.template = { id: "classic", settings: {} };
+  own.deployment = { provider: "vercel", providers: { vercel: { project: "bakery" } } };
+  const file = path.join(sandbox, PROFILE_FILE);
+  const write = (profile) =>
+    fs.writeFileSync(file, `${JSON.stringify(profile, null, 2)}\n`);
+  write(own);
+  assert.deepEqual(setUp(sandbox, ["--defaults"], { branch }).profile, own);
+  const enter = Array(80).fill("");
+  const input = enter.join("\n");
+  assert.deepEqual(setUp(sandbox, [], { branch, input }).profile, own);
+
+  // A new role, email and intro, one link removed and one added.
+  const answers = [...enter];
+  answers[4] = "Miller";
+  answers[8] = "mill@example.com";
+  answers[11] = "Flour, milled here.";
+  answers[14] = "-";
+  answers[15] = "https://github.com/example";
+  const changed = setUp(sandbox, [], { branch, input: answers.join("\n") });
+  assert.equal(changed.profile.site.identity.role, "Miller");
+  assert.deepEqual(changed.profile.hero.summary, [{ text: "Flour, milled here." }]);
+  assert.deepEqual(
+    changed.profile.site.socialLinks.map((link) => link.href),
+    [
+      "https://github.com/example",
+      "mailto:mill@example.com?subject=Bread",
+      "https://example.com/recipes",
+      "https://example.com/suppliers",
+    ],
+  );
+  assert.deepEqual(changed.profile.seo, own.seo);
+  assert.deepEqual(changed.profile.hero.roleLine, own.hero.roleLine);
+  assert.match(changed.output, /Your own wording stays: hero\.roleLine, seo\.description/);
+
+  // An intro that reads as setup would write it, but is formatted by hand.
+  const formatted = [{ text: "Miller at " }, { text: "Example Studio, based in United States." }];
+  assert.equal(changed.profile.site.identity.company, "Example Studio");
+  changed.profile.hero.summary = formatted;
+  write(changed.profile);
+  const grocer = [...enter];
+  grocer[4] = "Grocer";
+  // Another city, while the geocoder cannot be reached.
+  grocer[6] = "Milan";
+  grocer[7] = "Italy";
+  const moved = setUp(sandbox, [], { branch, input: grocer.join("\n"), place: null }).profile;
+  assert.deepEqual(moved.hero.summary, formatted);
+  const { latitude, longitude, timeZone } = moved.site.location;
+  assert.deepEqual([latitude, longitude, timeZone], [0, 0, "Etc/UTC"], "not San Francisco's");
+  // The next run finds it.
+  const milan = { name: "Milan", country: "Italy", latitude: 45.46, longitude: 9.19, timezone: "Europe/Rome" };
+  const found = setUp(sandbox, ["--defaults"], { branch, place: milan }).profile;
+  assert.equal(found.site.location.timeZone, "Europe/Rome");
+  assert.equal(found.site.location.latitude, 45.46);
+});
+
 test("the guided setup runs to the end on a new site and leaves it ready to publish", (t) => {
   const sandbox = projectSandbox(t, "setup-");
   // A new site starts from the example profile, also when this checkout
@@ -172,22 +291,21 @@ test("the guided setup runs to the end on a new site and leaves it ready to publ
     path.join(root, DEMO_PROFILE),
     path.join(sandbox, PROFILE_FILE),
   );
-  const env = { ...process.env, BOUNDARY_TARGET: "personal" };
-  for (const key of ["GITHUB_BASE_REF", "GITHUB_REF_NAME", "VERCEL_GIT_COMMIT_REF"])
-    delete env[key];
-  const result = spawnSync(
-    process.execPath,
-    [path.join(sandbox, "scripts/personalize.mjs"), "--defaults"],
-    { cwd: sandbox, env, encoding: "utf8", timeout: 120_000 },
-  );
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  const profile = JSON.parse(
-    fs.readFileSync(path.join(sandbox, PROFILE_FILE), "utf8"),
-  );
+  const { profile, output } = setUp(sandbox, ["--defaults"]);
   assert.equal(profile.site.identity.name, "Your Name");
   assert.deepEqual(profile.deployment, {
     provider: "vercel",
     providers: { vercel: { project: "your-name" } },
   });
-  assert.match(result.stdout, /npm run folio -- launch/);
+  assert.match(output, /npm run folio -- launch/);
+  // Wording that setup wrote, and nobody reworded, follows a new answer.
+  const again = setUp(sandbox, [], {
+    input: `\n\n\n\nBaker\n${"\n".repeat(80)}`,
+  });
+  assert.deepEqual(again.profile.hero.roleLine, [{ text: "Baker" }]);
+  assert.deepEqual(again.profile.hero.summary, [
+    { text: "Baker, based in Your Country." },
+  ]);
+  assert.deepEqual(again.profile.seo.knowsAbout, ["Baker"]);
+  assert.match(again.profile.seo.description, /^Your Name — Baker, based in/);
 });

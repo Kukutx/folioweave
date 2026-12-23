@@ -60,6 +60,8 @@ export type Copy = {
   downloadAll: string;
   addManually: string;
   startOver: string;
+  /** Asked before stickers that were not downloaded together are dropped. */
+  startOverQuestion: string;
   stickers: string;
   download: string;
   rename: string;
@@ -151,6 +153,8 @@ const en: Copy = {
   downloadAll: "Download all (ZIP)",
   addManually: "Add manually",
   startOver: "Start over",
+  startOverQuestion:
+    "Start over? The stickers are not saved: download the ones you want first.",
   stickers: "Stickers",
   download: "Download {name}",
   rename: "Rename {name}",
@@ -260,6 +264,8 @@ const it: Copy = {
   downloadAll: "Scarica tutto (ZIP)",
   addManually: "Aggiungi a mano",
   startOver: "Ricomincia",
+  startOverQuestion:
+    "Vuoi ricominciare? Gli adesivi non sono salvati: scarica prima quelli che ti servono.",
   stickers: "Sticker",
   download: "Scarica {name}",
   rename: "Rinomina {name}",
@@ -369,6 +375,7 @@ const zh: Copy = {
   downloadAll: "全部下载（ZIP）",
   addManually: "手动添加",
   startOver: "重新开始",
+  startOverQuestion: "要重新开始吗？这些贴纸没有保存，请先下载需要的。",
   stickers: "贴纸",
   download: "下载 {name}",
   rename: "重命名 {name}",

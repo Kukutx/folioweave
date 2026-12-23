@@ -5,12 +5,14 @@ import { useEffect, useEffectEvent, useRef } from "react";
 import type { PluginProps } from "@/extension";
 import { TRACK_EVENT, type TrackDetail } from "@/extension/analytics";
 import { useConsent } from "@/extension/consent";
+import { splitPathname } from "@/i18n/site";
 import {
   cleanReferrer,
   cleanUrl,
   contactKind,
-  hitRequest,
   type Hit,
+  hitRequest,
+  isExcluded,
 } from "./transport";
 import { optionDefaults, type AnalyticsOptions } from "./options.generated";
 
@@ -72,10 +74,12 @@ function Analytics({ options, context }: PluginProps<AnalyticsOptions>) {
       const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
       if (nav.doNotTrack === "1" || nav.globalPrivacyControl) return false;
     }
-    const path = window.location.pathname;
-    return !settings.exclude.some(
-      (prefix) => path === prefix || path.startsWith(`${prefix}/`),
-    );
+    // /tools is /it/tools too, and /it is the Italian pages alone.
+    const { pathname: address } = window.location;
+    return !isExcluded(settings.exclude, [
+      address,
+      splitPathname(address).pathname,
+    ]);
   });
 
   const hit = useEffectEvent((name: string, props?: Hit["props"]): Hit => ({

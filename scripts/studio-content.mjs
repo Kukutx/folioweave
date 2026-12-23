@@ -6,7 +6,10 @@
 //                template needs but the profile lacks is offered with a
 //                starting value
 //   settings     the current template's settings (template.settings.<id>)
-//   options      an enabled plugin's options (plugins.<id>.options)
+//   options      a plugin's options (plugins.<id>.options): each enabled
+//                plugin's, and those of a plugin that is off (`off`), which
+//                the page shows when its switch says they need filling in;
+//                saving these switches it on
 //   translation  a language's translation file (content/translations/)
 //
 // Every save goes through the same validation and publication as a build,
@@ -37,7 +40,7 @@ export const PART_KINDS = Object.freeze([
 ]);
 
 const CHANGED =
-  "The site's files changed since this page loaded them. Reload to edit the current files.";
+  "The site's files changed since this page loaded them. Copy what you typed, then discard your changes to edit the current files.";
 
 function versionOf(source, translations) {
   const hash = createHash("sha256").update(source);
@@ -83,6 +86,20 @@ async function blockDescriptions(root) {
   );
 }
 
+/** A value to start from: the fields a schema requires, left empty, so that
+ * one nobody fills in is refused by name instead of being published. */
+function requiredFields(schema = {}) {
+  if (schema.type === "object")
+    return Object.fromEntries(
+      (schema.required ?? []).map((key) => [
+        key,
+        requiredFields(schema.properties?.[key]),
+      ]),
+    );
+  if (schema.type === "array") return [requiredFields(schema.items)];
+  return schema.type === "string" || schema.enum ? "" : null;
+}
+
 /** The editable parts of the project with the version they were read at. */
 export async function contentParts(root) {
   const { profile, translations, version } = await snapshot(root);
@@ -125,22 +142,30 @@ export async function contentParts(root) {
       value: profile.template?.settings?.[templateId] ?? {},
       description: template.optionsSchema.description ?? template.description,
     });
-  for (const plugin of catalog.plugins)
-    if (profile.plugins?.[plugin.id]?.enabled && plugin.optionsSchema)
-      parts.push({
-        kind: "options",
-        key: plugin.id,
-        name: plugin.name,
-        value: profile.plugins[plugin.id].options ?? {},
-        description: plugin.setupHelp ?? plugin.description,
-      });
+  for (const plugin of catalog.plugins) {
+    const { enabled, options = {} } = profile.plugins?.[plugin.id] ?? {};
+    if (!plugin.optionsSchema) continue;
+    parts.push({
+      kind: "options",
+      key: plugin.id,
+      name: plugin.name,
+      value: enabled
+        ? options
+        : { ...requiredFields(plugin.optionsSchema), ...options },
+      description: plugin.setupHelp ?? plugin.description,
+      ...(enabled
+        ? {}
+        : { off: true, filled: Object.keys(options).length > 0 }),
+    });
+  }
   const status = await languageStatus(root);
   for (const language of status.languages) {
     if (language.default) continue;
     const file = `${language.locale}.json`;
     let value = null;
     try {
-      value = translations[file] === undefined ? {} : JSON.parse(translations[file]);
+      value =
+        translations[file] === undefined ? {} : JSON.parse(translations[file]);
     } catch {
       // Shown as text so the author can repair it.
       value = translations[file];
@@ -164,7 +189,7 @@ export async function contentParts(root) {
   };
 }
 
-function profileEdit(kind, key, value) {
+function profileEdit(kind, key, value, enable) {
   return (candidate) => {
     if (kind === "block") return replaceBlock(candidate, key, value);
     if (value === null || typeof value !== "object" || Array.isArray(value))
@@ -180,9 +205,13 @@ function profileEdit(kind, key, value) {
         settings: { ...candidate.template?.settings, [key]: value },
       };
     } else {
-      if (!candidate.plugins?.[key]?.enabled)
+      const selection = candidate.plugins?.[key];
+      if (!selection?.enabled && !enable)
         throw new Error(`The ${key} plugin is not enabled.`);
-      candidate.plugins[key] = { ...candidate.plugins[key], options: value };
+      candidate.plugins = {
+        ...candidate.plugins,
+        [key]: { ...selection, enabled: true, options: value },
+      };
     }
     return candidate;
   };
@@ -211,8 +240,14 @@ async function saveTranslation(root, locale, value, current) {
   });
 }
 
-/** Saves one part if the project is still at `version`. */
-export async function saveContentPart(root, kind, key, { value, version }) {
+/** Saves one part if the project is still at `version`. With `enable`,
+ * saving the options of a plugin that is off switches it on. */
+export async function saveContentPart(
+  root,
+  kind,
+  key,
+  { value, version, enable = false },
+) {
   if (!PART_KINDS.includes(kind)) throw new Error(`Not a part: ${kind}`);
   const current = await snapshot(root);
   if (version !== current.version) throw new Error(CHANGED);
@@ -226,10 +261,14 @@ export async function saveContentPart(root, kind, key, { value, version }) {
     if (kind === "translation")
       await saveTranslation(root, key, value, current);
     else
-      await updateProfile(root, profileEdit(kind, key, value), {
+      await updateProfile(root, profileEdit(kind, key, value, enable), {
         expectedSource: current.source,
       });
   } catch (error) {
-    throw new Error(readableError(error.message));
+    // The options being edited: the author is already where they are set.
+    const own = kind !== "block" && error.problem?.extension === key;
+    throw new Error(
+      own ? error.problem.details.join("\n") : readableError(error.message),
+    );
   }
 }

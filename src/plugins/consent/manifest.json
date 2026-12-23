@@ -18,7 +18,7 @@
   "entry": "consent.tsx",
   "slots": ["site.floating"],
   "provides": ["consent"],
-  "budget": { "jsGzipBytes": 7500, "cssGzipBytes": 2000 },
+  "budget": { "jsGzipBytes": 7000, "cssGzipBytes": 2000 },
   "action": {
     "hash": "cookies",
     "title": "Cookie preferences",
@@ -39,7 +39,7 @@
           { "type": "string", "format": "https-url" }
         ],
         "tsType": "string",
-        "description": "The cookie policy: a page of this site, such as /privacy, or an HTTPS address. The banner and the preferences link to it."
+        "description": "The cookie policy: a page of this site, such as an article, or an HTTPS address. The banner and the preferences link to it."
       },
       "version": {
         "type": "string",
@@ -118,6 +118,11 @@
           },
           "marketingText": { "type": "string", "maxLength": 300 },
           "alwaysOn": { "type": "string", "minLength": 1, "maxLength": 40 },
+          "closePreferences": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
           "reopen": { "type": "string", "minLength": 1, "maxLength": 80 },
           "saved": { "type": "string", "minLength": 1, "maxLength": 120 }
         }

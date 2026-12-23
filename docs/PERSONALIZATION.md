@@ -19,15 +19,16 @@ links to example routes that only those two branches publish, so it cannot be
 kept. A clean start removes demo content from the author configuration, creates
 neutral placeholders, and disables empty sections; it preserves existing source
 files without publishing unreferenced ones. Later runs keep your content and
-ask before clearing it.
+ask before clearing it; a role line, intro or search wording that setup wrote
+follows a changed answer until you reword it.
 
 The wizard updates identity, contact details and optional social links, then
 asks for the template, the plugins, the host (written to `deployment`, which
 `npm run folio -- launch` and `npm run deploy` publish to) and other languages
 (each added as a draft with its translation file; [LANGUAGES.md](LANGUAGES.md)).
-Enter keeps a value; `-` clears optional values. To set the weather and clock it looks the
-city name up in Open-Meteo's geocoding service, the one network request the
-wizard makes; without a match it keeps UTC or the coordinates you already had. `npm run personalize -- --defaults` accepts every
+Enter keeps a value; `-` clears optional values. To set the weather and clock it looks a
+new city up in Open-Meteo's geocoding service, the one network request the
+wizard makes; without a match it uses UTC, and a later run looks the city up again. `npm run personalize -- --defaults` accepts every
 default without asking; a profile without a host then gets Vercel.
 
 After manual edits:

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { exportableParams } from "@/lib/static-params.mjs";
 import { createRouteMetadata } from "@/config/seo";
 import { getTemplateContext } from "@/core/template-context";
+import { coreMessages } from "@/i18n/messages";
 import { pluginOptions } from "@/i18n/server";
 import { PluginBoundary } from "@/core/plugin-boundary";
 import { pluginContext } from "@/core/plugin-context";
@@ -45,8 +46,9 @@ export default async function PluginPageRoute({
   if (!page) notFound();
   const { Page } = page;
   const { language } = await getTemplateContext();
+  const { partFailed: failed, retry } = coreMessages(language.locale);
   return (
-    <PluginBoundary key={page.id} name={page.name}>
+    <PluginBoundary key={page.id} words={{ failed, retry }}>
       <Page
         options={pluginOptions(page.id, language.locale, page.options)}
         context={pluginContext(language)}

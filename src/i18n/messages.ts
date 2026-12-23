@@ -25,6 +25,8 @@ const en = {
   errorDescription:
     "An error kept this page from loading. Try again: the address stays the same.",
   retry: "Try again",
+  /** In place of a plugin that failed (core/plugin-boundary.tsx). */
+  partFailed: "This part could not be shown.",
   backHome: "Back home",
 };
 
@@ -45,6 +47,7 @@ const it: CoreMessages = {
   errorDescription:
     "Un errore ha interrotto il caricamento della pagina. Riprova: l'indirizzo resta lo stesso.",
   retry: "Riprova",
+  partFailed: "Questa parte non è stata caricata.",
   backHome: "Torna alla home",
 };
 
@@ -61,6 +64,7 @@ const zh: CoreMessages = {
   errorTitle: "网站没能正常加载。",
   errorDescription: "页面加载时出了错。点重试会重新加载，当前地址不变。",
   retry: "重试",
+  partFailed: "这一部分没能显示出来。",
   backHome: "返回首页",
 };
 

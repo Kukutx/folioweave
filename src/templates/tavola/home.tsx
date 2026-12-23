@@ -286,6 +286,11 @@ function Visit({ tavola }: { tavola: Tavola }) {
                       unoptimized
                       sizes="(max-width: 900px) 100vw, 50vw"
                     />
+                    {location.imageCredit && (
+                      <figcaption className={styles.placeCredit}>
+                        {location.imageCredit}
+                      </figcaption>
+                    )}
                   </figure>
                 )}
                 <div className={styles.placeBody}>

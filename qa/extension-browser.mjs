@@ -575,8 +575,11 @@ try {
   await page
     .getByRole("button", { name: "Trigger plugin failure", exact: true })
     .click();
+  // Traditional Chinese has no wording of its own yet, so it reads English.
   await page
-    .getByRole("button", { name: "Retry Fixture", exact: true })
+    .getByRole("status")
+    .filter({ hasText: "This part could not be shown." })
+    .getByRole("button", { name: "Try again", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Trigger plugin failure", exact: true })

@@ -75,7 +75,7 @@ export interface BookingOptions {
    */
   closedDates?: string[];
   /**
-   * Offer no bookings on the country's public holidays.
+   * Offer no tables or appointments on public holidays. Knows Italy's only; for another country, or for stays, list the dates in closedDates.
    */
   closedOnHolidays?: boolean;
   /**

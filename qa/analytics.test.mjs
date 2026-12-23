@@ -37,6 +37,19 @@ const view = {
   screen: "390x844",
 };
 
+test("an excluded path covers every language, and a language's path that language", () => {
+  // A page's address, and the same without its language prefix.
+  const menu = ["/it/menu", "/menu"];
+  const excluded = (exclude, addresses = menu) =>
+    transport.isExcluded(exclude, addresses);
+  assert.ok(excluded(["/menu"]));
+  assert.ok(excluded(["/it"]));
+  assert.ok(excluded(["/it/menu"]));
+  assert.ok(!excluded(["/it"], ["/menu", "/menu"]));
+  assert.ok(!excluded(["/men", "/i", "/tools"]));
+  assert.ok(!excluded([]));
+});
+
 test("addresses keep campaign tags and lose everything a visitor could type", () => {
   assert.equal(
     transport.cleanUrl(

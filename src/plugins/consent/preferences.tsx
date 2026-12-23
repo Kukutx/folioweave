@@ -36,7 +36,7 @@ export default function Preferences({
     <PluginDialog
       plugin="consent"
       title={text.preferencesTitle}
-      closeLabel={text.close}
+      closeLabel={text.closePreferences}
       onClose={onClose}
       intro={
         <p>

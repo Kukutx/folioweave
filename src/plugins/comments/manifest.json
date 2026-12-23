@@ -52,23 +52,50 @@
         "format": "https-url",
         "pattern": "^https://[^?#]+$"
       },
-      "appearance": { "enum": ["minimal", "panel"], "default": "minimal" },
-      "accent": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
-      "heading": { "type": "string", "minLength": 1, "maxLength": 80 },
-      "placeholder": { "type": "string", "minLength": 1, "maxLength": 200 },
-      "loading": { "enum": ["manual", "viewport"] },
-      "login": { "enum": ["optional", "disabled"], "default": "disabled" },
+      "appearance": {
+        "enum": ["minimal", "panel"],
+        "default": "minimal",
+        "description": "Waline only: how the comment box looks."
+      },
+      "accent": {
+        "type": "string",
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "description": "Waline only: the colour of links and buttons."
+      },
+      "heading": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "Waline only: the heading above the comments."
+      },
+      "placeholder": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200,
+        "description": "Waline only: the hint in the empty comment box."
+      },
+      "loading": {
+        "enum": ["manual", "viewport"],
+        "description": "Waline only: load the comments on request or when they come into view."
+      },
+      "login": {
+        "enum": ["optional", "disabled"],
+        "default": "disabled",
+        "description": "Waline only: whether readers may sign in to comment."
+      },
       "pageSize": {
         "type": "integer",
         "minimum": 1,
         "maximum": 30,
-        "default": 6
+        "default": 6,
+        "description": "Waline only: comments per page."
       },
       "maxLength": {
         "type": "integer",
         "minimum": 100,
         "maximum": 10000,
-        "default": 2000
+        "default": 2000,
+        "description": "Waline only: characters a comment may have."
       },
       "repo": {
         "type": "string",

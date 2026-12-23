@@ -127,7 +127,7 @@
       "closedOnHolidays": {
         "type": "boolean",
         "default": false,
-        "description": "Offer no bookings on the country's public holidays."
+        "description": "Offer no tables or appointments on public holidays. Knows Italy's only; for another country, or for stays, list the dates in closedDates."
       },
       "party": {
         "type": "object",
