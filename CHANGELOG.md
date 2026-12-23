@@ -10,7 +10,7 @@ here when the release is made.
 
 ## Unreleased
 
-## 2.0.5 — 2026-12-23
+## 2.0.5 — 2026-12-24
 
 - The launcher's drop and the music record also step aside for a plugin's section
   in the page, such as the contact form, its fields and its "Send" button, for
@@ -21,6 +21,9 @@ here when the release is made.
 - Refract: the launcher's drop stays visible where the scene changes tone,
   instead of disappearing into it. The two notes at the foot of the "not found"
   page no longer run into each other at 320 pixels.
+- Ticket Club: the line under the title of the writing pages wraps on phones
+  instead of running off the edge, the title has its space again, and many tags
+  go on to a second row.
 - Bottega: the words of the large buttons keep to one line at 320 pixels.
 - The width check also finds text and controls cut off by a page's own wrapper or
   by a fixed bar.

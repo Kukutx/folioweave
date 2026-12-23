@@ -445,14 +445,14 @@ test("a save arrives whole however the network cuts it, or is refused by its siz
     server.close();
     server.closeAllConnections();
   });
-  const send = (body, cut) =>
+  const send = (body, cut, headers = { "Content-Length": body.length }) =>
     new Promise((resolve, reject) => {
       const request = http.request(
         {
           port: server.address().port,
           host: "127.0.0.1",
           method: "POST",
-          headers: { "Content-Length": body.length },
+          headers,
         },
         async (response) => {
           let text = "";
@@ -468,8 +468,10 @@ test("a save arrives whole however the network cuts it, or is refused by its siz
   const body = Buffer.from(JSON.stringify(value));
   // Two bytes into the first of its three-byte characters.
   assert.deepEqual(await send(body, body.indexOf("把") + 2), value);
-  const { error } = await send(Buffer.alloc(2_000_000, "x"), 10);
-  assert.match(error, /more than 1 KB/);
+  const declared = await send(Buffer.alloc(2_000_000, "x"), 10);
+  assert.match(declared.error, /more than 1 KB/);
+  const undeclared = await send(Buffer.alloc(2_000, "x"), 10, {});
+  assert.match(undeclared.error, /more than 1 KB/);
 });
 
 test("a site.json that is not JSON is named, not just its broken place", () => {
