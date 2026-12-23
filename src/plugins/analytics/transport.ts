@@ -162,3 +162,15 @@ export function contactKind(href: string) {
   }
   return null;
 }
+
+/** Whether one of a page's addresses is, or lies under, an excluded path. */
+export function isExcluded(
+  exclude: readonly string[],
+  addresses: readonly string[],
+): boolean {
+  return exclude.some((prefix) =>
+    addresses.some(
+      (address) => address === prefix || address.startsWith(`${prefix}/`),
+    ),
+  );
+}

@@ -168,6 +168,13 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
     if (withNames) await nameStickers(list, id);
   };
 
+  /** Asks before stickers that were not downloaded are gone: a new sheet, a
+   * new design and a cancelled run all replace the tray. */
+  const mayDropStickers = () =>
+    !stickers.length ||
+    downloaded.current === stickers ||
+    window.confirm(copy.startOverQuestion);
+
   const cutFile = (file: Blob) => {
     if (file.size > MAX_SHEET_BYTES) {
       dispatch({
@@ -176,12 +183,13 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
       });
       return;
     }
+    if (!mayDropStickers()) return;
     const id = begin();
     void cut(file, false, id);
   };
 
   const generate = async () => {
-    if (!ai || !reference || !apiKey) return;
+    if (!ai || !reference || !apiKey || !mayDropStickers()) return;
     const id = begin();
     const abort = new AbortController();
     run.current.abort = abort;
@@ -256,14 +264,11 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
     return () => window.removeEventListener("paste", listener);
   }, []);
 
-  const cancel = () => {
+  const startOver = () => {
+    if (!mayDropStickers()) return;
     begin();
     setCropOpen(false);
     dispatch({ type: "reset" });
-  };
-  const startOver = () => {
-    const kept = !stickers.length || downloaded.current === stickers;
-    if (kept || window.confirm(copy.startOverQuestion)) cancel();
   };
 
   const addCrop = async (rect: Rect) => {
@@ -337,7 +342,7 @@ export function EmojiCut({ copy, ai }: { copy: Copy; ai: StickerAI | null }) {
                   <>
                     <ProgressScreen copy={copy} mode={mode} phase={phase} />
                     <div className={printer.controls}>
-                      <button type="button" className={controls.secondary} onClick={cancel}>
+                      <button type="button" className={controls.secondary} onClick={startOver}>
                         {copy.cancel}
                       </button>
                     </div>

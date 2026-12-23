@@ -7,8 +7,9 @@
 //                starting value
 //   settings     the current template's settings (template.settings.<id>)
 //   options      a plugin's options (plugins.<id>.options): each enabled
-//                plugin's, and those of a plugin that is off and cannot be
-//                switched on without them (`off`); saving these switches it on
+//                plugin's, and those of a plugin that is off (`off`), which
+//                the page shows when its switch says they need filling in;
+//                saving these switches it on
 //   translation  a language's translation file (content/translations/)
 //
 // Every save goes through the same validation and publication as a build,
@@ -18,10 +19,7 @@
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
-import {
-  loadCatalog,
-  validateExtensionOptions,
-} from "../src/core/extensions.mjs";
+import { loadCatalog } from "../src/core/extensions.mjs";
 import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 import { canonicalLocale } from "../src/i18n/locales.mjs";
 import { languageStatus } from "./language-cli.mjs";
@@ -42,7 +40,7 @@ export const PART_KINDS = Object.freeze([
 ]);
 
 const CHANGED =
-  "The site's files changed since this page loaded them. Reload to edit the current files.";
+  "The site's files changed since this page loaded them. Copy what you typed, then discard your changes to edit the current files.";
 
 function versionOf(source, translations) {
   const hash = createHash("sha256").update(source);
@@ -102,15 +100,6 @@ function requiredFields(schema = {}) {
   return schema.type === "string" || schema.enum ? "" : null;
 }
 
-function optionsAreValid(plugin, options) {
-  try {
-    validateExtensionOptions(plugin, options);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /** The editable parts of the project with the version they were read at. */
 export async function contentParts(root) {
   const { profile, translations, version } = await snapshot(root);
@@ -155,7 +144,7 @@ export async function contentParts(root) {
     });
   for (const plugin of catalog.plugins) {
     const { enabled, options = {} } = profile.plugins?.[plugin.id] ?? {};
-    if (!enabled && optionsAreValid(plugin, options)) continue;
+    if (!plugin.optionsSchema) continue;
     parts.push({
       kind: "options",
       key: plugin.id,
@@ -164,7 +153,9 @@ export async function contentParts(root) {
         ? options
         : { ...requiredFields(plugin.optionsSchema), ...options },
       description: plugin.setupHelp ?? plugin.description,
-      ...(enabled ? {} : { off: true }),
+      ...(enabled
+        ? {}
+        : { off: true, filled: Object.keys(options).length > 0 }),
     });
   }
   const status = await languageStatus(root);
@@ -173,7 +164,8 @@ export async function contentParts(root) {
     const file = `${language.locale}.json`;
     let value = null;
     try {
-      value = translations[file] === undefined ? {} : JSON.parse(translations[file]);
+      value =
+        translations[file] === undefined ? {} : JSON.parse(translations[file]);
     } catch {
       // Shown as text so the author can repair it.
       value = translations[file];

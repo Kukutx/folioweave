@@ -1,4 +1,4 @@
-import { listedParts, partId } from "./parts.mjs";
+import { listedParts, partId, startingPoint } from "./parts.mjs";
 
 const token = document.querySelector('meta[name="studio-token"]').content;
 const zh = navigator.language.toLowerCase().startsWith("zh");
@@ -399,13 +399,14 @@ async function useTemplate(template) {
 
 async function setPlugin(plugin) {
   const verb = plugin.enabled ? "disable" : "enable";
-  let needsOptions = false;
+  let needsOptions = null;
   const done = await run(
     () => post(`/api/plugin/${plugin.id}/${verb}`),
     (problem) => {
-      needsOptions =
-        problem.kind === "options" && problem.extension === plugin.id;
-      if (needsOptions) return text.needsOptions(plugin.name);
+      if (problem.kind === "options" && problem.extension === plugin.id) {
+        needsOptions = problem.details;
+        return text.needsOptions(plugin.name);
+      }
       return (
         problem.kind === "slot" &&
         problem.plugin === plugin.id &&
@@ -416,16 +417,25 @@ async function setPlugin(plugin) {
   if (done) {
     say(text.saved);
     await loadContent();
-  } else if (needsOptions) await openOptions(plugin);
+  } else if (needsOptions) await openOptions(plugin, needsOptions);
 }
 
-/** Opens the options a plugin needs; saving them switches it on. */
-async function openOptions(plugin) {
+/** Opens the options a plugin needs; saving them switches it on. What is wrong
+ * (`details`) is said at once when they were filled in before. */
+async function openOptions(plugin, details) {
   const id = partId({ kind: "options", key: plugin.id });
-  const next = await request("/api/content");
+  let next;
+  try {
+    next = await request("/api/content");
+  } catch (error) {
+    say(error.message, { kind: "error" });
+    return;
+  }
   if (id !== selected && dirty() && !confirm(text.unsaved)) return;
+  if (id !== selected) showError(null);
   asked = id;
   show(next, id, id === selected ? unsaved() : null);
+  if (currentPart()?.filled) showError(details.join("\n"));
   editor.focus();
 }
 
@@ -466,6 +476,8 @@ let content = null;
 let selected = null;
 /** The options opened for a plugin that is off (a part id). */
 let asked = null;
+/** What the text in the editor started from (parts.mjs). */
+let start = null;
 const editor = document.getElementById("editor");
 const editorError = document.getElementById("editor-error");
 const editorHint = document.getElementById("editor-hint");
@@ -575,6 +587,9 @@ function show(next, keep = selected, pending = null) {
     ? keep
     : parts[0] && partId(parts[0]);
   editor.value = pending ?? original();
+  start = currentPart()
+    ? startingPoint(pending === null ? null : start, currentPart(), next.version)
+    : null;
   renderContent();
 }
 
@@ -583,6 +598,13 @@ function show(next, keep = selected, pending = null) {
 async function loadContent() {
   const next = await request("/api/content");
   show(next, selected, unsaved());
+}
+
+/** Waits for a change of the languages; returns what was typed meanwhile. */
+async function typedDuring(change) {
+  const before = editor.value;
+  const next = await change;
+  return { next, typed: editor.value === before ? null : editor.value };
 }
 
 document.getElementById("blocks").addEventListener("keydown", (event) => {
@@ -605,13 +627,15 @@ document.getElementById("add-language").addEventListener("submit", async (event)
   const locale = input.value.trim();
   if (!locale || (dirty() && !confirm(text.unsaved))) return;
   try {
-    const next = await post("/api/language/add", { locale });
+    const { next, typed } = await typedDuring(
+      post("/api/language/add", { locale }),
+    );
     const added = next.parts.find(
       (part) =>
         part.kind === "translation" &&
         part.key.toLowerCase() === locale.toLowerCase().replace("_", "-"),
     );
-    show(next, added ? partId(added) : selected);
+    show(next, added && typed === null ? partId(added) : selected, typed);
     input.value = "";
     say(text.languageAdded(added?.key ?? locale));
   } catch (error) {
@@ -623,7 +647,10 @@ publishButton.addEventListener("click", async () => {
   const part = currentPart();
   if (!part || (dirty() && !confirm(text.unsaved))) return;
   try {
-    show(await post(`/api/language/${part.key}/publish`));
+    const { next, typed } = await typedDuring(
+      post(`/api/language/${part.key}/publish`),
+    );
+    show(next, selected, typed);
     showError(null);
     say(text.languagePublished(part.key));
   } catch (error) {
@@ -650,12 +677,15 @@ saveButton.addEventListener("click", async () => {
   try {
     const next = await post(`/api/content/${part.kind}/${part.key}`, {
       value,
-      version: content.version,
+      version: start.version,
       enable: part.off === true,
     });
-    // What was typed while it saved is a new unsaved edit.
-    const saved = selected === partId(part) && editor.value === sent;
-    show(next, selected, saved ? null : unsaved());
+    // What was typed while it saved is a new unsaved edit, on top of it.
+    if (selected === partId(part)) {
+      const typed = editor.value === sent ? null : editor.value;
+      start = null;
+      show(next, selected, typed);
+    } else show(next, selected, unsaved());
     showError(null);
     if (part.off) {
       state = localize(await request("/api/state"));

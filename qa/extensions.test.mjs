@@ -216,7 +216,11 @@ test("a failed plugin says so in the page, in its language, and leaves nothing a
       plugins: {
         comments,
         launcher: { enabled: true },
-        map: { enabled: true },
+        "contact-form": {
+          enabled: true,
+          slot: "site.footer",
+          options: { send: { via: "email" } },
+        },
       },
     }),
   );

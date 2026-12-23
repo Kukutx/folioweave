@@ -84,17 +84,12 @@ export default function BookingDialog({
   );
   // Rooms come from the store block, the same list a lodging template shows.
   const rooms = stay ? (site?.rooms ?? []) : [];
-  const [values, setValues] = useState<Values>({
+  const [entered, setValues] = useState<Values>({
     location: locations.length === 1 ? locations[0].id : "",
     party:
       settings.kind === "appointment"
         ? ""
-        : String(
-            Math.max(
-              settings.party?.min ?? 1,
-              Math.min(2, settings.party?.max ?? 8),
-            ),
-          ),
+        : "2",
     service: "",
     room: "",
     date: "",
@@ -119,15 +114,23 @@ export default function BookingDialog({
     eventName: "Booking request",
   });
 
-  const location = locations.find((item) => item.id === values.location);
-  const service = settings.services?.find((item) => item.id === values.service);
-  const room = rooms.find((item) => item.id === values.room);
+  const room = rooms.find((item) => item.id === entered.room);
   // A room that sleeps fewer people offers fewer guests.
-  const partyMax = settings.party?.max ?? 8;
+  const partyMin = settings.party?.min ?? 1;
+  const partyMax = settings.party?.max ?? Math.max(8, partyMin);
   const party = {
-    min: Math.min(settings.party?.min ?? 1, room?.guests ?? partyMax),
+    min: Math.min(partyMin, room?.guests ?? partyMax),
     max: Math.min(partyMax, room?.guests ?? partyMax),
   };
+  // The party shown and sent is always one of the sizes offered.
+  const values: Values = {
+    ...entered,
+    party:
+      entered.party &&
+      String(Math.min(party.max, Math.max(party.min, Number(entered.party)))),
+  };
+  const location = locations.find((item) => item.id === values.location);
+  const service = settings.services?.find((item) => item.id === values.service);
   // The chosen room, not the size of the group, sets the limit: a call
   // would not fit more guests in it.
   const roomFull = room?.guests !== undefined && room.guests < partyMax;
@@ -186,11 +189,6 @@ export default function BookingDialog({
         next.time = "";
       }
       if (key === "date") next.time = "";
-      // A room for fewer guests lowers the party size to fit.
-      if (key === "room") {
-        const most = rooms.find((item) => item.id === value)?.guests;
-        if (most && Number(next.party) > most) next.party = String(most);
-      }
       // A new arrival keeps the departure only if it still fits.
       if (key === "arrival" && next.departure) {
         const fits = departureRange(String(value), nights);

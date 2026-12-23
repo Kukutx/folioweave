@@ -934,9 +934,9 @@ Optional `budget` states what a slot plugin adds to every page it appears on,
 in gzip bytes: `{ "jsGzipBytes": 9000, "cssGzipBytes": 2000 }`. The page
 bundle budget (`npm run qa:bundle`, 265 KB of JS and 30 KB of CSS for the
 template and core) grows by the budget of each plugin the profile enables, and
-`qa/plugin-budget.test.mjs` bundles the plugin's entry on its own and fails
-when it outgrows its budget. Code the plugin imports dynamically (loaded on
-use) does not count. A plugin in a site-wide slot should declare one.
+`qa/plugin-budget.test.mjs` bundles the client code of the plugin's entry on its
+own and fails when it outgrows its budget. What the entry does on the server and
+code the plugin imports dynamically (loaded on use) do not count. A plugin in a site-wide slot should declare one.
 
 Keep styles in CSS Modules and consume the `--fw-*` tokens documented in
 [TEMPLATES.md](TEMPLATES.md). Do not import template components, install a scroller,

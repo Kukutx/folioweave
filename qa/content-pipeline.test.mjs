@@ -368,44 +368,57 @@ test("unsafe paths and unpublished links fail before writing", async () => {
 });
 
 test("a plugin's policy page is on the site and its places are the store's", () => {
-  const check = (options, { posts = [], ...profile } = {}) =>
+  const check = (plugin, options, { posts = [], enabled = true, ...profile } = {}) =>
     validatePublicationLinks(
       {
         ...structuredClone(personal),
         ...profile,
-        plugins: { fixture: { enabled: true, options } },
+        plugins: { [plugin]: { enabled, options } },
       },
       posts,
     );
-  const missing = /plugins\.fixture\.options\.policyUrl: the site has no page at \/privacy/;
-  assert.throws(() => check({ policyUrl: "/privacy" }), missing);
-  assert.throws(
-    () => check({ send: {}, privacyUrl: "/privacy?from=form" }),
-    /privacyUrl: the site has no page/,
-  );
-  check({ policyUrl: "https://example.com/privacy" });
-  check({ policyUrl: "/blogs/privacy" }, { posts: ["/blogs/privacy"] });
-  check(
-    { policyUrl: "/privacy" },
-    { deployment: { redirects: [{ from: "/privacy", to: "/blogs/privacy" }] } },
-  );
-  check(
-    { policyUrl: "/legal/privacy" },
-    { deployment: { redirects: [{ from: "/legal", to: "/", subpaths: true }] } },
-  );
+  const policy = (policyUrl, profile) => check("consent", { policyUrl }, profile);
+  const missing = /plugins\.consent\.options\.policyUrl: the site has no page at \/privacy/;
+  assert.throws(() => policy("/privacy"), missing);
+  for (const plugin of ["booking", "contact-form"])
+    assert.throws(
+      () => check(plugin, { send: {}, privacyUrl: "/privacy?from=form" }),
+      /privacyUrl: the site has no page/,
+    );
+  policy("https://example.com/privacy");
+  const posts = ["/blogs/privacy"];
+  for (const address of ["/blogs/privacy", "/blogs/privacy/", "/blogs/privacy#cookies"])
+    policy(address, { posts });
+  // A file of public/, whatever its kind.
+  for (const file of ["/privacy.html", "/privacy.txt", "/portfolio/privacy.pdf"])
+    policy(file);
+  policy("/privacy", {
+    deployment: { redirects: [{ from: "/privacy", to: "/blogs/privacy" }] },
+  });
+  policy("/legal/privacy", {
+    deployment: { redirects: [{ from: "/legal", to: "/", subpaths: true }] },
+  });
+  // An additional language's address, also of an article written only in it.
+  const site = structuredClone(personal.site);
+  site.identity.locale = "en-US";
+  site.languages = [{ locale: "it-IT" }];
+  policy("/it/blogs/informativa", { site });
+  assert.throws(() => policy("/it/informativa", { site }), /no page at/);
+  assert.throws(() => policy("/de/blogs/datenschutz", { site }), /no page at/);
 
   const store = { locations: [{ id: "milano" }, { id: "roma" }] };
-  check({ places: [{ location: "roma" }], location: "milano" }, { store });
-  check({ copy: { location: "Our shop" } }, { store });
+  check("booking", { location: "milano" }, { store });
+  check("map", { places: [{ location: "roma" }] }, { store });
+  check("booking", { copy: { location: "Our shop" } }, { store });
   assert.throws(
-    () => check({ places: [{ location: "torino" }] }, { store }),
+    () => check("map", { places: [{ location: "torino" }] }, { store }),
     /no location "torino" in store\.locations\. Its ids are milano, roma\./,
   );
-  assert.throws(() => check({ location: "milano" }), /no location "milano"/);
+  assert.throws(() => check("booking", { location: "milano" }), /no location "milano"/);
+  // The author's own plugin means by its options what it likes.
+  check("own-plugin", { location: "Milano, Italy", policyUrl: "/anything" });
   // A plugin that is off is not on the site.
-  const off = structuredClone(personal);
-  off.plugins = { fixture: { enabled: false, options: { policyUrl: "/privacy" } } };
-  validatePublicationLinks(off);
+  check("consent", { policyUrl: "/privacy" }, { enabled: false });
 });
 
 test("the site origin and contact email are canonical before they are published", () => {

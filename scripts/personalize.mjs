@@ -265,11 +265,14 @@ const locale = await askRequired(
 // follows the answers.
 const answers = { name, firstName, role, company, country };
 const currentIntro = plainText(profile.hero.summary);
+const writtenBySetup = isDeepStrictEqual(profile.hero.summary, [
+  { text: introFor(defaults) },
+]);
 const intro = cleanStart
   ? await askRequired("Short intro", "", introFor(answers))
   : await askOptional(
       "Short intro",
-      currentIntro === introFor(defaults) ? introFor(answers) : currentIntro,
+      writtenBySetup ? introFor(answers) : currentIntro,
     );
 
 console.log(
@@ -300,13 +303,9 @@ if (placed) {
   console.log(
     `\nLocation matched: ${geo.name}, ${geo.country} (${geo.timezone})`,
   );
-} else if (cleanStart) {
-  console.log(
-    "\nCould not auto-resolve location; using UTC until you set valid coordinates/time zone.",
-  );
 } else {
   console.log(
-    "\nCould not auto-resolve location; keeping the existing coordinates/time zone.",
+    "\nCould not auto-resolve location; using UTC until you run setup again or set the coordinates and time zone.",
   );
 }
 
@@ -334,14 +333,15 @@ profile.site.location = {
         timeZoneLabel:
           geo.timezone_abbreviation || profile.site.location.timeZoneLabel,
       }
-    : cleanStart
-      ? {
+    : placed
+      ? {}
+      : {
+          // Not the previous city's; the next run looks this one up again.
           latitude: 0,
           longitude: 0,
           timeZone: "Etc/UTC",
           timeZoneLabel: "UTC",
-        }
-      : {}),
+        }),
 };
 
 // Each asked link changes in place, so a later run keeps the order, the labels
@@ -355,11 +355,13 @@ const socialLinks = cleanStart
         brand: "#EA4335",
       },
     ]
-  : profile.site.socialLinks.map((link) =>
-      link.href === `mailto:${defaults.email}`
-        ? { ...link, href: `mailto:${email}` }
-        : link,
-    );
+  : profile.site.socialLinks.map((link) => {
+      const [, address, rest] = /^mailto:([^?]*)(.*)$/i.exec(link.href) ?? [];
+      return email !== defaults.email &&
+        address?.toLowerCase() === defaults.email.toLowerCase()
+        ? { ...link, href: `mailto:${email}${rest}` }
+        : link;
+    });
 for (const link of [
   { label: "Twitter", icon: "twitter", href: twitter, brand: "#000000" },
   { label: "LinkedIn", icon: "linkedin", href: linkedin, brand: "#0A66C2" },

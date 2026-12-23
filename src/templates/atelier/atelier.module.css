@@ -961,6 +961,7 @@
   color: var(--ink);
   font-size: 0.8125rem;
   line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 .placeBody {
   display: grid;

@@ -28,7 +28,7 @@ asks for the template, the plugins, the host (written to `deployment`, which
 (each added as a draft with its translation file; [LANGUAGES.md](LANGUAGES.md)).
 Enter keeps a value; `-` clears optional values. To set the weather and clock it looks a
 new city up in Open-Meteo's geocoding service, the one network request the
-wizard makes; without a match it keeps UTC or the coordinates you already had. `npm run personalize -- --defaults` accepts every
+wizard makes; without a match it uses UTC, and a later run looks the city up again. `npm run personalize -- --defaults` accepts every
 default without asking; a profile without a host then gets Vercel.
 
 After manual edits:

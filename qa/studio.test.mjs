@@ -82,7 +82,7 @@ import {
   parseProfile,
   saveContentPart,
 } from "../scripts/studio-content.mjs";
-import { listedParts, partId } from "../scripts/studio/parts.mjs";
+import { listedParts, partId, startingPoint } from "../scripts/studio/parts.mjs";
 import { addLanguage } from "../scripts/language-cli.mjs";
 import { updateProfile } from "../scripts/profile-edit.mjs";
 import { readTemplateSample } from "../scripts/template-sample.mjs";
@@ -279,7 +279,6 @@ test("a plugin that needs options is filled in and switched on from the editor",
   const off = content.parts.filter((part) => part.off).map((part) => part.key);
   for (const key of ["analytics", "comments", "consent", "map", "music", "notice"])
     assert.ok(off.includes(key), `${key} cannot be switched on without options`);
-  assert.ok(!off.includes("contact-form"), "needs no options to be switched on");
   // The fields to fill in are there, empty, and refused while they are.
   assert.deepEqual(find(content, "options", "music").value, {
     tracks: [{ id: "", title: "", src: "" }],
@@ -306,12 +305,65 @@ test("a plugin that needs options is filled in and switched on from the editor",
   });
   content = await contentParts(root);
   assert.equal(find(content, "options", "consent").off, undefined);
-  // Off again, its switch is enough: the options are kept.
+  // Off again, the options are kept, and offered when the switch refuses them:
+  // here the policy's page is not on the site.
   await updateProfile(root, (candidate) => {
-    candidate.plugins.consent.enabled = false;
+    candidate.plugins.consent = { enabled: false, options: { policyUrl: "/policy" } };
     return candidate;
   });
-  assert.equal(find(await contentParts(root), "options", "consent"), undefined);
+  const kept = find(await contentParts(root), "options", "consent");
+  assert.deepEqual(kept.value, { policyUrl: "/policy" });
+  assert.ok(kept.off && kept.filled);
+  await assert.rejects(
+    updateProfile(root, (candidate) => {
+      candidate.plugins.consent.enabled = true;
+      return candidate;
+    }),
+    (error) => {
+      assert.equal(error.problem.kind, "options");
+      assert.equal(error.problem.extension, "consent");
+      assert.match(error.problem.details[0], /^policyUrl: the site has no page at \/policy/);
+      return true;
+    },
+  );
+});
+
+test("unsaved text is saved against the files it started from", async (t) => {
+  const root = studioProject(t);
+  const write = (change) => {
+    const profile = readProfile(root);
+    change(profile);
+    fs.writeFileSync(path.join(root, "site.json"), `${JSON.stringify(profile, null, 2)}\n`);
+  };
+  const first = await contentParts(root);
+  const seo = find(first, "block", "seo");
+  let start = startingPoint(null, seo, first.version);
+  // Another part changed: the text still rests on what is in the files.
+  write((profile) => { profile.site.copyrightYear = 2001; });
+  const second = await contentParts(root);
+  assert.notEqual(second.version, first.version);
+  start = startingPoint(start, find(second, "block", "seo"), second.version);
+  assert.equal(start.version, second.version);
+  // The same part changed elsewhere: however often the page loads again, the
+  // text keeps its old start, and saving it is refused.
+  write((profile) => { profile.seo.description = "Changed in another editor."; });
+  for (let times = 0; times < 2; times++) {
+    const next = await contentParts(root);
+    start = startingPoint(start, find(next, "block", "seo"), next.version);
+  }
+  assert.equal(start.version, second.version);
+  await assert.rejects(
+    saveContentPart(root, "block", "seo", {
+      value: { ...seo.value, description: "Typed before." },
+      version: start.version,
+    }),
+    /changed since this page loaded them/,
+  );
+  assert.equal(readProfile(root).seo.description, "Changed in another editor.");
+  // Discarded, or another part opened: the text is the files' again.
+  const last = await contentParts(root);
+  assert.equal(startingPoint(null, find(last, "block", "seo"), last.version).version, last.version);
+  assert.equal(startingPoint(start, find(last, "block", "site"), last.version).version, last.version);
 });
 
 test("unsaved text stays with its part when the site no longer has it", () => {
