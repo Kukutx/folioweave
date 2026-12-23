@@ -33,10 +33,19 @@ function readPage(moving = false) {
   const members = [...entries.values()];
   const covers = coverOf(
     members.map(({ element }) => element.getBoundingClientRect()),
+    document.documentElement.clientWidth,
   );
   members.forEach((entry, index) => {
-    entry.passing = covers[index].passing;
-    mark(entry, moving ? entry.passing : covers[index].over);
+    const { over, passing, room } = covers[index];
+    entry.passing = passing;
+    // Kept while the page moves and while nothing is under the surface, so the
+    // strip has its width when the surface steps aside again.
+    if (over)
+      entry.element.style.setProperty(
+        "--fw-floating-room",
+        `${Math.floor(room)}px`,
+      );
+    mark(entry, moving ? passing : over);
   });
 }
 
@@ -126,6 +135,7 @@ export function registerFloatingSurface(element: HTMLElement, priority = 0) {
     if (panel?.element === element) panel = undefined;
     element.style.removeProperty("--fw-float-x");
     element.style.removeProperty("--fw-float-y");
+    element.style.removeProperty("--fw-floating-room");
     delete element.dataset.floatingCrowded;
     delete element.dataset.floatingOver;
     if (entries.size) refreshFloatingLayout();

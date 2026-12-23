@@ -38,8 +38,9 @@
   line-height: 1.2;
   translate: var(--fw-float-x, 0px) var(--fw-float-y, 0px);
   /* How far the drop steps back to peek: the drawing is the middle 55% of its
-     canvas, and `--launcher-peek` of it stays in the page's margin. */
-  --launcher-peek: 18px;
+     canvas, and `--launcher-peek` of it stays in the page's margin, less
+     where the margin is narrower (--fw-floating-room). */
+  --launcher-peek: clamp(6px, var(--fw-floating-room, 20px) - 2px, 18px);
   --launcher-away: calc(
     var(--launcher-inline-gap) + var(--launcher-column, 56px) / 2 + 0.275 *
       var(--launcher-size, 88px) - var(--launcher-peek)

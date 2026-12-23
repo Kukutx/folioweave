@@ -191,12 +191,14 @@ The coordinator also says whether a surface lies on the page's text or on one
 of its buttons: `data-floating-over` is `true` or `false` on it, and a
 `floatingover` event follows each change. It looks at lines of text and at
 controls smaller than 160px one way (a picture or a card stays readable and easy
-to press around a corner), leaves out plugin roots and dialogs, and reads the
-page only once it stands still. While the page moves, a surface that any text
+to press around a corner), leaves out plugin roots, dialogs and what an ellipsis
+or a carousel cuts off, and reads the page only once it stands still. While the page moves, a surface that any text
 passes under already counts as over it. A collapsed control should then give the
 place back to the page: the launcher's drop and the record step to the edge of
-the window, keep 18px of themselves in sight, which still opens them, and take
-no press on the space they leave. They return where there is room, and keyboard
+the window, keep a strip of themselves in sight, which still opens them, and
+take no press on the space they leave. The strip is 18px wide, or less where the
+page's margin is narrower: `--fw-floating-room` on the surface is the distance
+from the window's edge to what it lies on. They return where there is room, and keyboard
 focus brings them out at once. Where a surface stands beside the text, as on a
 wide window, nothing moves. `qa/floating-cover.mjs` checks this on every
 template's home page.

@@ -41,8 +41,15 @@ test("floating registry coalesces work, restores anchors and releases its last o
   const paragraph = { closest: () => null, checkVisibility: () => true };
   const text = { nodeValue: "One line of the page", parentElement: paragraph };
   install("NodeFilter", { SHOW_TEXT: 4 });
+  install("getComputedStyle", () => ({
+    position: "static",
+    transform: "none",
+    overflowX: "visible",
+    overflowY: "visible",
+  }));
   install("document", {
     body: {},
+    documentElement: { clientWidth: 390 },
     createTreeWalker: () => {
       const nodes = [text];
       return { nextNode: () => nodes.shift() ?? null };
@@ -135,7 +142,11 @@ test("floating registry coalesces work, restores anchors and releases its last o
     flush();
     assert.equal(frames.size, 0, "no permanent RAF loop");
     assert.equal(observed, 3, "both surfaces and the page's own size");
-    assert.equal(a.values.size, 0, "priority surface keeps its anchor");
+    assert.equal(
+      a.values.has("--fw-float-x"),
+      false,
+      "priority surface keeps its anchor",
+    );
     const over = () => [a, b].map((surface) => surface.dataset.floatingOver);
     assert.deepEqual(
       over(),
@@ -159,6 +170,11 @@ test("floating registry coalesces work, restores anchors and releases its last o
     lineTop = 320;
     settle();
     assert.equal(over()[0], "true", "the page stopped with the line under it");
+    assert.equal(
+      a.values.get("--fw-floating-room"),
+      "30px",
+      "from the line's end to the edge of the window",
+    );
     lineTop = 600;
     win.dispatchEvent(new Event("scroll"));
     settle();

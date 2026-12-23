@@ -49,6 +49,29 @@ function read(page) {
       !element.closest(
         "[data-plugin], dialog, script, style, noscript, .sr-only, [inert]",
       ) && shown(element);
+    // What an ellipsis, a carousel or a collapsed panel cuts off is not on the
+    // page: the part of the box its ancestors leave in sight.
+    const inSight = (rect, element, box = element.parentElement) => {
+      let { left, right, top, bottom } = rect;
+      let { position } = getComputedStyle(element);
+      if (box === element) position = "static";
+      for (; box && box !== document.body; box = box.parentElement) {
+        if (position === "fixed") break;
+        const style = getComputedStyle(box);
+        if (position === "absolute" && style.position === "static") continue;
+        position = style.position;
+        const edge = box.getBoundingClientRect();
+        if (style.overflowX !== "visible") {
+          left = Math.max(left, edge.left);
+          right = Math.min(right, edge.right);
+        }
+        if (style.overflowY !== "visible") {
+          top = Math.max(top, edge.top);
+          bottom = Math.min(bottom, edge.bottom);
+        }
+      }
+      return { left, right, top, bottom };
+    };
 
     const problems = [];
     const range = document.createRange();
@@ -66,7 +89,11 @@ function read(page) {
             line.width > 1 &&
             line.height > 1 &&
             under(line, painted) &&
-            ofPage(node.parentElement)
+            ofPage(node.parentElement) &&
+            under(
+              inSight(line, node.parentElement, node.parentElement),
+              painted,
+            )
           )
             problems.push(`${name} covers the text "${text.slice(0, 40)}"`);
     }
@@ -77,7 +104,11 @@ function read(page) {
       // A picture or a card stays readable and easy to press around a corner.
       if (box.width >= 160 && box.height >= 160) continue;
       for (const { name, painted } of controls)
-        if (under(box, painted) && ofPage(button))
+        if (
+          under(box, painted) &&
+          ofPage(button) &&
+          under(inSight(box, button), painted)
+        )
           problems.push(
             `${name} covers the control "${(button.ariaLabel || button.textContent).trim().slice(0, 40)}"`,
           );
