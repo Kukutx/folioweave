@@ -7,8 +7,10 @@ import test from "node:test";
 import {
   COMPACT,
   FOOTPRINT,
+  NARROW,
   findSpot,
   footprintFor,
+  noticeAbove,
 } from "../src/plugins/badge/placement.ts";
 import {
   badgeSettings,
@@ -89,4 +91,95 @@ test("phones use the compact footprint, which fits beside a header pill", () => 
   assert.ok(spot, "the compact badge finds room");
   const centre = viewport.width - spot.inset;
   assert.ok(centre - compact.half >= pill.right, "clear of the pill");
+});
+
+test("the narrowest phones still have room beside the header pill", () => {
+  // A 360 px phone on the classic home: the pill is 65 to 295 px across and
+  // the hero's photo starts 143 px down; both with their usual margins.
+  const pill = { left: 53, right: 307, top: 0, bottom: 83 };
+  const photo = { left: 30, right: 344, top: 131, bottom: 486 };
+  const viewport = { width: 360, height: 740 };
+  const narrow = footprintFor(viewport.width);
+  assert.equal(narrow.half, FOOTPRINT.half * NARROW.scale);
+  assert.equal(
+    findSpot([pill, photo], viewport, "right", 0, footprintFor(390)),
+    null,
+    "the size of wider phones does not fit",
+  );
+  const spot = findSpot([pill, photo], viewport, "right", 0, narrow);
+  assert.ok(spot, "the narrow badge finds room");
+  const centre = viewport.width - spot.inset;
+  assert.ok(centre - narrow.half >= pill.right, "clear of the pill");
+  assert.ok(spot.hang + narrow.height <= photo.top, "clear of the photo");
+  assert.ok(centre + 29 * NARROW.scale <= viewport.width, "all of it on screen");
+});
+
+test("phones have room beside the widest header pill", () => {
+  // Classic's pill as measured with the weather at -12°, before margins; the
+  // hero's photo starts 143 px down.
+  for (const [width, right] of [
+    [360, 300.2],
+    [375, 307.7],
+    [390, 315.2],
+  ]) {
+    const footprint = footprintFor(width);
+    const { gap } = footprint;
+    const pill = {
+      left: width - right - gap,
+      right: right + gap,
+      top: 0,
+      bottom: 72 + gap,
+    };
+    const photo = { left: 26, right: width, top: 143 - gap, bottom: 486 };
+    const viewport = { width, height: 740 };
+    const spot = findSpot([pill, photo], viewport, "right", 0, footprint);
+    assert.ok(spot, `${width} px: the badge finds room`);
+    const spare = width - spot.inset - footprint.half - pill.right;
+    assert.ok(spare >= 2, `${width} px: only ${spare.toFixed(1)} px to spare`);
+  }
+});
+
+test("only passing notices above the badge may cover it", (t) => {
+  // Just enough of an element for the check: its style, parent and contents.
+  const body = { parentElement: null };
+  const element = (style, { is = "", holds = "", parent = body } = {}) => ({
+    style: { position: "static", zIndex: "auto", ...style },
+    parentElement: parent,
+    matches: (selector) => selector.split(", ").includes(is),
+    querySelector: (selector) =>
+      selector.split(", ").includes(holds) ? {} : null,
+  });
+  const before = [globalThis.document, globalThis.getComputedStyle];
+  globalThis.document = { body };
+  globalThis.getComputedStyle = (target) => target.style;
+  t.after(() => {
+    [globalThis.document, globalThis.getComputedStyle] = before;
+  });
+  const covers = noticeAbove(18000);
+  const fixed = (zIndex) => ({ position: "fixed", zIndex: String(zIndex) });
+  const greeting = element(fixed(19000));
+  assert.equal(covers(greeting), true, "the greeting");
+  assert.equal(covers(element({}, { parent: greeting })), true, "its text");
+  assert.equal(covers(element({})), false, "the page's own content");
+  assert.equal(covers(element(fixed(100))), false, "a notice below the badge");
+  assert.equal(covers(element({ position: "fixed" })), false, "no layer");
+  for (const is of ["nav", "header", "button", "[role=navigation]"])
+    assert.equal(covers(element(fixed(20000), { is })), false, is);
+  for (const holds of ["nav", "a", "button"])
+    assert.equal(covers(element(fixed(20000), { holds })), false, holds);
+});
+
+test("the stylesheet draws the small badge at the sizes placement assumes", async () => {
+  const css = await fs.readFile(
+    path.join(root, "src/plugins/badge/trigger.module.css"),
+    "utf8",
+  );
+  for (const { below, scale } of [COMPACT, NARROW])
+    assert.match(
+      css,
+      new RegExp(
+        `@media \\(max-width: ${below}px\\) \\{\\s*\\.root \\{\\s*--badge-scale: ${scale};`,
+      ),
+    );
+  assert.ok(css.indexOf(`${COMPACT.below}px`) < css.indexOf(`${NARROW.below}px`), "the narrower rule wins");
 });
