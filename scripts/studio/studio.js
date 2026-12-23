@@ -658,9 +658,15 @@ publishButton.addEventListener("click", async () => {
   }
 });
 
-document.getElementById("discard").addEventListener("click", () => {
+document.getElementById("discard").addEventListener("click", async () => {
   showError(null);
   show(content);
+  // A refused save says to discard: what follows starts from the newer files.
+  try {
+    await loadContent();
+  } catch (error) {
+    say(error.message, { kind: "error" });
+  }
 });
 
 saveButton.addEventListener("click", async () => {

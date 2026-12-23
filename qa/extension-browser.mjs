@@ -575,11 +575,12 @@ try {
   await page
     .getByRole("button", { name: "Trigger plugin failure", exact: true })
     .click();
-  // The site is Chinese: a plugin that fails says so in the page's language.
-  const failure = page
+  // Traditional Chinese has no wording of its own yet, so it reads English.
+  await page
     .getByRole("status")
-    .filter({ hasText: "这一部分没能显示出来。" });
-  await failure.getByRole("button", { name: "重试", exact: true }).click();
+    .filter({ hasText: "This part could not be shown." })
+    .getByRole("button", { name: "Try again", exact: true })
+    .click();
   await page
     .getByRole("button", { name: "Trigger plugin failure", exact: true })
     .waitFor();
