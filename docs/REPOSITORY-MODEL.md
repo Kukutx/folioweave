@@ -128,8 +128,11 @@ After the merge, tag `main` and publish the notes:
 git fetch origin
 git tag -a v1.2.0 origin/main -m "v1.2.0"
 git push origin v1.2.0
-gh release create v1.2.0 --notes "<that version's CHANGELOG entry>"
+npm run --silent changelog -- notes 1.2.0 | gh release create v1.2.0 --title v1.2.0 --notes-file -
 ```
+
+`changelog -- notes` prints that version's section with its links pointing to
+the files at the tag; a relative link does not work on a release page.
 
 Forks upgrade from one tag to the next with [docs/UPGRADING.md](UPGRADING.md).
 

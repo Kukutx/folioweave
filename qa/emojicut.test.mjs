@@ -285,6 +285,6 @@ test("words fill placeholders once, so a visitor's style stays as typed", () => 
   assert.equal(countText(copies.zh, 3), "3 张贴纸");
   assert.match(sheetPrompt(copies.it, "  acquerello {n} "), /Stile grafico: acquerello \{n\}$/);
   assert.ok(sheetPrompt(copies.en).endsWith(`Art style: ${copies.en.defaultStyle}`));
-  const [, link] = formatRich(copies.en.keyGet, { url: "https://example.com/key" });
+  const [link] = formatRich(copies.en.keyGet, { url: "https://example.com/key" });
   assert.deepEqual(link, { link: "Get a key", href: "https://example.com/key" });
 });

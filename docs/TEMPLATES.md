@@ -382,14 +382,15 @@ generated family name to the document:
 Optional tokens let plugin sections and dialogs match the template more
 closely: `--fw-heading-font` and `--fw-heading-weight` set their headings
 (default: `--fw-font` at weight 650), and `--fw-content-width` and
-`--fw-content-gutter` align sections in the footer slot, such as the map and
-the contact form, with the template's own container (default: 1080px wide with
-a 20px gutter).
+`--fw-content-gutter` align plugin sections with the template's own container:
+the notice bar in the top slot (default: 72rem wide with a 1.25rem gutter), and
+the map and the contact form in the footer slot (default: 1080px wide with a
+20px gutter).
 
 The optional `--fw-floating-right` token gives right-docked controls a common
 right edge. Classic publishes Home's existing inset (responsive 16–32px, 16px
-at widths up to 900px). Music uses it without importing Classic or moving native
-controls; templates that omit it keep the player's own 14px/9px fallback. This
+at widths up to 900px). Music and the launcher use it without importing Classic
+or moving native controls; templates that omit it keep their own 14px/9px fallback. This
 controls horizontal placement only. Optional `--fw-floating-bottom-right` and
 `--fw-floating-bottom-center` tokens provide music's default bottom spacing for
 each position. Classic reserves 80px on the right (including a 20px gap above its

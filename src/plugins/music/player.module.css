@@ -95,6 +95,49 @@
     opacity 200ms ease,
     visibility 0s linear 200ms;
 }
+/* On the page's text or a button (data-floating-over, docs/PLUGINS.md) the
+   collapsed record steps back to the edge of the window, notes and all, and
+   keeps `--record-peek` of itself in the page's margin, less where the
+   margin is narrower (--fw-floating-room). The space it leaves
+   belongs to the page; a press on the part in sight, or a finger's margin
+   beside it, opens the player. Audio is never interrupted. */
+.music[data-position="right"][data-expanded="false"] .shell,
+.music[data-position="right"][data-expanded="false"] .music-notes {
+  transition: translate 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.music[data-position="right"][data-expanded="false"][data-floating-over="true"]:not(
+    :has(:focus-visible)
+  ) {
+  --record-peek: clamp(6px, var(--fw-floating-room, 20px) - 2px, 18px);
+  --record-away: calc(
+    var(--dock-inline-gap) + var(--player-height) - var(--record-peek)
+  );
+  pointer-events: none;
+}
+.music[data-position="right"][data-expanded="false"][data-floating-over="true"]:not(
+    :has(:focus-visible)
+  )
+  .shell,
+.music[data-position="right"][data-expanded="false"][data-floating-over="true"]:not(
+    :has(:focus-visible)
+  )
+  .music-notes {
+  translate: var(--record-away) 0;
+  overflow: visible;
+}
+:global(:root:not([data-fw-floating="tucked"]))
+  .music[data-position="right"][data-expanded="false"][data-floating-over="true"]:not(
+    :has(:focus-visible)
+  )
+  .record-control {
+  pointer-events: auto;
+}
+.music[data-position="right"][data-expanded="false"][data-floating-over="true"]
+  .record-control::before {
+  content: "";
+  position: absolute;
+  inset: -4px -4px -4px -12px;
+}
 /* The record art stays "visible" inside the hidden player, so taps must be
    stopped explicitly: an invisible record must not catch a tap on the text. */
 :global(:root[data-fw-floating="tucked"])

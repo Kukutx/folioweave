@@ -49,6 +49,9 @@ const fanSizes = (coarse: boolean) => ({
   ringGap: coarse ? 76 : 64,
 });
 
+/** Where the drop looks while it peeks from the edge: at the page. */
+const TO_PAGE = { right: [-38, -4.5], left: [38, -4.5] } as const;
+
 const emptySubscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
@@ -144,11 +147,19 @@ function Launcher({ options, context, text }: FanMenuProps) {
   const trigger = useRef<HTMLButtonElement>(null);
   const items = useRef<(HTMLAnchorElement | null)[]>([]);
   const focusFirst = useRef(false);
+  const [peeking, setPeeking] = useState(false);
   const surface = useFloatingSurface(PRIORITY);
   const attach = useCallback(
     (element: HTMLDivElement | null) => {
       root.current = element;
-      return surface(element);
+      if (!element) return;
+      const onOver = () => setPeeking(element.dataset.floatingOver === "true");
+      element.addEventListener("floatingover", onOver);
+      const release = surface(element);
+      return () => {
+        element.removeEventListener("floatingover", onOver);
+        release?.();
+      };
     },
     [surface],
   );
@@ -160,8 +171,9 @@ function Launcher({ options, context, text }: FanMenuProps) {
   });
   const measure = useCallback(() => {
     const button = trigger.current;
-    if (!button) return;
-    const rect = button.getBoundingClientRect();
+    if (!button || !root.current) return;
+    // The root stays in place while the drop itself peeks from the edge.
+    const rect = root.current.getBoundingClientRect();
     const viewport = window.visualViewport;
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     const sizes = fanSizes(coarse);
@@ -177,7 +189,7 @@ function Launcher({ options, context, text }: FanMenuProps) {
         },
         ...sizes,
         // A larger drop (the size option) pushes the first ring clear of it.
-        radius: Math.max(sizes.radius, rect.width / 2 + ITEM / 2 + 6),
+        radius: Math.max(sizes.radius, button.offsetWidth / 2 + ITEM / 2 + 6),
       }),
     );
   }, []);
@@ -282,7 +294,11 @@ function Launcher({ options, context, text }: FanMenuProps) {
         aria-controls={menuId}
         onClick={(event) => toggle(event.detail === 0)}
       >
-        <InkBot react={react} className={styles.bot} />
+        <InkBot
+          react={react}
+          rest={peeking && !open ? TO_PAGE[position] : undefined}
+          className={styles.bot}
+        />
       </button>
       <ul id={menuId} className={styles.fan} aria-label={name} inert={!open}>
         {entries.map((entry, index) => {

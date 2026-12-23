@@ -27,6 +27,45 @@ test("floating registry coalesces work, restores anchors and releases its last o
       this.listeners.delete(`${name}:${fn.name}`);
     }
   }
+  // A page whose one line of text passes under the surfaces' column, 300px
+  // further down the window than they are until the page scrolls.
+  let lineTop = 600;
+  const line = () => ({
+    left: 200,
+    right: 360,
+    top: lineTop,
+    bottom: lineTop + 20,
+    width: 160,
+    height: 20,
+  });
+  const paragraph = { closest: () => null, checkVisibility: () => true };
+  const text = { nodeValue: "One line of the page", parentElement: paragraph };
+  install("NodeFilter", { SHOW_TEXT: 4 });
+  install("getComputedStyle", () => ({
+    position: "static",
+    transform: "none",
+    overflowX: "visible",
+    overflowY: "visible",
+  }));
+  install("document", {
+    body: {},
+    documentElement: { clientWidth: 390 },
+    createTreeWalker: () => {
+      const nodes = [text];
+      return { nextNode: () => nodes.shift() ?? null };
+    },
+    createRange: () => ({
+      selectNodeContents: () => {},
+      getClientRects: () => [line()],
+    }),
+    querySelectorAll: () => [],
+  });
+  const clock = [];
+  install("setTimeout", (fn, delay) => clock.push({ fn, delay }));
+  install("clearTimeout", (id) => delete clock[id - 1]);
+  const settle = () => {
+    for (const { fn } of clock.splice(0).filter(Boolean)) fn();
+  };
   class Surface extends EventTarget {
     dataset = { plugin: "fixture" };
     values = new Map();
@@ -35,11 +74,17 @@ test("floating registry coalesces work, restores anchors and releases its last o
       removeProperty: (key) => this.values.delete(key),
     };
     getBoundingClientRect() {
+      const x = 240 + parseFloat(this.values.get("--fw-float-x") || "0");
+      const y = 300 + parseFloat(this.values.get("--fw-float-y") || "0");
       return {
-        x: 240 + parseFloat(this.values.get("--fw-float-x") || "0"),
-        y: 300 + parseFloat(this.values.get("--fw-float-y") || "0"),
+        x,
+        y,
         width: 80,
         height: 80,
+        left: x,
+        top: y,
+        right: x + 80,
+        bottom: y + 80,
       };
     }
   }
@@ -96,8 +141,45 @@ test("floating registry coalesces work, restores anchors and releases its last o
     assert.equal(frames.size, 1);
     flush();
     assert.equal(frames.size, 0, "no permanent RAF loop");
-    assert.equal(observed, 2);
-    assert.equal(a.values.size, 0, "priority surface keeps its anchor");
+    assert.equal(observed, 3, "both surfaces and the page's own size");
+    assert.equal(
+      a.values.has("--fw-float-x"),
+      false,
+      "priority surface keeps its anchor",
+    );
+    const over = () => [a, b].map((surface) => surface.dataset.floatingOver);
+    assert.deepEqual(
+      over(),
+      ["true", "true"],
+      "a new surface waits aside while the page settles",
+    );
+    settle();
+    assert.deepEqual(
+      over(),
+      ["false", "false"],
+      "and steps out where nothing is under it",
+    );
+    let told = 0;
+    a.addEventListener("floatingover", () => told++);
+    win.dispatchEvent(new Event("scroll"));
+    assert.deepEqual(
+      over(),
+      ["true", "true"],
+      "text is passing: aside at once",
+    );
+    lineTop = 320;
+    settle();
+    assert.equal(over()[0], "true", "the page stopped with the line under it");
+    assert.equal(
+      a.values.get("--fw-floating-room"),
+      "30px",
+      "from the line's end to the edge of the window",
+    );
+    lineTop = 600;
+    win.dispatchEvent(new Event("scroll"));
+    settle();
+    assert.equal(over()[0], "false");
+    assert.equal(told, 2, "told of changes only");
     assert.ok(b.values.size > 0, "second surface moves aside");
     removeA();
     flush();
@@ -105,13 +187,15 @@ test("floating registry coalesces work, restores anchors and releases its last o
     assert.equal(b.values.get("--fw-float-y"), "0px");
     removeB();
     removeB();
-    assert.equal(observed, 0);
+    assert.equal(observed, 1, "the page's size goes with the observer");
     assert.equal(disconnected, 1);
+    settle();
     assert.equal(frames.size, 0);
     assert.equal(win.listeners.size, 0);
     assert.equal(win.visualViewport.listeners.size, 0);
     assert.equal(b.values.size, 0);
     assert.equal(b.dataset.floatingCrowded, undefined);
+    assert.equal(b.dataset.floatingOver, undefined);
     const strictRemount = registerFloatingSurface(a);
     strictRemount();
     assert.equal(disconnected, 2);

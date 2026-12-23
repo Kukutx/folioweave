@@ -80,6 +80,8 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
         )}
         {slots.top}
         {children}
+        {slots.languages}
+        {slots.footer}
         {bar.length > 0 && (
           <nav
             aria-label={shop.copy.quickContact}
@@ -99,8 +101,6 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
             ))}
           </nav>
         )}
-        {slots.languages}
-        {slots.footer}
       </div>
       {slots.floating}
     </>

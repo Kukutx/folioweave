@@ -107,6 +107,12 @@
   color: var(--ec-text);
   transition: background-color 0.15s;
 }
+/* Both names on one line at 320px. */
+@media (max-width: 340px) {
+  .mode {
+    padding-inline: 2px;
+  }
+}
 
 .mode:hover:not([aria-selected="true"]):not(:disabled) {
   background: var(--ec-white);

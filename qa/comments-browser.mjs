@@ -210,7 +210,7 @@ try {
   await chooseScenario("submit-error");
   await compose("Keep this draft after a failed request");
   await post();
-  await waitText("发表失败，输入的内容已保留。");
+  await waitText("发表失败，输入的内容还在，请重试。");
   assert.equal(
     await plugin.locator("textarea").inputValue(),
     "Keep this draft after a failed request",
