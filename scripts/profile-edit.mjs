@@ -16,20 +16,33 @@ import {
 } from "./project-lock.mjs";
 import { PROFILE_FILE } from "../src/core/profile-files.mjs";
 
-/** Writes `contents` to `filename` through a staged file, so a reader sees
- * the old file or the new one, never half of either. */
-async function replaceFile(filename, contents, staged) {
+/** Puts `contents` where `expected` (null: no file) stands, through a staged
+ * file, so a reader sees the old file or the new one, never half of either.
+ * When the file holds anything else, an author saved it meanwhile: nothing is
+ * written and the answer is false. That is read before staging, so a rollback
+ * with nothing to put back needs no room on the disk, and again right before
+ * the file is replaced. */
+async function replaceFile(filename, expected, contents, staged) {
+  const unchanged = async () => (await readOptional(filename)) === expected;
+  if (!(await unchanged())) return false;
+  if (contents === expected) return true;
+  await fs.mkdir(path.dirname(filename), { recursive: true });
   await fs.writeFile(staged, contents);
+  if (!(await unchanged())) return false;
   await fs.rename(staged, filename);
+  return true;
 }
+
+const PROFILE_CHANGED =
+  "The profile changed while configuring it. Retry with the current file.";
 
 /**
  * Validate first; failed publication restores exactly the prior author
  * config. `translate(sources, profile)` may return new contents for some
  * translation files (by file name), checked and written with the profile,
- * for a change such as a migration that moves translated wording too. A file
- * that changed since `sources` was read is never overwritten, by the write
- * or by the rollback.
+ * for a change such as a migration that moves translated wording too, or for a
+ * new translation. A file that changed since `sources` was read stays as it
+ * is, in the write and in the rollback.
  */
 export async function updateProfile(
   root,
@@ -41,9 +54,7 @@ export async function updateProfile(
     const filename = path.join(root, PROFILE_FILE);
     const previous = await fs.readFile(filename, "utf8");
     if (expectedSource !== undefined && previous !== expectedSource)
-      throw new Error(
-        "The profile changed while configuring it. Retry with the current file.",
-      );
+      throw new Error(PROFILE_CHANGED);
     const candidate = await transform(JSON.parse(previous));
     const sources = translate ? await readTranslationSources(root) : {};
     const rewritten = translate ? translate(sources, JSON.parse(previous)) : {};
@@ -57,59 +68,59 @@ export async function updateProfile(
     assertProjectPublicationAllowed(prepared, root, publicationOptions);
     if (dryRun) return { candidate, prepared, translations: rewritten };
     if ((await fs.readFile(filename, "utf8")) !== previous)
-      throw new Error(
-        "The profile changed while configuring it. Retry with the current file.",
-      );
-    const next = JSON.stringify(candidate, null, 2) + "\n";
+      throw new Error(PROFILE_CHANGED);
+    // An unchanged profile, as when a translation is saved, keeps the file as
+    // its author formatted it.
+    const next =
+      JSON.stringify(candidate) === JSON.stringify(JSON.parse(previous))
+        ? previous
+        : JSON.stringify(candidate, null, 2) + "\n";
     const translationFile = (name) =>
       path.join(root, TRANSLATIONS_DIRECTORY, name);
     const journal = path.join(root, ".generated/profile-update.json");
     const staged = path.join(root, ".generated/profile-next.json");
-    await fs.writeFile(
-      journal,
-      JSON.stringify(
-        {
-          previous,
-          next,
-          ...(Object.keys(rewritten).length
-            ? {
-                translations: Object.fromEntries(
-                  Object.keys(rewritten).map((name) => [
-                    `${TRANSLATIONS_DIRECTORY}/${name}`,
-                    {
-                      previous: sources[name] ?? null,
-                      next: rewritten[name],
-                    },
-                  ]),
-                ),
-              }
-            : {}),
-        },
-        null,
-        2,
-      ),
-      { flag: "wx" },
-    );
+    await fs
+      .writeFile(
+        journal,
+        JSON.stringify(
+          {
+            previous,
+            next,
+            ...(Object.keys(rewritten).length
+              ? {
+                  translations: Object.fromEntries(
+                    Object.keys(rewritten).map((name) => [
+                      `${TRANSLATIONS_DIRECTORY}/${name}`,
+                      {
+                        previous: sources[name] ?? null,
+                        next: rewritten[name],
+                      },
+                    ]),
+                  ),
+                }
+              : {}),
+          },
+          null,
+          2,
+        ),
+        { flag: "wx" },
+      )
+      .catch(async (error) => {
+        // Half a journal of a full disk has nothing to recover.
+        if (error.code !== "EEXIST") await fs.rm(journal, { force: true });
+        throw error;
+      });
     const written = [];
     try {
-      await fs.writeFile(staged, next);
-      if ((await fs.readFile(filename, "utf8")) !== previous)
-        throw new Error(
-          "The profile changed while configuring it. Retry with the current file.",
-        );
-      await fs.rename(staged, filename);
+      if (!(await replaceFile(filename, previous, next, staged)))
+        throw new Error(PROFILE_CHANGED);
       for (const [name, contents] of Object.entries(rewritten)) {
-        if (
-          (await readOptional(translationFile(name))) !==
-          (sources[name] ?? null)
-        )
+        const target = translationFile(name);
+        const expected = sources[name] ?? null;
+        if (!(await replaceFile(target, expected, contents, staged)))
           throw new Error(
             `${TRANSLATIONS_DIRECTORY}/${name} changed while configuring the profile. Retry with the current file.`,
           );
-        await fs.mkdir(path.dirname(translationFile(name)), {
-          recursive: true,
-        });
-        await replaceFile(translationFile(name), contents, staged);
         written.push(name);
       }
       await publishContent(prepared, root, {
@@ -118,13 +129,15 @@ export async function updateProfile(
         profileSource: next,
       });
     } catch (error) {
-      // Never overwrite an author's concurrent edit during rollback.
-      if ((await readOptional(filename)) === next)
-        await replaceFile(filename, previous, staged);
-      for (const name of written)
-        if ((await readOptional(translationFile(name))) === rewritten[name])
-          if (sources[name] === undefined) await fs.rm(translationFile(name));
-          else await replaceFile(translationFile(name), sources[name], staged);
+      // An author's concurrent edit stays: only what was written goes back.
+      await replaceFile(filename, next, previous, staged);
+      for (const name of written) {
+        const target = translationFile(name);
+        if (sources[name] !== undefined)
+          await replaceFile(target, rewritten[name], sources[name], staged);
+        else if ((await readOptional(target)) === rewritten[name])
+          await fs.rm(target, { force: true });
+      }
       await fs.rm(staged, { force: true });
       await fs.unlink(journal);
       throw error;

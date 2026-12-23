@@ -9,6 +9,7 @@ type Entry = {
   priority: number;
   x: number;
   y: number;
+  width: number;
   /** Text or buttons pass under the surface as the page scrolls. */
   passing: boolean;
 };
@@ -20,6 +21,7 @@ let panel: { element: HTMLElement; close: () => void } | undefined;
  * fades in after a scroll, late fonts and pictures have settled. */
 const STILL = [240, 1400];
 let still: ReturnType<typeof setTimeout>[] = [];
+const LISTENING = { passive: true, capture: true };
 
 function mark({ element }: Entry, over: boolean) {
   if (element.dataset.floatingOver === String(over)) return;
@@ -55,9 +57,11 @@ function readPageWhenStill() {
 }
 
 /** While the page moves nothing is measured: a surface in the way of the
- * text steps aside at once and returns, if there is room, when it stops. */
-function onScroll() {
-  for (const entry of entries.values()) if (entry.passing) mark(entry, true);
+ * text steps aside at once and returns, if there is room, when it stops. A
+ * part of the page that scrolls by itself is read once it stops. */
+function onScroll(event: Event) {
+  if (event.target === document || event.target === window)
+    for (const entry of entries.values()) if (entry.passing) mark(entry, true);
   readPageWhenStill();
 }
 
@@ -88,6 +92,9 @@ function layout() {
   members.forEach((entry, index) => {
     const position = positions[index],
       anchor = anchors[index];
+    // What lay under an open player says nothing about the record it became.
+    if (entry.width && entry.width !== anchor.width) mark(entry, false);
+    entry.width = anchor.width;
     const x = Math.round((position.x - anchor.x) * 100) / 100;
     const y = Math.round((position.y - anchor.y) * 100) / 100;
     entry.element.dataset.floatingCrowded = String(position.crowded);
@@ -115,13 +122,16 @@ export function registerFloatingSurface(element: HTMLElement, priority = 0) {
     );
   if (entries.has(element))
     throw new Error("Floating surface is already registered");
-  const entry = { element, priority, x: 0, y: 0, passing: false };
+  const entry = { element, priority, x: 0, y: 0, width: 0, passing: false };
   entries.set(element, entry);
   if (!observer) {
     observer = new ResizeObserver(refreshFloatingLayout);
     // The page's own growth moves text under the surfaces.
     observer.observe(document.body);
-    window.addEventListener("scroll", onScroll, { passive: true });
+    // Captured, so that a sideways track inside the page is heard as well; a
+    // press can change the text in place, as a filter or a tab does.
+    window.addEventListener("scroll", onScroll, LISTENING);
+    window.addEventListener("click", readPageWhenStill, LISTENING);
     window.addEventListener("resize", refreshFloatingLayout);
     window.visualViewport?.addEventListener("resize", refreshFloatingLayout);
     window.visualViewport?.addEventListener("scroll", refreshFloatingLayout);
@@ -144,7 +154,8 @@ export function registerFloatingSurface(element: HTMLElement, priority = 0) {
       observer = undefined;
       still.forEach(clearTimeout);
       still = [];
-      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onScroll, LISTENING);
+      window.removeEventListener("click", readPageWhenStill, LISTENING);
       window.removeEventListener("resize", refreshFloatingLayout);
       window.visualViewport?.removeEventListener(
         "resize",

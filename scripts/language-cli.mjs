@@ -90,10 +90,9 @@ export async function languageStatus(root) {
 }
 
 /**
- * Adds a draft language: writes a starting translation file with the profile's
- * current wording (left alone if one exists) and lists the language in
- * site.languages. A file this call created is removed again if the profile
- * update fails.
+ * Adds a draft language: lists it in site.languages and writes, in the same
+ * transaction, a starting translation file with the profile's current wording.
+ * A file that exists already is left alone.
  */
 export async function addLanguage(root, tag, { dryRun = false } = {}) {
   const locale = canonicalLocale(tag);
@@ -103,42 +102,29 @@ export async function addLanguage(root, tag, { dryRun = false } = {}) {
     throw new Error(`${locale} is already the default language.`);
   if ([...languages, ...drafts].some((entry) => entry.locale === locale))
     throw new Error(`${locale} is already in site.languages.`);
-  const file = `${TRANSLATIONS_DIRECTORY}/${locale}.json`;
-  const target = path.join(root, file);
-  let created = false;
-  if (!dryRun) {
-    const context = await createProjectContext(root);
-    const skeleton = translationSkeleton(
-      profile,
-      createSchemaLookup({ schema: context.schema, catalog: context.catalog }),
-    );
-    await fs.mkdir(path.dirname(target), { recursive: true });
-    try {
-      await fs.writeFile(target, `${JSON.stringify(skeleton, null, 2)}\n`, {
-        flag: "wx",
-      });
-      created = true;
-    } catch (error) {
-      if (error.code !== "EEXIST") throw error;
-    }
-  }
-  try {
-    await updateProfile(
-      root,
-      (candidate) => {
-        candidate.site.languages = [
-          ...(candidate.site.languages ?? []),
-          { locale, draft: true },
-        ];
-        return candidate;
-      },
-      { dryRun },
-    );
-  } catch (error) {
-    if (created) await fs.rm(target, { force: true });
-    throw error;
-  }
-  return { locale, file };
+  const { schema, catalog } = await createProjectContext(root);
+  const lookup = createSchemaLookup({ schema, catalog });
+  const name = `${locale}.json`;
+  await updateProfile(
+    root,
+    (candidate) => {
+      candidate.site.languages = [
+        ...(candidate.site.languages ?? []),
+        { locale, draft: true },
+      ];
+      return candidate;
+    },
+    {
+      dryRun,
+      translate: (sources, current) =>
+        sources[name] === undefined
+          ? {
+              [name]: `${JSON.stringify(translationSkeleton(current, lookup), null, 2)}\n`,
+            }
+          : {},
+    },
+  );
+  return { locale, file: `${TRANSLATIONS_DIRECTORY}/${name}` };
 }
 
 /** Publishes a draft language; publication refuses it while text is missing. */
