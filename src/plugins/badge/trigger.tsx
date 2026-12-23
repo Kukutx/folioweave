@@ -136,6 +136,7 @@ function Badge({ options, text }: TriggerProps) {
           MAX_HANG + extra + footprint.height + 16,
           side,
           Number(getComputedStyle(element).zIndex) || undefined,
+          footprint.gap,
         ),
         { width: window.innerWidth, height: window.innerHeight },
         side,
