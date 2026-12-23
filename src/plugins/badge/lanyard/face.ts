@@ -53,6 +53,10 @@ const LAYOUT = {
   roundelY: 0.252,
   roundel: 0.34,
   logo: 0.74,
+  /** An app icon (a picture without transparent corners) is drawn as a
+   * rounded tile, small enough for its corners to stay in the roundel. */
+  tile: 0.58,
+  tileRadius: 0.225,
   /** Text block: left inset, and the baselines as shares of the height. */
   inset: 0.072,
   titleY: 0.585,
@@ -92,6 +96,69 @@ function hexagon(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: nu
     ctx.arcTo(x2, y2, (x2 + x3) / 2, (y2 + y3) / 2, corner);
   }
   ctx.closePath();
+}
+
+const tiles = new WeakMap<HTMLImageElement, boolean>();
+
+/** Whether a logo is about square and fills its corners, as an app icon does,
+ * rather than a cut-out mark or a wordmark. Unreadable pictures (another
+ * origin) count as marks. */
+function isTile(logo: HTMLImageElement) {
+  const known = tiles.get(logo);
+  if (known !== undefined) return known;
+  let filled = false;
+  const ratio = logo.width / logo.height;
+  if (ratio > 0.8 && ratio < 1.25) try {
+    const side = 16;
+    const canvas = document.createElement("canvas");
+    canvas.width = side;
+    canvas.height = side;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (ctx) {
+      ctx.drawImage(logo, 0, 0, side, side);
+      const { data } = ctx.getImageData(0, 0, side, side);
+      const last = side - 1;
+      filled = [0, last, last * side, last * side + last].every(
+        (pixel) => data[pixel * 4 + 3] > 250,
+      );
+    }
+  } catch {
+    // Keep it a mark.
+  }
+  tiles.set(logo, filled);
+  return filled;
+}
+
+/** Draw a logo centred in a box: a mark as it is, an app icon as a rounded
+ * tile with a hairline, so its background never shows as a bare square. */
+function drawLogo(
+  ctx: CanvasRenderingContext2D,
+  logo: HTMLImageElement,
+  cx: number,
+  cy: number,
+  box: number,
+  edge: string,
+) {
+  const scale = Math.min(box / logo.width, box / logo.height);
+  const w = logo.width * scale;
+  const h = logo.height * scale;
+  const x = cx - w / 2;
+  const y = cy - h / 2;
+  if (!isTile(logo) || typeof ctx.roundRect !== "function") {
+    ctx.drawImage(logo, x, y, w, h);
+    return;
+  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, Math.min(w, h) * LAYOUT.tileRadius);
+  ctx.save();
+  ctx.clip();
+  ctx.drawImage(logo, x, y, w, h);
+  ctx.restore();
+  ctx.strokeStyle = edge;
+  ctx.lineWidth = Math.max(1, box * 0.012);
+  ctx.stroke();
+  ctx.restore();
 }
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
@@ -167,13 +234,15 @@ export function paintCardFace(
   ctx.lineWidth = Math.max(1, w * 0.002);
   ctx.setLineDash([]);
   ctx.stroke();
-  if (face.logo) {
-    const box = size * LAYOUT.logo;
-    const scale = Math.min(box / face.logo.width, box / face.logo.height);
-    const lw = face.logo.width * scale;
-    const lh = face.logo.height * scale;
-    ctx.drawImage(face.logo, cx - lw / 2, cy - lh / 2, lw, lh);
-  }
+  if (face.logo)
+    drawLogo(
+      ctx,
+      face.logo,
+      cx,
+      cy,
+      size * (isTile(face.logo) ? LAYOUT.tile : LAYOUT.logo),
+      theme.roundelEdge,
+    );
 
   // The text.
   const left = w * LAYOUT.inset;
@@ -209,12 +278,9 @@ export function paintCardBack(canvas: HTMLCanvasElement, face: CardFace) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width: w, height: h } = canvas;
-  ctx.fillStyle = THEMES[face.theme].card;
+  const theme = THEMES[face.theme];
+  ctx.fillStyle = theme.card;
   ctx.fillRect(0, 0, w, h);
-  if (!face.logo) return;
-  const box = w * 0.32;
-  const scale = Math.min(box / face.logo.width, box / face.logo.height);
-  const lw = face.logo.width * scale;
-  const lh = face.logo.height * scale;
-  ctx.drawImage(face.logo, (w - lw) / 2, (h - lh) / 2, lw, lh);
+  if (face.logo)
+    drawLogo(ctx, face.logo, w / 2, h / 2, w * 0.32, theme.roundelEdge);
 }

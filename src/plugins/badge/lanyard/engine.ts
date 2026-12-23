@@ -25,6 +25,15 @@ const METALS = {
   graphite: { color: "#4d4f55", roughness: 0.28 },
 } as const;
 
+/**
+ * The even veil of reflected light a coated card has at rest. Taken off the
+ * gloss of printed faces, it leaves their colours as authored (near-black
+ * stays near-black, small grey text stays readable) and the highlights that
+ * run over a card as it turns. Foil and metal are their reflections, so they
+ * keep them whole.
+ */
+const VEIL = { glossy: 0.1, matte: 0.06, holographic: 0, metallic: 0 } as const;
+
 export type Finish = keyof typeof FINISHES;
 export type Metal = keyof typeof METALS;
 
@@ -143,10 +152,12 @@ const CARD_LEAN = 0.023;
 // units, darkness where it is deepest.
 const SHADOW = { x: 0.08, y: 0.05, blur: 0.07, alpha: 0.3 };
 
-/** A V's bands narrow to this share of their width where they enter the
- * sleeve, over this length of band above it (as on the reference). */
-const V_NARROW = 0.55;
-const V_GATHER = 0.6;
+/** How far apart in depth a V's two bands lie where they cross. */
+const V_PLY = 0.004;
+/** The furthest the band's end turns from the clasp (radians): with the card
+ * lifted and the band slack, the ring stays on the swivel. Past it the end
+ * eases back upright, so a loop swinging under the clasp never flips it. */
+const BAND_LEAN = 1.25;
 
 const BAND_COLUMNS = [0, 0.07, 0.93, 1];
 const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
@@ -165,6 +176,7 @@ vFoilY = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 `;
 
 const FOIL_FRAGMENT_HEAD = `
+uniform float printVeil;
 uniform float foilStrength;
 uniform float foilAspect;
 uniform vec3 foilKey;
@@ -227,6 +239,10 @@ vec3 foilShard(vec2 p) {
 `;
 
 const FOIL_FRAGMENT_BODY = `
+if (printVeil > 0.0) {
+  vec3 gloss = max(outgoingLight - totalDiffuse, 0.0);
+  outgoingLight = totalDiffuse + max(gloss - printVeil, 0.0);
+}
 if (foilStrength > 0.0) {
   vec3 foilView = normalize(vViewPosition);
   vec3 foilNormal = normalize(normal);
@@ -262,7 +278,6 @@ type Rgb = [number, number, number];
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
-const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const parseColor = (value: string, fallback: Rgb): Rgb => {
   try {
@@ -1312,8 +1327,8 @@ export function mountLanyard(
   };
   // Each card has its own finish, so its own foil strength; the lights are
   // shared.
-  const injectFoil = (strength: { value: number }) => (shader: THREE.WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, foilUniforms, { foilStrength: strength });
+  const injectFoil = (strength: { value: number }, veil: { value: number }) => (shader: THREE.WebGLProgramParametersWithUniforms) => {
+    Object.assign(shader.uniforms, foilUniforms, { foilStrength: strength, printVeil: veil });
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", `#include <common>\n${FOIL_VERTEX_HEAD}`)
       .replace("#include <project_vertex>", `#include <project_vertex>\n${FOIL_VERTEX_BODY}`);
@@ -1339,9 +1354,12 @@ export function mountLanyard(
 
   const cards: CardParts[] = [];
   const foilStrengths: { value: number }[] = [];
+  const veils: { value: number }[] = [];
   const createCard = (): CardParts => {
     const strength = { value: 0 };
     foilStrengths.push(strength);
+    const veil = { value: 0 };
+    veils.push(veil);
     const frontCanvas = document.createElement("canvas");
     const backCanvas = document.createElement("canvas");
     const frontTexture = makeCanvasTexture(frontCanvas, anisotropy);
@@ -1356,8 +1374,8 @@ export function mountLanyard(
       normalMap: grain,
       normalScale: new THREE.Vector2(0.06, 0.06),
     });
-    frontMaterial.onBeforeCompile = injectFoil(strength);
-    backMaterial.onBeforeCompile = injectFoil(strength);
+    frontMaterial.onBeforeCompile = injectFoil(strength, veil);
+    backMaterial.onBeforeCompile = injectFoil(strength, veil);
     // Printed faces keep their whites, as on the reference; tone mapping
     // would grey them. The band and metal stay tone mapped.
     frontMaterial.toneMapped = false;
@@ -1510,7 +1528,10 @@ export function mountLanyard(
     foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
     foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
     const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
-    const anchorY = viewHeight / 2 + 0.2;
+    // High enough that even a wide strap lying flat keeps its cut end out of
+    // sight.
+    const strapHalf = (STRAP_WIDTH * clamp(s.strapWidth, 0.4, 2)) / 2;
+    const anchorY = viewHeight / 2 + Math.max(0.2, strapHalf + 0.08);
     const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
     const hangTop = cardTop + (layout.hangY - layout.height / 2);
     sim.anchor.set(anchorX, anchorY, 0);
@@ -1561,6 +1582,7 @@ export function mountLanyard(
     while (cards.length > wanted) {
       disposeCard(cards.pop()!);
       foilStrengths.pop();
+      veils.pop();
     }
     while (cards.length < wanted) {
       cards.push(createCard());
@@ -1598,6 +1620,7 @@ export function mountLanyard(
         material.anisotropy = finish.anisotropy;
       });
       foilStrengths[index].value = finish.foil;
+      veils[index].value = VEIL[face.finish] ?? VEIL.glossy;
       card.edgeMaterial.color.setRGB(color[0] * 0.92, color[1] * 0.92, color[2] * 0.92, THREE.SRGBColorSpace);
       card.edgeMaterial.roughness = Math.min(finish.roughness, 0.35);
       card.edgeMaterial.metalness = finish.metalness;
@@ -1646,7 +1669,7 @@ export function mountLanyard(
     syncCards(s, layoutChanged);
     foilUniforms.foilAspect.value = layout.height / layout.width;
 
-    const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${view.width}|${view.height}`;
+    const framingKey = `${layoutKey}|${s.size}|${s.anchor}|${s.strapLength}|${s.strapWidth}|${view.width}|${view.height}`;
     if (framingKey !== applied.framingKey) {
       frameView();
       if (!placed) {
@@ -1696,7 +1719,6 @@ export function mountLanyard(
 
   const points = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
   const strand = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
-  const taper = new Float32Array(SAMPLES);
   const sides = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
   const bends = BAND_BEND.map((angle) => [Math.cos(angle), Math.sin(angle)] as const);
   const work = {
@@ -1707,7 +1729,6 @@ export function mountLanyard(
     across: new THREE.Vector3(),
     facing: new THREE.Vector3(),
     end: new THREE.Vector3(),
-    spread: new THREE.Vector3(),
   };
 
   /** Lay one band along `path`, twisting towards the card near its end. */
@@ -1717,7 +1738,6 @@ export function mountLanyard(
     held: number,
     repeats: number,
     width: number,
-    taper?: Float32Array,
   ) => {
     const position = geometry.getAttribute("position") as THREE.BufferAttribute;
     const normal = geometry.getAttribute("normal") as THREE.BufferAttribute;
@@ -1741,7 +1761,7 @@ export function mountLanyard(
       const v = (1 - i / (SAMPLES - 1)) * repeats;
       for (let c = 0; c < columns; c++) {
         const k = i * columns + c;
-        const offset = (BAND_COLUMNS[c] - 0.5) * width * (taper ? taper[i] : 1);
+        const offset = (BAND_COLUMNS[c] - 0.5) * width;
         const [bendCos, bendSin] = bends[c];
         position.setXYZ(k, p.x + across.x * offset, p.y + across.y * offset, p.z + across.z * offset);
         normal.setXYZ(
@@ -1758,6 +1778,7 @@ export function mountLanyard(
     uv.needsUpdate = true;
   };
 
+  const xAxis = new THREE.Vector3(1, 0, 0);
   const updateBand = () => {
     const s = read();
     const hang = sim.nodes[JOINTS];
@@ -1767,6 +1788,14 @@ export function mountLanyard(
     const axis = work.up.subVectors(sim.nodes[guide], hang);
     if (axis.lengthSq() < 1e-8) axis.set(0, 1, 0).applyQuaternion(sim.body.quaternion);
     axis.normalize();
+    const up = scratch.a.set(0, 1, 0).applyQuaternion(sim.body.quaternion);
+    const along = clamp(axis.dot(up), -1, 1);
+    const turned = Math.acos(along);
+    if (turned > BAND_LEAN) {
+      const lean = (BAND_LEAN * (Math.PI - turned)) / (Math.PI - BAND_LEAN);
+      const aside = scratch.b.copy(axis).addScaledVector(up, -along).normalize();
+      axis.copy(up).multiplyScalar(Math.cos(lean)).addScaledVector(aside, Math.sin(lean)).normalize();
+    }
     mouth.copy(hang).addScaledVector(axis, reach);
     tuck.copy(hang).addScaledVector(axis, layout.tuck);
     controls.length = 0;
@@ -1781,11 +1810,12 @@ export function mountLanyard(
     const width = strapScale / Math.pow(Math.max(1, length / Math.max(restLength, 0.001)), 0.35);
 
     if (s.strapStyle === "v") {
-      // Two bands parting above the sleeve in the view's plane: each sample
-      // moves sideways in proportion to its distance up the band from the
-      // sleeve's mouth. Into the mouth they narrow, gathered side by side.
+      // Two bands parting above the sleeve in the view's plane, each to its
+      // own place above the view: a sample moves along the top edge in
+      // proportion to its distance up the band from the sleeve's mouth, so
+      // however far the card is pulled, neither end drops into sight. At
+      // the mouth they lie one over the other, at their full width.
       const mouthAt = (length - mouth.distanceTo(tuck)) / Math.max(length, 0.001);
-      const spread = work.spread;
       for (const [index, sign] of [
         [0, -1],
         [1, 1],
@@ -1793,20 +1823,13 @@ export function mountLanyard(
         for (let i = 0; i < SAMPLES; i++) {
           const t = i / (SAMPLES - 1);
           const above = Math.max(0, mouthAt - t) * length;
-          const gather = smooth(clamp(above / V_GATHER, 0, 1));
-          taper[i] = mix(V_NARROW, 1, gather);
-          const apart = (width * taper[i]) / 2 + s.strapSpread * above;
-          spread.subVectors(points[Math.min(SAMPLES - 1, i + 1)], points[Math.max(0, i - 1)]);
           const toCamera = work.toCamera.subVectors(camera.position, points[i]).normalize();
-          spread.crossVectors(spread, toCamera).normalize();
-          if (spread.x < 0) spread.negate();
-          // A hair apart in depth where they overlap at the sleeve's mouth.
           strand[i]
             .copy(points[i])
-            .addScaledVector(spread, sign * apart * (t < mouthAt ? 1 : 0.5))
-            .addScaledVector(toCamera, sign * 0.002);
+            .addScaledVector(xAxis, sign * s.strapSpread * above)
+            .addScaledVector(toCamera, sign * V_PLY);
         }
-        layBand(bands[index].geometry, strand, held, repeats, width, taper);
+        layBand(bands[index].geometry, strand, held, repeats, width);
       }
     } else layBand(bands[0].geometry, points, held, repeats, width);
 
