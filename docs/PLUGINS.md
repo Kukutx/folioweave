@@ -521,6 +521,11 @@ Each card is either pictures or a face drawn from text:
 }
 ```
 
+A `logo` is printed as it is; a square one that fills its corners, such as an
+app icon, is printed as a rounded tile (when it is one of the site's own
+pictures). Glossy and matte
+cards show their colours as authored, with highlights only as they turn.
+
 A drawn face uses the page's own font: a light or dark card (`theme`) with a
 dashed grid behind a hexagonal roundel holding `logo`, then `title`, `kicker`
 in monospace capitals and up to four lines of `description`. With
@@ -558,8 +563,10 @@ links, buttons, pictures, painted surfaces, and header or navigation bars
 narrower than 70% of the width) and hangs in the first free column from its
 side, as high as it can; its strap must cross nothing either. On phones (560 px
 and narrower) it is drawn at 0.72 times its size so it fits beside a header
-pill, and it looks again once passing notices have gone. Where no column is
-free it does not show. It retracts while the page is scrolled, while the badge
+pill, and at 0.62 times on the narrowest (380 px and narrower). A passing
+notice in a layer above it (Classic's greeting; fixed, without controls)
+covers it for a moment instead of sending it away; while anything else holds
+its place it looks again every second for the first twelve. Where no column is free it does not show. It retracts while the page is scrolled, while the badge
 is open and while Classic tucks the floating controls away.
 
 Visitors who ask for less motion get no breeze and no swing-in; the cards

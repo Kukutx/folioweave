@@ -132,7 +132,11 @@ function Badge({ options, text }: TriggerProps) {
       const start = performance.now();
       const footprint = footprintFor(window.innerWidth);
       const spot = findSpot(
-        pageObstacles(MAX_HANG + extra + footprint.height + 16, side),
+        pageObstacles(
+          MAX_HANG + extra + footprint.height + 16,
+          side,
+          Number(getComputedStyle(element).zIndex) || undefined,
+        ),
         { width: window.innerWidth, height: window.innerHeight },
         side,
         extra,
@@ -165,11 +169,17 @@ function Badge({ options, text }: TriggerProps) {
     };
     const onResize = () => later(150);
     const frame = requestAnimationFrame(place);
-    // Again as the page settles: late fonts, images, and passing notices
-    // (a greeting toast) that cover the top for a few seconds.
+    // Again as the page settles: late fonts and images.
     const settled = [600, 1600, 3200, 6000, 10000].map((delay) =>
       window.setTimeout(place, delay),
     );
+    // While something holds its place (a notice in the page's own layer),
+    // look every second, so the badge is back as soon as there is room.
+    let looks = 12;
+    const waiting = window.setInterval(() => {
+      if (--looks <= 0) window.clearInterval(waiting);
+      if (element.dataset.room === "none") place();
+    }, 1000);
     void document.fonts?.ready.then(() => later(0));
     window.addEventListener("load", onResize);
     window.addEventListener("resize", onResize);
@@ -178,6 +188,7 @@ function Badge({ options, text }: TriggerProps) {
     return () => {
       cancelAnimationFrame(frame);
       settled.forEach((id) => window.clearTimeout(id));
+      window.clearInterval(waiting);
       window.clearTimeout(timer);
       window.removeEventListener("load", onResize);
       window.removeEventListener("resize", onResize);

@@ -20,24 +20,26 @@ export type Spot = {
 
 /** The small badge's footprint around its centre line, with a margin for
  * its sway: hardware and card below the strap, the strap's V above. */
-export const FOOTPRINT = { half: 38, height: 124, strapHalf: 14 };
+export const FOOTPRINT = { half: 38, height: 124, strapHalf: 14, edge: 8 };
 export type Footprint = typeof FOOTPRINT;
 
 /** On phones the small badge is drawn smaller (the stylesheet's
- * --badge-scale), so it fits beside a header pill. */
-export const COMPACT = { below: 560, scale: 0.72 };
+ * --badge-scale), so it fits beside a header pill; on the narrowest ones
+ * smaller still, and closer to the edge. */
+export const COMPACT = { below: 560, scale: 0.72, edge: 8 };
+export const NARROW = { below: 380, scale: 0.62, edge: 4 };
 
 /** The footprint at the badge's size for this viewport width. */
 export function footprintFor(width: number): Footprint {
   if (width > COMPACT.below) return FOOTPRINT;
-  const k = COMPACT.scale;
+  const { scale, edge } = width > NARROW.below ? COMPACT : NARROW;
   return {
-    half: FOOTPRINT.half * k,
-    height: FOOTPRINT.height * k,
-    strapHalf: FOOTPRINT.strapHalf * k,
+    half: FOOTPRINT.half * scale,
+    height: FOOTPRINT.height * scale,
+    strapHalf: FOOTPRINT.strapHalf * scale,
+    edge,
   };
 }
-const EDGE = 8;
 const STEP = 4;
 const MIN_HANG = 28;
 /** Never hang lower than this; the badge belongs to the top of the page. */
@@ -57,13 +59,14 @@ export function findSpot(
 ): Spot | null {
   const lowest = Math.min(
     MAX_HANG + extraHang,
-    viewport.height - footprint.height - EDGE,
+    viewport.height - footprint.height - footprint.edge,
   );
   const first = Math.max(MIN_HANG, MIN_HANG + extraHang);
-  const farthest = Math.max(EDGE + footprint.half, viewport.width * REACH);
+  const nearest = footprint.edge + footprint.half;
+  const farthest = Math.max(nearest, viewport.width * REACH);
   for (
-    let inset = EDGE + footprint.half;
-    inset <= farthest && inset <= viewport.width - EDGE - footprint.half;
+    let inset = nearest;
+    inset <= farthest && inset <= viewport.width - nearest;
     inset += STEP
   ) {
     const x = side === "right" ? viewport.width - inset : inset;
@@ -94,13 +97,45 @@ const CONTROLS = "a, button, input, select, textarea, [role=button]";
 const BARS = "header, nav, [role=banner], [role=navigation]";
 
 /**
+ * Whether an element belongs to a passing notice drawn over the badge (a
+ * greeting, a toast): fixed, in a layer above the badge's, with no header,
+ * navigation or control in it (a menu button stays). It covers the badge for its few seconds; the badge need not
+ * leave for it.
+ */
+export function noticeAbove(layer: number) {
+  const lasting = `${BARS}, ${CONTROLS}`;
+  const known = new Map<Element, boolean>();
+  const check = (element: Element | null): boolean => {
+    if (!element || element === document.body) return false;
+    const seen = known.get(element);
+    if (seen !== undefined) return seen;
+    const style = getComputedStyle(element);
+    const above =
+      style.position === "fixed"
+        ? Number(style.zIndex) > layer &&
+          !element.matches(lasting) &&
+          !element.querySelector(lasting)
+        : check(element.parentElement);
+    known.set(element, above);
+    return above;
+  };
+  return check;
+}
+
+/**
  * Boxes of what the page shows in its top `band` pixels: lines of text,
  * controls, pictures, and headers or navigation bars narrower than most of
  * the width (a full-width bar counts by its contents, so the strap may cross
  * its empty middle). Decorations hidden from assistive technology, very
- * large backgrounds and other plugins are not obstacles.
+ * large backgrounds, other plugins and passing notices above the badge's
+ * `layer` are not obstacles.
  */
-export function pageObstacles(band: number, side: "left" | "right"): Box[] {
+export function pageObstacles(
+  band: number,
+  side: "left" | "right",
+  layer = Infinity,
+): Box[] {
+  const inNotice = noticeAbove(layer);
   const width = window.innerWidth;
   const height = window.innerHeight;
   const huge = width * height * 0.4;
@@ -143,6 +178,7 @@ export function pageObstacles(band: number, side: "left" | "right"): Box[] {
     const rect = element.getBoundingClientRect();
     if (rect.top >= band || rect.bottom <= 0 || !shown(element)) continue;
     if (element.matches(BARS) && rect.width > width * 0.7) continue;
+    if (inNotice(element)) continue;
     add(rect, 12);
   }
   // Painted surfaces (cards, pills, bars, rules) in the strip, whatever
@@ -176,7 +212,7 @@ export function pageObstacles(band: number, side: "left" | "right"): Box[] {
         0 ||
       parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth) >
         0;
-    if (painted && shown(element)) add(rect, 8);
+    if (painted && shown(element) && !inNotice(element)) add(rect, 8);
   }
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -189,7 +225,13 @@ export function pageObstacles(band: number, side: "left" | "right"): Box[] {
     )
       continue;
     const box = parent.getBoundingClientRect();
-    if (box.top >= band || box.bottom <= 0 || !box.width || !shown(parent))
+    if (
+      box.top >= band ||
+      box.bottom <= 0 ||
+      !box.width ||
+      !shown(parent) ||
+      inNotice(parent)
+    )
       continue;
     range.selectNodeContents(node);
     for (const rect of range.getClientRects()) add(rect, 8);
