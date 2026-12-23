@@ -219,9 +219,9 @@ function profileEdit(kind, key, value, enable) {
 
 /**
  * Writes a translation file with an unchanged profile, in the profile's own
- * transaction: the version is checked again under the project lock, so an
- * edit made in another editor since the page loaded is never overwritten, and
- * a failed publication puts the previous file back.
+ * transaction: the version is checked again under the project lock and the
+ * file right before it is replaced, so an edit made in another editor since
+ * the page loaded stays, and a failed publication puts the previous file back.
  */
 async function saveTranslation(root, locale, value, current) {
   const canonical = canonicalLocale(locale);

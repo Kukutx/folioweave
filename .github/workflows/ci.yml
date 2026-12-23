@@ -124,6 +124,8 @@ jobs:
         if: steps.impact.outputs.full != 'false'
       - run: npm run qa:comments
         if: steps.impact.outputs.full != 'false'
+      - run: npm run qa:studio
+        if: steps.impact.outputs.full != 'false'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure() && steps.impact.outputs.full != 'false'
         with:

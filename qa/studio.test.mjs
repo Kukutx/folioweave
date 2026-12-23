@@ -75,6 +75,7 @@ test("schema errors read as one line per problem", () => {
 // in a copy of the project (a feature branch, where any profile publishes).
 import fs from "node:fs";
 import { spawn } from "node:child_process";
+import http from "node:http";
 import { createServer } from "node:net";
 import path from "node:path";
 import {
@@ -85,6 +86,7 @@ import {
 import { listedParts, partId, startingPoint } from "../scripts/studio/parts.mjs";
 import { addLanguage } from "../scripts/language-cli.mjs";
 import { updateProfile } from "../scripts/profile-edit.mjs";
+import { readBody } from "../scripts/request-body.mjs";
 import { readTemplateSample } from "../scripts/template-sample.mjs";
 import { projectSandbox } from "./project-sandbox.mjs";
 
@@ -262,6 +264,216 @@ test("a language without a file gets one, and loses it when the save fails", asy
   assert.deepEqual(JSON.parse(fs.readFileSync(german, "utf8")), words);
 });
 
+/** Lets another editor save `text` to `file` at the moment `when` names. */
+function editElsewhere(t, method, when, file, text) {
+  const real = fs.promises[method];
+  let calls = 0;
+  t.mock.method(fs.promises, method, async (...args) => {
+    const result = await real.apply(fs.promises, args);
+    if (when(args, () => ++calls)) fs.writeFileSync(file, text);
+    return result;
+  });
+}
+
+test("a translation edited elsewhere before the save takes the lock stops it", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  const file = path.join(root, "content/translations/it-IT.json");
+  const { version, parts } = await contentParts(root);
+  const { value } = parts.find((part) => part.kind === "translation");
+  const elsewhere = `${JSON.stringify({ ...value, seo: { description: "Altrove." } }, null, 2)}\n`;
+  // Studio reads site.json for its version check, then again under the lock.
+  const profile = path.join(root, "site.json");
+  editElsewhere(
+    t,
+    "readFile",
+    ([from], count) => from === profile && count() === 2,
+    file,
+    elsewhere,
+  );
+  await assert.rejects(
+    saveContentPart(root, "translation", "it-IT", { value, version }),
+    /changed since this page loaded/,
+  );
+  assert.equal(fs.readFileSync(file, "utf8"), elsewhere);
+});
+
+test("a failed publication leaves what another editor saved meanwhile", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  const file = path.join(root, "content/translations/it-IT.json");
+  const { version, parts } = await contentParts(root);
+  const { value } = parts.find((part) => part.kind === "translation");
+  const elsewhere = `${JSON.stringify({ ...value, seo: { description: "Altrove." } }, null, 2)}\n`;
+  editElsewhere(t, "rename", ([, to]) => to === file, file, elsewhere);
+  await assert.rejects(
+    saveContentPart(root, "translation", "it-IT", {
+      value: { ...value, seo: { description: "Dallo Studio." } },
+      version,
+    }),
+    /changed/,
+  );
+  assert.equal(fs.readFileSync(file, "utf8"), elsewhere);
+  assert.equal(
+    fs.existsSync(path.join(root, ".generated/profile-update.json")),
+    false,
+  );
+});
+
+test("what another editor saves while a save is being staged stays", async (t) => {
+  const root = studioProject(t);
+  const profile = path.join(root, "site.json");
+  const { version, parts } = await contentParts(root);
+  const { value } = parts.find((part) => part.key === "seo");
+  const elsewhere = JSON.stringify(readProfile(root));
+  editElsewhere(
+    t,
+    "writeFile",
+    ([to]) => path.basename(String(to)) === "profile-next.json",
+    profile,
+    elsewhere,
+  );
+  await assert.rejects(
+    saveContentPart(root, "block", "seo", {
+      value: { ...value, description: "From Studio." },
+      version,
+    }),
+    /changed/,
+  );
+  assert.equal(fs.readFileSync(profile, "utf8"), elsewhere);
+  assert.equal(fs.existsSync(path.join(root, ".generated/project.lock")), false);
+});
+
+test("a save that cannot be staged leaves nothing that blocks the next one", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  const profile = path.join(root, "site.json");
+  const before = fs.readFileSync(profile, "utf8");
+  const content = await contentParts(root);
+  const { value } = find(content, "block", "seo");
+  const save = (description) =>
+    saveContentPart(root, "block", "seo", {
+      value: { ...value, description },
+      version: content.version,
+    });
+  // A full disk, before and after the journal fits on it.
+  const write = fs.promises.writeFile;
+  for (const full of ["profile-update.json", "profile-next.json"]) {
+    const mock = t.mock.method(fs.promises, "writeFile", async (file, ...rest) => {
+      if (path.basename(String(file)) !== full)
+        return write.call(fs.promises, file, ...rest);
+      await write.call(fs.promises, file, "", rest[1]);
+      throw Object.assign(new Error("No space left"), { code: "ENOSPC" });
+    });
+    await assert.rejects(save("Too much."), /No space left/);
+    mock.mock.restore();
+    assert.equal(fs.readFileSync(profile, "utf8"), before);
+    assert.deepEqual(
+      fs
+        .readdirSync(path.join(root, ".generated"))
+        .filter((name) => /^(?:profile-|project\.lock)/.test(name)),
+      [],
+    );
+  }
+  await save("It fits again.");
+});
+
+test("a translation is saved while another program holds site.json", async (t) => {
+  const root = studioProject(t);
+  await addLanguage(root, "it-IT");
+  const profile = path.join(root, "site.json");
+  // As its author wrote it, not as JSON.stringify does.
+  const source = JSON.stringify(JSON.parse(fs.readFileSync(profile, "utf8")));
+  fs.writeFileSync(profile, source);
+  const { version, parts } = await contentParts(root);
+  const { value } = parts.find((part) => part.kind === "translation");
+  const rename = fs.promises.rename;
+  const journals = [];
+  t.mock.method(fs.promises, "rename", async (from, to) => {
+    // Windows refuses to replace a file that is open elsewhere.
+    if (to === profile)
+      throw Object.assign(new Error("In use"), { code: "EPERM" });
+    if (to.endsWith("it-IT.json"))
+      journals.push(
+        JSON.parse(
+          fs.readFileSync(path.join(root, ".generated/profile-update.json")),
+        ),
+      );
+    return rename.call(fs.promises, from, to);
+  });
+  const file = path.join(root, "content/translations/it-IT.json");
+  const old = fs.readFileSync(file, "utf8");
+  const saved = { ...value, seo: { description: "Dallo Studio." } };
+  await saveContentPart(root, "translation", "it-IT", { value: saved, version });
+  assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), saved);
+  assert.equal(fs.readFileSync(profile, "utf8"), source);
+
+  // The journal tells a new file, which a recovery takes away, from an old one.
+  fs.rmSync(file);
+  const { version: without } = await contentParts(root);
+  await saveContentPart(root, "translation", "it-IT", { value, version: without });
+  assert.deepEqual(
+    journals.map(
+      (journal) => journal.translations["content/translations/it-IT.json"].previous,
+    ),
+    [old, null],
+  );
+});
+
+test("a language that cannot be added leaves no file, unless its author edited it", async (t) => {
+  const root = studioProject(t);
+  const file = path.join(root, "content/translations/it-IT.json");
+  // Another publication holds the content lock, so this one fails.
+  fs.mkdirSync(path.join(root, ".generated"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".generated/content.lock"), "");
+  await assert.rejects(addLanguage(root, "it-IT"), /lock/i);
+  assert.equal(fs.existsSync(file), false);
+  editElsewhere(t, "rename", ([, to]) => to === file, file, "{}\n");
+  await assert.rejects(addLanguage(root, "it-IT"), /changed/);
+  assert.equal(fs.readFileSync(file, "utf8"), "{}\n");
+});
+
+test("a save arrives whole however the network cuts it, or is refused by its size", async (t) => {
+  const server = http.createServer(async (request, response) => {
+    const answer = await readBody(request, 1000).catch((error) => ({
+      error: error.message,
+    }));
+    response.end(JSON.stringify(answer));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => {
+    server.close();
+    server.closeAllConnections();
+  });
+  const send = (body, cut, headers = { "Content-Length": body.length }) =>
+    new Promise((resolve, reject) => {
+      const request = http.request(
+        {
+          port: server.address().port,
+          host: "127.0.0.1",
+          method: "POST",
+          headers,
+        },
+        async (response) => {
+          let text = "";
+          for await (const chunk of response) text += chunk;
+          resolve(JSON.parse(text));
+        },
+      );
+      request.on("error", reject);
+      request.write(body.subarray(0, cut));
+      setTimeout(() => request.end(body.subarray(cut)), 50);
+    });
+  const value = { text: "把网站的一部分改好" };
+  const body = Buffer.from(JSON.stringify(value));
+  // Two bytes into the first of its three-byte characters.
+  assert.deepEqual(await send(body, body.indexOf("把") + 2), value);
+  const declared = await send(Buffer.alloc(2_000_000, "x"), 10);
+  assert.match(declared.error, /more than 1 KB/);
+  const undeclared = await send(Buffer.alloc(2_000, "x"), 10, {});
+  assert.match(undeclared.error, /more than 1 KB/);
+});
+
 test("a site.json that is not JSON is named, not just its broken place", () => {
   assert.deepEqual(parseProfile('{"site": {}}'), { site: {} });
   assert.throws(
@@ -364,6 +576,15 @@ test("unsaved text is saved against the files it started from", async (t) => {
   const last = await contentParts(root);
   assert.equal(startingPoint(null, find(last, "block", "seo"), last.version).version, last.version);
   assert.equal(startingPoint(start, find(last, "block", "site"), last.version).version, last.version);
+  // Removed elsewhere, saving would put it back; a block that its template
+  // only offers was never there, and is saved with any other template too.
+  const gone = { ...seo, gone: true };
+  start = startingPoint(null, seo, first.version);
+  assert.equal(startingPoint(start, gone, last.version).version, first.version);
+  assert.equal(
+    startingPoint(start, { ...gone, missing: true }, last.version).version,
+    last.version,
+  );
 });
 
 test("unsaved text stays with its part when the site no longer has it", () => {

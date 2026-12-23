@@ -191,8 +191,10 @@ The coordinator also says whether a surface lies on the page's text or on one
 of its buttons: `data-floating-over` is `true` or `false` on it, and a
 `floatingover` event follows each change. It looks at lines of text and at
 controls smaller than 160px one way (a picture or a card stays readable and easy
-to press around a corner), leaves out plugin roots, dialogs and what an ellipsis
-or a carousel cuts off, and reads the page only once it stands still. While the page moves, a surface that any text
+to press around a corner), a plugin's section in the page included; it leaves
+out dialogs, plugins fixed to the window and what an ellipsis or a carousel cuts
+off. It reads the page only once it, or a part of it that scrolls by itself,
+stands still, and again after a press. While the page moves, a surface that any text
 passes under already counts as over it. A collapsed control should then give the
 place back to the page: the launcher's drop and the record step to the edge of
 the window, keep a strip of themselves in sight, which still opens them, and
@@ -200,8 +202,8 @@ take no press on the space they leave. The strip is 18px wide, or less where the
 page's margin is narrower: `--fw-floating-room` on the surface is the distance
 from the window's edge to what it lies on. They return where there is room, and keyboard
 focus brings them out at once. Where a surface stands beside the text, as on a
-wide window, nothing moves. `qa/floating-cover.mjs` checks this on every
-template's home page.
+wide window, nothing moves. `npm run qa:floating` checks each of these on a small
+page, `qa/floating-cover.mjs` the result on every template's home page.
 
 For a nonmodal panel, acquire `claimFloatingPanel(element, close)` when it opens
 and call the returned release function when it closes. A new owner closes the

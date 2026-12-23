@@ -10,6 +10,34 @@ here when the release is made.
 
 ## Unreleased
 
+## 2.0.5 — 2026-12-24
+
+- The launcher's drop and the music record also step aside for a plugin's section
+  in the page, such as the contact form, its fields and its "Send" button, for
+  text that moves in a sideways track, and for text a filter or tab changes in
+  place. Closing the player no longer sends the record to the edge and back.
+- Classic: the title in the footer's open book is whole on phones up to 374
+  pixels wide; the facing page covered its last letter.
+- Refract: the launcher's drop stays visible where the scene changes tone,
+  instead of disappearing into it. The two notes at the foot of the "not found"
+  page no longer run into each other at 320 pixels.
+- Ticket Club: the line under the title of the writing pages wraps on phones
+  instead of running off the edge, the title has its space again, and many tags
+  go on to a second row.
+- Bottega: the words of the large buttons keep to one line at 320 pixels.
+- The width check also finds text and controls cut off by a page's own wrapper or
+  by a fixed bar.
+- Studio: a long part in Chinese, or in any script outside ASCII, is saved
+  whole; some of its characters could arrive broken. A part that is too large is
+  refused with the limit, and a page left open while Studio was started again
+  says so, instead of "Studio does not answer" and "Forbidden".
+- Studio: saving the text of a block that was removed from `site.json` meanwhile
+  is refused; it put the block back unseen.
+- Saving a translation leaves `site.json` as its author formatted it, and works
+  while another program holds that file open; it failed and then blocked every
+  later save, as a save on a full disk could. A language that cannot be added no
+  longer takes away what its author wrote to the translation meanwhile.
+
 ## 2.0.4 — 2026-12-23
 
 - Forms and the cookie notice link the privacy or cookie policy in the

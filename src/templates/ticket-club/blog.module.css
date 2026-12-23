@@ -18,16 +18,18 @@
   padding: 24px clamp(16px, 2.4vw, 36px) 64px;
 }
 
-/* ---------- heading (the line's hero text, at the phone hero's sizes) ---------- */
+/* ---------- heading (the line's hero text, at the phone hero's sizes) ----------
+   These elements also carry the line's own classes (ticket-club.module.css), which keep to one line. The
+   404 page brings this file in first, so the two selectors here, not the order of the files, decide. */
 .heading {
   max-width: 900px;
 }
-.tagline {
+.heading .tagline {
   font-size: 9.5px;
   letter-spacing: 1.5px;
   white-space: normal;
 }
-.title {
+.heading .title {
   margin: 10px 0 16px;
   font-size: clamp(64px, 11vw, 104px);
   line-height: 0.78;
@@ -41,14 +43,14 @@
   margin-left: 12px;
   vertical-align: 2px;
 }
-.sub {
+.heading .sub {
   max-width: 560px;
   font-size: 13px;
   line-height: 1.6;
   letter-spacing: 0.2px;
   white-space: normal;
 }
-.tags {
+.main .tags {
   flex-wrap: wrap;
   row-gap: 14px;
   margin-top: 18px;

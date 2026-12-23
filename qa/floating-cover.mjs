@@ -49,10 +49,18 @@ function read(page) {
       rect.right - 1 > area.left &&
       rect.top + 4 < area.bottom &&
       rect.bottom - 4 > area.top;
+    // A plugin's section in the page is the page's own; what a plugin fixes to
+    // the window keeps clear of the others by itself.
+    const floats = (element) => {
+      let at = element.closest("[data-plugin]") && element;
+      while (at && getComputedStyle(at).position !== "fixed")
+        at = at.parentElement;
+      return Boolean(at);
+    };
     const ofPage = (element) =>
-      !element.closest(
-        "[data-plugin], dialog, script, style, noscript, .sr-only, [inert]",
-      ) && shown(element);
+      !element.closest("dialog, script, style, noscript, .sr-only, [inert]") &&
+      !floats(element) &&
+      shown(element);
     // What an ellipsis, a carousel or a collapsed panel cuts off is not on the
     // page: the part of the box its ancestors leave in sight.
     const inSight = (rect, element, box = element.parentElement) => {

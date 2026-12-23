@@ -425,8 +425,10 @@ async function check(template, base, directory, browser) {
       const wide = await pageOverflow(page);
       if (wide) {
         failures.add(
-          `wider than the window: ${wide.offenders.join(", ") || "an unknown element"}`,
-          `${wide.excess}px past the edge, scrolled to or cut off`,
+          `wider than the window: ${[...wide.offenders, ...wide.cut].join(", ") || "an unknown element"}`,
+          wide.excess > 0
+            ? `${wide.excess}px past the edge, scrolled to or cut off`
+            : "cut off at the edge",
           name,
           route,
         );
