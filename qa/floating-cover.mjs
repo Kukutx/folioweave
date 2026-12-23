@@ -18,6 +18,7 @@ function read(page) {
         opacityProperty: true,
         visibilityProperty: true,
       });
+    const problems = [];
     const controls = [];
     for (const root of document.querySelectorAll(
       '[data-plugin="launcher"][data-open="false"], [data-plugin="music"][data-expanded="false"][data-position="right"]',
@@ -37,7 +38,10 @@ function read(page) {
         top: Math.max(0, box.top + y),
         bottom: Math.min(height, box.bottom - y),
       };
-      if (painted.right - painted.left < 1) continue;
+      if (painted.right - painted.left < 1) {
+        problems.push(`${root.dataset.plugin} is out of the window`);
+        continue;
+      }
       controls.push({ root, button, painted, name: root.dataset.plugin });
     }
     const under = (rect, area) =>
@@ -73,7 +77,6 @@ function read(page) {
       return { left, right, top, bottom };
     };
 
-    const problems = [];
     const range = document.createRange();
     const walker = document.createTreeWalker(
       document.body,
@@ -132,24 +135,24 @@ function read(page) {
       if (left && root.contains(left))
         problems.push(`${name} takes presses from the page while it peeks`);
     }
-    return { controls: controls.length, peeking, problems };
+    return { controls: controls.map(({ name }) => name), peeking, problems };
   });
 }
 
 /**
  * Reads the page at its top and at stops all the way down, each approached
  * from below as well, since a template may hide the controls while a reader
- * scrolls down. Returns the problems with the stop each was seen at, and how
- * often a control was in sight and peeking.
+ * scrolls down. Returns the problems with the stop each was seen at, the
+ * controls that were in sight, and how often one was peeking.
  */
 export async function floatingCover(page) {
   const problems = new Map();
-  let seen = 0;
+  const seen = new Set();
   let peeked = 0;
   const stop = async (at) => {
     await page.waitForTimeout(STOP);
     const state = await read(page);
-    seen += state.controls;
+    for (const name of state.controls) seen.add(name);
     peeked += state.peeking;
     for (const problem of state.problems)
       if (!problems.has(problem)) problems.set(problem, at);
@@ -171,7 +174,7 @@ export async function floatingCover(page) {
   }
   await page.evaluate(() => window.scrollTo(0, 0));
   return {
-    seen,
+    seen: [...seen],
     peeked,
     problems: [...problems].map(([problem, at]) => `${problem} (at ${at}px)`),
   };

@@ -247,6 +247,16 @@ test("a language without a file gets one, and loses it when the save fails", asy
   assert.equal(fs.existsSync(file), false, "taken away after a failed publication");
   await saveContentPart(root, "translation", "it-IT", { value, version });
   assert.deepEqual(JSON.parse(fs.readFileSync(file, "utf8")), value);
+  // Beside another language's file, whichever of the two comes first by name.
+  await addLanguage(root, "de-DE");
+  const german = path.join(root, "content/translations/de-DE.json");
+  const { value: words } = find(await contentParts(root), "translation", "de-DE");
+  fs.rmSync(german);
+  await saveContentPart(root, "translation", "de-DE", {
+    value: words,
+    version: (await contentParts(root)).version,
+  });
+  assert.deepEqual(JSON.parse(fs.readFileSync(german, "utf8")), words);
 });
 
 test("a site.json that is not JSON is named, not just its broken place", () => {

@@ -45,7 +45,7 @@ function readPage(moving = false) {
         "--fw-floating-room",
         `${Math.floor(room)}px`,
       );
-    mark(entry, moving ? passing : over);
+    mark(entry, over || (moving && passing));
   });
 }
 
