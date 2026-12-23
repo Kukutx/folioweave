@@ -162,7 +162,7 @@ for (const viewport of viewports) {
       route,
       status: response?.status() || 0,
       ...data,
-      horizontalOverflow: Boolean(await pageOverflow(page)),
+      horizontalOverflow: await pageOverflow(page),
       consoleErrors,
       pageErrors,
       badResponses,

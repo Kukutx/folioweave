@@ -133,8 +133,9 @@ test("what an author typed in Studio is never lost", async (t) => {
     await saved("Search and sharing");
     assert.equal(profile().seo.description, "Saved.");
     assert.equal((await typed()).description, "Typed meanwhile.");
+    const answered = page.waitForResponse("**/api/content/block/seo");
     await save.click();
-    await page.waitForResponse("**/api/content/block/seo");
+    await answered;
     assert.equal(profile().seo.description, "Typed meanwhile.");
   });
 

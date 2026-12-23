@@ -148,9 +148,15 @@ const cases = {
       390,
       `<div id="track" style="height: 800px; overflow-x: auto">
         <p style="width: 200px; margin: 500px 0 0 600px">${WORDS}</p>
-      </div>`,
+      </div>
+      <p style="margin-top: 900px">${WORDS}</p>`,
     );
     assert.equal(await over(), "false");
+    assert.deepEqual(
+      await during(() => (document.querySelector("#track").scrollLeft = 40)),
+      [],
+      "the page's own text does not pass while only the track moves",
+    );
     assert.deepEqual(
       await during(() => (document.querySelector("#track").scrollLeft = 390)),
       ["true"],
@@ -165,7 +171,8 @@ const cases = {
     assert.equal(await over(), "false");
     const words = await during(() => {
       const tab = document.querySelector("#tab");
-      tab.onclick = () => {
+      tab.onclick = (event) => {
+        event.stopPropagation();
         document.querySelector("#panel").innerText = "Other words ".repeat(300);
       };
       tab.click();

@@ -320,6 +320,30 @@ test("a failed publication leaves what another editor saved meanwhile", async (t
   );
 });
 
+test("what another editor saves while a save is being staged stays", async (t) => {
+  const root = studioProject(t);
+  const profile = path.join(root, "site.json");
+  const { version, parts } = await contentParts(root);
+  const { value } = parts.find((part) => part.key === "seo");
+  const elsewhere = JSON.stringify(readProfile(root));
+  editElsewhere(
+    t,
+    "writeFile",
+    ([to]) => path.basename(String(to)) === "profile-next.json",
+    profile,
+    elsewhere,
+  );
+  await assert.rejects(
+    saveContentPart(root, "block", "seo", {
+      value: { ...value, description: "From Studio." },
+      version,
+    }),
+    /changed/,
+  );
+  assert.equal(fs.readFileSync(profile, "utf8"), elsewhere);
+  assert.equal(fs.existsSync(path.join(root, ".generated/project.lock")), false);
+});
+
 test("a save that cannot be staged leaves nothing that blocks the next one", async (t) => {
   const root = studioProject(t);
   await addLanguage(root, "it-IT");

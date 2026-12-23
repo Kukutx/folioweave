@@ -110,18 +110,25 @@ export async function updateProfile(
         if (error.code !== "EEXIST") await fs.rm(journal, { force: true });
         throw error;
       });
+    const files = [
+      { target: filename, before: previous, after: next },
+      ...Object.entries(rewritten).map(([name, after]) => ({
+        target: translationFile(name),
+        before: sources[name] ?? null,
+        after,
+      })),
+    ];
     const written = [];
     try {
-      if (!(await replaceFile(filename, previous, next, staged)))
-        throw new Error(PROFILE_CHANGED);
-      for (const [name, contents] of Object.entries(rewritten)) {
-        const target = translationFile(name);
-        const expected = sources[name] ?? null;
-        if (!(await replaceFile(target, expected, contents, staged)))
+      for (const file of files) {
+        const { target, before, after } = file;
+        if (!(await replaceFile(target, before, after, staged)))
           throw new Error(
-            `${TRANSLATIONS_DIRECTORY}/${name} changed while configuring the profile. Retry with the current file.`,
+            target === filename
+              ? PROFILE_CHANGED
+              : `${TRANSLATIONS_DIRECTORY}/${path.basename(target)} changed while configuring the profile. Retry with the current file.`,
           );
-        written.push(name);
+        if (before !== after) written.push(file);
       }
       await publishContent(prepared, root, {
         ...publicationOptions,
@@ -130,14 +137,10 @@ export async function updateProfile(
       });
     } catch (error) {
       // An author's concurrent edit stays: only what was written goes back.
-      await replaceFile(filename, next, previous, staged);
-      for (const name of written) {
-        const target = translationFile(name);
-        if (sources[name] !== undefined)
-          await replaceFile(target, rewritten[name], sources[name], staged);
-        else if ((await readOptional(target)) === rewritten[name])
+      for (const { target, before, after } of written)
+        if (before !== null) await replaceFile(target, after, before, staged);
+        else if ((await readOptional(target)) === after)
           await fs.rm(target, { force: true });
-      }
       await fs.rm(staged, { force: true });
       await fs.unlink(journal);
       throw error;

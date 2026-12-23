@@ -19,8 +19,12 @@ html[data-template="refract-light"] {
   --fw-on-accent: #fff;
 }
 /* Each style's scene turns to the other tone on the way down
-   (usePortfolioScene): the launcher's drop takes the opposite of it. */
-html[data-template="refract-light"]:has([data-tone="dark"]) {
+   (usePortfolioScene): the launcher's drop takes the opposite of it. The light
+   style's scene ends dark: with a plugin's section below it, which is white,
+   the drop keeps the colour it can be seen in there. */
+html[data-template="refract-light"]:has([data-tone="dark"]):not(
+    :has(.refract-site ~ section[data-plugin])
+  ) {
   --fw-page-shade: #080808;
 }
 html[data-template="refract-dark"]:has([data-tone="light"]) {
