@@ -91,7 +91,7 @@ export async function configureExtensions(rl, profile, root) {
         const options = filename
           ? JSON.parse(await fs.readFile(path.resolve(root, filename), "utf8"))
           : (current?.options ?? {});
-        const selection = { enabled: true, options };
+        const selection = { ...current, enabled: true, options };
         resolveExtensions(
           { ...profile, plugins: { [plugin.id]: selection } },
           catalog,

@@ -538,6 +538,12 @@ export function loadCatalog(root = implementationRoot) {
   return { templates: read("templates"), plugins: read("plugins"), blocks };
 }
 
+/** `problem` on an error says the same as its message in data, so Studio can
+ * put it in the owner's language and lead on from there. */
+function withProblem(message, problem) {
+  return Object.assign(new Error(message), { problem });
+}
+
 export function validateExtensionOptions(manifest, options) {
   const validate =
     optionValidators.get(manifest) ?? optionsValidator(manifest.optionsSchema);
@@ -546,12 +552,34 @@ export function validateExtensionOptions(manifest, options) {
       const where = error.instancePath.slice(1).replaceAll("/", ".");
       const name =
         error.params?.propertyName ?? error.params?.additionalProperty;
-      return `  - ${where || "options"}${name ? ` "${name}"` : ""}: ${error.message}`;
+      const allowed = error.params?.allowedValues;
+      return `${where || "options"}${name ? ` "${name}"` : ""}: ${error.message}${allowed ? ` (${allowed.join(", ")})` : ""}`;
     });
-    throw new Error(
-      `${manifest.id} options are not valid:\n${[...new Set(problems)].join("\n")}\nSet them in site.json or pass --options <file.json> to the CLI; ${manifest.id}'s manifest.json lists the accepted fields.`,
+    const details = [...new Set(problems)];
+    throw withProblem(
+      `${manifest.id} options are not valid:\n${details.map((line) => `  - ${line}`).join("\n")}\nSet them in Studio (npm run studio) or site.json, or pass --options <file.json> to the CLI; ${manifest.id}'s manifest.json lists the accepted fields.`,
+      { kind: "options", extension: manifest.id, details },
     );
   }
+}
+
+/** A template without any slot a plugin can use: what to do about it. */
+function slotError(plugin, slot, template, catalog) {
+  const technical = `${plugin.id}: slot ${slot} is not supported by ${template.id}`;
+  const fits = (item) => plugin.slots.some((name) => item.slots.includes(name));
+  // The slot set for it in site.json is the problem, not the template.
+  if (!plugin.slots.includes(slot) || fits(template))
+    return new Error(technical);
+  const templates = catalog.templates.filter(fits);
+  return withProblem(
+    `${template.name} has no place for ${plugin.name}. Turn ${plugin.name} off${templates.length ? `, or use a template that has one: ${templates.map((item) => item.name).join(", ")}` : ""}. (${technical})`,
+    {
+      kind: "slot",
+      plugin: plugin.id,
+      template: template.id,
+      templates: templates.map((item) => item.id),
+    },
+  );
 }
 
 /** Publication insists on the optional profile blocks the selected template
@@ -586,15 +614,17 @@ export function resolveExtensions(config, catalog = loadCatalog()) {
     if (!selection.enabled) continue;
     const manifest = catalog.plugins.find((item) => item.id === pluginId);
     if (!manifest) throw new Error(`Unknown plugin: ${pluginId}`);
-    validateExtensionOptions(manifest, selection.options ?? {});
-    networkFromOptions(manifest, selection.options ?? {});
+    // The slot first: options are not worth filling in for a plugin the
+    // template cannot show.
     const slot = selection.slot ?? manifest.slots[0] ?? null;
     if (
       slot === null
         ? selection.slot !== undefined
         : !manifest.slots.includes(slot) || !template.slots.includes(slot)
     )
-      throw new Error(`${pluginId}: slot ${slot} is not supported by ${id}`);
+      throw slotError(manifest, slot, template, catalog);
+    validateExtensionOptions(manifest, selection.options ?? {});
+    networkFromOptions(manifest, selection.options ?? {});
     plugins.push({
       id: pluginId,
       slot,
@@ -654,6 +684,9 @@ function resolvedNetwork(resolved) {
 }
 
 const viewTarget = (filename) => `src/site/template-${filename}.generated.ts`;
+/** Where a failed plugin leaves nothing behind: a message there would lie over
+ * the page or push it down. */
+const SLOTS_AROUND_PAGE = ["site.top", "site.floating"];
 const slotTarget = (filename) => `src/site/plugins-${filename}.generated.tsx`;
 /** Every file a template or plugin selection rewrites. The branch policy reads
  * this list, so a new view or slot is profile-owned the moment it is declared. */
@@ -704,7 +737,7 @@ function pageOutputs(plugins) {
   return [
     {
       target: PAGES_TARGET,
-      contents: `// Generated plugin page entries; imports only enabled plugin pages.\nimport 'server-only';\nimport type { PluginPageEntry } from '@/core/contracts';\n${paged.map((plugin, i) => `import Page${i} from ${importPath(plugin, plugin.manifest.page.entry)};`).join("\n")}${paged.length ? "\n" : ""}export const pluginPages: PluginPageEntry[] = [${paged.map((plugin, i) => `\n  { ${describe(plugin)}, name: ${JSON.stringify(plugin.manifest.name)}, Page: Page${i}, options: ${JSON.stringify(plugin.options)} },`).join("")}${paged.length ? "\n" : ""}];\n`,
+      contents: `// Generated plugin page entries; imports only enabled plugin pages.\nimport 'server-only';\nimport type { PluginPageEntry } from '@/core/contracts';\n${paged.map((plugin, i) => `import Page${i} from ${importPath(plugin, plugin.manifest.page.entry)};`).join("\n")}${paged.length ? "\n" : ""}export const pluginPages: PluginPageEntry[] = [${paged.map((plugin, i) => `\n  { ${describe(plugin)}, Page: Page${i}, options: ${JSON.stringify(plugin.options)} },`).join("")}${paged.length ? "\n" : ""}];\n`,
     },
     {
       target: PAGE_LINKS_TARGET,
@@ -767,9 +800,10 @@ export function extensionOutputs(resolved) {
     })),
     ...Object.entries(points.slots).map(([slot, filename]) => {
       const selected = plugins.filter((plugin) => plugin.slot === slot);
+      const words = selected.length > 0 && !SLOTS_AROUND_PAGE.includes(slot);
       return {
         target: slotTarget(filename),
-        contents: `// Generated slot entry; imports only plugins for this slot.\nimport 'server-only';\nimport type { PluginContext } from '@/core/contracts';\n${selected.length ? "import { PluginBoundary } from '@/core/plugin-boundary';\nimport { pluginOptions } from '@/i18n/server';\n" : ""}${selected.map((plugin, i) => `import Plugin${i} from ${JSON.stringify(entry("plugins", plugin.manifest))};`).join("\n")}\nexport default function PluginSlot(${selected.length ? "{ context }" : "_props"}: { context: PluginContext }) {\n${selected.length ? "" : "  void _props;\n"}  return ${selected.length ? `<>${selected.map((plugin, i) => `<PluginBoundary key={${JSON.stringify(plugin.id)} + ":" + (context.article?.id ?? "site")} name={${JSON.stringify(plugin.manifest.name)}}><Plugin${i} options={pluginOptions(${JSON.stringify(plugin.id)}, context.locale, ${JSON.stringify(plugin.options)})} context={{ ...context, slot: ${JSON.stringify(slot)} }} /></PluginBoundary>`).join("")}</>` : "null"};\n}\n`,
+        contents: `// Generated slot entry; imports only plugins for this slot.\nimport 'server-only';\nimport type { PluginContext } from '@/core/contracts';\n${selected.length ? "import { PluginBoundary } from '@/core/plugin-boundary';\nimport { pluginOptions } from '@/i18n/server';\n" : ""}${words ? "import { coreMessages } from '@/i18n/messages';\n" : ""}${selected.map((plugin, i) => `import Plugin${i} from ${JSON.stringify(entry("plugins", plugin.manifest))};`).join("\n")}\nexport default function PluginSlot(${selected.length ? "{ context }" : "_props"}: { context: PluginContext }) {\n${selected.length ? "" : "  void _props;\n"}${words ? "  const { partFailed: failed, retry } = coreMessages(context.locale);\n" : ""}  return ${selected.length ? `<>${selected.map((plugin, i) => `<PluginBoundary key={${JSON.stringify(plugin.id)} + ":" + (context.article?.id ?? "site")}${words ? " words={{ failed, retry }}" : ""}><Plugin${i} options={pluginOptions(${JSON.stringify(plugin.id)}, context.locale, ${JSON.stringify(plugin.options)})} context={{ ...context, slot: ${JSON.stringify(slot)} }} /></PluginBoundary>`).join("")}</>` : "null"};\n}\n`,
       };
     }),
     ...pageOutputs(plugins),

@@ -74,12 +74,15 @@ test("schema errors read as one line per problem", () => {
 // The content editor's parts, saved through the same validation as a build,
 // in a copy of the project (a feature branch, where any profile publishes).
 import fs from "node:fs";
+import { spawn } from "node:child_process";
+import { createServer } from "node:net";
 import path from "node:path";
 import {
   contentParts,
   parseProfile,
   saveContentPart,
 } from "../scripts/studio-content.mjs";
+import { listedParts, partId, startingPoint } from "../scripts/studio/parts.mjs";
 import { addLanguage } from "../scripts/language-cli.mjs";
 import { updateProfile } from "../scripts/profile-edit.mjs";
 import { readTemplateSample } from "../scripts/template-sample.mjs";
@@ -265,4 +268,185 @@ test("a site.json that is not JSON is named, not just its broken place", () => {
     () => parseProfile('{"site": {'),
     /^Error: site\.json is not valid JSON: .+ Correct the file, then reload this page\.$/,
   );
+});
+
+test("a plugin that needs options is filled in and switched on from the editor", async (t) => {
+  const root = studioProject(t);
+  const profile = readProfile(root);
+  profile.plugins = {};
+  fs.writeFileSync(path.join(root, "site.json"), `${JSON.stringify(profile, null, 2)}\n`);
+  let content = await contentParts(root);
+  const off = content.parts.filter((part) => part.off).map((part) => part.key);
+  for (const key of ["analytics", "comments", "consent", "map", "music", "notice"])
+    assert.ok(off.includes(key), `${key} cannot be switched on without options`);
+  // The fields to fill in are there, empty, and refused while they are.
+  assert.deepEqual(find(content, "options", "music").value, {
+    tracks: [{ id: "", title: "", src: "" }],
+  });
+  const { value } = find(content, "options", "consent");
+  assert.deepEqual(value, { policyUrl: "" });
+  const save = (options) =>
+    saveContentPart(root, "options", "consent", {
+      value: options,
+      version: content.version,
+      enable: true,
+    });
+  await assert.rejects(save(value), (error) => {
+    assert.match(error.message, /^policyUrl: /);
+    assert.doesNotMatch(error.message, /site\.json|--options/);
+    return true;
+  });
+  assert.deepEqual(readProfile(root).plugins, {});
+  const policyUrl = "https://example.com/privacy";
+  await save({ policyUrl });
+  assert.deepEqual(readProfile(root).plugins.consent, {
+    enabled: true,
+    options: { policyUrl },
+  });
+  content = await contentParts(root);
+  assert.equal(find(content, "options", "consent").off, undefined);
+  // Off again, the options are kept, and offered when the switch refuses them:
+  // here the policy's page is not on the site.
+  await updateProfile(root, (candidate) => {
+    candidate.plugins.consent = { enabled: false, options: { policyUrl: "/policy" } };
+    return candidate;
+  });
+  const kept = find(await contentParts(root), "options", "consent");
+  assert.deepEqual(kept.value, { policyUrl: "/policy" });
+  assert.ok(kept.off && kept.filled);
+  await assert.rejects(
+    updateProfile(root, (candidate) => {
+      candidate.plugins.consent.enabled = true;
+      return candidate;
+    }),
+    (error) => {
+      assert.equal(error.problem.kind, "options");
+      assert.equal(error.problem.extension, "consent");
+      assert.match(error.problem.details[0], /^policyUrl: the site has no page at \/policy/);
+      return true;
+    },
+  );
+});
+
+test("unsaved text is saved against the files it started from", async (t) => {
+  const root = studioProject(t);
+  const write = (change) => {
+    const profile = readProfile(root);
+    change(profile);
+    fs.writeFileSync(path.join(root, "site.json"), `${JSON.stringify(profile, null, 2)}\n`);
+  };
+  const first = await contentParts(root);
+  const seo = find(first, "block", "seo");
+  let start = startingPoint(null, seo, first.version);
+  // Another part changed: the text still rests on what is in the files.
+  write((profile) => { profile.site.copyrightYear = 2001; });
+  const second = await contentParts(root);
+  assert.notEqual(second.version, first.version);
+  start = startingPoint(start, find(second, "block", "seo"), second.version);
+  assert.equal(start.version, second.version);
+  // The same part changed elsewhere: however often the page loads again, the
+  // text keeps its old start, and saving it is refused.
+  write((profile) => { profile.seo.description = "Changed in another editor."; });
+  for (let times = 0; times < 2; times++) {
+    const next = await contentParts(root);
+    start = startingPoint(start, find(next, "block", "seo"), next.version);
+  }
+  assert.equal(start.version, second.version);
+  await assert.rejects(
+    saveContentPart(root, "block", "seo", {
+      value: { ...seo.value, description: "Typed before." },
+      version: start.version,
+    }),
+    /changed since this page loaded them/,
+  );
+  assert.equal(readProfile(root).seo.description, "Changed in another editor.");
+  // Discarded, or another part opened: the text is the files' again.
+  const last = await contentParts(root);
+  assert.equal(startingPoint(null, find(last, "block", "seo"), last.version).version, last.version);
+  assert.equal(startingPoint(start, find(last, "block", "site"), last.version).version, last.version);
+});
+
+test("unsaved text stays with its part when the site no longer has it", () => {
+  const block = { kind: "block", key: "site" };
+  const music = { kind: "options", key: "music", value: { volume: 1 } };
+  const map = { kind: "options", key: "map", off: true };
+  const ids = (parts) => parts.map(partId);
+  assert.deepEqual(ids(listedParts([block, music, map])), ["block:site", "options:music"]);
+  assert.deepEqual(ids(listedParts([block, map], { asked: "options:map" })), [
+    "block:site",
+    "options:map",
+  ]);
+  // The music plugin was turned off while its options were being edited.
+  const kept = listedParts([block, map], { unsaved: music });
+  assert.deepEqual(kept, [block, { ...music, gone: true }]);
+  // On again, the part itself is back; once discarded, nothing of it stays.
+  assert.deepEqual(listedParts([block, music], { unsaved: kept[1] }), [block, music]);
+  assert.deepEqual(listedParts(kept), [block]);
+});
+
+test("Studio says what keeps a plugin off or a template from being used", async (t) => {
+  const root = studioProject(t);
+  const write = (profile) =>
+    fs.writeFileSync(path.join(root, "site.json"), `${JSON.stringify(profile, null, 2)}\n`);
+  const profile = { ...readProfile(root), template: { id: "classic", settings: {} }, plugins: {} };
+  write(profile);
+  const port = await new Promise((resolve) => {
+    const probe = createServer().listen(0, "127.0.0.1", () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
+  });
+  const studio = spawn(
+    process.execPath,
+    [path.join(root, "scripts/studio.mjs"), "--port", String(port)],
+    { cwd: root, stdio: ["ignore", "pipe", "inherit"] },
+  );
+  const ended = new Promise((resolve) => studio.once("exit", resolve));
+  try {
+    await Promise.race([
+      new Promise((resolve) => studio.stdout.once("data", resolve)),
+      ended.then(() => assert.fail("Studio did not start")),
+    ]);
+    const origin = `http://127.0.0.1:${port}`;
+    const page = await (await fetch(origin)).text();
+    const token = page.match(/name="studio-token" content="([0-9a-f]+)"/)[1];
+    const script = await fetch(`${origin}/parts.mjs`);
+    assert.equal(script.status, 200);
+    assert.match(script.headers.get("content-type"), /^text\/javascript/);
+    const press = async (action) => {
+      const response = await fetch(`${origin}/api/${action}`, {
+        method: "POST",
+        headers: { origin, "x-studio-token": token },
+        body: "{}",
+      });
+      return { status: response.status, ...(await response.json()) };
+    };
+    const notice = await press("plugin/notice/enable");
+    assert.equal(notice.status, 400);
+    assert.equal(notice.problem.kind, "slot");
+    assert.equal(notice.problem.plugin, "notice");
+    const consent = await press("plugin/consent/enable");
+    assert.equal(consent.status, 400);
+    assert.equal(consent.problem.kind, "options");
+    assert.equal(consent.problem.extension, "consent");
+    assert.deepEqual(readProfile(root), profile);
+
+    const shop = {
+      ...profile,
+      store: readTemplateSample(root, "tavola").store,
+      template: { id: "tavola", settings: {} },
+      plugins: { notice: { enabled: true, options: { notices: [{ text: "Closed on Monday" }] } } },
+    };
+    write(shop);
+    const back = await press("template/classic/use");
+    assert.equal(back.status, 400);
+    assert.deepEqual(
+      [back.problem.kind, back.problem.plugin, back.problem.template],
+      ["slot", "notice", "classic"],
+    );
+    assert.deepEqual(readProfile(root), shop);
+  } finally {
+    studio.kill();
+    await ended;
+  }
 });

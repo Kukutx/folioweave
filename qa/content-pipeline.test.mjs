@@ -367,6 +367,60 @@ test("unsafe paths and unpublished links fail before writing", async () => {
   await assert.rejects(prepareContent(root, config), /Invalid site profile/);
 });
 
+test("a plugin's policy page is on the site and its places are the store's", () => {
+  const check = (plugin, options, { posts = [], enabled = true, ...profile } = {}) =>
+    validatePublicationLinks(
+      {
+        ...structuredClone(personal),
+        ...profile,
+        plugins: { [plugin]: { enabled, options } },
+      },
+      posts,
+    );
+  const policy = (policyUrl, profile) => check("consent", { policyUrl }, profile);
+  const missing = /plugins\.consent\.options\.policyUrl: the site has no page at \/privacy/;
+  assert.throws(() => policy("/privacy"), missing);
+  for (const plugin of ["booking", "contact-form"])
+    assert.throws(
+      () => check(plugin, { send: {}, privacyUrl: "/privacy?from=form" }),
+      /privacyUrl: the site has no page/,
+    );
+  policy("https://example.com/privacy");
+  const posts = ["/blogs/privacy"];
+  for (const address of ["/blogs/privacy", "/blogs/privacy/", "/blogs/privacy#cookies"])
+    policy(address, { posts });
+  // A file of public/, whatever its kind.
+  for (const file of ["/privacy.html", "/privacy.txt", "/portfolio/privacy.pdf"])
+    policy(file);
+  policy("/privacy", {
+    deployment: { redirects: [{ from: "/privacy", to: "/blogs/privacy" }] },
+  });
+  policy("/legal/privacy", {
+    deployment: { redirects: [{ from: "/legal", to: "/", subpaths: true }] },
+  });
+  // An additional language's address, also of an article written only in it.
+  const site = structuredClone(personal.site);
+  site.identity.locale = "en-US";
+  site.languages = [{ locale: "it-IT" }];
+  policy("/it/blogs/informativa", { site });
+  assert.throws(() => policy("/it/informativa", { site }), /no page at/);
+  assert.throws(() => policy("/de/blogs/datenschutz", { site }), /no page at/);
+
+  const store = { locations: [{ id: "milano" }, { id: "roma" }] };
+  check("booking", { location: "milano" }, { store });
+  check("map", { places: [{ location: "roma" }] }, { store });
+  check("booking", { copy: { location: "Our shop" } }, { store });
+  assert.throws(
+    () => check("map", { places: [{ location: "torino" }] }, { store }),
+    /no location "torino" in store\.locations\. Its ids are milano, roma\./,
+  );
+  assert.throws(() => check("booking", { location: "milano" }), /no location "milano"/);
+  // The author's own plugin means by its options what it likes.
+  check("own-plugin", { location: "Milano, Italy", policyUrl: "/anything" });
+  // A plugin that is off is not on the site.
+  check("consent", { policyUrl: "/privacy" }, { enabled: false });
+});
+
 test("the site origin and contact email are canonical before they are published", () => {
   // The sitemap and canonical URLs append paths to the origin.
   for (const origin of [
