@@ -249,8 +249,8 @@ export type Lanyard = {
 export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"): Lanyard {
   let shape = first;
   let bands: Body[][] = [];
-  let sleeve = solid(SLEEVE_MASS, 0.3, 0.6, 0.12);
-  let clasp = solid(CLASP_MASS, 0.4, 0.5, 0.3);
+  let sleeve = solid(SLEEVE_MASS, 1, 1, 1);
+  let clasp = solid(CLASP_MASS, 1, 1, 1);
   let cards: Solid[] = [];
   let order: number[] = [];
   /** Rest length of a segment of the strap. */
@@ -576,9 +576,12 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         const depth = x * ahead[0] + y * ahead[1] + z * ahead[2];
         const aside = Math.hypot(x - ahead[0] * depth, y - ahead[1] * depth, z - ahead[2] * depth);
         const near = 1 - aside / (shape.width * 1.3);
-        const short = shape.ply * 1.3 - depth;
+        // They hang from one place and part no faster than the links allow.
+        const short = Math.min(shape.ply * 1.3, i * link * 0.15) - depth;
         if (near <= 0 || short <= 0) continue;
-        const amount = (short * 0.5 * Math.min(1, near * 3)) / (front.light + back.light);
+        // Gently: a hard push would throw a slack strap about.
+        const amount =
+          (Math.min(short, 0.004) * 0.5 * Math.min(1, near * 3)) / (front.light + back.light);
         push(front, NO_ARM, ahead, amount);
         push(back, NO_ARM, ahead, -amount);
       }
@@ -735,11 +738,18 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     });
   };
 
+  /** The length of a band at rest, from its end to the sleeve's mouth. */
+  const measure = () => {
+    const { drop, spread, ply } = shape;
+    const reach = bands.length > 1 ? Math.hypot(drop, spread, ply / 2) : drop;
+    link = reach / (POINTS - 2);
+    return reach;
+  };
+
   const place = (enter: Entrance) => {
     const [x, y, z] = shape.anchor;
     const { drop, spread } = shape;
-    const reach = Math.hypot(drop, bands.length > 1 ? spread : 0);
-    link = reach / (POINTS - 2);
+    const reach = measure();
     turn = 0;
     turns = 0;
     lastTurn = 0;
@@ -851,7 +861,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
       shape = next;
       if (!fresh) {
         // The view changed size: the ends move, everything else follows.
-        link = Math.hypot(shape.drop, bands.length > 1 ? shape.spread : 0) / (POINTS - 2);
+        measure();
       } else {
         // What carries the cards weighs in proportion, or a full hook would
         // shake it.
@@ -860,7 +870,13 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
           Array.from({ length: POINTS }, (_, i) => point(i ? POINT_MASS * load : 0)),
         );
         sleeve = solid(SLEEVE_MASS * load, 0.3, 0.6, 0.12);
-        clasp = solid(CLASP_MASS * load, 0.4, 0.5, 0.3);
+        // As long and as deep as it is, or its cards could turn it at a touch.
+        clasp = solid(
+          CLASP_MASS * load,
+          0.4,
+          Math.max(0.5, 2 * shape.hook),
+          Math.max(0.3, shape.cards * shape.pitch),
+        );
         cards = Array.from({ length: shape.cards }, () =>
           solid(1, card.width, card.height, card.thickness),
         );

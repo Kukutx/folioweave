@@ -242,6 +242,29 @@ test("a slow frame, no gravity and a strong breeze break nothing", () => {
   }
 });
 
+test("extreme settings swing and settle too", () => {
+  const thick = { card: { ...shape().card, thickness: 0.12 }, pitch: 0.132 };
+  const cases = [
+    // Six thick cards on a long hook under a short strap, in heavy air.
+    [{ cards: 6, ...thick, drop: 0.3, spread: 0, mouth: 0.2, hook: 0.9, ply: 0.14 }, { gravity: 3, damping: 1 }],
+    [{ cards: 6, ...thick, drop: 0.3, spread: 0, mouth: 0.2, hook: 0.9, ply: 0.01 }, { gravity: 3, stretch: 0.2 }],
+    // Broad, thick bands without any weight on them.
+    [{ cards: 1, drop: 0.74, spread: 0.17, width: 0.8, ply: 0.245 }, { gravity: 0 }],
+    [{ cards: 3, spread: 2.2, width: 0.8, ply: 0.245 }, { gravity: 0, stretch: 0.2 }],
+  ];
+  for (const [changes, feels] of cases) {
+    const s = shape(changes);
+    for (const way of [[3, 2], [-2, 1], [1, 3]]) {
+      const lanyard = createLanyard(s, feel(feels));
+      run(lanyard, 60);
+      toss(lanyard, way);
+      const what = `${JSON.stringify(changes)} thrown ${way}`;
+      run(lanyard, 300, holdsTogether(lanyard, s, what));
+      assert.ok(lanyard.stir < 10, `${what}: ${lanyard.stir.toFixed(1)} after five seconds`);
+    }
+  }
+});
+
 test("a page that was away for a while carries on, and a fault starts over", () => {
   const one = createLanyard(shape(), feel(), "left");
   const other = createLanyard(shape(), feel(), "left");
