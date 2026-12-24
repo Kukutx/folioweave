@@ -22,8 +22,7 @@ here when the release is made.
   instead of disappearing into it. The two notes at the foot of the "not found"
   page no longer run into each other at 320 pixels.
 - Ticket Club: the line under the title of the writing pages wraps on phones
-  instead of running off the edge, the title has its space again, and many tags
-  go on to a second row.
+  instead of running off the edge, and the title has its space again.
 - Bottega: the words of the large buttons keep to one line at 320 pixels.
 - The width check also finds text and controls cut off by a page's own wrapper or
   by a fixed bar.
