@@ -1,11 +1,27 @@
-/** Metal finishes shared by the full lanyard and the small badge. */
-export type Finish = "silver" | "gold" | "black";
+import type { Metal } from "./lanyard/looks";
+
+/* The small badge's metals, drawn: close to the open one's. */
 
 type Stops = readonly (readonly [number, string])[];
-export const FINISHES: Record<
-  Finish,
-  { sleeve: Stops; metal: Stops; shine: string }
-> = {
+type Tone = { sleeve: Stops; metal: Stops };
+
+const dark: Tone = {
+  sleeve: [
+    [0, "#5c5c60"],
+    [0.2, "#3d3d41"],
+    [0.52, "#29292c"],
+    [0.82, "#1b1b1e"],
+    [1, "#111113"],
+  ],
+  metal: [
+    [0, "#606166"],
+    [0.35, "#37383c"],
+    [0.7, "#1e1f22"],
+    [1, "#48494e"],
+  ],
+};
+
+export const FINISHES: Record<Metal, Tone> = {
   silver: {
     sleeve: [
       [0, "#dcdcd6"],
@@ -21,7 +37,6 @@ export const FINISHES: Record<
       [0.7, "#45474c"],
       [1, "#7b7e84"],
     ],
-    shine: "#ffffff",
   },
   gold: {
     sleeve: [
@@ -37,58 +52,34 @@ export const FINISHES: Record<
       [0.7, "#85662b"],
       [1, "#c4a259"],
     ],
-    shine: "#fff8e4",
   },
-  black: {
+  rose: {
     sleeve: [
-      [0, "#5c5c60"],
-      [0.2, "#3d3d41"],
-      [0.52, "#29292c"],
-      [0.82, "#1b1b1e"],
-      [1, "#111113"],
+      [0, "#ffe9e0"],
+      [1, "#74483c"],
     ],
     metal: [
-      [0, "#606166"],
-      [0.35, "#37383c"],
-      [0.7, "#1e1f22"],
-      [1, "#48494e"],
+      [0, "#eec3b4"],
+      [1, "#8a5749"],
     ],
-    shine: "#c8cad0",
+  },
+  graphite: dark,
+  black: dark,
+  white: {
+    sleeve: [
+      [0, "#ffffff"],
+      [1, "#d5cfc6"],
+    ],
+    metal: [
+      [0, "#ffffff"],
+      [1, "#c6bfb4"],
+    ],
   },
 };
 
-export function Gradient({
-  id,
-  stops,
-  x1 = 0,
-  x2 = 1,
-  y1 = 0,
-  y2 = 0,
-  space,
-}: {
-  id: string;
-  stops: Stops;
-  /** Horizontal extent in user units, so every part of a drawing is lit
-   * alike; otherwise each shape's own box. */
-  space?: readonly [number, number];
-  x1?: number;
-  x2?: number;
-  y1?: number;
-  y2?: number;
-}) {
+export function Gradient({ id, stops }: { id: string; stops: Stops }) {
   return (
-    <linearGradient
-      id={id}
-      {...(space
-        ? {
-            gradientUnits: "userSpaceOnUse",
-            x1: space[0],
-            x2: space[1],
-            y1: 0,
-            y2: 0,
-          }
-        : { x1, x2, y1, y2 })}
-    >
+    <linearGradient id={id} x1={0} x2={1} y1={0} y2={0}>
       {stops.map(([offset, color]) => (
         <stop key={offset} offset={offset} stopColor={color} />
       ))}
