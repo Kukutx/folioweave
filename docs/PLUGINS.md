@@ -522,10 +522,11 @@ The launcher does not list it.
 
 The scene is `three` (no other 3D library). It loads only when the badge is
 first about to open (hover, focus or press on the small badge, or `#badge`),
-prepares everything before the first move, draws only while something moves
-(at half rate while only the breeze does), lowers its resolution where frames
-come late, stops while the page or the badge is off screen, and is disposed
-when the badge closes.
+prepares its shaders in the background before the first move, draws only while
+something moves (at half rate while only the breeze does), uses fewer pixels
+while frames come late and all of them again once the cards hang quietly,
+stops while the page or the badge is off screen, and is disposed when the
+badge closes.
 
 ### Looks
 

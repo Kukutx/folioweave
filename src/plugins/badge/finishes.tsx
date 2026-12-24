@@ -56,13 +56,11 @@ export const FINISHES: Record<Metal, Tone> = {
   rose: {
     sleeve: [
       [0, "#ffe9e0"],
-      [0.5, "#d19a86"],
       [1, "#74483c"],
     ],
     metal: [
       [0, "#eec3b4"],
-      [0.7, "#8a5749"],
-      [1, "#c99381"],
+      [1, "#8a5749"],
     ],
   },
   graphite: dark,

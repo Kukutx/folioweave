@@ -14,6 +14,7 @@ export function siteColors(): SiteColors | null {
   if (!context) return null;
   const style = getComputedStyle(document.body);
   const read = (token: string, fallback: string) => {
+    context.clearRect(0, 0, 1, 1);
     context.fillStyle = fallback;
     context.fillStyle = style.getPropertyValue(token).trim() || fallback;
     context.fillRect(0, 0, 1, 1);

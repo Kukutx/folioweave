@@ -42,6 +42,8 @@ function warmImages(settings: BadgeSettings) {
       warmed.add(src);
       const image = new Image();
       image.decoding = "async";
+      // As the scene asks for them, so they are not fetched twice.
+      image.crossOrigin = "anonymous";
       image.src = src;
     }
 }

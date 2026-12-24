@@ -13,6 +13,7 @@ import {
   footprintFor,
   noticeAbove,
 } from "../src/plugins/badge/placement.ts";
+import { badgeCopy } from "../src/plugins/badge/copy.ts";
 import { LOOKS } from "../src/plugins/badge/lanyard/looks.ts";
 import {
   badgeSettings,
@@ -119,9 +120,29 @@ test("a badge in the site's colours takes the template's, never the author's", (
   assert.equal(settings.scene.outlineColor, site.text);
   assert.equal(settings.backdrop.color, site.surface);
   assert.equal(settings.backdrop.blur, LOOKS.studio.backdrop.blur);
+  const own = badgeSettings({
+    colors: "site",
+    outlineColor: "#010203",
+    backdrop: { color: "#040506" },
+  });
+  assert.equal(inSiteColors(own, site).scene.outlineColor, "#010203");
+  assert.equal(inSiteColors(own, site).scene.strapColor, site.accent);
+  assert.equal(inSiteColors(own, site).backdrop.color, "#040506");
   assert.equal(inSiteColors(authored, null), authored, "unreadable colours keep the look");
   const plain = badgeSettings({});
   assert.equal(inSiteColors(plain, site), plain, "only when asked");
+});
+
+test("the wording follows the locale, the number of cards and the author", () => {
+  const one = badgeCopy("it-IT");
+  const two = badgeCopy("it-IT", {}, [{ alt: "Ada" }, { alt: "Bo" }]);
+  assert.notEqual(one.hint, two.hint);
+  assert.equal(two.cards, "Ada. Bo", "screen readers hear the cards");
+  assert.notEqual(two.hint, badgeCopy("zh-CN", {}, [{}, {}]).hint);
+  const own = badgeCopy("en", { hint: "Play!" }, [{}, {}]);
+  assert.equal(own.hint, "Play!");
+  assert.equal(own.hintStill, "Play!");
+  assert.equal(own.close, badgeCopy("en").close);
 });
 
 test("the small badge shows on the pages its option names", () => {

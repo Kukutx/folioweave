@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { layStock, paintCardBack, paintCardFace, siteFont } from "./face.ts";
 import type { Hole } from "./hardware.ts";
 import type { LanyardCard, LanyardSettings } from "./looks.ts";
-import { cap, circle, edgeProfile, roundedRect, sweep } from "./shapes.ts";
+import { cap, circle, edgeProfile, merged, roundedRect, sweep } from "./shapes.ts";
 import { FINISHES, createSurface, type Shared, type Surface } from "./surface.ts";
 
 /* One card: a plate with a hole, printed on both sides. */
@@ -66,8 +66,10 @@ export const buildCard = ({ width, height, radius, thickness, hole }: CardLayout
   return {
     front: cap(outline, [mouth], thickness / 2, true, face),
     back: cap(outline, [mouth], -thickness / 2, false, face),
-    rim: sweep(outline, profile),
-    lining: sweep(opening, edgeProfile(thickness / 2, lip, 3), true),
+    edge: merged([
+      sweep(outline, profile),
+      sweep(opening, edgeProfile(thickness / 2, lip, 3), true),
+    ])!,
   };
 };
 
@@ -105,11 +107,15 @@ const edgeOf = (color: THREE.Color) => {
 
 export type CardParts = {
   group: THREE.Group;
+  /** Front, back and edge. */
   meshes: THREE.Mesh<THREE.BufferGeometry, Surface>[];
+  /** Let the side turned away from the light throw the shadow: it is the
+   * nearer one to what the shadow falls on, and one is enough. */
+  shade: (light: THREE.Vector3) => void;
   /** Print both sides again. */
   paint: (card: LanyardCard, layout: CardLayout, pictures: Pictures) => void;
   /** Take a finish and the look's shading. */
-  dress: (card: LanyardCard, s: LanyardSettings, gloss: THREE.Texture | null) => void;
+  dress: (card: LanyardCard, s: LanyardSettings) => void;
   shape: (geometry: ReturnType<typeof buildCard>) => void;
   dispose: () => void;
 };
@@ -125,18 +131,23 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
   });
   const edge = createSurface(common, { toneMapped: false });
   const empty = new THREE.BufferGeometry();
-  const meshes = [sides[0].surface, sides[1].surface, edge, edge].map((surface) => {
+  const meshes = [sides[0].surface, sides[1].surface, edge].map((surface) => {
     const mesh = new THREE.Mesh(empty, surface);
-    mesh.castShadow = true;
     mesh.receiveShadow = true;
     return mesh;
   });
   const group = new THREE.Group();
   group.add(...meshes);
 
+  const out = new THREE.Vector3();
   return {
     group,
     meshes,
+    shade(light) {
+      const lit = out.set(0, 0, 1).applyQuaternion(group.quaternion).dot(light) > 0;
+      meshes[0].castShadow = !lit;
+      meshes[1].castShadow = lit;
+    },
     paint(card, { width, height }, pictures) {
       const tall = Math.round((PRINT * height) / width);
       for (const { canvas, map } of sides)
@@ -157,7 +168,7 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
       }
       for (const { map } of sides) map.needsUpdate = true;
     },
-    dress(card, s, gloss) {
+    dress(card, s) {
       const flat = s.shading === "flat";
       const { foil = 0, ...finish } = FINISHES[card.finish] ?? FINISHES.glossy;
       const color = new THREE.Color(card.cardColor);
@@ -167,7 +178,7 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
         const coated = surface.clearcoat > 0;
         surface.setValues({ ...plain, ...finish });
         if (flat) surface.setValues({ metalness: 0, clearcoat: 0, specularIntensity: 0 });
-        surface.envMap = gloss;
+        surface.userData.shine.value = flat ? 0 : 1;
         if (surface.transparent !== was || coated !== surface.clearcoat > 0) surface.needsUpdate = true;
         surface.userData.foil.value = flat ? 0 : foil;
         surface.userData.stock.value.copy(color);
@@ -180,7 +191,7 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
       edge.userData.lean.value = 0.9;
     },
     shape(geometry) {
-      [geometry.front, geometry.back, geometry.rim, geometry.lining].forEach((part, index) => {
+      [geometry.front, geometry.back, geometry.edge].forEach((part, index) => {
         meshes[index].geometry = part;
       });
     },

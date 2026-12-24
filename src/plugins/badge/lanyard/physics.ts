@@ -181,20 +181,18 @@ const yielding = (body: Body, arm: Vec, along: Vec) => {
   return body.light + dot(leverage, eased(response, body.spin, leverage));
 };
 
-const push = (body: Body, arm: Vec, along: Vec, amount: number) => {
+const push = (body: Body, arm: Vec, along: Vec, amount: number, still = false) => {
   const move = amount * body.light;
-  body.at[0] += along[0] * move;
-  body.at[1] += along[1] * move;
-  body.at[2] += along[2] * move;
+  for (let k = 0; k < 3; k++) {
+    body.at[k] += along[k] * move;
+    if (still) body.before[k] += along[k] * move;
+  }
   if (!body.spin) return;
   cross(leverage, arm, along);
   eased(response, body.spin, leverage);
-  twist(
-    body.spin.turn,
-    response[0] * amount,
-    response[1] * amount,
-    response[2] * amount,
-  );
+  const [x, y, z] = response;
+  twist(body.spin.turn, x * amount, y * amount, z * amount);
+  if (still) twist(body.spin.before, x * amount, y * amount, z * amount);
 };
 
 const point = (mass: number): Body => ({
@@ -265,6 +263,8 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   let turn = 0;
   let lastTurn = 0;
   let settled = 0;
+  /** Where each body was drawn last. */
+  const seen: Float64Array[] = [];
   let swap: { order: number[]; at: number } | null = null;
   /** Dropping in: how far above their place the strap's ends start and are. */
   let lift = 0;
@@ -392,6 +392,19 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     [-1, 0],
     [1, 0],
   ];
+  const gone = vec();
+  const came = vec();
+  /** How far the point of `body` at `arm` has moved in this step. */
+  const moved = (out: Vec, body: Solid, arm: Vec) => {
+    turned(out, body.spin.turn, arm, -1);
+    turned(out, body.spin.before, out);
+    return set(
+      out,
+      body.at[0] + arm[0] - body.before[0] - out[0],
+      body.at[1] + arm[1] - body.before[1] - out[1],
+      body.at[2] + arm[2] - body.before[2] - out[2],
+    );
+  };
   const part = (front: Solid, back: Solid) => {
     const { width, height } = shape.card;
     const need = shape.pitch * 0.94;
@@ -414,10 +427,22 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         if (Math.abs(a[0]) > width / 2 || Math.abs(a[1]) > height / 2) continue;
         set(armA, dx, dy, dz);
         const ease = yielding(plate, armA, along) + yielding(other, armB, along);
-        // Never more than a nudge, so a card caught askew slides clear.
-        const amount = (Math.min(need - away, 0.0012) / ease) * way;
-        push(plate, armA, along, -amount);
-        push(other, armB, along, amount);
+        // Two cards that meet stop, and that is all: only the way they came
+        // closer in this step is taken back as movement.
+        moved(gone, other, armB);
+        moved(came, plate, armA);
+        const closer = -way * (dot(gone, along) - dot(came, along));
+        const met = clamp(closer, 0, need - away);
+        if (met > 0) {
+          push(plate, armA, along, (-met / ease) * way);
+          push(other, armB, along, (met / ease) * way);
+        }
+        // Where they already overlap they slide apart without gaining speed.
+        const slide = Math.min(need - away - met, 0.0012);
+        if (slide > 0) {
+          push(plate, armA, along, (-slide / ease) * way, true);
+          push(other, armB, along, (slide / ease) * way, true);
+        }
       }
     }
   };
@@ -828,11 +853,14 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         // The view changed size: the ends move, everything else follows.
         link = Math.hypot(shape.drop, bands.length > 1 ? shape.spread : 0) / (POINTS - 2);
       } else {
+        // What carries the cards weighs in proportion, or a full hook would
+        // shake it.
+        const load = Math.max(1, shape.cards / 2);
         bands = Array.from({ length: shape.bands }, () =>
-          Array.from({ length: POINTS }, (_, i) => point(i ? POINT_MASS : 0)),
+          Array.from({ length: POINTS }, (_, i) => point(i ? POINT_MASS * load : 0)),
         );
-        sleeve = solid(SLEEVE_MASS, 0.3, 0.6, 0.12);
-        clasp = solid(CLASP_MASS, 0.4, 0.5, 0.3);
+        sleeve = solid(SLEEVE_MASS * load, 0.3, 0.6, 0.12);
+        clasp = solid(CLASP_MASS * load, 0.4, 0.5, 0.3);
         cards = Array.from({ length: shape.cards }, () =>
           solid(1, card.width, card.height, card.thickness),
         );
@@ -866,11 +894,16 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         stepOnce(h);
       }
       if (from && goal) from.set(goal);
-      // (The sleeve's own turn is a pull held in balance, not a movement.)
-      let energy = dot(sleeve.velocity, sleeve.velocity);
-      for (const { velocity, spin } of [clasp, ...cards])
-        energy += dot(velocity, velocity) + dot(spin.rate, spin.rate) * 0.3;
-      for (const band of bands) energy += dot(band[7].velocity, band[7].velocity) * 0.1;
+      // What anyone can see of it: how far everything came in this frame.
+      let energy = 0;
+      [sleeve, clasp, ...cards].forEach(({ at, spin }, index) => {
+        const was = (seen[index] ??= new Float64Array(7));
+        for (let k = 0; k < 3; k++) energy += ((at[k] - was[k]) / span) ** 2;
+        const same = was[3] * spin.turn[0] + was[4] * spin.turn[1] + was[5] * spin.turn[2] + was[6] * spin.turn[3];
+        energy += 1.2 * Math.max(0, 1 - same * same) / (span * span);
+        was.set(at);
+        was.set(spin.turn, 3);
+      });
       if (!Number.isFinite(energy)) place("none");
       stir = energy;
       calm = energy < 6e-4 && !grab ? calm + span : 0;

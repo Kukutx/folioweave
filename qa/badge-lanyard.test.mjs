@@ -94,40 +94,64 @@ for (const entrance of ["none", "top", "left", "right"])
     run(lanyard, 300, holdsTogether(lanyard, s, entrance));
   });
 
+/** Take a card below its middle, sweep it by [dx, dy] and let go. */
+const toss = (lanyard, [dx, dy], card = lanyard.cards[0], frames = 8) => {
+  const [x, y] = card.at;
+  lanyard.grab(card, x, y - 0.6, 0);
+  for (let i = 1; i <= frames; i++) {
+    lanyard.drag(x + (dx * i) / frames, y - 0.6 + (dy * i) / frames, 0.32);
+    lanyard.step(1 / 60);
+  }
+  lanyard.release();
+};
+
 test("every card stays on the hook through a hard pull and a throw", () => {
   for (const cards of [1, 2, 6]) {
     const s = shape({ cards });
-    const lanyard = createLanyard(s, feel());
-    run(lanyard, 60);
-    const card = lanyard.cards[cards - 1];
-    const [x, y] = card.at;
-    lanyard.grab(card, x + 0.4, y - 0.7, 0);
-    run(lanyard, 90, (frame) => {
-      const t = Math.min(1, frame / 20);
-      lanyard.drag(x + 0.4 - 3 * t, y - 0.7 - 1.4 * t, 0.3 * t);
-      // The hand may pull the wire to the edge of the hole, not out of it.
-      holdsTogether(lanyard, s, `${cards} cards, pulled`, 0.08)();
-    });
-    lanyard.release();
-    let highest = -Infinity;
-    run(lanyard, 240, () => {
-      holdsTogether(lanyard, s, `${cards} cards, thrown`, 0.08)();
-      highest = Math.max(highest, ...lanyard.cards.map((body) => body.at[1]));
-    });
-    assert.ok(highest < s.anchor[1], "a throw never leaves over the top");
+    for (const way of [[2, 1], [-3, 1.6], [0, 2.4], [3.4, 2.6], [-1, -3]]) {
+      const lanyard = createLanyard(s, feel());
+      run(lanyard, 60);
+      toss(lanyard, way);
+      const what = `${cards} cards thrown ${way}`;
+      let highest = -Infinity;
+      run(lanyard, 240, () => {
+        holdsTogether(lanyard, s, what)();
+        highest = Math.max(highest, ...lanyard.cards.map((body) => body.at[1]));
+      });
+      assert.ok(highest < s.anchor[1], `${what}: they left over the top`);
+      assert.ok(lanyard.stir < 40, `${what}: still wild after four seconds`);
+    }
   }
 });
 
-test("at rest the cards hang straight, face the viewer and stop", () => {
+test("any number of cards hangs straight, faces the viewer and stops", () => {
+  for (const cards of [1, 2, 3, 6]) {
+    const s = shape({ cards });
+    const lanyard = createLanyard(s, feel(), "top");
+    run(lanyard, 60 * 14);
+    const [front, ...behind] = lanyard.cards;
+    assert.ok(Math.abs(facing(front)) < 0.03, "the front card faces the viewer");
+    assert.ok(Math.abs(leaning(front)) < 0.03, "and hangs straight");
+    for (const back of behind)
+      assert.ok(Math.abs(leaning(back)) > 0.03, "those behind lean, so they show");
+    assert.ok(Math.abs(lanyard.sleeve.at[0]) < 0.03, "under the middle of the strap");
+    assert.ok(lanyard.calm > 0.8, `${cards} cards: nothing is left to draw`);
+  }
+});
+
+test("a card pulled forward does not pass through the one before it", () => {
   const s = shape();
-  const lanyard = createLanyard(s, feel(), "top");
-  run(lanyard, 60 * 14);
-  const [front, back] = lanyard.cards;
-  assert.ok(Math.abs(facing(front)) < 0.03, "the front card faces the viewer");
-  assert.ok(Math.abs(leaning(front)) < 0.03, "and hangs straight");
-  assert.ok(Math.abs(leaning(back)) > 0.03, "the one behind leans, so it shows");
-  assert.ok(Math.abs(lanyard.sleeve.at[0]) < 0.03, "under the middle of the strap");
-  assert.ok(lanyard.calm > 0.8, "nothing is left to draw");
+  const lanyard = createLanyard(s, feel());
+  run(lanyard, 60);
+  const back = lanyard.cards[1];
+  const [x, y] = back.at;
+  lanyard.grab(back, x, y - 0.8, back.at[2]);
+  run(lanyard, 60, (frame) => {
+    lanyard.drag(x, y - 0.8, 0.5 * Math.min(1, frame / 20));
+    const deep = through(lanyard, s);
+    assert.ok(deep < 0.05, `frame ${frame}: ${deep.toFixed(3)} through`);
+  });
+  assert.ok(lanyard.cards[0].at[2] > 0.1, "it takes the front card along");
 });
 
 test("flipping turns the cards about the swivel, not the strap", () => {
@@ -178,11 +202,15 @@ test("bringing a card forward puts it first and moves the others back", () => {
   const lanyard = createLanyard(s, feel());
   run(lanyard, 30);
   lanyard.raise(2);
+  let apart = 0;
   run(lanyard, 240, (frame) => {
+    if (lanyard.order[2] && lanyard.order[0] === 0)
+      apart = leaning(lanyard.cards[0]) - leaning(lanyard.cards[2]);
     holdsTogether(lanyard, s, "changing places", 0.08)();
     const deep = through(lanyard, s);
     assert.ok(deep < 0.05, `frame ${frame}: a card is ${deep.toFixed(3)} through another`);
   });
+  assert.ok(Math.abs(apart) > 0.9, `they swing apart first (${apart.toFixed(2)})`);
   assert.deepEqual([...lanyard.order], [1, 2, 0]);
   const depth = lanyard.cards.map((body) => body.at[2]);
   assert.ok(depth[2] > depth[0] && depth[0] > depth[1], "front to back as listed");
@@ -212,4 +240,15 @@ test("a slow frame, no gravity and a strong breeze break nothing", () => {
         assert.ok(body.at.every((value) => Math.abs(value) < 8), JSON.stringify(changes));
     }, seconds);
   }
+});
+
+test("a page that was away for a while carries on, and a fault starts over", () => {
+  const one = createLanyard(shape(), feel(), "left");
+  const other = createLanyard(shape(), feel(), "left");
+  one.step(30);
+  other.step(1 / 20);
+  assert.deepEqual([...one.cards[0].at], [...other.cards[0].at], "no more than one slow frame");
+  one.cards[1].velocity[0] = NaN;
+  run(one, 2);
+  for (const body of one.cards) assert.ok(body.at.every(Number.isFinite));
 });

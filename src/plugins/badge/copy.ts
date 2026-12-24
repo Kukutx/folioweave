@@ -36,13 +36,22 @@ const copy = {
   },
 };
 
-export type BadgeCopy = (typeof copy)["en"];
+type Wording = (typeof copy)["en"];
+export type BadgeCopy = Omit<Wording, "hintCards" | "hintCardsStill">;
 
-/** Wording for the visitor's locale; options may replace the main strings. */
+/** Wording for the visitor's locale and the cards, read out by their `alt`;
+ * options may replace the main strings. */
 export function badgeCopy(
   locale: string,
   overrides: Partial<Pick<BadgeCopy, "open" | "close" | "hint">> = {},
+  cards: readonly { alt?: string }[] = [],
 ): BadgeCopy {
-  const base = pickMessages<BadgeCopy>(copy, locale);
-  return { ...base, ...overrides };
+  const { hintCards, hintCardsStill, ...base } = pickMessages<Wording>(copy, locale);
+  return {
+    ...base,
+    cards: cards.flatMap(({ alt }) => alt || []).join(". ") || base.cards,
+    ...(cards.length > 1 && { hint: hintCards, hintStill: hintCardsStill }),
+    ...overrides,
+    ...(overrides.hint && { hintStill: overrides.hint }),
+  };
 }

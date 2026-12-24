@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import {
   buildCard,
   cardLayout,
@@ -14,6 +13,7 @@ import { createStudio } from "./light.ts";
 import type { LanyardCard, LanyardSettings } from "./looks.ts";
 import { createLanyard, turned, type Body, type Lanyard, type Shape } from "./physics.ts";
 import { CASTS, createWallShadow } from "./shadow.ts";
+import { merged } from "./shapes.ts";
 import {
   ROWS,
   TEXTILES,
@@ -24,7 +24,7 @@ import {
   weave,
   type Ribbon,
 } from "./strap.ts";
-import { brushed, createSurface, dressMetal, shared } from "./surface.ts";
+import { brushed, createSurface, dressMetal, type Shared } from "./surface.ts";
 
 /*
  * The lanyard on screen: builds the parts the settings ask for, moves them
@@ -54,8 +54,10 @@ const WALL = -0.17;
 /** How far a card comes towards the viewer in the hand. */
 const LIFT = 0.32;
 const BEADS = 110;
-/** Seconds for which a frame may take, on average, before pixels go. */
+/** Seconds a frame may take, on average, before pixels go. */
 const SLOW_FRAME = 1 / 42;
+/** Below this hardly anything is seen to move (see `stir`). */
+const QUIET = 0.03;
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -82,14 +84,6 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const merged = (parts: THREE.BufferGeometry[]) => {
-  if (!parts.length) return null;
-  const flat = parts.map((part) => (part.index ? part.toNonIndexed() : part));
-  const geometry = mergeGeometries(flat);
-  for (const part of [...parts, ...flat]) part.dispose();
-  return geometry;
-};
-
 /**
  * Mount the scene in `container` (which it fills). `read` returns the
  * current settings; call `apply` after they change. `onMiss` hears taps
@@ -108,6 +102,8 @@ export function mountLanyard(
     return null;
   }
   renderer.setClearColor(0x000000, 0);
+  // Asking for errors waits for the graphics card at every first use.
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -121,13 +117,13 @@ export function mountLanyard(
   const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
-  const studio = createStudio(renderer);
+  const studio = createStudio();
   scene.add(studio.key, studio.key.target);
   const wall = createWallShadow();
   scene.add(wall.mesh);
-  const common = shared();
-  /** How far reflections have turned with the pointer. */
-  const gleam = new THREE.Euler();
+  const common: Shared = { ...studio.uniforms, drawn: { value: 0 } };
+  const direction = studio.uniforms.keyDirection.value;
+  const gleam = studio.uniforms.gleam.value;
 
   const lines = brushed();
   const bandMetal = createSurface(common, { normalMap: lines });
@@ -286,8 +282,9 @@ export function mountLanyard(
     }
     while (cards.length < s.cards.length) {
       const parts = createCard(common, anisotropy);
+      // Seen from the wall a card is its outline: one side will do.
+      parts.meshes[0].layers.enable(CASTS);
       const lines = parts.meshes.map((mesh) => {
-        mesh.layers.enable(CASTS);
         const line = new THREE.Mesh(mesh.geometry, ink);
         mesh.add(line);
         return line;
@@ -311,7 +308,7 @@ export function mountLanyard(
       }
     cards.forEach((card, index) => {
       const face = s.cards[index];
-      card.dress(face, s, studio.gloss);
+      card.dress(face, s);
       const imageKey = [face.frontImage, face.backImage, face.logo].join("|");
       const faceKey = JSON.stringify([face, layout!.width, layout!.height]);
       if (imageKey !== card.imageKey) {
@@ -395,7 +392,7 @@ export function mountLanyard(
     key.shadow.camera.updateProjectionMatrix();
     wall.set(s.shadowColor, s.shadow ? clamp(s.shadowStrength, 0, 1) : 0, clamp(s.shadowSoftness, 0, 1));
     wall.mesh.visible = s.shadow && s.shadowStrength > 0;
-    wall.fit(width, height, WALL, studio.direction);
+    wall.fit(width, height, WALL, direction);
   };
 
   const apply = () => {
@@ -406,8 +403,7 @@ export function mountLanyard(
     strapWidth = STRAP * clamp(s.strapWidth, 0.4, 2) * textile.width;
     const bands = s.strapStyle === "v" ? 2 : 1;
 
-    if (studio.set(s.lightAngle, clamp(s.lightSoftness, 0, 1))) applied.frame = "";
-    common.keyDirection.value.copy(studio.direction);
+    studio.set(s.lightAngle, clamp(s.lightSoftness, 0, 1));
     common.drawn.value = flat ? 1 : 0;
     for (const pen of [ink, fine]) {
       pen.uniforms.grow.value = clamp(s.outline, 0, 1) * (pen === ink ? 0.034 : 0.019);
@@ -417,10 +413,6 @@ export function mountLanyard(
 
     dressMetal(bandMetal, "band", s);
     dressMetal(claspMetal, "clasp", s);
-    for (const metal of [bandMetal, claspMetal]) {
-      metal.envMap = studio.metal;
-      metal.envMapIntensity = flat ? 0 : 1;
-    }
 
     const rebuilt = changed(
       "hardware",
@@ -455,7 +447,8 @@ export function mountLanyard(
       }
       sleeveLoop.set(loop?.geometry ?? null);
       sleeveLoop.mesh.material = chain ? claspMetal : cloth;
-      beadMesh.visible = chain;
+      if (chain) scene.add(beadMesh);
+      else scene.remove(beadMesh);
       beadMesh.count = 0;
     }
 
@@ -480,7 +473,7 @@ export function mountLanyard(
     });
     cloth.normalScale.setScalar(flat ? 0 : 1);
     cloth.sheenColor.set(s.strapColor).lerp(new THREE.Color("#ffffff"), 0.4);
-    cloth.envMap = studio.gloss;
+    cloth.userData.shine.value = flat ? 0 : 1;
     cloth.userData.lean.value = 0.62;
     if (changed("strapImage", s.strapImage ?? ""))
       void load(s.strapImage).then((image) => {
@@ -537,6 +530,7 @@ export function mountLanyard(
     follow(clasp, sim.clasp);
     cards.forEach((card, index) => {
       follow(card.group, sim!.cards[index]);
+      card.shade(direction);
       // Clear cards show what is behind them, so draw from the back.
       for (const mesh of card.meshes) mesh.renderOrder = -sim!.order[index];
     });
@@ -545,37 +539,52 @@ export function mountLanyard(
     ribbons.forEach((ribbon, index) => {
       tracePath(sim!.bands[index], front, path, faces, ROWS);
       ribbon.lay(path, faces, ROWS);
-      if (beadMesh.visible) threaded = threadBeads(threaded);
+      if (beadMesh.parent) threaded = threadBeads(threaded);
     });
-    if (beadMesh.visible) {
+    if (beadMesh.parent) {
       beadMesh.count = threaded;
       beadMesh.instanceMatrix.needsUpdate = true;
     }
     const { key } = studio;
-    key.position.copy(studio.direction).multiplyScalar(7).add(key.target.position);
+    key.position.copy(direction).multiplyScalar(7).add(key.target.position);
     if (wall.mesh.visible) wall.draw(renderer, scene);
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
   };
 
-  // Pixels: as many as the screen has, up to two for each of the page's,
-  // fewer once frames come late.
+  // Pixels: as many as the screen has, up to two for each of the page's;
+  // fewer while the cards swing if frames come late then, and all of them
+  // again once they hang quietly.
   let sharpness = 1;
-  let load60 = 1 / 60;
+  let quiet = 0;
+  /** Seconds between this screen's own frames, timed before the first one. */
+  let beat = 1 / 60;
+  let pace = 0;
   let measured = 0;
   const applyPixels = () => {
-    renderer.setPixelRatio(Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * sharpness));
+    const full = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.max(1, full * (quiet > 0.5 ? 1 : sharpness));
+    if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
     renderer.setSize(view.width, view.height, false);
   };
   const watchPace = (seconds: number) => {
-    if (seconds > 0.12) return;
-    load60 += (seconds - load60) * 0.06;
-    if (++measured < 50 || load60 < SLOW_FRAME || sharpness <= 0.5) return;
+    const was = quiet > 0.5;
+    quiet = sim && sim.stir < QUIET && !sim.held ? quiet + seconds : 0;
+    if (sharpness < 1 && was !== quiet > 0.5) applyPixels();
+    if (quiet || seconds > 0.12) return;
+    pace = measured ? pace + (seconds - pace) * 0.06 : seconds;
+    if (++measured < 50 || pace < Math.max(SLOW_FRAME, beat * 1.4) || sharpness <= 0.5) return;
     sharpness *= 0.8;
     measured = 0;
-    load60 = 1 / 60;
     applyPixels();
   };
+  const countIn = (was = 0, counted = 0) =>
+    requestAnimationFrame((now) => {
+      if (!alive || ready) return;
+      // The shortest of a few gaps: a busy page only makes them longer.
+      if (counted) beat = Math.max(1 / 240, counted > 1 ? Math.min(beat, (now - was) / 1000) : (now - was) / 1000);
+      countIn(now, counted + 1);
+    });
 
   let pointerAt: { x: number; y: number } | null = null;
   const tick = (now: number) => {
@@ -584,7 +593,7 @@ export function mountLanyard(
     const seconds = Math.max(0.001, (now - last) / 1000);
     const breezy = sim.feel.breeze > 0;
     // Air alone moves everything so slowly that every other frame will do.
-    if (breezy && sim.stir < 0.03 && !sim.held && !skipped && seconds < 0.03) {
+    if (breezy && sim.stir < QUIET && !sim.held && !skipped && seconds < 0.03) {
       skipped = true;
       raf = requestAnimationFrame(tick);
       return;
@@ -598,8 +607,6 @@ export function mountLanyard(
     const ease = 1 - Math.exp(-seconds * 5);
     gleam.y += (wanted - gleam.y) * ease;
     gleam.x += (tilt - gleam.x) * ease;
-    for (const surface of [bandMetal, claspMetal, cloth, ...cards.flatMap((card) => card.meshes.map((mesh) => mesh.material))])
-      surface.envMapRotation.copy(gleam);
     draw();
     const gliding = Math.abs(wanted - gleam.y) + Math.abs(tilt - gleam.x) > 0.002;
     if (visible && (breezy || gliding || sim.held || sim.calm < 0.8)) raf = requestAnimationFrame(tick);
@@ -670,7 +677,8 @@ export function mountLanyard(
   };
   let press: { x: number; y: number; time: number; hit: Hit } | null = null;
   let miss: { x: number; y: number } | null = null;
-  let hand: { z: number; since: number } | null = null;
+  /** The finger or mouse that holds something; others are not heard then. */
+  let hand: { id: number; z: number; since: number } | null = null;
   let air: { x: number; y: number; time: number } | null = null;
 
   /** A tap turns the front card over, or brings a card behind it forward. */
@@ -686,13 +694,13 @@ export function mountLanyard(
   };
 
   const onDown = (event: PointerEvent) => {
-    if (event.button > 0 || !sim) return;
+    if (event.button > 0 || !sim || hand) return;
     aim(event);
     const hit = pick(event.pointerType === "touch" ? 0.16 : 0.09);
     miss = hit ? null : { x: event.clientX, y: event.clientY };
     if (!read().interactive || !hit) return;
     press = { x: event.clientX, y: event.clientY, time: performance.now(), hit };
-    hand = { z: hit.at[2], since: performance.now() };
+    hand = { id: event.pointerId, z: hit.at[2], since: performance.now() };
     sim.grab(hit.body, ...hit.at);
     canvas.setPointerCapture?.(event.pointerId);
     cursor("grabbing");
@@ -701,7 +709,7 @@ export function mountLanyard(
   };
 
   const onMove = (event: PointerEvent) => {
-    if (!sim || !read().interactive) return;
+    if (!sim || !read().interactive || (hand && hand.id !== event.pointerId)) return;
     pointerAt = event.pointerType === "touch" ? null : aim(event);
     if (event.pointerType === "touch") aim(event);
     if (sim.held && hand) {
@@ -729,6 +737,7 @@ export function mountLanyard(
   };
 
   const onUp = (event: PointerEvent) => {
+    if (hand && hand.id !== event.pointerId) return;
     if (miss && event.type === "pointerup") {
       const tapped = Math.hypot(event.clientX - miss.x, event.clientY - miss.y) <= 6;
       miss = null;
@@ -760,8 +769,6 @@ export function mountLanyard(
     ready = false;
   };
   const onRestored = () => {
-    const s = read();
-    studio.set(s.lightAngle, clamp(s.lightSoftness, 0, 1), true);
     ready = true;
     apply();
   };
@@ -798,16 +805,23 @@ export function mountLanyard(
   resizeObserver.observe(container);
   intersectionObserver.observe(container);
   document.addEventListener("visibilitychange", onVisibility);
+  countIn();
   // Shaders are built before anything moves, so the entrance does not stall.
   void renderer
     .compileAsync(scene, camera)
     .catch(() => {})
     .then(() => {
       if (!alive) return;
-      // The first picture also builds the shadows' shaders.
+      // The first picture, still without the cards, also builds the shadows'
+      // shaders and sends the prints over; motion waits until that is done.
       draw();
-      ready = true;
-      start();
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!alive) return;
+          ready = true;
+          start();
+        }),
+      );
     });
   // Faces drawn from text use the page's fonts; print again once they load.
   void document.fonts?.ready.then(() => {

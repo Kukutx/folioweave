@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 /*
  * Solids with exact, smooth normals, so small rounded parts catch the light
@@ -191,4 +192,13 @@ export const wire = (
       parts.push(ball.translate(x, y, z));
     }
   return parts;
+};
+
+/** One geometry of several parts, which are given up; null for none. */
+export const merged = (parts: THREE.BufferGeometry[]) => {
+  if (!parts.length) return null;
+  const flat = parts.map((part) => (part.index ? part.toNonIndexed() : part));
+  const geometry = mergeGeometries(flat);
+  for (const part of [...parts, ...flat]) part.dispose();
+  return geometry;
 };

@@ -88,9 +88,10 @@ void main() {
   }
   gl_FragColor = vec4(tint, 1.0);
   #include <colorspace_fragment>
-  // A grain finer than a shade, so the soft edges show no steps.
+  // A grain of exactly one shade: where the shadow is fainter than the
+  // screen's finest step, that share of the pixels takes the step.
   float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
-  gl_FragColor *= max(0.0, dark * strength + (grain - 0.5) / 200.0 * step(0.002, dark));
+  gl_FragColor *= max(0.0, dark * strength + (grain - 0.5) / 255.0);
 }`;
 
 export type WallShadow = {

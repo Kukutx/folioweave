@@ -10,7 +10,7 @@ export default function Badge({ options, context }: PluginProps<BadgeOptions>) {
   return (
     <BadgeTrigger
       settings={badgeSettings(options)}
-      text={badgeCopy(context.locale, options.copy)}
+      text={badgeCopy(context.locale, options.copy, options.cards)}
     />
   );
 }

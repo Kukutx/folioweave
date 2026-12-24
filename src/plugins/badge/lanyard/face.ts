@@ -263,13 +263,8 @@ function drawPattern(
     const step = cell * 0.34;
     for (let y = -step * 4; y < panel + step * 4; y += step) {
       ctx.beginPath();
-      for (let x = 0; x <= w; x += w / 48) {
-        const lift =
-          Math.sin(x / (unit * 0.13) + y / (unit * 0.21)) * cell * 0.34 +
-          Math.sin(x / (unit * 0.29) - y / (unit * 0.12)) * cell * 0.42;
-        if (x) ctx.lineTo(x, y + lift);
-        else ctx.moveTo(x, y + lift);
-      }
+      for (let x = 0; x < w + 9; x += 9)
+        ctx.lineTo(x, y + Math.sin((x / unit) * 7 + Math.sin((y / unit) * 6) * 2) * step * 2);
       ctx.stroke();
     }
   }

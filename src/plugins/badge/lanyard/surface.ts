@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { STUDIO, type Studio } from "./light.ts";
 import type { Finish, LanyardSettings, Metal } from "./looks.ts";
 
 /*
@@ -33,18 +34,15 @@ export const FINISHES: Record<
 };
 
 /** Uniforms every surface shares. */
-export const shared = () => ({
-  /** Towards the key light, as the camera sees it. */
-  keyDirection: { value: new THREE.Vector3(0, 0, 1) },
-  drawn: { value: 0 },
-});
-export type Shared = ReturnType<typeof shared>;
+export type Shared = Studio["uniforms"] & { drawn: { value: number } };
 
 const HEAD = /* glsl */ `
 #include <shadowmap_pars_fragment>
 #include <shadowmask_pars_fragment>
-uniform vec3 keyDirection;
+${STUDIO}
 uniform float drawn;
+uniform float metal;
+uniform float shine;
 uniform float lean;
 uniform float contact;
 uniform float foil;
@@ -75,6 +73,19 @@ vec3 grating(vec2 at, vec3 n, vec3 v) {
 }
 `;
 
+/** In place of an environment map. */
+const REFLECTIONS = /* glsl */ `
+#include <lights_fragment_maps>
+if (shine > 0.0) {
+  iblIrradiance += shine * PI * studio(geometryNormal, 1.0, metal);
+  vec3 seen = reflect(-geometryViewDir, geometryNormal);
+  float rough = material.roughness;
+  radiance += shine * studio(mix(seen, geometryNormal, rough * rough * rough * rough), rough, metal);
+  #ifdef USE_CLEARCOAT
+  clearcoatRadiance += shine * studio(reflect(-geometryViewDir, geometryClearcoatNormal), material.clearcoatRoughness, metal);
+  #endif
+}`;
+
 const LIGHT = "vec3 totalDiffuse = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse;";
 const GLOSS = "vec3 totalSpecular = reflectedLight.directSpecular + reflectedLight.indirectSpecular;";
 
@@ -85,6 +96,10 @@ export type Surface = THREE.MeshPhysicalMaterial & {
     foil: { value: number };
     /** The bare card's colour: foil shows there more than under print. */
     stock: { value: THREE.Color };
+    /** 1 for hardware, 0 for cards and cloth: what it reflects. */
+    metal: { value: number };
+    /** How much of it. */
+    shine: { value: number };
   };
 };
 
@@ -95,11 +110,14 @@ export const createSurface = (common: Shared, parameters: THREE.MeshPhysicalMate
     contact: { value: 0.42 },
     foil: { value: 0 },
     stock: { value: new THREE.Color() },
+    metal: { value: 0 },
+    shine: { value: 1 },
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, common, material.userData);
     shader.fragmentShader = shader.fragmentShader
       .replace("#include <shadowmap_pars_fragment>", HEAD)
+      .replace("#include <lights_fragment_maps>", REFLECTIONS)
       .replace(
         LIGHT,
         /* glsl */ `
@@ -173,4 +191,6 @@ export const dressMetal = (material: Surface, part: "band" | "clasp", s: Lanyard
   material.clearcoat = flat || metal.metalness ? 0 : 0.35;
   material.clearcoatRoughness = 0.3;
   material.userData.lean.value = 0.75;
+  material.userData.metal.value = 1;
+  material.userData.shine.value = flat ? 0 : 1;
 };

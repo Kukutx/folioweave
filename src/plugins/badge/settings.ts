@@ -15,7 +15,6 @@ export type BadgeSettings = {
     offsetTop?: number;
   };
   backdrop: Required<NonNullable<BadgeOptions["backdrop"]>>;
-  copy: NonNullable<BadgeOptions["copy"]>;
   /** What takes the template's colours, once the page can be read. */
   follows?: { strap: boolean; outline: boolean; backdrop: boolean };
 };
@@ -53,9 +52,9 @@ export function badgeSettings(options: Partial<BadgeOptions>): BadgeSettings {
     cards = defaultCards as BadgeCard[],
     trigger,
     backdrop,
-    copy,
     ...scene
   } = options;
+  delete scene.copy; // The wording has its own way to the page (copy.ts).
   const { finish, backdrop: lookBackdrop, ...lookScene } = LOOKS[look];
   return {
     label,
@@ -70,7 +69,6 @@ export function badgeSettings(options: Partial<BadgeOptions>): BadgeSettings {
     },
     trigger: { ...defaultTrigger, ...trigger },
     backdrop: { ...lookBackdrop, ...defaultBackdrop, ...backdrop },
-    copy: { ...copy },
     ...(colors === "site" && {
       follows: {
         strap: !scene.strapColor,
