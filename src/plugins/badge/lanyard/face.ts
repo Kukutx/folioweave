@@ -22,7 +22,7 @@ export type CardFace = {
   logo?: HTMLImageElement | null;
   /** Printed on clear plastic: only the print covers what is behind. */
   bare?: boolean;
-  /** Printed on foil: the finer print takes more ink to stay readable. */
+  /** Printed on foil: the finer print takes the title's ink to stay readable. */
   bold?: boolean;
   title?: string;
   kicker?: string;
@@ -83,8 +83,8 @@ const paletteOf = ({ theme, cardColor, textColor, accentColor, bold }: CardFace)
         ? blend(card, title, 0.2)
         : base.grid,
     roundel: own ? blend(card, "#ffffff", theme === "dark" ? 0.07 : 0.6) : base.roundel,
-    kicker: accentColor ?? (own || textColor ? blend(card, title, 0.62) : base.kicker),
-    text: own || textColor || bold ? blend(card, title, bold ? 0.9 : 0.68) : base.text,
+    kicker: accentColor ?? (bold ? title : own || textColor ? blend(card, title, 0.62) : base.kicker),
+    text: bold ? title : own || textColor ? blend(card, title, 0.68) : base.text,
   };
 };
 
