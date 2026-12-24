@@ -13,7 +13,7 @@
     }
   },
   "setupHelp": "Give each card its front and back images in options.cards (see docs/PLUGINS.md).",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "apiVersion": 1,
   "entry": "badge.tsx",
   "slots": ["site.floating"],
@@ -32,6 +32,20 @@
         "type": "string",
         "minLength": 1,
         "description": "Accessible name of the open badge; defaults to a localised “Badge”."
+      },
+      "look": {
+        "enum": ["studio", "clay", "ink", "noir", "craft", "prism"],
+        "default": "studio",
+        "description": "The style of the whole badge: materials, metal, light, shadow and backdrop. Any option below replaces the look's own choice. studio: satin metal and woven cloth. clay: thick matte plastic. ink: drawn, with outlines and a hard shadow. noir: leather and gold in the dark. craft: paper, cord and a brass ring. prism: foil and satin."
+      },
+      "colors": {
+        "enum": ["look", "site"],
+        "default": "look",
+        "description": "site takes the strap, outline and backdrop colours from the template (--fw-accent, --fw-text, --fw-surface), so the badge matches any of them."
+      },
+      "shading": {
+        "enum": ["real", "flat"],
+        "description": "real is lit like the material; flat is drawn in even tones; the look's when omitted."
       },
       "cards": {
         "type": "array",
@@ -88,8 +102,25 @@
               "description": "The card's colour; white, or near black for the dark theme, when omitted."
             },
             "finish": {
-              "enum": ["glossy", "matte", "holographic", "metallic"],
-              "default": "glossy"
+              "enum": ["glossy", "matte", "paper", "holographic", "metallic", "clear"],
+              "description": "What the card is made of; the look's when omitted. clear is see-through plastic with the print on it."
+            },
+            "edgeColor": {
+              "$ref": "#/$defs/color",
+              "description": "The card's edge; its colour, a little greyer, when omitted."
+            },
+            "pattern": {
+              "enum": ["grid", "dots", "lines", "waves", "none"],
+              "default": "grid",
+              "description": "Printed behind the roundel of a face drawn from text."
+            },
+            "textColor": {
+              "$ref": "#/$defs/color",
+              "description": "Text of a face drawn from text; the theme's when omitted."
+            },
+            "accentColor": {
+              "$ref": "#/$defs/color",
+              "description": "Tints the pattern and the kicker of a face drawn from text."
             }
           },
           "title": "BadgeCard"
@@ -103,8 +134,13 @@
         "type": "number",
         "minimum": 0,
         "maximum": 1,
-        "default": 0.155,
-        "description": "Roundness of the card's corners, 0 to 1."
+        "description": "Roundness of the card's corners, 0 to 1; the look's when omitted."
+      },
+      "cardThickness": {
+        "type": "number",
+        "minimum": 0.3,
+        "maximum": 4,
+        "description": "Thickness of the cards, 1 being a plastic card; the look's when omitted."
       },
       "size": {
         "type": "number",
@@ -125,13 +161,22 @@
         "default": 1,
         "description": "How far down the card hangs, 0 to 1."
       },
+      "strapMaterial": {
+        "enum": ["woven", "satin", "leather", "soft", "cord", "chain"],
+        "description": "woven, satin, stitched leather, soft smooth silicone, a braided cord or a ball chain; the look's when omitted."
+      },
       "strapImage": {
         "$ref": "#/$defs/image",
         "description": "Picture printed along the strap, repeated."
       },
+      "strapText": {
+        "type": "string",
+        "maxLength": 40,
+        "description": "Words printed along the strap, repeated, in the page's font."
+      },
       "strapColor": {
         "$ref": "#/$defs/color",
-        "default": "#6d6d6d"
+        "description": "The strap's colour; the look's when omitted."
       },
       "strapWidth": {
         "type": "number",
@@ -153,13 +198,38 @@
       },
       "hardware": {
         "enum": ["clasp", "ring"],
-        "default": "clasp",
-        "description": "clasp: sleeve, D-ring and lobster clasp through a round hole. ring: clamp and ring through a slot."
+        "description": "clasp: sleeve, ring and swivel clasp through a round hole. ring: clamp and ring through a slot; the look's when omitted."
       },
       "metal": {
-        "enum": ["silver", "gold", "graphite"],
-        "default": "silver",
-        "description": "The sleeve's metal; the clasp is a darker cast of it."
+        "enum": ["silver", "gold", "rose", "graphite", "black", "white"],
+        "description": "The sleeve's metal, or black or white paint; the clasp is a darker cast of it; the look's when omitted."
+      },
+      "metalColor": {
+        "$ref": "#/$defs/color",
+        "description": "Replaces the metal's own colour on the open badge."
+      },
+      "outline": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "A drawn line round every part, 0 for none; the look's when omitted."
+      },
+      "outlineColor": {
+        "$ref": "#/$defs/color",
+        "description": "The line's colour; the look's when omitted."
+      },
+      "lightAngle": {
+        "type": "integer",
+        "minimum": -90,
+        "maximum": 90,
+        "default": -35,
+        "description": "Where the light comes from: -90 left, 0 above, 90 right. Highlights and shadows follow it."
+      },
+      "lightSoftness": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "0 is a dark room with one lamp, 1 an even white tent; the look's when omitted."
       },
       "gravity": {
         "type": "number",
@@ -191,21 +261,38 @@
       "interactive": {
         "type": "boolean",
         "default": true,
-        "description": "Cards can be dragged, thrown and tapped to flip."
+        "description": "Cards can be dragged, thrown, tapped to flip and brought forward."
       },
       "intro": {
         "type": "boolean",
         "default": true,
-        "description": "The cards swing in from the side when the badge opens."
+        "description": "The cards come in when the badge opens."
       },
       "introFrom": {
-        "enum": ["left", "right"],
-        "default": "left"
+        "enum": ["top", "left", "right"],
+        "default": "top",
+        "description": "top: they drop in and fan out. left, right: they swing in from that side."
       },
       "shadow": {
         "type": "boolean",
         "default": true,
-        "description": "A soft shadow behind the strap and cards."
+        "description": "A shadow on the surface behind, sharper the closer the cards hang to it."
+      },
+      "shadowStrength": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "How dark it is; the look's when omitted."
+      },
+      "shadowSoftness": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1,
+        "description": "0 is a hard edge; the look's when omitted."
+      },
+      "shadowColor": {
+        "$ref": "#/$defs/color",
+        "description": "Its colour; the look's when omitted."
       },
       "trigger": {
         "type": "object",
@@ -239,24 +326,22 @@
         "additionalProperties": false,
         "properties": {
           "color": {
-            "$ref": "#/$defs/color",
-            "default": "#dbe6f7"
+            "$ref": "#/$defs/color"
           },
           "opacity": {
             "type": "number",
             "minimum": 0,
-            "maximum": 1,
-            "default": 0.8
+            "maximum": 1
           },
           "blur": {
             "type": "integer",
             "minimum": 0,
             "maximum": 40,
-            "default": 14,
             "description": "Blur of the page behind, in pixels."
           }
         },
-        "default": {}
+        "default": {},
+        "description": "What dims the page behind the open badge; the look's when omitted."
       },
       "copy": {
         "type": "object",
@@ -301,12 +386,7 @@
     "title": "BadgeOptions"
   },
   "networkOptions": {
-    "img-src": [
-      "cards.*.frontImage",
-      "cards.*.backImage",
-      "cards.*.logo",
-      "strapImage"
-    ]
+    "img-src": ["cards.*.frontImage", "cards.*.backImage", "cards.*.logo", "strapImage"]
   },
   "generateOptions": true
 }

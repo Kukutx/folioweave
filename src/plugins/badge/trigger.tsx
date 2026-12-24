@@ -15,11 +15,11 @@ import { usePagePath } from "@/hooks/use-page-path";
 import type { BadgeCopy } from "./copy";
 import { MiniFace } from "./mini-face";
 import { MiniHardware } from "./mini-hardware";
-import type { BadgeOptions } from "./options.generated";
 import { loadLanyard } from "./lanyard/load";
 import BadgeOverlay from "./overlay";
 import { MAX_HANG, findSpot, footprintFor, pageObstacles } from "./placement";
-import { badgeSettings, showsTrigger, type BadgeSettings } from "./settings";
+import type { BadgeSettings } from "./settings";
+import { inSiteColors, showsTrigger, siteColors } from "./site";
 import styles from "./trigger.module.css";
 
 /** The address fragment that opens the badge (the manifest's action). */
@@ -46,23 +46,22 @@ function warmImages(settings: BadgeSettings) {
     }
 }
 
-/** The small badge's hardware in the scene's metal. */
-const MINI_FINISH = {
-  silver: "silver",
-  gold: "gold",
-  graphite: "black",
-} as const;
-
 const emptySubscribe = () => () => {};
 const clientReady = () => true;
 const serverReady = () => false;
 
-type TriggerProps = { options: BadgeOptions; text: BadgeCopy };
+type TriggerProps = { settings: BadgeSettings; text: BadgeCopy };
 
-function Badge({ options, text }: TriggerProps) {
-  const settings = useMemo(() => badgeSettings(options), [options]);
+function Badge({ settings: given, text }: TriggerProps) {
   const { pathname } = usePagePath();
   const [open, setOpen] = useState(false);
+  // The template may change its colours (day and night): read them again
+  // for each page and each opening.
+  const settings = useMemo(
+    () => (given.follows ? inSiteColors(given, siteColors()) : given),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [given, open, pathname],
+  );
   const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const pull = useRef<{ id: number; y: number; distance: number } | null>(null);
@@ -258,7 +257,7 @@ function Badge({ options, text }: TriggerProps) {
               <span className={styles.hardware}>
                 <MiniHardware
                   id="badge-mini"
-                  finish={MINI_FINISH[settings.scene.metal]}
+                  metal={settings.scene.metal}
                   strap={settings.scene.strapColor}
                 />
               </span>

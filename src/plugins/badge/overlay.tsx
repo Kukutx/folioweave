@@ -12,7 +12,7 @@ import {
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { BadgeCopy } from "./copy";
-import type { LanyardScene } from "./lanyard/engine";
+import type { LanyardScene } from "./lanyard/scene";
 import { loadLanyard } from "./lanyard/load";
 import type { BadgeSettings } from "./settings";
 import styles from "./overlay.module.css";
@@ -92,9 +92,17 @@ export default function BadgeOverlay({
   }, [leaving, onClose]);
 
   const onStageKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
+    const act = {
+      Enter: () => sceneRef.current?.flip(),
+      " ": () => sceneRef.current?.flip(),
+      ArrowLeft: () => sceneRef.current?.nudge(-1),
+      ArrowRight: () => sceneRef.current?.nudge(1),
+      ArrowDown: () => sceneRef.current?.next(1),
+      ArrowUp: () => sceneRef.current?.next(-1),
+    }[event.key];
+    if (!act) return;
     event.preventDefault();
-    sceneRef.current?.flip();
+    act();
   };
 
   const light = hexLuminance(backdrop.color) > 0.36;
@@ -142,7 +150,10 @@ export default function BadgeOverlay({
       </div>
       {scene.interactive ? (
         <p className={styles.hint} aria-hidden="true">
-          {settings.copy.hint ?? (still ? text.hintStill : text.hint)}
+          {settings.copy.hint ??
+            [still ? text.hintStill : text.hint, scene.cards.length > 1 && text.hintBehind]
+              .filter(Boolean)
+              .join(text.join)}
         </p>
       ) : null}
       <button

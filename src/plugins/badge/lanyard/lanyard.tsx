@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { mountLanyard, type LanyardScene, type LanyardSettings } from "./engine";
+import type { LanyardSettings } from "./looks";
+import { mountLanyard, type LanyardScene } from "./scene";
 import styles from "./lanyard.module.css";
 
 /** The lanyard scene, filling its parent. Settings may change while mounted;

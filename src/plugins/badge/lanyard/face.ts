@@ -1,18 +1,24 @@
 /*
- * Card faces drawn from text: the reference's layout, a light or dark card
- * with a dashed grid behind a hexagonal roundel holding a logo, and under it
- * a title, a monospace kicker and a short description. Proportions are
- * measured on the reference with the card's width as the unit; colours are
- * set so the lit card shows the reference's (faces are not tone mapped and
- * the key light lifts them about 3%).
+ * Card faces drawn from text: a light or dark card with a printed pattern
+ * behind a hexagonal roundel holding a logo, and under it a title, a
+ * monospace kicker and a short description. The card's width is the unit of
+ * every proportion.
  *
  * Plain 2D canvas, no 3D: the small badge on the page draws with it too.
  */
 
 export type FaceTheme = "light" | "dark";
+export type FacePattern = "grid" | "dots" | "lines" | "waves" | "none";
 
 export type CardFace = {
   theme: FaceTheme;
+  /** Drawn behind the roundel; `grid` unless set. */
+  pattern?: FacePattern;
+  /** The card's own colour; the other tones follow from it. */
+  cardColor?: string;
+  textColor?: string;
+  /** Tints the pattern and the kicker. */
+  accentColor?: string;
   logo?: HTMLImageElement | null;
   title?: string;
   kicker?: string;
@@ -41,6 +47,43 @@ const THEMES = {
     text: "#a2a2a9",
   },
 } as const;
+
+type Palette = { [Tone in keyof (typeof THEMES)["light"]]: string };
+
+/** `a` with a share of `b`, both #rrggbb. */
+const blend = (a: string, b: string, share: number) => {
+  const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+  return `#${[1, 3, 5]
+    .map((at) =>
+      Math.round(channel(a, at) * (1 - share) + channel(b, at) * share)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+};
+
+/** A face's tones: its theme's, or mixed from the colours the author set. */
+const paletteOf = ({ theme, cardColor, textColor, accentColor }: CardFace): Palette => {
+  const base = THEMES[theme];
+  const card = cardColor ?? base.card;
+  const own = card.toLowerCase() !== base.card;
+  if (!own && !textColor && !accentColor) return base;
+  const title = textColor ?? base.title;
+  return {
+    ...base,
+    card,
+    title,
+    panel: own ? blend(card, title, 0.05) : base.panel,
+    grid: accentColor
+      ? blend(card, accentColor, 0.4)
+      : own || textColor
+        ? blend(card, title, 0.2)
+        : base.grid,
+    roundel: own ? blend(card, "#ffffff", theme === "dark" ? 0.07 : 0.6) : base.roundel,
+    kicker: accentColor ?? (own || textColor ? blend(card, title, 0.62) : base.kicker),
+    text: own || textColor ? blend(card, title, 0.68) : base.text,
+  };
+};
 
 const LAYOUT = {
   /** Height of the grid panel, as a share of the card's height. */
@@ -176,7 +219,63 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
   return lines;
 }
 
-/** Paint the front of a card in the reference's layout. */
+function drawPattern(
+  ctx: CanvasRenderingContext2D,
+  pattern: Exclude<FacePattern, "none">,
+  w: number,
+  panel: number,
+  tone: Palette,
+) {
+  ctx.fillStyle = tone.panel;
+  ctx.fillRect(0, 0, w, panel);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, panel);
+  ctx.clip();
+  ctx.strokeStyle = tone.grid;
+  ctx.fillStyle = tone.grid;
+  ctx.lineWidth = Math.max(1, w * 0.0028);
+  const cell = w * LAYOUT.cell;
+  const offset = (w / 2) % cell;
+  const line = (x0: number, y0: number, x1: number, y1: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  };
+  if (pattern === "grid") {
+    ctx.setLineDash([w * LAYOUT.dash, w * LAYOUT.gap]);
+    for (let x = offset; x < w; x += cell) line(x, 0, x, panel);
+    for (let y = cell * 0.6; y < panel; y += cell) line(0, y, w, y);
+  } else if (pattern === "dots") {
+    const step = cell * 0.5;
+    for (let x = offset % step; x < w; x += step)
+      for (let y = step * 0.6; y < panel; y += step) {
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(0.6, w * 0.0042), 0, Math.PI * 2);
+        ctx.fill();
+      }
+  } else if (pattern === "lines") {
+    const step = cell * 0.42;
+    for (let x = -panel; x < w; x += step) line(x, panel, x + panel, 0);
+  } else {
+    const step = cell * 0.34;
+    for (let y = -step * 4; y < panel + step * 4; y += step) {
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += w / 48) {
+        const lift =
+          Math.sin(x / (w * 0.13) + y / (w * 0.21)) * cell * 0.34 +
+          Math.sin(x / (w * 0.29) - y / (w * 0.12)) * cell * 0.42;
+        if (x) ctx.lineTo(x, y + lift);
+        else ctx.moveTo(x, y + lift);
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** Paint the front of a card. */
 export function paintCardFace(
   canvas: HTMLCanvasElement,
   face: CardFace,
@@ -185,37 +284,14 @@ export function paintCardFace(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width: w, height: h } = canvas;
-  const theme = THEMES[face.theme];
+  const theme = paletteOf(face);
   ctx.save();
   ctx.fillStyle = theme.card;
   ctx.fillRect(0, 0, w, h);
 
-  // The grid panel.
-  const panel = h * LAYOUT.panel;
-  ctx.fillStyle = theme.panel;
-  ctx.fillRect(0, 0, w, panel);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, w, panel);
-  ctx.clip();
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = Math.max(1, w * 0.0028);
-  ctx.setLineDash([w * LAYOUT.dash, w * LAYOUT.gap]);
-  const cell = w * LAYOUT.cell;
-  const offset = (w / 2) % cell;
-  for (let x = offset; x < w; x += cell) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, panel);
-    ctx.stroke();
-  }
-  for (let y = cell * 0.6; y < panel; y += cell) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
-  ctx.restore();
+  // The printed panel.
+  const pattern = face.pattern ?? "grid";
+  if (pattern !== "none") drawPattern(ctx, pattern, w, h * LAYOUT.panel, theme);
 
   // The roundel and its logo.
   const cx = w / 2;
@@ -278,7 +354,7 @@ export function paintCardBack(canvas: HTMLCanvasElement, face: CardFace) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width: w, height: h } = canvas;
-  const theme = THEMES[face.theme];
+  const theme = paletteOf(face);
   ctx.fillStyle = theme.card;
   ctx.fillRect(0, 0, w, h);
   if (face.logo)

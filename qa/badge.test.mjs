@@ -1,5 +1,6 @@
-// The work badge plugin: option defaults, settings and the small badge's
-// placement. The 3D scene itself is checked in a browser (see docs).
+// The work badge plugin: option defaults, looks, settings and the small
+// badge's placement. Its motion is in badge-lanyard.test.mjs; the 3D scene
+// itself is checked in a browser (see docs).
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -12,12 +13,13 @@ import {
   footprintFor,
   noticeAbove,
 } from "../src/plugins/badge/placement.ts";
+import { LOOKS } from "../src/plugins/badge/lanyard/looks.ts";
 import {
   badgeSettings,
   cardDefaults,
-  showsTrigger,
   themeColors,
 } from "../src/plugins/badge/settings.ts";
+import { inSiteColors, showsTrigger } from "../src/plugins/badge/site.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const manifest = JSON.parse(
@@ -37,10 +39,14 @@ test("no options give the source's single plain card and every default", () => {
   assert.equal(settings.scene.cards.length, 1);
   assert.deepEqual(settings.scene.cards[0], {
     ...cardDefaults,
+    finish: LOOKS.studio.finish,
     cardColor: themeColors.light,
   });
   for (const [key, property] of Object.entries(schema))
-    if (!["cards", "trigger", "backdrop", "label", "copy"].includes(key) && "default" in property)
+    if (
+      !["cards", "trigger", "backdrop", "label", "copy", "look", "colors"].includes(key) &&
+      "default" in property
+    )
       assert.deepEqual(settings.scene[key], property.default, key);
   assert.equal(settings.trigger.show, "home");
 });
@@ -65,8 +71,57 @@ test("authored options win over defaults without leaking between blocks", () => 
   assert.equal(settings.trigger.side, "left");
   assert.equal(settings.trigger.show, "home");
   assert.equal(settings.backdrop.opacity, 0.5);
-  assert.equal(settings.backdrop.blur, schema.backdrop.properties.blur.default);
+  assert.equal(settings.backdrop.blur, LOOKS.studio.backdrop.blur);
   assert.equal("trigger" in settings.scene, false);
+});
+
+test("every look in code is offered, and is complete", () => {
+  assert.deepEqual(Object.keys(LOOKS), schema.look.enum);
+  const parts = Object.keys(LOOKS.studio);
+  for (const [name, look] of Object.entries(LOOKS)) {
+    assert.deepEqual(Object.keys(look), parts, name);
+    for (const [key, value] of Object.entries(look)) {
+      if (key === "backdrop") {
+        assert.match(value.color, /^#[0-9a-f]{6}$/, name);
+        continue;
+      }
+      const property = key === "finish" ? schema.cards.items.properties.finish : schema[key];
+      assert.ok(property, `${key} can be set by the author`);
+      assert.equal("default" in property, false, `${key} is the look's to decide`);
+      if (property.enum) assert.ok(property.enum.includes(value), `${name}: ${key}`);
+      if (typeof value === "number")
+        assert.ok(value >= property.minimum && value <= property.maximum, `${name}: ${key}`);
+    }
+  }
+});
+
+test("a look fills what the author leaves open and nothing else", () => {
+  const settings = badgeSettings({
+    look: "noir",
+    metal: "rose",
+    cards: [{ title: "One" }, { title: "Two", finish: "clear" }],
+    backdrop: { blur: 2 },
+  });
+  assert.equal(settings.scene.metal, "rose");
+  assert.equal(settings.scene.strapMaterial, LOOKS.noir.strapMaterial);
+  assert.deepEqual(
+    settings.scene.cards.map((card) => card.finish),
+    [LOOKS.noir.finish, "clear"],
+  );
+  assert.deepEqual(settings.backdrop, { ...LOOKS.noir.backdrop, blur: 2 });
+});
+
+test("a badge in the site's colours takes the template's, never the author's", () => {
+  const site = { accent: "#112233", text: "#445566", surface: "#778899" };
+  const authored = badgeSettings({ colors: "site", strapColor: "#abcdef" });
+  const settings = inSiteColors(authored, site);
+  assert.equal(settings.scene.strapColor, "#abcdef");
+  assert.equal(settings.scene.outlineColor, site.text);
+  assert.equal(settings.backdrop.color, site.surface);
+  assert.equal(settings.backdrop.blur, LOOKS.studio.backdrop.blur);
+  assert.equal(inSiteColors(authored, null), authored, "unreadable colours keep the look");
+  const plain = badgeSettings({});
+  assert.equal(inSiteColors(plain, site), plain, "only when asked");
 });
 
 test("the small badge shows on the pages its option names", () => {
