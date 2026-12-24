@@ -13,9 +13,8 @@ export type Cover = {
 
 const CONTROLS =
   "a[href], button, input, select, textarea, summary, [role=button]";
-/** Floating controls themselves, and what is never read on the page. */
-const OUTSIDE =
-  "[data-plugin], dialog, script, style, noscript, template, .sr-only, [inert]";
+/** What is never read on the page. */
+const UNREAD = "dialog, script, style, noscript, template, .sr-only, [inert]";
 /** A control larger than this both ways is a picture or a card: a floating
  * control on its corner leaves it readable and easy to press. The words on it
  * count as text. */
@@ -55,7 +54,9 @@ function cut(areas: Area[], box: Element | null, position: string) {
 /**
  * What the page shows under each area of a window `width` wide: lines of text,
  * not the whole boxes of their paragraphs, and controls, each without the part
- * an ellipsis or a carousel cuts off. It reads the layout of the whole page
+ * an ellipsis or a carousel cuts off. A plugin's section in the page counts
+ * like the rest of it; what a plugin fixes to the window does not, since their
+ * own coordinator keeps those apart. It reads the layout of the whole page
  * once, so call it when the page stands still, never per frame.
  */
 export function coverOf(areas: readonly Area[], width: number): Cover[] {
@@ -96,20 +97,22 @@ export function coverOf(areas: readonly Area[], width: number): Cover[] {
     if (!node.nodeValue?.trim() || !parent) continue;
     range.selectNodeContents(node);
     const lines = [...range.getClientRects()].filter(beside);
-    if (!lines.length || parent.closest(OUTSIDE) || !shown(parent, false))
+    if (!lines.length || parent.closest(UNREAD) || !shown(parent, false))
       continue;
     const visible = shown(parent, true);
     const left = cut(lines, parent, "static");
+    if (!left.moves && parent.closest("[data-plugin]")) continue;
     for (const line of left.areas)
       if (beside(line)) note(line, visible, left.moves);
   }
   for (const control of document.querySelectorAll(CONTROLS)) {
     const rect = control.getBoundingClientRect();
     if (rect.width >= LARGE && rect.height >= LARGE) continue;
-    if (!beside(rect) || control.closest(OUTSIDE) || !shown(control, false))
+    if (!beside(rect) || control.closest(UNREAD) || !shown(control, false))
       continue;
     const { position } = getComputedStyle(control);
     const left = cut([rect], control.parentElement, position);
+    if (!left.moves && control.closest("[data-plugin]")) continue;
     const [part] = left.areas;
     if (beside(part)) note(part, shown(control, true), left.moves);
   }

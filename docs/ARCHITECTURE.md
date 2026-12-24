@@ -313,9 +313,11 @@ Unchanged generated text retains its timestamp. The development watcher reads a
 fresh project context on every rebuild, including changes to route definitions.
 
 An interrupted profile update keeps `.generated/profile-update.json`, containing
-the exact previous and next profile text. Stop the recorded writer before recovery.
+the exact previous and next profile text and, under `translations`, those of each
+translation file it changes (`previous: null` where there was no file). Stop the
+recorded writer before recovery.
 Recover any `.generated/content-transaction-*` journal first, as described above.
-Compare the author profile with both recorded versions; never overwrite later
+Compare the author's files with both recorded versions; never overwrite later
 author edits. Reconcile the intended source, then remove the resolved profile
 journal and project lock and run the guarded content build. The generated-output
 transaction never writes author files. A live lock is not stale just because a

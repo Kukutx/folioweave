@@ -25,12 +25,14 @@ export function listedParts(offered, { asked = null, unsaved = null } = {}) {
  * of the site's files it was read at. Text that is not saved keeps its start
  * while the page loads newer files, unless the part is still the same in them:
  * then saving it cannot undo what someone else changed. Otherwise the save is
- * sent with the old version, and Studio refuses it.
+ * sent with the old version, and Studio refuses it; so is that of a block
+ * someone else removed, which would put it back.
  */
 export function startingPoint(start, part, version) {
   const id = partId(part);
   const value = JSON.stringify(part.value);
-  return start?.id === id && start.value !== value
+  const removed = part.gone && part.kind === "block" && !part.missing;
+  return start?.id === id && (removed || start.value !== value)
     ? start
     : { id, value, version };
 }
