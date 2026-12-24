@@ -22,6 +22,8 @@ export type CardFace = {
   logo?: HTMLImageElement | null;
   /** Printed on clear plastic: only the print covers what is behind. */
   bare?: boolean;
+  /** Printed on foil: the finer print takes more ink to stay readable. */
+  bold?: boolean;
   title?: string;
   kicker?: string;
   description?: string;
@@ -65,11 +67,10 @@ const blend = (a: string, b: string, share: number) => {
 };
 
 /** A face's tones: its theme's, or mixed from the colours the author set. */
-const paletteOf = ({ theme, cardColor, textColor, accentColor }: CardFace): Palette => {
+const paletteOf = ({ theme, cardColor, textColor, accentColor, bold }: CardFace): Palette => {
   const base = THEMES[theme];
   const card = cardColor ?? base.card;
   const own = card.toLowerCase() !== base.card;
-  if (!own && !textColor && !accentColor) return base;
   const title = textColor ?? base.title;
   return {
     ...base,
@@ -83,7 +84,7 @@ const paletteOf = ({ theme, cardColor, textColor, accentColor }: CardFace): Pale
         : base.grid,
     roundel: own ? blend(card, "#ffffff", theme === "dark" ? 0.07 : 0.6) : base.roundel,
     kicker: accentColor ?? (own || textColor ? blend(card, title, 0.62) : base.kicker),
-    text: own || textColor ? blend(card, title, 0.68) : base.text,
+    text: own || textColor || bold ? blend(card, title, bold ? 0.9 : 0.68) : base.text,
   };
 };
 

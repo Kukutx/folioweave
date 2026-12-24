@@ -27,9 +27,6 @@ export const cardDefaults = {
   pattern: "grid",
 } as const;
 
-/** A card's colour when the author sets none: its theme's. */
-export const themeColors = { light: "#ffffff", dark: "#141416" } as const;
-
 const {
   look: defaultLook,
   colors: defaultColors,
@@ -55,7 +52,7 @@ export function badgeSettings(options: Partial<BadgeOptions>): BadgeSettings {
     ...scene
   } = options;
   delete scene.copy; // The wording has its own way to the page (copy.ts).
-  const { finish, backdrop: lookBackdrop, ...lookScene } = LOOKS[look];
+  const { finish, paper, backdrop: lookBackdrop, ...lookScene } = LOOKS[look];
   return {
     label,
     scene: {
@@ -64,7 +61,7 @@ export function badgeSettings(options: Partial<BadgeOptions>): BadgeSettings {
       ...scene,
       cards: cards.map((card) => {
         const filled = { ...cardDefaults, finish, ...card };
-        return { ...filled, cardColor: card.cardColor ?? themeColors[filled.theme] };
+        return { ...filled, cardColor: card.cardColor ?? paper[filled.theme] };
       }),
     },
     trigger: { ...defaultTrigger, ...trigger },

@@ -41,8 +41,9 @@
   outline: none;
 }
 .stage:focus-visible[data-keys] {
-  outline: 3px solid var(--badge-ink);
-  outline-offset: -6px;
+  outline: 2px solid color-mix(in srgb, var(--badge-ink) 55%, transparent);
+  outline-offset: -10px;
+  border-radius: 18px;
 }
 
 .close {

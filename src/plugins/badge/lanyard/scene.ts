@@ -371,19 +371,24 @@ export function mountLanyard(
       },
       cards: s.cards.length,
       pitch,
-      fan: s.cards.length > 1 ? 0.08 : 0,
+      fan: s.cards.length > 1 ? 0.1 : 0,
     };
     const feel = {
       gravity: clamp(s.gravity, 0, 3),
-      stretch: mix(0.03, 0.2, clamp(s.elasticity, 0, 1)),
+      stretch: mix(0.03, 0.34, clamp(s.elasticity, 0, 1)),
       damping: clamp(s.damping, 0, 1),
       breeze: still ? 0 : clamp(s.breeze, 0, 1),
     };
     if (sim) {
       sim.feel = feel;
       sim.reshape(shape, entrance);
-    } else sim = createLanyard(shape, feel, entrance);
+    } else {
+      sim = createLanyard(shape, feel, entrance);
+      // Without an entrance everything hangs at rest from the first picture.
+      if (entrance === "none") for (let i = 0; i < 120; i++) sim.step(1 / 60);
+    }
 
+    studio.uniforms.hung.value.set(shape.anchor[0], swivel - layout.height / 2);
     // The shadow camera holds the hook and the cards round it.
     const { key } = studio;
     const reach = Math.hypot(layout.width / 2, layout.height) + 0.35;

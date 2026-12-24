@@ -158,7 +158,7 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
         }
       const [front, back] = sides;
       if (isDrawn(card)) {
-        const face = { ...card, logo: pictures.logo, bare: card.finish === "clear" };
+        const face = { ...card, logo: pictures.logo, bare: card.finish === "clear", bold: card.finish === "holographic" };
         paintCardFace(front.canvas, face, siteFont());
         if (pictures.back) paintPicture(back.canvas, pictures.back, card);
         else paintCardBack(back.canvas, face);

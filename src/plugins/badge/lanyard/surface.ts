@@ -77,12 +77,12 @@ vec3 grating(vec2 at, vec3 n, vec3 v) {
 const REFLECTIONS = /* glsl */ `
 #include <lights_fragment_maps>
 if (shine > 0.0) {
-  iblIrradiance += shine * PI * studio(geometryNormal, 1.0, metal);
+  iblIrradiance += shine * PI * studio(geometryNormal, -vViewPosition, 1.0, metal);
   vec3 seen = reflect(-geometryViewDir, geometryNormal);
   float rough = material.roughness;
-  radiance += shine * studio(mix(seen, geometryNormal, rough * rough * rough * rough), rough, metal);
+  radiance += shine * studio(mix(seen, geometryNormal, rough * rough * rough * rough), -vViewPosition, rough, metal);
   #ifdef USE_CLEARCOAT
-  clearcoatRadiance += shine * studio(reflect(-geometryViewDir, geometryClearcoatNormal), material.clearcoatRoughness, metal);
+  clearcoatRadiance += shine * studio(reflect(-geometryViewDir, geometryClearcoatNormal), -vViewPosition, material.clearcoatRoughness, metal);
   #endif
 }`;
 
@@ -134,7 +134,7 @@ export const createSurface = (common: Shared, parameters: THREE.MeshPhysicalMate
           vec3 light = grating(vMapUv * vec2(1.0, 1.33), normal, normalize(vViewPosition));
           vec3 onPale = printed * mix(vec3(1.0), 0.42 + light * 0.85, 0.62);
           vec3 onDark = printed + light * 0.34;
-          float pale = smoothstep(0.1, 0.6, dot(printed, vec3(0.2126, 0.7152, 0.0722)));
+          float pale = smoothstep(0.1, 0.6, dot(stock, vec3(0.2126, 0.7152, 0.0722)));
           printed = mix(printed, mix(onDark, onPale, pale), foil * mix(0.25, 1.0, ink));
         }
         #endif

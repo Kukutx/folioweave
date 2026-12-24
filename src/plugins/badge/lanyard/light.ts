@@ -11,12 +11,13 @@ import * as THREE from "three";
  * side that sweep over it as it turns.
  */
 
-/** GLSL: what a surface reflects from direction `d`, by its roughness.
- * Reads the uniforms of `createStudio`. */
+/** GLSL: what a surface at `at` reflects from direction `d`, by its
+ * roughness. Reads the uniforms of `createStudio`. */
 export const STUDIO = /* glsl */ `
 uniform vec3 keyDirection;
 uniform float softLight;
 uniform vec2 gleam;
+uniform vec2 hung;
 
 // A soft box, size half its width and height at distance 1. A rough
 // surface smears it: wider, and fainter by as much.
@@ -41,12 +42,14 @@ float metalRoom(vec3 d, float smear) {
 }
 float cardRoom(vec3 d, float smear) {
   float light = 0.03 + 0.05 * softLight * (0.5 + 0.5 * d.y);
-  light += 3.2 * softBox(d, keyDirection + vec3(0.0, 0.15, -0.25), vec2(0.34, 0.5), 0.1 + smear);
+  light += 2.4 * softBox(d, keyDirection + vec3(0.0, 0.15, -0.25), vec2(0.17, 0.5), 0.13 + smear);
   light += 1.6 * softBox(d, vec3(-keyDirection.x * 2.2, 0.1, 0.55), vec2(0.12, 1.1), 0.08 + smear);
   return light;
 }
 // metal: 1 for the room metal stands in, 0 for the cards'.
-vec3 studio(vec3 d, float roughness, float metal) {
+vec3 studio(vec3 d, vec3 at, float roughness, float metal) {
+  // The lamps stand near enough for a flat card to show only part of one.
+  if (metal < 0.5) d = normalize(d * 3.5 + vec3(at.xy - hung, 0.0));
   vec2 turn = sin(gleam);
   d.xz += vec2(-d.z, d.x) * turn.y;
   d.yz += vec2(-d.z, d.y) * turn.x;
@@ -65,6 +68,8 @@ export type Studio = {
     softLight: { value: number };
     /** How far reflections have turned with the pointer. */
     gleam: { value: THREE.Vector2 };
+    /** Where the cards hang, as the lamps stand round them. */
+    hung: { value: THREE.Vector2 };
   };
   /** Turn the light: `angle` as in the settings, `soft` 0 to 1. */
   set: (angle: number, soft: number) => void;
@@ -82,6 +87,7 @@ export const createStudio = (): Studio => {
     keyDirection: { value: new THREE.Vector3(0, 0.4, 1).normalize() },
     softLight: { value: 0.5 },
     gleam: { value: new THREE.Vector2() },
+    hung: { value: new THREE.Vector2() },
   };
   return {
     key,

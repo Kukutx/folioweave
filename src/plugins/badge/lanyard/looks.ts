@@ -43,6 +43,8 @@ export type LookSettings = {
   /** `real` is lit like the material; `flat` is drawn, in even tones. */
   shading: "real" | "flat";
   finish: Finish;
+  /** The card's colour by its theme. */
+  paper: { light: string; dark: string };
   cornerRadius: number;
   /** 1 is a plastic card. */
   cardThickness: number;
@@ -61,7 +63,7 @@ export type LookSettings = {
   backdrop: { color: string; opacity: number; blur: number };
 };
 
-export type LanyardSettings = Omit<LookSettings, "finish" | "backdrop"> & {
+export type LanyardSettings = Omit<LookSettings, "finish" | "paper" | "backdrop"> & {
   /** Front to back; at least one. */
   cards: LanyardCard[];
   orientation: "portrait" | "landscape";
@@ -96,6 +98,7 @@ export const LOOKS = {
   studio: {
     shading: "real",
     finish: "glossy",
+    paper: { light: "#ffffff", dark: "#141416" },
     cornerRadius: 0.155,
     cardThickness: 1,
     strapMaterial: "woven",
@@ -114,6 +117,7 @@ export const LOOKS = {
   clay: {
     shading: "real",
     finish: "matte",
+    paper: { light: "#fffaf4", dark: "#40332d" },
     cornerRadius: 0.62,
     cardThickness: 3.2,
     strapMaterial: "soft",
@@ -132,6 +136,7 @@ export const LOOKS = {
   ink: {
     shading: "flat",
     finish: "matte",
+    paper: { light: "#ffffff", dark: "#15161a" },
     cornerRadius: 0.2,
     cardThickness: 1.6,
     strapMaterial: "soft",
@@ -143,13 +148,14 @@ export const LOOKS = {
     lightSoftness: 0.6,
     shadowStrength: 1,
     shadowSoftness: 0,
-    shadowColor: "#15161a",
+    shadowColor: "#f0b44c",
     backdrop: { color: "#fff1cf", opacity: 0.95, blur: 4 },
   },
   /** Leather and black metal in a dark room. */
   noir: {
     shading: "real",
     finish: "matte",
+    paper: { light: "#efe6d6", dark: "#1b1b1f" },
     cornerRadius: 0.12,
     cardThickness: 1.2,
     strapMaterial: "leather",
@@ -168,6 +174,7 @@ export const LOOKS = {
   craft: {
     shading: "real",
     finish: "paper",
+    paper: { light: "#f5e8cf", dark: "#3d3126" },
     cornerRadius: 0.1,
     cardThickness: 0.8,
     strapMaterial: "cord",
@@ -186,6 +193,7 @@ export const LOOKS = {
   prism: {
     shading: "real",
     finish: "holographic",
+    paper: { light: "#ffffff", dark: "#141416" },
     cornerRadius: 0.24,
     cardThickness: 1,
     strapMaterial: "satin",

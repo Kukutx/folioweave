@@ -538,8 +538,8 @@ one choice, so a look is a start, not a limit:
 | `studio` | Default. Satin metal, woven grey strap, glossy cards, a soft shadow |
 | `clay`   | Thick matte cards with round corners, soft strap, white hardware    |
 | `ink`    | Drawn: outlines, even tones and a hard shadow                       |
-| `noir`   | Stitched leather and gold in a dark room                            |
-| `craft`  | Paper cards on a braided cord with a brass ring                     |
+| `noir`   | Ivory cards on stitched leather and gold, in a dark room            |
+| `craft`  | Cream paper cards on a braided cord with a brass ring               |
 | `prism`  | Holographic foil, satin strap and bright metal                      |
 
 ```json
@@ -591,7 +591,7 @@ origins are added to `img-src`.
 | `colors`                                             | `look` (default) or `site`: strap, outline and backdrop in the template's colours                              |
 | `shading`                                            | `real` or `flat`; _look_                                                                                       |
 | `cards`                                              | Front to back, 1–6; default one plain white card                                                               |
-| card `theme`                                         | `light` (default) or `dark`; also the card's colour unless `cardColor` is set                                  |
+| card `theme`                                         | `light` (default) or `dark`; also the look's own card colour for it, unless `cardColor` is set                 |
 | card `finish`                                        | `glossy`, `matte`, `paper`, `holographic`, `metallic`, `clear`; _look_                                         |
 | card `pattern`                                       | `grid` (default), `dots`, `lines`, `waves`, `none`                                                             |
 | card `textColor`, `accentColor`, `edgeColor`         | Text; pattern and kicker; the card's edge. Follow the card when omitted                                        |

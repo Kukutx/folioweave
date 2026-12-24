@@ -95,10 +95,10 @@ const CLASP_MASS = 0.2;
 /** The hardest a hand pulls, in weights of all that hangs. */
 const HAND = 5;
 /** A card can turn this far about the hook before it takes the clasp along. */
-const CARD_REACH = 1.25;
+const CARD_REACH = 0.9;
 /** Play of the clasp under the sleeve and of a card on the wire (radians). */
 const CLASP_REACH = 0.5;
-const CARD_TILT = 0.3;
+const CARD_TILT = 0.15;
 /** Seconds until cards that change places have swung apart. */
 const SWAP_AFTER = 0.23;
 /** Seconds the wire brakes them once they have. */
@@ -269,6 +269,8 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   let lift = 0;
   let lifted = 0;
   let since = 0;
+  /** Time that has passed but is not followed yet, less than a step. */
+  let owed = 0;
 
   const a = vec();
   const b = vec();
@@ -382,15 +384,12 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   };
 
   /** Cards keep their place on the hook: neither passes through the other. */
-  const spots = [
-    [-1, -1],
-    [1, -1],
-    [-1, 1],
-    [1, 1],
-    [0, -1],
-    [-1, 0],
-    [1, 0],
-  ];
+  // Close enough together along the edges that no corner slips in between.
+  const spots = [-1, -0.5, 0, 0.5, 1].flatMap((at) => [
+    [at, -1],
+    [at, 1],
+    ...(Math.abs(at) < 1 ? [[-1, at], [1, at]] : []),
+  ]);
   const gone = vec();
   const came = vec();
   /** How far the point of `body` at `arm` has moved in this step. */
@@ -555,7 +554,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         const y = two.at[1] - one.at[1];
         const z = two.at[2] - one.at[2];
         const length = Math.hypot(x, y, z);
-        const short = link * 1.82 - length;
+        const short = link * 1.92 - length;
         if (short <= 0 || length < 1e-9) continue;
         set(along, x / length, y / length, z / length);
         const amount = -(short * 0.4) / (one.light + two.light);
@@ -596,13 +595,16 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     hang();
     cone(sleeve, clasp, Y, CLASP_REACH, 0);
     cards.forEach((card) => {
-      cone(clasp, card, Z, CARD_TILT, 0);
       // Beyond its reach about the wire a card takes the clasp along.
       turned(a, clasp.spin.turn, Y);
       turned(b, card.spin.turn, Y);
       turned(along, card.spin.turn, Z);
       cross(bend, a, b);
       const lean = Math.atan2(dot(bend, along), dot(a, b));
+      // The further it has swung, the more of it lies beside the hook, and the
+      // less it can tilt before the wire would run into it.
+      cone(clasp, card, Z, CARD_TILT / (1 + 2 * Math.min(1, Math.abs(lean) / 0.6)), 0);
+      turned(along, card.spin.turn, Z);
       const over = Math.abs(lean) - CARD_REACH;
       if (over > 0) align(clasp, card, set(bend, along[0], along[1], along[2]), Math.sign(lean) * over, 0);
     });
@@ -804,8 +806,12 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     const arm = shape.card.height / 2 - shape.card.hole;
     cards.forEach((card, index) => {
       const back = order[index];
-      // Dropped in, the cards arrive fanned out, the front one to the right.
-      const fanned = enter === "top" ? (back < 0.5 ? 0.3 : -0.22 * back) : 0;
+      // Dropped in, the cards arrive fanned out, the front one to the right;
+      // otherwise those behind lean as they do at rest.
+      const fanned =
+        enter === "top"
+          ? back < 0.5 ? 0.3 : -0.22 * back
+          : shape.fan * Math.ceil(back - 0.5) * (back % 2 > 0.5 ? 1 : -1);
       const lean = angle + fanned;
       rest(card, toHole, lean, slot(back));
       card.at[0] += Math.sin(lean) * arm;
@@ -864,7 +870,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
       } else {
         // What carries the cards weighs in proportion, or a full hook would
         // shake it.
-        const load = Math.max(1, shape.cards / 2);
+        const load = shape.cards;
         bands = Array.from({ length: shape.bands }, () =>
           Array.from({ length: POINTS }, (_, i) => point(i ? POINT_MASS * load : 0)),
         );
@@ -886,9 +892,14 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
       calm = 0;
     },
     step(seconds: number) {
-      const span = Math.min(seconds, LONGEST_FRAME);
-      const count = Math.max(1, Math.ceil(span / STEP - 1e-6));
-      const h = span / count;
+      // Always the same step, however uneven the frames, or what hangs still
+      // would be nudged by each; what is left over waits for the next frame.
+      owed += Math.min(seconds, LONGEST_FRAME);
+      const count = Math.floor(owed / STEP + 1e-6);
+      if (!count) return;
+      const h = STEP;
+      const span = count * h;
+      owed = Math.max(0, owed - span);
       const from = grab?.from;
       const target = grab?.target;
       const goal = target ? Float64Array.from(target) : null;

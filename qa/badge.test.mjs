@@ -18,7 +18,6 @@ import { LOOKS } from "../src/plugins/badge/lanyard/looks.ts";
 import {
   badgeSettings,
   cardDefaults,
-  themeColors,
 } from "../src/plugins/badge/settings.ts";
 import { inSiteColors, showsTrigger } from "../src/plugins/badge/site.ts";
 
@@ -41,7 +40,7 @@ test("no options give the source's single plain card and every default", () => {
   assert.deepEqual(settings.scene.cards[0], {
     ...cardDefaults,
     finish: LOOKS.studio.finish,
-    cardColor: themeColors.light,
+    cardColor: LOOKS.studio.paper.light,
   });
   for (const [key, property] of Object.entries(schema))
     if (
@@ -56,7 +55,7 @@ test("a card's colour follows its theme unless set", () => {
   const { cards } = badgeSettings({
     cards: [{ theme: "dark" }, { theme: "dark", cardColor: "#203040" }],
   }).scene;
-  assert.equal(cards[0].cardColor, themeColors.dark);
+  assert.equal(cards[0].cardColor, LOOKS.studio.paper.dark);
   assert.equal(cards[1].cardColor, "#203040");
 });
 
@@ -84,6 +83,10 @@ test("every look in code is offered, and is complete", () => {
     for (const [key, value] of Object.entries(look)) {
       if (key === "backdrop") {
         assert.match(value.color, /^#[0-9a-f]{6}$/, name);
+        continue;
+      }
+      if (key === "paper") {
+        for (const theme of ["light", "dark"]) assert.match(value[theme], /^#[0-9a-f]{6}$/, name);
         continue;
       }
       const property = key === "finish" ? schema.cards.items.properties.finish : schema[key];

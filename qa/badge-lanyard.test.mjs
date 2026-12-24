@@ -52,7 +52,15 @@ const leaning = (body) => {
   return Math.atan2(-up[0], up[1]);
 };
 
-/** How deep a corner of one card has gone through the other, where they
+/** Points all along a card's edge. */
+const EDGE = Array.from({ length: 21 }, (_, i) => i / 10 - 1).flatMap((at) => [
+  [at, -1],
+  [at, 1],
+  [-1, at],
+  [1, at],
+]);
+
+/** How deep the edge of one card has gone through the other, where they
  * overlap: nothing for cards in their order on the hook. */
 const through = (lanyard, s) => {
   const { width, height } = s.card;
@@ -61,7 +69,7 @@ const through = (lanyard, s) => {
     lanyard.cards.forEach((back, j) => {
       if (lanyard.order[i] >= lanyard.order[j]) return;
       for (const [one, other, way] of [[front, back, 1], [back, front, -1]])
-        for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]) {
+        for (const [x, y] of EDGE) {
           const corner = place(one, (x * width) / 2, (y * height) / 2, 0);
           const from = corner.map((value, k) => value - other.at[k]);
           const at = turned(new Float64Array(3), other.spin.turn, from, -1);
@@ -128,7 +136,8 @@ test("any number of cards hangs straight, faces the viewer and stops", () => {
   for (const cards of [1, 2, 3, 6]) {
     const s = shape({ cards });
     const lanyard = createLanyard(s, feel(), "top");
-    run(lanyard, 60 * 14);
+    // Screens differ, and no two frames take equally long.
+    for (let i = 0; i < 144 * 14; i++) lanyard.step((1 + 0.3 * Math.sin(i * 1.7)) / 144);
     const [front, ...behind] = lanyard.cards;
     assert.ok(Math.abs(facing(front)) < 0.03, "the front card faces the viewer");
     assert.ok(Math.abs(leaning(front)) < 0.03, "and hangs straight");
@@ -240,6 +249,38 @@ test("a slow frame, no gravity and a strong breeze break nothing", () => {
         assert.ok(body.at.every((value) => Math.abs(value) < 8), JSON.stringify(changes));
     }, seconds);
   }
+});
+
+test("cards held aside lie on one another and clear of the hook", () => {
+  const s = shape();
+  for (const flipped of [false, true])
+    for (const [dx, dy] of [[1, 0.57], [-1, 0.57], [0.4, 1.1], [-0.5, 1]])
+      for (const [gx, gy] of [[0, -0.6], [0.5, -0.7], [-0.5, 0.3]]) {
+        const lanyard = createLanyard(s, feel());
+        run(lanyard, 60);
+        if (flipped) {
+          lanyard.flip(1);
+          run(lanyard, 150);
+        }
+        const card = lanyard.cards[flipped ? 1 : 0];
+        const [x, y, z] = place(card, flipped ? -gx : gx, gy, 0);
+        const what = `${flipped ? "back" : "front"} held at ${gx} ${gy}, moved ${dx} ${dy}`;
+        lanyard.grab(card, x, y, z);
+        run(lanyard, 80, (frame) => {
+          const far = Math.min(1, frame / 14);
+          lanyard.drag(x + dx * far, y + dy * far, z + 0.32 * far);
+          const deep = through(lanyard, s);
+          assert.ok(deep < 0.012, `${what}: ${deep.toFixed(3)} through at frame ${frame}`);
+          // The further round the hook, the flatter against it.
+          const up = turned(new Float64Array(3), lanyard.clasp.spin.turn, Float64Array.of(0, 1, 0));
+          const own = turned(new Float64Array(3), card.spin.turn, up, -1);
+          const swung = Math.abs(Math.atan2(own[0], own[1]));
+          const normal = turned(new Float64Array(3), card.spin.turn, Float64Array.of(0, 0, 1));
+          const ahead = turned(new Float64Array(3), lanyard.clasp.spin.turn, Float64Array.of(0, 0, 1));
+          const tilt = Math.acos(Math.min(1, Math.abs(normal[0] * ahead[0] + normal[1] * ahead[1] + normal[2] * ahead[2])));
+          if (swung > 0.6) assert.ok(tilt < 0.14, `${what}: tilted ${tilt.toFixed(2)} into the hook`);
+        });
+      }
 });
 
 test("extreme settings swing and settle too", () => {

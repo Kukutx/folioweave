@@ -136,7 +136,7 @@ const clasp = ({ width, ply, bands, stack }: HardwareInput): Hardware => {
         ...wire(
           [
             [0.044, -0.072, 0.008],
-            [0.054, -0.13, Math.min(front, 0.03 + front * 0.4)],
+            [0.054, -0.13, Math.min(front, 0.045 + front * 0.3)],
             [0.075, -0.22, front],
             [0.104, -0.32, front],
             [0.098, -0.41, front],
