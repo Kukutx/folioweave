@@ -12,7 +12,7 @@ import {
 import { useModalDialog } from "@/hooks/use-modal-dialog";
 import { prefersReducedMotion } from "@/lib/motion";
 import type { BadgeCopy } from "./copy";
-import type { LanyardScene } from "./lanyard/engine";
+import type { LanyardScene } from "./lanyard/scene";
 import { loadLanyard } from "./lanyard/load";
 import type { BadgeSettings } from "./settings";
 import styles from "./overlay.module.css";
@@ -92,9 +92,17 @@ export default function BadgeOverlay({
   }, [leaving, onClose]);
 
   const onStageKey = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Enter" && event.key !== " ") return;
+    const act = {
+      Enter: () => sceneRef.current?.flip(),
+      " ": () => sceneRef.current?.flip(),
+      ArrowLeft: () => sceneRef.current?.nudge(-1),
+      ArrowRight: () => sceneRef.current?.nudge(1),
+      ArrowDown: () => sceneRef.current?.next(1),
+      ArrowUp: () => sceneRef.current?.next(-1),
+    }[event.key];
+    if (!act) return;
     event.preventDefault();
-    sceneRef.current?.flip();
+    act();
   };
 
   const light = hexLuminance(backdrop.color) > 0.36;
@@ -104,10 +112,6 @@ export default function BadgeOverlay({
     "--badge-ink": light ? "#1b2230" : "#f3f5f9",
     "--badge-surface": light ? "#ffffff" : "#20242c",
   } as CSSProperties;
-  const described = scene.cards
-    .map((card) => card.alt)
-    .filter(Boolean)
-    .join(". ");
 
   return (
     <dialog
@@ -128,12 +132,12 @@ export default function BadgeOverlay({
       <div
         ref={stageRef}
         className={styles.stage}
-        role="button"
+        role={scene.interactive ? "button" : "img"}
         tabIndex={0}
-        aria-label={[described || text.cards, scene.interactive ? text.flip : ""]
-          .filter(Boolean)
-          .join(". ")}
+        aria-label={text.cards + (scene.interactive ? `. ${text.flip}` : "")}
         onKeyDown={scene.interactive ? onStageKey : undefined}
+        // Screen readers press it with a click that no pointer made.
+        onClick={(event) => event.detail === 0 && sceneRef.current?.flip()}
       >
         {/* A tap beside the cards closes, as on a backdrop. */}
         {Lanyard ? (
@@ -142,13 +146,13 @@ export default function BadgeOverlay({
       </div>
       {scene.interactive ? (
         <p className={styles.hint} aria-hidden="true">
-          {settings.copy.hint ?? (still ? text.hintStill : text.hint)}
+          {still ? text.hintStill : text.hint}
         </p>
       ) : null}
       <button
         type="button"
         className={styles.close}
-        aria-label={settings.copy.close ?? text.close}
+        aria-label={text.close}
         onClick={close}
       >
         <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">
