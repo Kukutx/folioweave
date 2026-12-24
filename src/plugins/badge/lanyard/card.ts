@@ -188,7 +188,8 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
       edge.opacity = card.finish === "clear" ? 0.75 : 1;
       edge.clearcoat = 0;
       edge.userData.foil.value = 0;
-      edge.userData.lean.value = 0.9;
+      // Little: at the outline a pixel holds one spot of it, and dark ones show.
+      edge.userData.lean.value = 0.6;
     },
     shape(geometry) {
       [geometry.front, geometry.back, geometry.edge].forEach((part, index) => {

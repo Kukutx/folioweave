@@ -144,7 +144,6 @@ export const turned = (out: Vec, q: Vec, v: Vec, way: 1 | -1 = 1) => {
   );
 };
 
-const X = vec(1, 0, 0);
 const Y = vec(0, 1, 0);
 const Z = vec(0, 0, 1);
 
@@ -986,5 +985,3 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   lanyard.reshape(first, enter);
   return lanyard;
 }
-
-export const axes = { X, Y, Z };

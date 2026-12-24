@@ -739,15 +739,17 @@ export function mountLanyard(
   const onUp = (event: PointerEvent) => {
     if (hand && hand.id !== event.pointerId) return;
     if (miss && event.type === "pointerup") {
-      const tapped = Math.hypot(event.clientX - miss.x, event.clientY - miss.y) <= 6;
+      const beside = Math.hypot(event.clientX - miss.x, event.clientY - miss.y) <= 6;
       miss = null;
-      if (tapped) onMiss?.();
+      if (beside) onMiss?.();
     }
-    if (!sim?.held) return;
-    sim.release();
-    if (press && event.type === "pointerup" && performance.now() - press.time < 450) tap(press.hit);
+    // Let go in any case: a new shape may have taken the card out of the hand.
+    const tapped = press;
     press = null;
     hand = null;
+    if (!sim?.held) return;
+    sim.release();
+    if (tapped && event.type === "pointerup" && performance.now() - tapped.time < 450) tap(tapped.hit);
     canvas.releasePointerCapture?.(event.pointerId);
     cursor(event.pointerType === "touch" ? "" : "grab");
     start();
