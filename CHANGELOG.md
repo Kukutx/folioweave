@@ -10,6 +10,25 @@ here when the release is made.
 
 ## Unreleased
 
+## 2.0.6 — 2026-12-24
+
+- Work badge: the lanyard is rebuilt. Every card stays on the hook by its
+  hole however it is swung, thrown or turned, cards no longer cut through one
+  another, the strap has thickness and keeps its width, and the shadow falls
+  on the page behind, sharper where the cards hang close to it.
+- Work badge: six looks (`look`: studio, clay, ink, noir, craft, prism), and
+  `colors: "site"` to take the template's own colours. New options for strap
+  material and text, metals, card finishes and patterns, card thickness,
+  outline, light and shadow; every earlier option keeps working.
+- Work badge: tapping a card behind brings it forward, the strap and the clasp
+  can be grabbed too, and the arrow keys swing the cards and change the front
+  one. The cards now drop in from the top; `introFrom: "left"` keeps the
+  earlier entrance.
+- Deploying from GitHub Actions: Firebase can be published without a stored
+  key, through Google's Workload Identity Federation (variables
+  `GCP_WORKLOAD_IDENTITY_PROVIDER` and `GCP_SERVICE_ACCOUNT`). A site
+  published by the workflow names its commit at `/version.txt`.
+
 ## 2.0.5 — 2026-12-24
 
 - The launcher's drop and the music record also step aside for a plugin's section
@@ -22,8 +41,7 @@ here when the release is made.
   instead of disappearing into it. The two notes at the foot of the "not found"
   page no longer run into each other at 320 pixels.
 - Ticket Club: the line under the title of the writing pages wraps on phones
-  instead of running off the edge, the title has its space again, and many tags
-  go on to a second row.
+  instead of running off the edge, and the title has its space again.
 - Bottega: the words of the large buttons keep to one line at 320 pixels.
 - The width check also finds text and controls cut off by a page's own wrapper or
   by a fixed bar.

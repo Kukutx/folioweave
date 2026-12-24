@@ -4,6 +4,7 @@
 qa/analytics.test.mjs
 qa/atelier.test.mjs
 qa/audio-artwork.test.mjs
+qa/badge-lanyard.test.mjs
 qa/badge.test.mjs
 qa/blog-search.test.mjs
 qa/bottega-copy.test.mjs

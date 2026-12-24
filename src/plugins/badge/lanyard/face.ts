@@ -1,19 +1,29 @@
 /*
- * Card faces drawn from text: the reference's layout, a light or dark card
- * with a dashed grid behind a hexagonal roundel holding a logo, and under it
- * a title, a monospace kicker and a short description. Proportions are
- * measured on the reference with the card's width as the unit; colours are
- * set so the lit card shows the reference's (faces are not tone mapped and
- * the key light lifts them about 3%).
+ * Card faces drawn from text: a light or dark card with a printed pattern
+ * behind a hexagonal roundel holding a logo, and under it a title, a
+ * monospace kicker and a short description. The card's width is the unit of
+ * every proportion.
  *
  * Plain 2D canvas, no 3D: the small badge on the page draws with it too.
  */
 
 export type FaceTheme = "light" | "dark";
+export type FacePattern = "grid" | "dots" | "lines" | "waves" | "none";
 
 export type CardFace = {
   theme: FaceTheme;
+  /** Drawn behind the roundel; `grid` unless set. */
+  pattern?: FacePattern;
+  /** The card's own colour; the other tones follow from it. */
+  cardColor?: string;
+  textColor?: string;
+  /** Tints the pattern and the kicker. */
+  accentColor?: string;
   logo?: HTMLImageElement | null;
+  /** Printed on clear plastic: only the print covers what is behind. */
+  bare?: boolean;
+  /** Printed on foil: the finer print takes the title's ink to stay readable. */
+  bold?: boolean;
   title?: string;
   kicker?: string;
   description?: string;
@@ -22,8 +32,8 @@ export type CardFace = {
 const THEMES = {
   light: {
     card: "#ffffff",
-    panel: "#f1f1f3",
-    grid: "#cfcfd6",
+    panel: "#f8f8fa",
+    grid: "#d9d9df",
     roundel: "#ffffff",
     roundelEdge: "rgba(16, 18, 27, 0.08)",
     title: "#111114",
@@ -41,6 +51,42 @@ const THEMES = {
     text: "#a2a2a9",
   },
 } as const;
+
+type Palette = { [Tone in keyof (typeof THEMES)["light"]]: string };
+
+/** `a` with a share of `b`, both #rrggbb. */
+const blend = (a: string, b: string, share: number) => {
+  const channel = (hex: string, at: number) => parseInt(hex.slice(at, at + 2), 16);
+  return `#${[1, 3, 5]
+    .map((at) =>
+      Math.round(channel(a, at) * (1 - share) + channel(b, at) * share)
+        .toString(16)
+        .padStart(2, "0"),
+    )
+    .join("")}`;
+};
+
+/** A face's tones: its theme's, or mixed from the colours the author set. */
+const paletteOf = ({ theme, cardColor, textColor, accentColor, bold }: CardFace): Palette => {
+  const base = THEMES[theme];
+  const card = cardColor ?? base.card;
+  const own = card.toLowerCase() !== base.card;
+  const title = textColor ?? base.title;
+  return {
+    ...base,
+    card,
+    title,
+    panel: own ? blend(card, title, 0.05) : base.panel,
+    grid: accentColor
+      ? blend(card, accentColor, 0.4)
+      : own || textColor
+        ? blend(card, title, 0.2)
+        : base.grid,
+    roundel: own ? blend(card, "#ffffff", theme === "dark" ? 0.07 : 0.6) : base.roundel,
+    kicker: accentColor ?? (bold ? title : own || textColor ? blend(card, title, 0.62) : base.kicker),
+    text: bold ? title : own || textColor ? blend(card, title, 0.68) : base.text,
+  };
+};
 
 const LAYOUT = {
   /** Height of the grid panel, as a share of the card's height. */
@@ -176,7 +222,72 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
   return lines;
 }
 
-/** Paint the front of a card in the reference's layout. */
+function drawPattern(
+  ctx: CanvasRenderingContext2D,
+  pattern: Exclude<FacePattern, "none">,
+  w: number,
+  panel: number,
+  unit: number,
+  tone: Palette,
+) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, w, panel);
+  ctx.clip();
+  ctx.strokeStyle = tone.grid;
+  ctx.fillStyle = tone.grid;
+  ctx.lineWidth = Math.max(1, unit * 0.0028);
+  const cell = unit * LAYOUT.cell;
+  const offset = (w / 2) % cell;
+  const line = (x0: number, y0: number, x1: number, y1: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.lineTo(x1, y1);
+    ctx.stroke();
+  };
+  if (pattern === "grid") {
+    ctx.setLineDash([unit * LAYOUT.dash, unit * LAYOUT.gap]);
+    for (let x = offset; x < w; x += cell) line(x, 0, x, panel);
+    for (let y = cell * 0.6; y < panel; y += cell) line(0, y, w, y);
+  } else if (pattern === "dots") {
+    const step = cell * 0.5;
+    for (let x = offset % step; x < w; x += step)
+      for (let y = step * 0.6; y < panel; y += step) {
+        ctx.beginPath();
+        ctx.arc(x, y, Math.max(0.6, unit * 0.0042), 0, Math.PI * 2);
+        ctx.fill();
+      }
+  } else if (pattern === "lines") {
+    const step = cell * 0.42;
+    for (let x = -panel; x < w; x += step) line(x, panel, x + panel, 0);
+  } else {
+    const step = cell * 0.34;
+    for (let y = -step * 4; y < panel + step * 4; y += step) {
+      ctx.beginPath();
+      for (let x = 0; x < w + 9; x += 9)
+        ctx.lineTo(x, y + Math.sin((x / unit) * 7 + Math.sin((y / unit) * 6) * 2) * step * 2);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+/** The bare card: its colour, or a tint of it on clear plastic. */
+export function layStock(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  color: string,
+  bare = false,
+) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.globalAlpha = bare ? 0.6 : 1;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalAlpha = 1;
+}
+
+/** Paint the front of a card. */
 export function paintCardFace(
   canvas: HTMLCanvasElement,
   face: CardFace,
@@ -185,53 +296,37 @@ export function paintCardFace(
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width: w, height: h } = canvas;
-  const theme = THEMES[face.theme];
+  const theme = paletteOf(face);
+  // Sizes follow the width, or the height where the card is wide.
+  const unit = Math.min(w, h * 0.9);
   ctx.save();
-  ctx.fillStyle = theme.card;
-  ctx.fillRect(0, 0, w, h);
+  layStock(ctx, w, h, theme.card, face.bare);
 
-  // The grid panel.
-  const panel = h * LAYOUT.panel;
-  ctx.fillStyle = theme.panel;
-  ctx.fillRect(0, 0, w, panel);
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, w, panel);
-  ctx.clip();
-  ctx.strokeStyle = theme.grid;
-  ctx.lineWidth = Math.max(1, w * 0.0028);
-  ctx.setLineDash([w * LAYOUT.dash, w * LAYOUT.gap]);
-  const cell = w * LAYOUT.cell;
-  const offset = (w / 2) % cell;
-  for (let x = offset; x < w; x += cell) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, panel);
-    ctx.stroke();
+  // The printed panel; on clear plastic its lines alone.
+  const pattern = face.pattern ?? "grid";
+  if (pattern !== "none") {
+    if (!face.bare) {
+      ctx.fillStyle = theme.panel;
+      ctx.fillRect(0, 0, w, h * LAYOUT.panel);
+    }
+    drawPattern(ctx, pattern, w, h * LAYOUT.panel, unit, theme);
   }
-  for (let y = cell * 0.6; y < panel; y += cell) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
-  ctx.restore();
 
   // The roundel and its logo.
   const cx = w / 2;
   const cy = h * LAYOUT.roundelY;
-  const size = w * LAYOUT.roundel;
+  const size = unit * LAYOUT.roundel;
   ctx.save();
   ctx.shadowColor = "rgba(16, 18, 27, 0.08)";
-  ctx.shadowBlur = w * 0.03;
-  ctx.shadowOffsetY = w * 0.006;
+  ctx.shadowBlur = unit * 0.03;
+  ctx.shadowOffsetY = unit * 0.006;
   hexagon(ctx, cx, cy, size);
   ctx.fillStyle = theme.roundel;
   ctx.fill();
   ctx.restore();
   hexagon(ctx, cx, cy, size);
   ctx.strokeStyle = theme.roundelEdge;
-  ctx.lineWidth = Math.max(1, w * 0.002);
+  ctx.lineWidth = Math.max(1, unit * 0.002);
   ctx.setLineDash([]);
   ctx.stroke();
   if (face.logo)
@@ -245,24 +340,24 @@ export function paintCardFace(
     );
 
   // The text.
-  const left = w * LAYOUT.inset;
+  const left = unit * LAYOUT.inset;
   const room = w - left * 2;
   ctx.textBaseline = "alphabetic";
   if (face.title) {
     ctx.fillStyle = theme.title;
-    ctx.font = `600 ${w * LAYOUT.title}px ${font}`;
+    ctx.font = `600 ${unit * LAYOUT.title}px ${font}`;
     ctx.fillText(face.title, left, h * LAYOUT.titleY, room);
   }
   if (face.kicker) {
     ctx.fillStyle = theme.kicker;
-    ctx.font = `500 ${w * LAYOUT.kicker}px ${MONO}`;
-    if ("letterSpacing" in ctx) ctx.letterSpacing = `${w * LAYOUT.kicker * 0.08}px`;
+    ctx.font = `500 ${unit * LAYOUT.kicker}px ${MONO}`;
+    if ("letterSpacing" in ctx) ctx.letterSpacing = `${unit * LAYOUT.kicker * 0.08}px`;
     ctx.fillText(face.kicker.toUpperCase(), left, h * LAYOUT.kickerY, room);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   }
   if (face.description) {
     ctx.fillStyle = theme.text;
-    const size = w * LAYOUT.text;
+    const size = unit * LAYOUT.text;
     ctx.font = `400 ${size}px ${font}`;
     wrap(ctx, face.description, room)
       .slice(0, 4)
@@ -278,9 +373,8 @@ export function paintCardBack(canvas: HTMLCanvasElement, face: CardFace) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width: w, height: h } = canvas;
-  const theme = THEMES[face.theme];
-  ctx.fillStyle = theme.card;
-  ctx.fillRect(0, 0, w, h);
+  const theme = paletteOf(face);
+  layStock(ctx, w, h, theme.card, face.bare);
   if (face.logo)
-    drawLogo(ctx, face.logo, w / 2, h / 2, w * 0.32, theme.roundelEdge);
+    drawLogo(ctx, face.logo, w / 2, h / 2, Math.min(w, h) * 0.32, theme.roundelEdge);
 }

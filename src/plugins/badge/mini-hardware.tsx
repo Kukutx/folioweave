@@ -1,16 +1,17 @@
-import { FINISHES, Gradient, type Finish } from "./finishes";
+import { FINISHES, Gradient } from "./finishes";
+import type { Metal } from "./lanyard/looks";
 
 /** Hardware for the small badge, in one piece: 24 × 34, pivot at top centre. */
 export function MiniHardware({
   id,
-  finish,
+  metal,
   strap,
 }: {
   id: string;
-  finish: Finish;
+  metal: Metal;
   strap: string;
 }) {
-  const tone = FINISHES[finish];
+  const tone = FINISHES[metal];
   return (
     <svg viewBox="-12 0 24 34" aria-hidden="true" focusable="false">
       <defs>
