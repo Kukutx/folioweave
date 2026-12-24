@@ -132,7 +132,9 @@ function read(page) {
       );
       if (!hit || !root.contains(hit))
         problems.push(`${name} does not take a press on the part in sight`);
-      // Where the control would stand: the page's own while it peeks.
+      // Where the control would stand: the page's own while it peeks, and the
+      // control's again from the moment it starts back.
+      if (root.dataset.floatingOver !== "true") continue;
       const place = root.getBoundingClientRect();
       if (button.getBoundingClientRect().left < place.right - 24) continue;
       peeking++;
