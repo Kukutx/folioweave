@@ -9,6 +9,7 @@ import net from "node:net";
 import path from "node:path";
 import test from "node:test";
 import { chromium } from "playwright-core";
+import { DEMO_PROFILE, PROFILE_FILE } from "../src/core/profile-files.mjs";
 import { resolveChromePath } from "./chrome.mjs";
 import { copyProject } from "./project-sandbox.mjs";
 
@@ -48,7 +49,9 @@ async function startStudio(root, port) {
 
 test("what an author typed in Studio is never lost", async (t) => {
   const root = copyProject("studio-browser-");
-  const file = path.join(root, "site.json");
+  const file = path.join(root, PROFILE_FILE);
+  // The example profile: in a site's own, a plugin switched on here may be on.
+  fs.copyFileSync(path.join(root, DEMO_PROFILE), file);
   const profile = () => JSON.parse(fs.readFileSync(file, "utf8"));
   const port = await freePort();
   let stop = await startStudio(root, port);
