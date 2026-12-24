@@ -148,6 +148,17 @@ test("any number of cards hangs straight, faces the viewer and stops", () => {
   }
 });
 
+test("however strong the gravity, also when it changes, the cards stop", () => {
+  for (const gravity of [0.3, 1.5, 3]) {
+    const s = shape();
+    const lanyard = createLanyard(s, feel(), "top");
+    lanyard.feel = feel({ gravity });
+    lanyard.reshape(s);
+    run(lanyard, 60 * 12);
+    assert.ok(lanyard.calm > 0.8, `gravity ${gravity}: nothing is left to draw`);
+  }
+});
+
 test("a card pulled forward does not pass through the one before it", () => {
   const s = shape();
   const lanyard = createLanyard(s, feel());
