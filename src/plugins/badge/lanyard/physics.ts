@@ -257,6 +257,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   let grab: Grab | null = null;
   let time = 0;
   let calm = 0;
+  let load = 0;
   let stir = 0;
   let turns = 0;
   let turn = 0;
@@ -856,8 +857,12 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     },
     reshape(next: Shape, entrance?: Entrance) {
       const { card } = next;
+      // What carries the cards weighs in proportion to their pull, or a full
+      // hook would shake it.
+      const pull = next.cards * Math.max(1, lanyard.feel.gravity);
       const fresh =
         entrance !== undefined ||
+        pull !== load ||
         next.bands !== bands.length ||
         next.cards !== cards.length ||
         JSON.stringify(card) !== JSON.stringify(shape.card) ||
@@ -868,9 +873,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         // The view changed size: the ends move, everything else follows.
         measure();
       } else {
-        // What carries the cards weighs in proportion, or a full hook would
-        // shake it.
-        const load = shape.cards;
+        load = pull;
         bands = Array.from({ length: shape.bands }, () =>
           Array.from({ length: POINTS }, (_, i) => point(i ? POINT_MASS * load : 0)),
         );

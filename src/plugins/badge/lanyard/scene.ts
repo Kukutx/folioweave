@@ -385,7 +385,8 @@ export function mountLanyard(
     } else {
       sim = createLanyard(shape, feel, entrance);
       // Without an entrance everything hangs at rest from the first picture.
-      if (entrance === "none") for (let i = 0; i < 120; i++) sim.step(1 / 60);
+      const most = entrance !== "none" ? 0 : feel.breeze ? 120 : 480;
+      for (let i = 0; i < most && sim.calm < 0.3; i++) sim.step(1 / 60);
     }
 
     studio.uniforms.hung.value.set(shape.anchor[0], swivel - layout.height / 2);
