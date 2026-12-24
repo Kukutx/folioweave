@@ -22,14 +22,14 @@ export const METALS: Record<
 
 export const FINISHES: Record<
   Finish,
-  THREE.MeshPhysicalMaterialParameters & { foil?: number; clear?: number }
+  THREE.MeshPhysicalMaterialParameters & { foil?: number }
 > = {
   glossy: { roughness: 0.55, clearcoat: 1, clearcoatRoughness: 0.09, specularIntensity: 0.3 },
   matte: { roughness: 0.72, specularIntensity: 0.6 },
   paper: { roughness: 1, specularIntensity: 0.12 },
   holographic: { roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.05, foil: 1 },
   metallic: { roughness: 0.36, metalness: 0.82, clearcoat: 0.35, clearcoatRoughness: 0.2 },
-  clear: { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03, clear: 1, transparent: true },
+  clear: { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true },
 };
 
 /** Uniforms every surface shares. */
@@ -48,8 +48,7 @@ uniform float drawn;
 uniform float lean;
 uniform float contact;
 uniform float foil;
-uniform float clear;
-uniform vec3 clearColor;
+uniform vec3 stock;
 
 float turnedTo(vec3 n) {
   float lit = dot(n, keyDirection);
@@ -84,8 +83,8 @@ export type Surface = THREE.MeshPhysicalMaterial & {
     lean: { value: number };
     contact: { value: number };
     foil: { value: number };
-    clear: { value: number };
-    clearColor: { value: THREE.Color };
+    /** The bare card's colour: foil shows there more than under print. */
+    stock: { value: THREE.Color };
   };
 };
 
@@ -95,8 +94,7 @@ export const createSurface = (common: Shared, parameters: THREE.MeshPhysicalMate
     lean: { value: 0.55 },
     contact: { value: 0.42 },
     foil: { value: 0 },
-    clear: { value: 0 },
-    clearColor: { value: new THREE.Color() },
+    stock: { value: new THREE.Color() },
   };
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, common, material.userData);
@@ -114,7 +112,7 @@ export const createSurface = (common: Shared, parameters: THREE.MeshPhysicalMate
         vec3 printed = diffuseColor.rgb;
         #ifdef USE_MAP
         if (foil > 0.0) {
-          float ink = 1.0 - smoothstep(0.02, 0.4, distance(printed, clearColor));
+          float ink = 1.0 - smoothstep(0.02, 0.4, distance(printed, stock));
           vec3 light = grating(vMapUv * vec2(1.0, 1.33), normal, normalize(vViewPosition));
           vec3 onPale = printed * mix(vec3(1.0), 0.42 + light * 0.85, 0.62);
           vec3 onDark = printed + light * 0.34;
@@ -132,12 +130,10 @@ export const createSurface = (common: Shared, parameters: THREE.MeshPhysicalMate
       .replace(
         "#include <opaque_fragment>",
         /* glsl */ `
-        if (clear > 0.0) {
-          // Clear plastic: the print covers, bare parts let the light through.
-          float ink = smoothstep(0.03, 0.3, distance(diffuseColor.rgb, clearColor));
-          float shine = clamp(dot(totalSpecular, vec3(0.4)), 0.0, 1.0);
-          diffuseColor.a *= mix(1.0, clamp(mix(0.5, 1.0, ink) + shine, 0.0, 1.0), clear);
-        }
+        // Clear plastic (the print carries how much it covers) still gleams.
+        #ifndef OPAQUE
+        diffuseColor.a = min(1.0, diffuseColor.a + dot(totalSpecular, vec3(0.4)));
+        #endif
         #include <opaque_fragment>`,
       );
   };

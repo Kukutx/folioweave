@@ -151,9 +151,13 @@ export default function BadgeOverlay({
       {scene.interactive ? (
         <p className={styles.hint} aria-hidden="true">
           {settings.copy.hint ??
-            [still ? text.hintStill : text.hint, scene.cards.length > 1 && text.hintBehind]
-              .filter(Boolean)
-              .join(text.join)}
+            (scene.cards.length > 1
+              ? still
+                ? text.hintCardsStill
+                : text.hintCards
+              : still
+                ? text.hintStill
+                : text.hint)}
         </p>
       ) : null}
       <button

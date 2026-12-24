@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { paintCardBack, paintCardFace, siteFont } from "./face.ts";
+import { layStock, paintCardBack, paintCardFace, siteFont } from "./face.ts";
 import type { Hole } from "./hardware.ts";
 import type { LanyardCard, LanyardSettings } from "./looks.ts";
 import { cap, circle, edgeProfile, roundedRect, sweep } from "./shapes.ts";
@@ -83,13 +83,12 @@ export const isDrawn = (card: LanyardCard) =>
 const paintPicture = (
   canvas: HTMLCanvasElement,
   image: HTMLImageElement | null,
-  { cardColor, imageFit }: LanyardCard,
+  { cardColor, imageFit, finish }: LanyardCard,
 ) => {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { width, height } = canvas;
-  ctx.fillStyle = cardColor;
-  ctx.fillRect(0, 0, width, height);
+  layStock(ctx, width, height, cardColor, finish === "clear");
   if (!image) return;
   const fit = imageFit === "contain" ? Math.min : Math.max;
   const scale = fit(width / image.width, height / image.height);
@@ -148,7 +147,7 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
         }
       const [front, back] = sides;
       if (isDrawn(card)) {
-        const face = { ...card, logo: pictures.logo };
+        const face = { ...card, logo: pictures.logo, bare: card.finish === "clear" };
         paintCardFace(front.canvas, face, siteFont());
         if (pictures.back) paintPicture(back.canvas, pictures.back, card);
         else paintCardBack(back.canvas, face);
@@ -160,7 +159,7 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
     },
     dress(card, s, gloss) {
       const flat = s.shading === "flat";
-      const { foil = 0, clear = 0, ...finish } = FINISHES[card.finish] ?? FINISHES.glossy;
+      const { foil = 0, ...finish } = FINISHES[card.finish] ?? FINISHES.glossy;
       const color = new THREE.Color(card.cardColor);
       const plain = { metalness: 0, clearcoat: 0, clearcoatRoughness: 0, specularIntensity: 1, transparent: false };
       for (const surface of [...sides.map((side) => side.surface), edge]) {
@@ -171,11 +170,11 @@ export const createCard = (common: Shared, anisotropy: number): CardParts => {
         surface.envMap = gloss;
         if (surface.transparent !== was || coated !== surface.clearcoat > 0) surface.needsUpdate = true;
         surface.userData.foil.value = flat ? 0 : foil;
-        surface.userData.clear.value = clear;
-        surface.userData.clearColor.value.copy(color);
+        surface.userData.stock.value.copy(color);
         surface.userData.lean.value = 0.5;
       }
       edge.color.copy(card.edgeColor ? new THREE.Color(card.edgeColor) : edgeOf(color));
+      edge.opacity = card.finish === "clear" ? 0.75 : 1;
       edge.clearcoat = 0;
       edge.userData.foil.value = 0;
       edge.userData.lean.value = 0.9;

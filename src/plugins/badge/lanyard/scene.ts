@@ -347,11 +347,13 @@ export function mountLanyard(
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
 
-    const top = height / 2 - height * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
+    // A tall card hangs higher, so its foot stays in view.
+    const foot = layout.height + height * 0.05;
+    const top = Math.max(height / 2 - height * mix(0.12, 0.42, clamp(s.strapLength, 0, 1)), foot - height / 2);
     const swivel = top - layout.hole.drop + hardware.hook;
     // High enough that the strap's cut ends stay out of sight.
-    const end = height / 2 + Math.max(0.24, strapWidth / 2 + 0.12);
-    const drop = Math.max(0.3, end - swivel - hardware.mouth);
+    const end = Math.max(height / 2 + Math.max(0.24, strapWidth / 2 + 0.12), swivel + hardware.mouth + 0.3);
+    const drop = end - swivel - hardware.mouth;
     const textile = TEXTILES[s.strapMaterial];
     const pitch = layout.thickness + 0.012;
     const shape: Shape = {
@@ -536,7 +538,7 @@ export function mountLanyard(
     cards.forEach((card, index) => {
       follow(card.group, sim!.cards[index]);
       // Clear cards show what is behind them, so draw from the back.
-      for (const mesh of card.meshes) mesh.renderOrder = -sim!.places[index];
+      for (const mesh of card.meshes) mesh.renderOrder = -sim!.order[index];
     });
     front.set(0, 0, 1).applyQuaternion(sleeve.quaternion);
     let threaded = 0;
@@ -675,7 +677,7 @@ export function mountLanyard(
   const tap = ({ body, card, at }: Hit) => {
     if (!sim || card < 0) return;
     const facing = Math.cos(sim.turned) < 0 ? -1 : 1;
-    if (facing > 0 && sim.places[card] > 0.5) {
+    if (facing > 0 && sim.order[card] > 0.5) {
       sim.raise(card);
       return;
     }

@@ -37,7 +37,7 @@ const between = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 /** How far a card's hole is from its place on the hook. */
 const offHook = (lanyard, s, card) => {
-  const slot = ((s.cards - 1) / 2 - lanyard.places[card]) * s.pitch;
+  const slot = ((s.cards - 1) / 2 - lanyard.order[card]) * s.pitch;
   return between(
     place(lanyard.cards[card], 0, s.card.height / 2 - s.card.hole, 0),
     place(lanyard.clasp, 0, -s.hook, slot),
@@ -50,6 +50,27 @@ const facing = (body) => {
 const leaning = (body) => {
   const up = turned(new Float64Array(3), body.spin.turn, Float64Array.of(0, 1, 0));
   return Math.atan2(-up[0], up[1]);
+};
+
+/** How deep a corner of one card has gone through the other, where they
+ * overlap: nothing for cards in their order on the hook. */
+const through = (lanyard, s) => {
+  const { width, height } = s.card;
+  let worst = 0;
+  lanyard.cards.forEach((front, i) =>
+    lanyard.cards.forEach((back, j) => {
+      if (lanyard.order[i] >= lanyard.order[j]) return;
+      for (const [one, other, way] of [[front, back, 1], [back, front, -1]])
+        for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1], [0, -1], [0, 1]]) {
+          const corner = place(one, (x * width) / 2, (y * height) / 2, 0);
+          const from = corner.map((value, k) => value - other.at[k]);
+          const at = turned(new Float64Array(3), other.spin.turn, from, -1);
+          if (Math.abs(at[0]) < width / 2 && Math.abs(at[1]) < height / 2)
+            worst = Math.max(worst, -at[2] * way);
+        }
+    }),
+  );
+  return worst;
 };
 
 /** Run frames of a sixtieth, looking after each. */
@@ -157,9 +178,12 @@ test("bringing a card forward puts it first and moves the others back", () => {
   const lanyard = createLanyard(s, feel());
   run(lanyard, 30);
   lanyard.raise(2);
-  run(lanyard, 240, holdsTogether(lanyard, s, "changing places", 0.08));
+  run(lanyard, 240, (frame) => {
+    holdsTogether(lanyard, s, "changing places", 0.08)();
+    const deep = through(lanyard, s);
+    assert.ok(deep < 0.05, `frame ${frame}: a card is ${deep.toFixed(3)} through another`);
+  });
   assert.deepEqual([...lanyard.order], [1, 2, 0]);
-  assert.deepEqual([...lanyard.places], [1, 2, 0]);
   const depth = lanyard.cards.map((body) => body.at[2]);
   assert.ok(depth[2] > depth[0] && depth[0] > depth[1], "front to back as listed");
 });

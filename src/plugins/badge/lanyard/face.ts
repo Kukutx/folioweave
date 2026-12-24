@@ -20,6 +20,8 @@ export type CardFace = {
   /** Tints the pattern and the kicker. */
   accentColor?: string;
   logo?: HTMLImageElement | null;
+  /** Printed on clear plastic: only the print covers what is behind. */
+  bare?: boolean;
   title?: string;
   kicker?: string;
   description?: string;
@@ -28,8 +30,8 @@ export type CardFace = {
 const THEMES = {
   light: {
     card: "#ffffff",
-    panel: "#f1f1f3",
-    grid: "#cfcfd6",
+    panel: "#f8f8fa",
+    grid: "#d9d9df",
     roundel: "#ffffff",
     roundelEdge: "rgba(16, 18, 27, 0.08)",
     title: "#111114",
@@ -224,18 +226,17 @@ function drawPattern(
   pattern: Exclude<FacePattern, "none">,
   w: number,
   panel: number,
+  unit: number,
   tone: Palette,
 ) {
-  ctx.fillStyle = tone.panel;
-  ctx.fillRect(0, 0, w, panel);
   ctx.save();
   ctx.beginPath();
   ctx.rect(0, 0, w, panel);
   ctx.clip();
   ctx.strokeStyle = tone.grid;
   ctx.fillStyle = tone.grid;
-  ctx.lineWidth = Math.max(1, w * 0.0028);
-  const cell = w * LAYOUT.cell;
+  ctx.lineWidth = Math.max(1, unit * 0.0028);
+  const cell = unit * LAYOUT.cell;
   const offset = (w / 2) % cell;
   const line = (x0: number, y0: number, x1: number, y1: number) => {
     ctx.beginPath();
@@ -244,7 +245,7 @@ function drawPattern(
     ctx.stroke();
   };
   if (pattern === "grid") {
-    ctx.setLineDash([w * LAYOUT.dash, w * LAYOUT.gap]);
+    ctx.setLineDash([unit * LAYOUT.dash, unit * LAYOUT.gap]);
     for (let x = offset; x < w; x += cell) line(x, 0, x, panel);
     for (let y = cell * 0.6; y < panel; y += cell) line(0, y, w, y);
   } else if (pattern === "dots") {
@@ -252,7 +253,7 @@ function drawPattern(
     for (let x = offset % step; x < w; x += step)
       for (let y = step * 0.6; y < panel; y += step) {
         ctx.beginPath();
-        ctx.arc(x, y, Math.max(0.6, w * 0.0042), 0, Math.PI * 2);
+        ctx.arc(x, y, Math.max(0.6, unit * 0.0042), 0, Math.PI * 2);
         ctx.fill();
       }
   } else if (pattern === "lines") {
@@ -264,8 +265,8 @@ function drawPattern(
       ctx.beginPath();
       for (let x = 0; x <= w; x += w / 48) {
         const lift =
-          Math.sin(x / (w * 0.13) + y / (w * 0.21)) * cell * 0.34 +
-          Math.sin(x / (w * 0.29) - y / (w * 0.12)) * cell * 0.42;
+          Math.sin(x / (unit * 0.13) + y / (unit * 0.21)) * cell * 0.34 +
+          Math.sin(x / (unit * 0.29) - y / (unit * 0.12)) * cell * 0.42;
         if (x) ctx.lineTo(x, y + lift);
         else ctx.moveTo(x, y + lift);
       }
@@ -273,6 +274,21 @@ function drawPattern(
     }
   }
   ctx.restore();
+}
+
+/** The bare card: its colour, or a tint of it on clear plastic. */
+export function layStock(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  color: string,
+  bare = false,
+) {
+  ctx.clearRect(0, 0, w, h);
+  ctx.globalAlpha = bare ? 0.6 : 1;
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, w, h);
+  ctx.globalAlpha = 1;
 }
 
 /** Paint the front of a card. */
@@ -285,29 +301,36 @@ export function paintCardFace(
   if (!ctx) return;
   const { width: w, height: h } = canvas;
   const theme = paletteOf(face);
+  // Sizes follow the width, or the height where the card is wide.
+  const unit = Math.min(w, h * 0.9);
   ctx.save();
-  ctx.fillStyle = theme.card;
-  ctx.fillRect(0, 0, w, h);
+  layStock(ctx, w, h, theme.card, face.bare);
 
-  // The printed panel.
+  // The printed panel; on clear plastic its lines alone.
   const pattern = face.pattern ?? "grid";
-  if (pattern !== "none") drawPattern(ctx, pattern, w, h * LAYOUT.panel, theme);
+  if (pattern !== "none") {
+    if (!face.bare) {
+      ctx.fillStyle = theme.panel;
+      ctx.fillRect(0, 0, w, h * LAYOUT.panel);
+    }
+    drawPattern(ctx, pattern, w, h * LAYOUT.panel, unit, theme);
+  }
 
   // The roundel and its logo.
   const cx = w / 2;
   const cy = h * LAYOUT.roundelY;
-  const size = w * LAYOUT.roundel;
+  const size = unit * LAYOUT.roundel;
   ctx.save();
   ctx.shadowColor = "rgba(16, 18, 27, 0.08)";
-  ctx.shadowBlur = w * 0.03;
-  ctx.shadowOffsetY = w * 0.006;
+  ctx.shadowBlur = unit * 0.03;
+  ctx.shadowOffsetY = unit * 0.006;
   hexagon(ctx, cx, cy, size);
   ctx.fillStyle = theme.roundel;
   ctx.fill();
   ctx.restore();
   hexagon(ctx, cx, cy, size);
   ctx.strokeStyle = theme.roundelEdge;
-  ctx.lineWidth = Math.max(1, w * 0.002);
+  ctx.lineWidth = Math.max(1, unit * 0.002);
   ctx.setLineDash([]);
   ctx.stroke();
   if (face.logo)
@@ -321,24 +344,24 @@ export function paintCardFace(
     );
 
   // The text.
-  const left = w * LAYOUT.inset;
+  const left = unit * LAYOUT.inset;
   const room = w - left * 2;
   ctx.textBaseline = "alphabetic";
   if (face.title) {
     ctx.fillStyle = theme.title;
-    ctx.font = `600 ${w * LAYOUT.title}px ${font}`;
+    ctx.font = `600 ${unit * LAYOUT.title}px ${font}`;
     ctx.fillText(face.title, left, h * LAYOUT.titleY, room);
   }
   if (face.kicker) {
     ctx.fillStyle = theme.kicker;
-    ctx.font = `500 ${w * LAYOUT.kicker}px ${MONO}`;
-    if ("letterSpacing" in ctx) ctx.letterSpacing = `${w * LAYOUT.kicker * 0.08}px`;
+    ctx.font = `500 ${unit * LAYOUT.kicker}px ${MONO}`;
+    if ("letterSpacing" in ctx) ctx.letterSpacing = `${unit * LAYOUT.kicker * 0.08}px`;
     ctx.fillText(face.kicker.toUpperCase(), left, h * LAYOUT.kickerY, room);
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
   }
   if (face.description) {
     ctx.fillStyle = theme.text;
-    const size = w * LAYOUT.text;
+    const size = unit * LAYOUT.text;
     ctx.font = `400 ${size}px ${font}`;
     wrap(ctx, face.description, room)
       .slice(0, 4)
@@ -355,8 +378,7 @@ export function paintCardBack(canvas: HTMLCanvasElement, face: CardFace) {
   if (!ctx) return;
   const { width: w, height: h } = canvas;
   const theme = paletteOf(face);
-  ctx.fillStyle = theme.card;
-  ctx.fillRect(0, 0, w, h);
+  layStock(ctx, w, h, theme.card, face.bare);
   if (face.logo)
-    drawLogo(ctx, face.logo, w / 2, h / 2, w * 0.32, theme.roundelEdge);
+    drawLogo(ctx, face.logo, w / 2, h / 2, Math.min(w, h) * 0.32, theme.roundelEdge);
 }

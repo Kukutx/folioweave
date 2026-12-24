@@ -511,17 +511,46 @@ drop: templates do not draw one of their own.
 
 `badge` hangs a small badge on a lanyard from the top edge of the home page.
 Clicking it, pressing Enter or Space on it, or pulling it down opens the badge
-over the dimmed page: a 3D lanyard whose cards swing in from the side and come
-to rest. Visitors drag and throw the cards on the stretchy woven strap and tap
-to turn them over; Enter or Space turns them from the keyboard, Escape, the
-close button or a tap beside the cards closes. The plugin declares the action
-`#badge`, so `https://example.com/#badge` opens it on any page; closing removes
-the hash. The launcher does not list it.
+over the dimmed page: a 3D lanyard whose cards drop in, fan out and come to
+rest. Visitors drag and throw the cards, the strap or the clasp, tap the front
+card to turn the cards over and tap one behind to bring it forward. From the
+keyboard, Enter or Space turns them, left and right swing them, up and down
+change the front card, and Escape closes, as do the close button and a tap
+beside the cards. The plugin declares the action `#badge`, so
+`https://example.com/#badge` opens it on any page; closing removes the hash.
+The launcher does not list it.
 
 The scene is `three` (no other 3D library). It loads only when the badge is
 first about to open (hover, focus or press on the small badge, or `#badge`),
-draws only while something moves, stops while the page or the badge is off
-screen, and is disposed when the badge closes.
+prepares everything before the first move, draws only while something moves
+(at half rate while only the breeze does), lowers its resolution where frames
+come late, stops while the page or the badge is off screen, and is disposed
+when the badge closes.
+
+### Looks
+
+`look` sets the style of the whole badge; any option beside it replaces that
+one choice, so a look is a start, not a limit:
+
+| `look`   | What it is                                                          |
+| -------- | ------------------------------------------------------------------- |
+| `studio` | Default. Satin metal, woven grey strap, glossy cards, a soft shadow |
+| `clay`   | Thick matte cards with round corners, soft strap, white hardware    |
+| `ink`    | Drawn: outlines, even tones and a hard shadow                       |
+| `noir`   | Stitched leather and gold in a dark room                            |
+| `craft`  | Paper cards on a braided cord with a brass ring                     |
+| `prism`  | Holographic foil, satin strap and bright metal                      |
+
+```json
+{ "look": "noir", "metal": "rose", "strapText": "Your Studio" }
+```
+
+With `"colors": "site"` the strap, the outline and the backdrop take the
+template's own colours (`--fw-accent`, `--fw-text`, and `--fw-page-shade` or
+`--fw-surface`), read each time the badge opens, so the same options suit any
+template by day and by night. Colours you set yourself still win.
+
+### Cards
 
 Each card is either pictures or a face drawn from text:
 
@@ -542,39 +571,50 @@ Each card is either pictures or a face drawn from text:
 
 A `logo` is printed as it is; a square one that fills its corners, such as an
 app icon, is printed as a rounded tile (when it is one of the site's own
-pictures). Glossy and matte
-cards show their colours as authored, with highlights only as they turn.
+pictures). Cards and straps show their colours as authored when they face the
+viewer; light, gloss and shadow come on top.
 
 A drawn face uses the page's own font: a light or dark card (`theme`) with a
-dashed grid behind a hexagonal roundel holding `logo`, then `title`, `kicker`
+`pattern` behind a hexagonal roundel holding `logo`, then `title`, `kicker`
 in monospace capitals and up to four lines of `description`. With
 `frontImage` (and optionally `backImage`) the card prints those pictures
 instead, `cover` or `contain` (`imageFit`) on `cardColor`. A card with neither
-is plain `cardColor`. `alt` is what screen readers hear. Pictures are local
+is plain `cardColor`. On a `clear` card the print covers what is behind it and
+the transparent parts of a picture do not. `alt` is what screen readers hear. Pictures are local
 `/portfolio/` files, published like other profile images, or HTTPS URLs, whose
 origins are added to `img-src`.
 
-| Option                                               | Values / default                                                                                                |
-| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `cards`                                              | Front to back, 1–6; default one plain white card                                                                |
-| card `theme`                                         | `light` (default) or `dark`; also the card's colour unless `cardColor` is set                                   |
-| card `finish`                                        | `glossy` (default), `matte`, `holographic`, `metallic`                                                          |
-| `orientation`                                        | `portrait` (default) or `landscape`                                                                             |
-| `cornerRadius`                                       | 0–1, default 0.155                                                                                              |
-| `size`                                               | Card height as a share of the view, 0.15–0.9, default 0.4                                                       |
-| `anchor`                                             | `center` (default), `left`, `right`: where the strap hangs from                                                 |
-| `strapLength`                                        | 0–1, default 1: how far down the cards hang                                                                     |
-| `strapStyle`                                         | `v` (default, two bands meeting at the sleeve) or `single`                                                      |
-| `strapSpread`                                        | 0–1, default 0.23: how fast a V's bands part                                                                    |
-| `strapColor`, `strapWidth`, `strapImage`             | Default `#6d6d6d`, 0.65; a picture repeats along the strap                                                      |
-| `hardware`                                           | `clasp` (default: sleeve, D-ring, lobster clasp through a round hole) or `ring` (clamp and ring through a slot) |
-| `metal`                                              | `silver` (default), `gold`, `graphite`; the clasp is a darker cast of it                                        |
-| `gravity`, `damping`, `elasticity`, `breeze`         | 0–3 / 0–1, defaults 1, 0.5, 0.5, 0.5                                                                            |
-| `interactive`, `intro`, `shadow`                     | Default `true`; `introFrom` `left` (default) or `right`                                                         |
-| `trigger.show`                                       | `home` (default), `all`, `none`; `#badge` links work everywhere                                                 |
-| `trigger.side`, `trigger.label`, `trigger.offsetTop` | `right` (default) or `left`; accessible name; 0–400 extra pixels of strap                                       |
-| `backdrop`                                           | `color` (`#dbe6f7`), `opacity` 0–1 (0.8), `blur` 0–40 px (14)                                                   |
-| `label`, `copy`                                      | Accessible name of the open badge; `open`, `close`, `hint` replace the English or Chinese wording               |
+| Option                                               | Values / default                                                                                               |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `look`                                               | `studio` (default), `clay`, `ink`, `noir`, `craft`, `prism`; decides what is marked _look_ below               |
+| `colors`                                             | `look` (default) or `site`: strap, outline and backdrop in the template's colours                              |
+| `shading`                                            | `real` or `flat`; _look_                                                                                       |
+| `cards`                                              | Front to back, 1–6; default one plain white card                                                               |
+| card `theme`                                         | `light` (default) or `dark`; also the card's colour unless `cardColor` is set                                  |
+| card `finish`                                        | `glossy`, `matte`, `paper`, `holographic`, `metallic`, `clear`; _look_                                         |
+| card `pattern`                                       | `grid` (default), `dots`, `lines`, `waves`, `none`                                                             |
+| card `textColor`, `accentColor`, `edgeColor`         | Text; pattern and kicker; the card's edge. Follow the card when omitted                                        |
+| `orientation`                                        | `portrait` (default) or `landscape`                                                                            |
+| `cornerRadius`, `cardThickness`                      | 0–1; 0.3–4, 1 being a plastic card; _look_                                                                     |
+| `size`                                               | Card height as a share of the view, 0.15–0.9, default 0.4                                                      |
+| `anchor`                                             | `center` (default), `left`, `right`: where the strap hangs from                                                |
+| `strapLength`                                        | 0–1, default 1: how far down the cards hang                                                                    |
+| `strapStyle`                                         | `v` (default, two bands meeting at the sleeve) or `single`                                                     |
+| `strapSpread`                                        | 0–1, default 0.23: how fast a V's bands part                                                                   |
+| `strapMaterial`                                      | `woven`, `satin`, `leather`, `soft`, `cord`, `chain`; _look_                                                   |
+| `strapColor`, `strapWidth`                           | _look_; 0.4–2, default 0.65                                                                                    |
+| `strapImage`, `strapText`                            | A picture or up to 40 characters, repeated along the strap                                                     |
+| `hardware`                                           | `clasp` (sleeve, ring and swivel clasp through a round hole) or `ring` (clamp and ring through a slot); _look_ |
+| `metal`, `metalColor`                                | `silver`, `gold`, `rose`, `graphite`, `black`, `white`, or any colour; _look_                                  |
+| `outline`, `outlineColor`                            | 0–1, 0 for none: a drawn line round every part; _look_                                                         |
+| `lightAngle`, `lightSoftness`                        | −90 (left) to 90 (right), default −35; 0–1, _look_                                                             |
+| `shadow`                                             | Default `true`; `shadowStrength`, `shadowSoftness` 0–1 and `shadowColor`: _look_                               |
+| `gravity`, `damping`, `elasticity`, `breeze`         | 0–3 / 0–1, defaults 1, 0.5, 0.5, 0.5                                                                           |
+| `interactive`, `intro`                               | Default `true`; `introFrom` `top` (default), `left` or `right`                                                 |
+| `trigger.show`                                       | `home` (default), `all`, `none`; `#badge` links work everywhere                                                |
+| `trigger.side`, `trigger.label`, `trigger.offsetTop` | `right` (default) or `left`; accessible name; 0–400 extra pixels of strap                                      |
+| `backdrop`                                           | `color`, `opacity` 0–1, `blur` 0–40 px; _look_                                                                 |
+| `label`, `copy`                                      | Accessible name of the open badge; `open`, `close`, `hint` replace the built-in wording                        |
 
 The small badge shows the front card's face and never covers a template's
 header or navigation. It looks at what the page shows near the top (text,
@@ -589,10 +629,23 @@ covers it for a moment instead of sending it away; while anything else holds
 its place it looks again every second for the first twelve. Where no column is free it does not show. It retracts while the page is scrolled, while the badge
 is open and while Classic tucks the floating controls away.
 
-Visitors who ask for less motion get no breeze and no swing-in; the cards
+Visitors who ask for less motion get no breeze and no entrance; the cards
 still respond to dragging and tapping. Without WebGL the badge opens to the
-dimmed page with its close button. `node --test qa/badge.test.mjs` covers the
-options and placement; check the scene in a browser with motion on.
+dimmed page with its close button.
+
+### Extending the badge
+
+`src/plugins/badge/lanyard/` keeps one concern to a file: `looks.ts` (the
+looks, as data), `physics.ts` (the motion, no drawing), `hardware.ts` (what
+joins strap and card), `strap.ts` (materials), `surface.ts` (finishes and
+metals), `light.ts`, `shadow.ts`, `card.ts` with `face.ts` (the print) and
+`scene.ts`, which puts them together. A new look, metal, finish, strap
+material or piece of hardware is one entry in its file's table and one value
+in the manifest's `enum`; `npm run plugins:generate` then updates the types.
+`node --test qa/badge.test.mjs` checks looks, options and placement, and
+`node --test qa/badge-lanyard.test.mjs` the motion: every card stays on the
+hook, none passes through another, everything comes to rest. Check the scene
+in a browser with motion on.
 
 ## Business plugins
 

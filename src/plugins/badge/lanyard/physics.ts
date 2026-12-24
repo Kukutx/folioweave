@@ -100,7 +100,9 @@ const CARD_REACH = 1.25;
 const CLASP_REACH = 0.5;
 const CARD_TILT = 0.3;
 /** Seconds until cards that change places have swung apart. */
-const SWAP_AFTER = 0.24;
+const SWAP_AFTER = 0.23;
+/** Seconds the wire brakes them once they have. */
+const SETTLE = 0.5;
 /** The fastest a card leaves the hand. */
 const THROW = 15;
 /** Seconds the strap's ends take to come down when it drops in. */
@@ -225,8 +227,6 @@ export type Lanyard = {
   readonly cards: readonly Solid[];
   /** The place of each card on the hook, 0 at the front. */
   readonly order: readonly number[];
-  /** Each card's place while it changes, for drawing: 0 at the front. */
-  readonly places: Float64Array;
   /** How far the clasp has turned about the swivel (radians). */
   readonly turned: number;
   feel: Feel;
@@ -255,7 +255,6 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   let clasp = solid(CLASP_MASS, 0.4, 0.5, 0.3);
   let cards: Solid[] = [];
   let order: number[] = [];
-  let places = new Float64Array(0);
   /** Rest length of a segment of the strap. */
   let link = 0.1;
   let grab: Grab | null = null;
@@ -265,6 +264,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
   let turns = 0;
   let turn = 0;
   let lastTurn = 0;
+  let settled = 0;
   let swap: { order: number[]; at: number } | null = null;
   /** Dropping in: how far above their place the strap's ends start and are. */
   let lift = 0;
@@ -414,7 +414,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         if (Math.abs(a[0]) > width / 2 || Math.abs(a[1]) > height / 2) continue;
         set(armA, dx, dy, dz);
         const ease = yielding(plate, armA, along) + yielding(other, armB, along);
-        // Never more than a nudge: cards that just changed places slide apart.
+        // Never more than a nudge, so a card caught askew slides clear.
         const amount = (Math.min(need - away, 0.0012) / ease) * way;
         push(plate, armA, along, -amount);
         push(other, armB, along, amount);
@@ -432,7 +432,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         card,
         set(top, 0, shape.card.height / 2 - shape.card.hole, 0),
         clasp,
-        set(eye, 0, -shape.hook, slot(places[index])),
+        set(eye, 0, -shape.hook, slot(order[index])),
         shape.play,
         0,
       ),
@@ -479,7 +479,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
       velocity[1] -= g * h;
       if (index > 1) {
         const card = index - 2;
-        const place = places[card];
+        const place = order[card];
         // Hanging a little off its middle, a card behind leans and shows.
         if (place > 0.5 && shape.fan) {
           const lean = Math.sin(shape.fan * Math.ceil(place - 0.5));
@@ -582,7 +582,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     for (let place = 0; place < cards.length - 1; place++) {
       const front = order.indexOf(place);
       const back = order.indexOf(place + 1);
-      if (Math.abs(places[front] - place) + Math.abs(places[back] - place - 1) < 0.05)
+      if (order[front] === place && order[back] === place + 1)
         part(cards[front], cards[back]);
     }
 
@@ -643,7 +643,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         velocity[2] -= along[2] * slowed;
       }
       const hold = Math.exp(-(isCard ? drag : drag * 2) * h);
-      const still = Math.exp(-(isCard ? (grab?.body === body ? friction + 4 : friction) : body === clasp ? 24 : 9) * h);
+      const still = Math.exp(-(isCard ? friction + (grab?.body === body ? 4 : 0) + (time < settled ? 7 : 0) : body === clasp ? 24 : 9) * h);
       for (let k = 0; k < 3; k++) {
         velocity[k] = clamp(velocity[k] * hold, -60, 60);
         spin.rate[k] = clamp(spin.rate[k] * still, -40, 40);
@@ -676,6 +676,30 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     torque(sleeve, upright, -90 * aside - 1.2 * dot(sleeve.spin.rate, upright), h);
   };
 
+  /** Cards that have swung apart change places on the hook at once. They are
+   * laid flat against one another first, so none cuts through the next. */
+  const reorder = (next: number[]) => {
+    turned(ahead, clasp.spin.turn, Z);
+    set(along, 0, 0, 0);
+    for (const card of cards) {
+      turned(c, card.spin.turn, Z);
+      for (let k = 0; k < 3; k++) along[k] += c[k] / cards.length;
+    }
+    set(c, 0, shape.card.height / 2 - shape.card.hole, 0);
+    cards.forEach((card, index) => {
+      const { at, spin } = card;
+      turned(a, spin.turn, c);
+      for (let k = 0; k < 3; k++) at[k] += a[k] + ahead[k] * (slot(next[index]) - slot(order[index]));
+      turned(b, spin.turn, Z);
+      cross(bend, b, along);
+      twist(spin.turn, bend[0], bend[1], bend[2]);
+      turned(a, spin.turn, c);
+      for (let k = 0; k < 3; k++) at[k] -= a[k];
+    });
+    order = next;
+    settled = time + SETTLE;
+  };
+
   /** Put the strap's ends where they hang from. */
   const pin = () => {
     const [x, y, z] = shape.anchor;
@@ -697,6 +721,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     calm = 0;
     grab = null;
     swap = null;
+    settled = 0;
     // Where the sleeve's mouth starts, and which way everything hangs from it.
     const mouth = vec(x, y - drop, z);
     let angle = 0;
@@ -744,7 +769,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     const toHole = shape.mouth + shape.hook;
     const arm = shape.card.height / 2 - shape.card.hole;
     cards.forEach((card, index) => {
-      const back = places[index];
+      const back = order[index];
       // Dropped in, the cards arrive fanned out, the front one to the right.
       const fanned = enter === "top" ? (back < 0.5 ? 0.3 : -0.22 * back) : 0;
       const lean = angle + fanned;
@@ -776,9 +801,6 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
     },
     get order() {
       return order;
-    },
-    get places() {
-      return places;
     },
     get turned() {
       return turn;
@@ -815,7 +837,6 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
           solid(1, card.width, card.height, card.thickness),
         );
         if (order.length !== shape.cards) order = Array.from(cards.keys());
-        places = Float64Array.from(order);
         place(entrance ?? "none");
       }
       pin();
@@ -834,13 +855,8 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
         if (from && target && goal)
           for (let k = 0; k < 3; k++) target[k] = from[k] + ((goal[k] - from[k]) * i) / count;
         if (swap && time >= swap.at) {
-          order = swap.order;
+          reorder(swap.order);
           swap = null;
-        }
-        // A card on its way to another place on the hook slides along it.
-        for (let card = 0; card < places.length; card++) {
-          const away = order[card] - places[card];
-          places[card] = Math.abs(away) < 0.002 ? order[card] : places[card] + away * (1 - Math.exp(-30 * h));
         }
         if (lifted > 0) {
           since += h;
@@ -879,7 +895,7 @@ export function createLanyard(first: Shape, feel: Feel, enter: Entrance = "none"
       cards.forEach((body, index) => {
         if (order[index] > from) return;
         turned(a, body.spin.turn, Z);
-        const kick = index === card ? -9 : 6;
+        const kick = index === card ? -14 : 9;
         for (let k = 0; k < 3; k++) body.spin.rate[k] += a[k] * kick;
       });
       calm = 0;
