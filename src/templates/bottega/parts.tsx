@@ -40,7 +40,7 @@ export function Wordmark({ shop }: { shop: Shop }) {
   );
 }
 
-/** Header and footer of every page other than the home page. */
+/** Header of every page other than the home page. */
 export function SubpageShell({
   context,
   children,
@@ -50,10 +50,8 @@ export function SubpageShell({
 }) {
   const shop = shopOf(context);
   const { copy } = shop;
-  const hours = sharedHoursLine(shop);
-  const sameHours = Boolean(hours);
   return (
-    <div>
+    <div data-bottega-subpage="">
       <header className={styles.subHeader}>
         <div className={`${styles.container} ${styles.subHeaderInner}`}>
           <Link
@@ -72,36 +70,98 @@ export function SubpageShell({
         </div>
       </header>
       {children}
-      <footer className={styles.subFooter}>
-        <div className={`${styles.container} ${styles.subFooterInner}`}>
-          <div className={styles.subFooterInfo}>
-            <p className={styles.subFooterBrand}>{shop.name}</p>
-            {shop.locations.map((location) => (
-              <p key={location.id} className={styles.footerLine}>
-                <strong>{location.name}</strong> ·{" "}
-                {fullAddress(location) || location.city}
-                {!sameHours && hoursText(location, shop.locale) && (
-                  <>
-                    <br />
-                    <HoursLine text={hoursLine(hoursText(location, shop.locale))} />
-                  </>
-                )}
-              </p>
-            ))}
-            {hours && (
-              <p className={styles.footerLine}>
-                <HoursLine text={hours} />
-              </p>
-            )}
-            <PhoneLine shop={shop} />
-            <LegalLine shop={shop} year={context.site.copyrightYear} />
-          </div>
-          <Link href={shop.home} className={styles.subFooterLink}>
-            {copy.backHomeFooter}
-          </Link>
-        </div>
-      </footer>
     </div>
+  );
+}
+
+/** The footer of every page other than the home page. The layout renders it
+ * after the plugins' site.footer sections, so the page ends with it. */
+export function SubFooter({ context }: { context: TemplateContext }) {
+  const shop = shopOf(context);
+  const { copy } = shop;
+  const hours = sharedHoursLine(shop);
+  const sameHours = Boolean(hours);
+  return (
+    <footer className={styles.subFooter}>
+      <div className={`${styles.container} ${styles.subFooterInner}`}>
+        <div className={styles.subFooterInfo}>
+          <p className={styles.subFooterBrand}>{shop.name}</p>
+          {shop.locations.map((location) => (
+            <p key={location.id} className={styles.footerLine}>
+              <strong>{location.name}</strong> ·{" "}
+              {fullAddress(location) || location.city}
+              {!sameHours && hoursText(location, shop.locale) && (
+                <>
+                  <br />
+                  <HoursLine text={hoursLine(hoursText(location, shop.locale))} />
+                </>
+              )}
+            </p>
+          ))}
+          {hours && (
+            <p className={styles.footerLine}>
+              <HoursLine text={hours} />
+            </p>
+          )}
+          <PhoneLine shop={shop} />
+          <LegalLine shop={shop} year={context.site.copyrightYear} />
+        </div>
+        <Link href={shop.home} className={styles.subFooterLink}>
+          {copy.backHomeFooter}
+        </Link>
+      </div>
+    </footer>
+  );
+}
+
+/** The home page's footer, rendered by the layout like SubFooter. */
+export function HomeFooter({ context }: { context: TemplateContext }) {
+  const shop = shopOf(context);
+  const { copy, locations } = shop;
+  const sharedHours = sharedHoursLine(shop);
+  const sameHours = Boolean(sharedHours);
+  const footerNav = [
+    ...shop.nav,
+    ...(context.capabilities.writing ? [{ href: shop.blog, label: copy.navWriting }] : []),
+    ...shop.links.map((link) => ({ href: link.href, label: link.label })),
+  ];
+  return (
+    <footer className={styles.footer}>
+      <div className={`${styles.container} ${styles.footerInner}`}>
+        <div className={styles.footerInfo}>
+          <p className={styles.footerBrand}>
+            <Wordmark shop={shop} />
+          </p>
+          <p className={styles.footerText}>{context.site.identity.role}</p>
+          {locations.map((location) => (
+            <p key={location.id} className={styles.footerLine}>
+              <strong className={styles.footerBlockName}>{location.name}</strong>
+              {fullAddress(location) || location.city}
+              {!sameHours && hoursText(location, shop.locale) && (
+                <>
+                  <br />
+                  <HoursLine text={hoursLine(hoursText(location, shop.locale))} />
+                </>
+              )}
+            </p>
+          ))}
+          {sharedHours && (
+            <p className={styles.footerLine}>
+              <HoursLine text={sharedHours} />
+            </p>
+          )}
+          <PhoneLine shop={shop} />
+          <LegalLine shop={shop} year={context.site.copyrightYear} />
+        </div>
+        <nav className={styles.footerNav} aria-label={copy.footerNavigation}>
+          {footerNav.map((item) => (
+            <a key={item.href} href={item.href}>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </footer>
   );
 }
 

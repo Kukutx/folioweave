@@ -86,3 +86,21 @@ test("a holiday shows no status", () => {
     "Easter Monday",
   );
 });
+
+test("after midnight the night before is still open", () => {
+  const bar = [{ days: ["fr"], opens: "19:00", closes: "01:00" }];
+  const at = (iso) =>
+    statusAt(rome(iso, "+01:00"), bar, "Europe/Rome", "it", "IT", labels);
+  const open = { open: true, text: "Aperto ora · chiude alle 01:00" };
+  assert.deepEqual(at("2027-01-08T22:00"), open);
+  assert.deepEqual(at("2027-01-09T00:30"), open);
+  assert.equal(at("2027-01-09T01:00").open, false);
+});
+
+test("a holiday does not end the night before", () => {
+  const bar = [{ days: ["th"], opens: "19:00", closes: "02:00" }];
+  const at = (iso) =>
+    statusAt(rome(iso, "+01:00"), bar, "Europe/Rome", "it", "IT", labels);
+  assert.equal(at("2027-01-01T00:30")?.open, true);
+  assert.equal(at("2027-01-01T20:00"), null);
+});

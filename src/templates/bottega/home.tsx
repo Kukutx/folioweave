@@ -9,17 +9,12 @@ import { OpenNow } from "./open-now";
 import {
   ContactButtons,
   HeaderCta,
-  HoursLine,
-  LegalLine,
-  PhoneLine,
   Wordmark,
 } from "./parts";
 import {
   cities,
   external,
   fullAddress,
-  hoursLine,
-  sharedHoursLine,
   hoursText,
   hoursRows,
   mapsUrl,
@@ -47,13 +42,6 @@ const Home: TemplateModule["Home"] = ({ context }) => {
   const summary = plainText(context.introduction.summary);
   const roleLine = plainText(context.introduction.roleLine);
   const tagline = store.tagline || roleLine;
-  const sharedHours = sharedHoursLine(shop);
-  const sameHours = Boolean(sharedHours);
-  const footerNav = [
-    ...shop.nav,
-    ...(context.capabilities.writing ? [{ href: shop.blog, label: copy.navWriting }] : []),
-    ...shop.links.map((link) => ({ href: link.href, label: link.label })),
-  ];
   const offer = [
     store.catalog && shop.catalogHref
       ? {
@@ -289,43 +277,6 @@ const Home: TemplateModule["Home"] = ({ context }) => {
           )}
         </section>
       </main>
-
-      <footer className={styles.footer}>
-        <div className={`${styles.container} ${styles.footerInner}`}>
-          <div className={styles.footerInfo}>
-            <p className={styles.footerBrand}>
-              <Wordmark shop={shop} />
-            </p>
-            <p className={styles.footerText}>{context.site.identity.role}</p>
-            {locations.map((location) => (
-              <p key={location.id} className={styles.footerLine}>
-                <strong className={styles.footerBlockName}>{location.name}</strong>
-                {fullAddress(location) || location.city}
-                {!sameHours && hoursText(location, shop.locale) && (
-                  <>
-                    <br />
-                    <HoursLine text={hoursLine(hoursText(location, shop.locale))} />
-                  </>
-                )}
-              </p>
-            ))}
-            {sharedHours && (
-              <p className={styles.footerLine}>
-                <HoursLine text={sharedHours} />
-              </p>
-            )}
-            <PhoneLine shop={shop} />
-            <LegalLine shop={shop} year={context.site.copyrightYear} />
-          </div>
-          <nav className={styles.footerNav} aria-label={copy.footerNavigation}>
-            {footerNav.map((item) => (
-              <a key={item.href} href={item.href}>
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </footer>
     </div>
   );
 };

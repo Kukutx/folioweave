@@ -135,3 +135,40 @@ test("day helpers name days in the site language and convert times", () => {
   assert.equal(days.timeOf(days.minutesOf("09:05") + 600), "19:05");
   assert.equal(days.fill("{a} and {b}", { a: "x" }), "x and {b}");
 });
+
+const lateBar = [{ days: ["fr"], opens: "19:00", closes: "01:00" }];
+
+test("an opening that closes after midnight runs into the next day", () => {
+  assert.equal(days.openingsOn(lateBar, "fr")[0].closes, 25 * 60);
+  assert.equal(days.timeOf(days.openingsOn(lateBar, "fr")[0].closes), "01:00");
+  // Booked by the calendar: Friday to midnight, then early on Saturday.
+  const week = schedule.bookableDays(
+    lateBar,
+    { interval: 60, duration: 30, notice: 0, horizon: 2 },
+    "Europe/Rome",
+    "IT",
+    rome("2027-01-08T12:00"),
+  );
+  assert.deepEqual(
+    week.map((day) => [day.iso, day.times]),
+    [
+      ["2027-01-08", ["19:00", "20:00", "21:00", "22:00", "23:00"]],
+      ["2027-01-09", ["00:00"]],
+    ],
+  );
+  // A closed Friday has no night either.
+  const shut = schedule.bookableDays(
+    lateBar,
+    {
+      interval: 60,
+      duration: 30,
+      notice: 0,
+      horizon: 2,
+      closedDates: ["2027-01-08"],
+    },
+    "Europe/Rome",
+    "IT",
+    rome("2027-01-08T12:00"),
+  );
+  assert.deepEqual(shut, []);
+});
