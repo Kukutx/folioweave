@@ -363,3 +363,37 @@ test("stay wording in three languages, and the options a stay takes", () => {
       JSON.stringify(options),
     );
 });
+
+test("an answer never replaces a service's own setting or another answer", () => {
+  const fields = [
+    { name: "a", label: "subject", value: "mine" },
+    { name: "b", label: "access_key", value: "not the key" },
+    { name: "c", label: "Nota", value: "one" },
+    { name: "d", label: "Nota", value: "two" },
+  ];
+  const { body } = delivery.serviceRequest(
+    {
+      via: "web3forms",
+      endpoint: "https://api.web3forms.com/submit",
+      accessKey: "public-key",
+    },
+    { ...submission, fields },
+  );
+  assert.equal(body.access_key, "public-key");
+  assert.equal(body.subject, submission.subject);
+  assert.equal(body["subject (2)"], "mine");
+  assert.equal(body["access_key (2)"], "not the key");
+  assert.deepEqual([body.Nota, body["Nota (2)"]], ["one", "two"]);
+});
+
+test("a submission already given up is not sent", async (t) => {
+  const post = t.mock.method(globalThis, "fetch", async () => new Response("{}"));
+  const result = await delivery.deliver(
+    { via: "webhook", endpoint: "https://example.com/hook" },
+    submission,
+    {},
+    { signal: AbortSignal.abort() },
+  );
+  assert.deepEqual(result, { ok: false, reason: "network" });
+  assert.equal(post.mock.callCount(), 0);
+});

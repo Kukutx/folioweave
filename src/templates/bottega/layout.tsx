@@ -5,6 +5,7 @@ import { serializeJsonLd } from "@/lib/json-ld";
 import styles from "./bottega.module.css";
 import { sans, sansExtended, serif, serifExtended } from "./fonts";
 import { absoluteUrl, businessPlace } from "@/lib/business-data";
+import { HomeFooter, SubFooter } from "./parts";
 import { external, shopOf } from "./shop";
 import "./host.css";
 
@@ -16,15 +17,19 @@ function structuredData(context: TemplateContext) {
   const { site, store } = context;
   const origin = site.origin;
   const contact = store.contact ?? {};
-  const language = (() => {
-    try {
-      return new Intl.DisplayNames(["en"], { type: "language" }).of(
-        new Intl.Locale(site.identity.locale).language,
-      );
-    } catch {
-      return undefined;
-    }
-  })();
+  // Every language the site is published in, the same on each of its pages.
+  const names = new Intl.DisplayNames(["en"], { type: "language" });
+  const languages = [
+    ...new Set(
+      context.languages.flatMap(({ locale }) => {
+        try {
+          return names.of(new Intl.Locale(locale).language) ?? [];
+        } catch {
+          return [];
+        }
+      }),
+    ),
+  ];
   const sameAs = https(contact.links);
   const telephone = contact.phone ?? contact.whatsapp;
   return {
@@ -43,7 +48,7 @@ function structuredData(context: TemplateContext) {
             ...(telephone ? { telephone } : {}),
             ...(contact.email ? { email: contact.email } : {}),
             contactType: "customer service",
-            ...(language ? { availableLanguage: [language] } : {}),
+            ...(languages.length ? { availableLanguage: languages } : {}),
           },
         }
       : {}),
@@ -82,6 +87,10 @@ const Layout: TemplateModule["Layout"] = ({ children, context, slots }) => {
         {children}
         {slots.languages}
         {slots.footer}
+        {/* The stylesheet keeps the one that belongs to the page; the 404
+            page has neither. */}
+        <HomeFooter context={context} />
+        <SubFooter context={context} />
         {bar.length > 0 && (
           <nav
             aria-label={shop.copy.quickContact}

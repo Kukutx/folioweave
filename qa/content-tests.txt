@@ -9,6 +9,7 @@ qa/badge.test.mjs
 qa/blog-search.test.mjs
 qa/bottega-copy.test.mjs
 qa/bottega-hours.test.mjs
+qa/bottega-layout.test.mjs
 qa/business-data.test.mjs
 qa/changelog.test.mjs
 qa/comments-service.test.mjs

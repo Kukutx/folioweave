@@ -6,7 +6,8 @@ export const DAYS = ["mo", "tu", "we", "th", "fr", "sa", "su"] as const;
 export type Day = (typeof DAYS)[number];
 
 /** One opening of a location: these days, from `opens` to `closes`, in the
- * site's time zone. A `closes` at or before `opens` runs to midnight. */
+ * site's time zone. A `closes` before `opens` is past midnight, on the next
+ * day; one equal to `opens` runs to midnight. */
 export type OpeningEntry = {
   days: readonly Day[];
   opens: string;
@@ -56,15 +57,45 @@ export function timeOf(minutes: number) {
   return `${String(hours).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 }
 
-/** A day's openings in order, as minute ranges; a closing at or before the
- * opening runs to midnight. */
+/** A day's openings in order, as minute ranges from its midnight; one that
+ * closes the next day ends past 24 × 60. */
 export function openingsOn(entries: readonly OpeningEntry[], day: Day) {
   return entries
     .filter((entry) => entry.days.includes(day))
     .map((entry) => {
       const opens = minutesOf(entry.opens);
       const closes = minutesOf(entry.closes);
-      return { entry, opens, closes: closes > opens ? closes : 24 * 60 };
+      const midnight = 24 * 60;
+      return {
+        entry,
+        opens,
+        closes:
+          closes > opens
+            ? closes
+            : closes === opens
+              ? midnight
+              : midnight + closes,
+      };
     })
     .sort((a, b) => a.opens - b.opens);
+}
+
+/** What can be open during a day, from its midnight: the openings of the day
+ * before that run past it (they start below zero), then the day's own. */
+export function openingsAround(
+  entries: readonly OpeningEntry[],
+  day: Day,
+  nightBefore = true,
+) {
+  const before = DAYS[(DAYS.indexOf(day) + 6) % 7];
+  const spill = nightBefore
+    ? openingsOn(entries, before)
+        .filter((slot) => slot.closes > 24 * 60)
+        .map(({ entry, opens, closes }) => ({
+          entry,
+          opens: opens - 24 * 60,
+          closes: closes - 24 * 60,
+        }))
+    : [];
+  return [...spill, ...openingsOn(entries, day)];
 }

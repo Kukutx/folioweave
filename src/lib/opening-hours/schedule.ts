@@ -7,7 +7,7 @@ import {
   wallClock,
   type CalendarDate,
 } from "./calendar";
-import { openingsOn, timeOf, type OpeningEntry } from "./days";
+import { openingsAround, timeOf, type OpeningEntry } from "./days";
 
 export type ScheduleRules = {
   /** Minutes between offered times, such as 15 or 30. */
@@ -28,21 +28,25 @@ export type BookableDay = { date: CalendarDate; iso: string; times: string[] };
 
 /** The times offered on one date: every `interval` from each opening, up to
  * the last that still leaves `duration` before closing, and none sooner than
- * `notice` minutes after `now` when the date is today. */
+ * `notice` minutes after `now` when the date is today. Times after midnight
+ * of an opening that started the day before belong to this date, unless that
+ * day was closed (`nightBefore`). */
 export function timesOn(
   entries: readonly OpeningEntry[],
   date: CalendarDate,
   rules: Pick<ScheduleRules, "interval" | "duration" | "notice">,
   earliest = -Infinity,
+  nightBefore = true,
 ) {
   const times: string[] = [];
-  for (const slot of openingsOn(entries, date.weekday))
+  for (const slot of openingsAround(entries, date.weekday, nightBefore))
     for (
       let minute = slot.opens;
       minute + rules.duration <= slot.closes;
       minute += rules.interval
     )
-      if (minute >= earliest) times.push(timeOf(minute));
+      if (minute >= Math.max(0, earliest) && minute < 24 * 60)
+        times.push(timeOf(minute));
   return [...new Set(times)];
 }
 
@@ -58,19 +62,26 @@ export function bookableDays(
   const clock = wallClock(now, timeZone);
   if (!clock || rules.interval <= 0) return [];
   const closed = new Set(rules.closedDates ?? []);
+  const shut = (date: CalendarDate) =>
+    closed.has(isoDate(date)) ||
+    Boolean(
+      rules.closedOnHolidays &&
+        isHoliday(country, date.year, date.month, date.day),
+    );
   const days: BookableDay[] = [];
   for (let ahead = 0; ahead < rules.horizon; ahead++) {
     const date = addDays(clock.date, ahead);
     const iso = isoDate(date);
-    if (closed.has(iso)) continue;
-    if (
-      rules.closedOnHolidays &&
-      isHoliday(country, date.year, date.month, date.day)
-    )
-      continue;
+    if (shut(date)) continue;
     // Notice can reach past midnight: later days start that much later too.
     const earliest = clock.minute + rules.notice - ahead * 24 * 60;
-    const times = timesOn(entries, date, rules, earliest);
+    const times = timesOn(
+      entries,
+      date,
+      rules,
+      earliest,
+      !shut(addDays(date, -1)),
+    );
     if (times.length) days.push({ date, iso, times });
   }
   return days;

@@ -64,12 +64,23 @@ export function mailtoUrl(address: string, subject: string, body: string) {
   return `mailto:${address}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
+/** The answers keyed by their labels, as form services list them. A label the
+ * service's own `keys` or an earlier field already uses gets a number, so no
+ * answer replaces another or the service's settings. */
+function byLabel(fields: readonly FormField[], keys: readonly string[]) {
+  const named: Record<string, string> = {};
+  for (const { label, value } of fields) {
+    let key = label;
+    for (let n = 2; keys.includes(key) || Object.hasOwn(named, key); n++)
+      key = `${label} (${n})`;
+    named[key] = value;
+  }
+  return named;
+}
+
 /** The request a form service receives, or null for a hand-off. */
 export function serviceRequest(send: SendOptions, submission: Submission) {
   if (!isService(send.via) || !send.endpoint) return null;
-  const named = Object.fromEntries(
-    submission.fields.map((field) => [field.label, field.value]),
-  );
   const headers = {
     "Content-Type": "application/json",
     Accept: "application/json",
@@ -80,7 +91,7 @@ export function serviceRequest(send: SendOptions, submission: Submission) {
         url: send.endpoint,
         headers,
         body: {
-          ...named,
+          ...byLabel(submission.fields, ["_subject", "_replyto", "_page"]),
           _subject: submission.subject,
           ...(submission.replyTo ? { _replyto: submission.replyTo } : {}),
           _page: submission.page,
@@ -95,7 +106,13 @@ export function serviceRequest(send: SendOptions, submission: Submission) {
           subject: submission.subject,
           from_name: submission.fields[0]?.value || submission.form,
           ...(submission.replyTo ? { replyto: submission.replyTo } : {}),
-          ...named,
+          ...byLabel(submission.fields, [
+            "access_key",
+            "subject",
+            "from_name",
+            "replyto",
+            "page",
+          ]),
           page: submission.page,
         },
       };
@@ -156,6 +173,8 @@ export async function deliver(
   }
   const request = serviceRequest(send, submission);
   if (!request) return { ok: false, reason: "rejected" };
+  // Already given up: a listener added now would never hear of it.
+  if (signal?.aborted) return { ok: false, reason: "network" };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort("timeout"), timeout);
   const abort = () => controller.abort("cancelled");

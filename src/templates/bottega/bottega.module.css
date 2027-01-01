@@ -102,7 +102,12 @@
     transform: none;
   }
 }
-.home ::selection {
+.shell:not(:has(> .home)) > .footer,
+.shell:not(:has(> [data-bottega-subpage])) > .subFooter {
+  display: none;
+}
+.home ::selection,
+.footer ::selection {
   background: #000000;
   color: #ffffff;
 }

@@ -2,7 +2,14 @@
 // its country's public holidays. Pure, so client components and the tests
 // share it.
 import { addDays, isHoliday, wallClock } from "./calendar";
-import { DAYS, dayName, fill, openingsOn, type OpeningEntry } from "./days";
+import {
+  DAYS,
+  dayName,
+  fill,
+  openingsAround,
+  openingsOn,
+  type OpeningEntry,
+} from "./days";
 
 export { easterSunday, isHoliday } from "./calendar";
 export type Entry = OpeningEntry;
@@ -46,6 +53,15 @@ export function statusAt(
     return null;
   };
   const name = (index: number) => dayName(DAYS[index], locale);
+  // Last night's opening can still be running, unless that day was a holiday.
+  const current = openingsAround(entries, clock.date.weekday, !restsOn(-1)).find(
+    (slot) => now >= slot.opens && now < slot.closes,
+  );
+  if (current)
+    return {
+      open: true,
+      text: fill(labels.statusOpen, { time: current.entry.closes }),
+    };
   const todays = slots(today);
   if (!todays.length) {
     const next = nextDay();
@@ -59,12 +75,6 @@ export function statusAt(
         }
       : null;
   }
-  const current = todays.find((slot) => now >= slot.opens && now < slot.closes);
-  if (current)
-    return {
-      open: true,
-      text: fill(labels.statusOpen, { time: current.entry.closes }),
-    };
   const later = todays.find((slot) => now < slot.opens);
   if (later)
     return {
